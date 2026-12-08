@@ -1,0 +1,36 @@
+# Constraints for antmicro/data-center-dram-tester (board files: bash scripts/fetch_boards.sh).
+# Triage notes: docs/triage/data-center-dram-tester.md. Values marked "skewgate triage screen"
+# are screening choices for this board, not vendor limits; the owner sets the final ones.
+version: 1
+includes: [ddr4]
+prefixes: {ddr4: ""}  # DDR4 nets carry no prefix; HR_DQ* (HyperRAM) and QSPI_DQ* stay out
+# Delay groups are measured FPGA (U15, XC7K160T-FFG676) to the RDIMM connector (U14).
+# The RDIMM register re-drives address/command, so ADDR_CMD ends at the connector.
+endpoints: {"*": [U15, U14]}
+
+layers:  # stackup read from the board: F / GND / sig / GND / GND / sig / GND / sig / GND+VPP / sig / GND / B
+  - {name: In1.Cu, role: plane, nets: [GND], source: &stk {document: data-center-rdimm-ddr4-tester.kicad_pcb, revision: e7c85eb, section: "zones per layer"}}
+  - {name: In3.Cu, role: plane, nets: [GND], source: *stk}
+  - {name: In4.Cu, role: plane, nets: [GND], source: *stk}
+  - {name: In6.Cu, role: plane, nets: [GND], source: *stk}
+  - {name: In8.Cu, role: plane, nets: [GND, VPP], source: *stk}
+  - {name: In10.Cu, role: plane, nets: [GND], source: *stk}
+
+groups:
+  - name: DDR4_T2
+    nets: ["DQ[0-9]*", "CB*", "DQS*", "CK0_*", "CK1_*", "A[0-9]*", "BA*", "BG*", "~{ACT}", "~{CS*", "~{RAS}*", "~{CAS}*", "~{WE}*", "PARITY", "CKE*", "ODT*"]
+    reference: [GND]
+    max_stub: 1 mm
+    verified: false
+    source: {document: skewgate triage screen, revision: "1", section: "docs/triage/data-center-dram-tester.md"}
+
+# FPGA package delay from the pad die lengths stored in the board file (459 of 676 U15 pads;
+# all DDR4 pins). 6.5 ps/mm assumes a package substrate with er about 3.8 (3.336 ps/mm x sqrt(3.8));
+# a Vivado package_delays file replaces it when the owner supplies one (D-039, D-045).
+fpga:
+  - name: FPGA
+    refdes: U15
+    family: kintex7
+    die_length_ps_per_mm: 6.5
+    verified: false
+    source: {document: skewgate triage screen, revision: "1", section: "package substrate er 3.8 assumed; docs/triage/data-center-dram-tester.md"}

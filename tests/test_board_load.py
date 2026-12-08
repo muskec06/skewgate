@@ -79,7 +79,7 @@ def test_net_by_name_without_table(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("text", "message"),
     [
-        ("(kicad_pcb (version 20221018))", "older than"),
+        ("(kicad_pcb (version 20211014))", "older than"),
         ("(kicad_pcb (generator x))", "version"),
         ("(kicad_sch (version 20241229))", "not a KiCad board"),
         ("(kicad_pcb (version 2024", "s-expression"),

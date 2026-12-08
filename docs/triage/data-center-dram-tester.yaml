@@ -1,0 +1,196 @@
+# Machine-readable triage for the phase-5 gate; human notes in data-center-dram-tester.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: data-center-dram-tester
+findings:
+- rule: t1.open_net
+  subject: 1V0_SYS
+  verdict: undecided
+  reason: isolated pads of 1V0_SYS; zone fill (thermal spokes) not modelled; needs kicad-cli DRC
+- rule: t1.skew
+  subject: BA0
+  verdict: 'true'
+  reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
+- rule: t1.skew
+  subject: CB0
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB1
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB2
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB3
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB4
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB5
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB6
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: CB7
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ0
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ1
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ10
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ11
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ12
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ13
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ14
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ15
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ16
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ17
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ18
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ19
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ2
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ20
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ21
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ22
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ23
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ24
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ25
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ26
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ27
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ29
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ3
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ30
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ31
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ4
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ5
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ6
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ7
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ8
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: DQ9
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+- rule: t1.skew
+  subject: ODT1\NC
+  verdict: 'true'
+  reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
+- rule: t1.skew
+  subject: ~{ACT}
+  verdict: 'true'
+  reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
+- rule: t1.skew
+  subject: ~{CS0}
+  verdict: 'true'
+  reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
+- rule: t1.skew
+  subject: ~{CS3}\C1,NC
+  verdict: 'true'
+  reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
+- rule: t2.layer_role
+  subject: 3V3_SYS
+  verdict: 'true'
+  reason: 3V3_SYS track (21.9 mm) on In3.Cu, a GND plane layer in this triage; cuts the plane under it
+- rule: t2.via_stub
+  subject: CKE0
+  verdict: 'true'
+  reason: through via F.Cu-B.Cu used to In2.Cu leaves a 1.43 mm stub; above the 1 mm triage screen, not a vendor limit
+- rule: t2.via_stub
+  subject: ODT0
+  verdict: 'true'
+  reason: through via F.Cu-B.Cu used to In2.Cu leaves a 1.43 mm stub; above the 1 mm triage screen, not a vendor limit

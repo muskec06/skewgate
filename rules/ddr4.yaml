@@ -10,6 +10,7 @@ pack:
     - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>/DBI<lane>/DM_DBI<lane>, DQS<lane>_P/_N (or _T/_C), CK|CLK<n>_P/_N (or _T/_C); set `prefixes: {ddr4: <prefix>}` when other buses share the names."
     - "P/N pair skew is measured only for _P/_N names; _T/_C pairs are grouped but not pair-checked (skewgate pairs by _P/_N)."
     - "Fly-by: address/command/control is checked against CK between the board's `endpoints` (FPGA and one memory device); per-device checks for several devices are not modelled yet."
+    - "ECC check bits CB<n> form CB_lane against DQS8. On x4 DIMMs each byte has two strobes (DQS<n> and DQS<n+9>); the lane is checked against DQS<n> only, a screening simplification."
     - "ALERT_N (open drain, memory to FPGA) and RESET_N are not timed and stay out of ADDR_CMD."
     - "Skew checks exclude package delay unless fpga.package_delays is given (D-039)."
 
@@ -42,7 +43,13 @@ derive:
     name: ADDR_CMD
     relative_to: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+(?:_[A-Z]+_N)?|BA\d|BG\d|ACT(?:_N)?|PAR(?:ITY)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
+      # `~{X}` is KiCad's overbar (active low); `\\...` is an alternate pin name such as A10\AP or CKE1\NC.
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?(?:A\d+(?:_[A-Z]+_N)?|BA\d|BG\d|ACT(?:_N)?|PAR(?:ITY)?|CS\d*(?:_N)?|CKE\d*|ODT\d*|RAS(?:_N)?|CAS(?:_N)?|WE(?:_N)?)\}?(?:\\.*)?', lane_from: null}
+  - template: dq_lane
+    name: CB_lane
+    relative_to: "{prefix}DQS8"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CB\d+', lane_from: null}
   - template: diff_pair
     name: "DQS{lane}_pair"
     members:

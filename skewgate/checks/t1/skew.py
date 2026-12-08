@@ -17,7 +17,7 @@ from skewgate.constraints.schema import Group, Limit
 from skewgate.report.model import Finding, Severity
 
 NOTE = "package (pad-to-die) delay not included"
-PKG_NOTE = "FPGA package delay included (mid of min/max)"
+PKG_NOTE = "FPGA package delay included"
 
 
 @dataclass(frozen=True)
@@ -33,12 +33,17 @@ class Member:
         return PKG_NOTE if self.package_ps is not None else NOTE
 
 
-def package_delays(constraints: Constraints) -> dict[str, dict[str, float]]:
-    """FPGA refdes -> pin -> package delay (mid of min/max, ps), from the fpga entries."""
+def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str, float]]:
+    """FPGA refdes -> pin -> package delay (ps), from the fpga entries: the mid of min/max of a
+    package_delays file, else the pads' die length times die_length_ps_per_mm (D-045)."""
     base = Path(constraints.source).parent if constraints.source else Path()
     out: dict[str, dict[str, float]] = {}
     for f in constraints.spec.fpga:
         if not f.package_delays:
+            if f.die_length_ps_per_mm is not None:
+                per_mm = f.die_length_ps_per_mm
+                pads = [p for fp in board.footprints if fp.refdes == f.refdes for p in fp.pads]
+                out[f.refdes] = {p.pin: (p.die_length or 0.0) * per_mm for p in pads}
             continue
         try:
             table = load_package_delays(base / f.package_delays)
@@ -77,7 +82,7 @@ def _members(
         mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
         wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, set(names)))
         by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends)}
-    pkg = package_delays(constraints)
+    pkg = package_delays(constraints, board)
     out: dict[str, list[Member]] = {}
     refs: dict[str, float] = {}
     for g in groups:
@@ -191,7 +196,9 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
             findings.extend(_pair_findings(g, ms))
     groups = len(members)
     used = any(m.package_ps is not None for ms in members.values() for m in ms)
-    pkg_text = f"FPGA package delay included for {', '.join(sorted(package_delays(constraints)))}" if used else NOTE
+    pkg_text = (
+        f"FPGA package delay included for {', '.join(sorted(package_delays(constraints, board)))}" if used else NOTE
+    )
     note = f"delay groups: {groups} checked ({pkg_text})"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"

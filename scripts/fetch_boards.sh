@@ -26,3 +26,5 @@ fetch() {  # name url commit files...
 
 fetch artix-dc-scm https://github.com/antmicro/artix-dc-scm b9856f78179fce0739a4955dd4ed5f912619efe6 \
   artix-dc-scm.kicad_pcb artix-dc-scm.kicad_pro LICENSE README.md
+fetch data-center-dram-tester https://github.com/antmicro/data-center-dram-tester e7c85ebc9eb35645a6c467b0362270a5792d2726 \
+  data-center-rdimm-ddr4-tester.kicad_pcb data-center-rdimm-ddr4-tester.kicad_pro LICENSE README.md

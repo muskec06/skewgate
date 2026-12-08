@@ -295,6 +295,8 @@ class FpgaSpec(_Entry):
     refdes: str = Field(min_length=1)
     xdc: str | None = None  # t2.fpga_pins
     package_delays: str | None = None  # Vivado write_csv output or pin,min_ps,max_ps; used by t1.skew
+    # Without a package_delays file: package delay = pad die length on the board x this (D-045).
+    die_length_ps_per_mm: float | None = Field(default=None, gt=0)
     family: str = Field(min_length=1)  # name of an io_standards entry (may come from a pack)
     net_voltages: dict[str, float] = {}  # VCCO net -> V, when the net name does not say it
 
