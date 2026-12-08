@@ -40,3 +40,11 @@
 - Decision: D-039 (user-supplied Vivado CSV, never committed)
 - Open/problem: public xc7a100tfgg484pkg.txt has no delays; AMD gives them only via Vivado
 - Left: owner runs `link_design -part xc7a100tfgg484-1; write_csv pkg_delays.csv`; re-triage the 33 undecided rows
+
+### 04-phase4-gate — partial (aafe9f6)
+- What exists: scripts/gate_phase4.py (tiers 1+2 on the reference board vs docs/triage/artix-dc-scm.yaml, seeded results; evals/phase4_gate.json)
+- Next step will use: docs/triage/artix-dc-scm.yaml verdicts (update after 02b), `python scripts/gate_phase4.py`
+- Run: bash scripts/fetch_boards.sh && uv run python scripts/gate_phase4.py
+- Decision: undecided findings fail the gate (no false alarm may hide in them)
+- Open/problem: FAIL — 0 false, 26 true, 33 undecided (t1.skew/pair_skew need package delays); 10 s of 300 s
+- Left: 02b CSV + re-triage; phase report; archive phase 4; phase-5 table; phase-6 step files; CLAUDE.md phase
