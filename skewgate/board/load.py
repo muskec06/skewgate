@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
+from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
     Board,
@@ -39,10 +40,20 @@ class BoardFormatError(ValueError):
 
 
 def load_board(path: str | Path) -> Board:
-    """Parse ``path`` into a Board. Net classes come from a sibling ``.kicad_pro``."""
+    """Parse ``path`` into a Board: a KiCad .kicad_pcb (net classes from a sibling
+    ``.kicad_pro``) or an IPC-2581 XML file, picked by content (D-047)."""
     path = Path(path)
     try:
-        root = parse(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise BoardFormatError(f"{path}: cannot read: {exc}") from exc
+    if is_ipc2581(text):
+        try:
+            return load_ipc2581(path)
+        except Ipc2581Error as exc:
+            raise BoardFormatError(str(exc)) from exc
+    try:
+        root = parse(text)
     except SExprError as exc:
         raise BoardFormatError(f"{path}: not a valid s-expression file: {exc}") from exc
     if root[:1] != ["kicad_pcb"]:

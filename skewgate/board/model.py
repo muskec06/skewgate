@@ -127,6 +127,7 @@ class Board(_Frozen):
     generator: str | None = None
     thickness: float | None = None
     layers: tuple[Layer, ...]
+    layer_aliases: dict[str, str] = {}  # model copper name -> name in the source file (IPC-2581)
     stackup: Stackup | None = None
     nets: tuple[Net, ...]
     net_classes: tuple[NetClass, ...] = ()

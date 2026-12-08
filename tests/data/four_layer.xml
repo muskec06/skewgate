@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Mustafa Keceli -->
+<!-- Hand-written IPC-2581 rev B test file: the design of four_layer.kicad_pcb (y up, as the format has it). -->
+<IPC-2581 revision="B" xmlns="http://webstds.ipc.org/2581">
+  <Content roleRef="Owner">
+    <FunctionMode mode="FABRICATION"/>
+    <StepRef name="four_layer"/>
+    <LayerRef name="TOP"/>
+    <LayerRef name="GND1"/>
+    <LayerRef name="SIG2"/>
+    <LayerRef name="BOTTOM"/>
+    <DictionaryStandard units="MILLIMETER">
+      <EntryStandard id="BGA_PAD"><Circle diameter="0.4"/></EntryStandard>
+      <EntryStandard id="TH_RECT"><RectCenter width="1.7" height="1.7"/></EntryStandard>
+      <EntryStandard id="TH_OVAL"><Oval width="1.7" height="1.7"/></EntryStandard>
+      <EntryStandard id="VIA_045"><Circle diameter="0.45"/></EntryStandard>
+    </DictionaryStandard>
+    <DictionaryLineDesc units="MICRON">
+      <EntryLineDesc id="W127"><LineDesc lineEnd="ROUND" lineWidth="127"/></EntryLineDesc>
+    </DictionaryLineDesc>
+  </Content>
+  <Bom name="bom">
+    <BomItem OEMDesignNumberRef="XC7A35T" quantity="1">
+      <RefDes name="U1" packageRef="FPGA" populate="true" layerRef="TOP"/>
+      <Characteristics category="ELECTRICAL">
+        <Textual definitionSource="KICAD" textualCharacteristicName="VALUE" textualCharacteristicValue="XC7A35T"/>
+      </Characteristics>
+    </BomItem>
+  </Bom>
+  <Ecad name="four_layer">
+    <CadHeader units="MILLIMETER">
+      <Spec name="FR4_PREPREG">
+        <Dielectric type="DIELECTRIC_CONSTANT"><Property value="4.4"/></Dielectric>
+        <Dielectric type="LOSS_TANGENT"><Property value="0.02"/></Dielectric>
+      </Spec>
+      <Spec name="FR4_CORE">
+        <Dielectric type="DIELECTRIC_CONSTANT"><Property value="4.6"/></Dielectric>
+        <Dielectric type="LOSS_TANGENT"><Property value="0.02"/></Dielectric>
+      </Spec>
+    </CadHeader>
+    <CadData>
+      <Layer name="TOP" layerFunction="SIGNAL" side="TOP" polarity="POSITIVE"/>
+      <Layer name="D1" layerFunction="DIELPREG" side="INTERNAL" polarity="POSITIVE"/>
+      <Layer name="GND1" layerFunction="PLANE" side="INTERNAL" polarity="POSITIVE"/>
+      <Layer name="D2" layerFunction="DIELCORE" side="INTERNAL" polarity="POSITIVE"/>
+      <Layer name="SIG2" layerFunction="SIGNAL" side="INTERNAL" polarity="POSITIVE"/>
+      <Layer name="D3" layerFunction="DIELPREG" side="INTERNAL" polarity="POSITIVE"/>
+      <Layer name="BOTTOM" layerFunction="SIGNAL" side="BOTTOM" polarity="POSITIVE"/>
+      <Layer name="DRILL_1_4" layerFunction="DRILL" side="ALL" polarity="POSITIVE"><Span fromLayer="TOP" toLayer="BOTTOM"/></Layer>
+      <Layer name="DRILL_1_3" layerFunction="DRILL" side="ALL" polarity="POSITIVE"><Span fromLayer="TOP" toLayer="SIG2"/></Layer>
+      <Layer name="DRILL_3_4" layerFunction="DRILL" side="ALL" polarity="POSITIVE"><Span fromLayer="SIG2" toLayer="BOTTOM"/></Layer>
+      <Stackup name="stack" overallThickness="1.6" whereMeasured="METAL">
+        <StackupGroup name="all" thickness="1.6">
+          <StackupLayer layerOrGroupRef="TOP" thickness="0.035" sequence="1"/>
+          <StackupLayer layerOrGroupRef="D1" thickness="0.2104" sequence="2"><SpecRef id="FR4_PREPREG"/></StackupLayer>
+          <StackupLayer layerOrGroupRef="GND1" thickness="0.0175" sequence="3"/>
+          <StackupLayer layerOrGroupRef="D2" thickness="1.065" sequence="4"><SpecRef id="FR4_CORE"/></StackupLayer>
+          <StackupLayer layerOrGroupRef="SIG2" thickness="0.0175" sequence="5"/>
+          <StackupLayer layerOrGroupRef="D3" thickness="0.2104" sequence="6"><SpecRef id="FR4_PREPREG"/></StackupLayer>
+          <StackupLayer layerOrGroupRef="BOTTOM" thickness="0.035" sequence="7"/>
+        </StackupGroup>
+      </Stackup>
+      <Step name="four_layer">
+        <Datum x="0" y="0"/>
+        <Component refDes="U1" packageRef="FPGA" layerRef="TOP" part="Package_BGA:FPGA" mountType="SMT">
+          <Xform rotation="90"/><Location x="10" y="-20"/>
+        </Component>
+        <Component refDes="J1" packageRef="Header_1x02" layerRef="BOTTOM" part="Connector:Header_1x02" mountType="THMT">
+          <Location x="40" y="-20"/>
+        </Component>
+        <LogicalNet name="GND"><PinRef componentRef="U1" pin="B1"/><PinRef componentRef="J1" pin="2"/></LogicalNet>
+        <LogicalNet name="DDR_DQ0"><PinRef componentRef="U1" pin="A1"/><PinRef componentRef="J1" pin="1"/></LogicalNet>
+        <LogicalNet name="DDR_CK_P"><PinRef componentRef="U1" pin="A2"/></LogicalNet>
+        <LogicalNet name="DDR_CK_N"><PinRef componentRef="U1" pin="A3"/></LogicalNet>
+        <LayerFeature layerRef="TOP">
+          <Set net="DDR_DQ0">
+            <Features>
+              <Polyline>
+                <PolyBegin x="10" y="-19"/>
+                <PolyStepSegment x="20" y="-20"/>
+                <PolyStepCurve x="22" y="-22" centerX="20" centerY="-22" clockwise="true"/>
+                <LineDescRef id="W127"/>
+              </Polyline>
+            </Features>
+          </Set>
+          <Set net="GND">
+            <Features>
+              <Line startX="10" startY="-21" endX="9" endY="-20"><LineDesc lineEnd="ROUND" lineWidth="0.2"/></Line>
+            </Features>
+          </Set>
+          <Set net="DDR_DQ0"><Pad><Xform rotation="90"/><Location x="10" y="-19"/><StandardPrimitiveRef id="BGA_PAD"/><PinRef componentRef="U1" pin="A1"/></Pad></Set>
+          <Set net="DDR_CK_P"><Pad><Xform rotation="90"/><Location x="11" y="-20"/><StandardPrimitiveRef id="BGA_PAD"/><PinRef componentRef="U1" pin="A2"/></Pad></Set>
+          <Set net="DDR_CK_N"><Pad><Xform rotation="90"/><Location x="9" y="-20"/><StandardPrimitiveRef id="BGA_PAD"/><PinRef componentRef="U1" pin="A3"/></Pad></Set>
+          <Set net="GND"><Pad><Xform rotation="90"/><Location x="10" y="-21"/><StandardPrimitiveRef id="BGA_PAD"/><PinRef componentRef="U1" pin="B1"/></Pad></Set>
+          <Set net="DDR_DQ0"><Pad><Location x="40" y="-20"/><StandardPrimitiveRef id="TH_RECT"/><PinRef componentRef="J1" pin="1"/></Pad></Set>
+          <Set net="GND"><Pad><Location x="42.54" y="-20"/><StandardPrimitiveRef id="TH_OVAL"/><PinRef componentRef="J1" pin="2"/></Pad></Set>
+          <Set net="DDR_DQ0" padUsage="VIA"><Pad><Location x="22" y="-22"/><StandardPrimitiveRef id="VIA_045"/></Pad></Set>
+          <Set net="GND" padUsage="VIA"><Pad><Location x="9" y="-20"/><Circle diameter="0.6"/></Pad></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="GND1">
+          <Set net="GND">
+            <Features>
+              <Contour>
+                <Polygon>
+                  <PolyBegin x="0" y="0"/>
+                  <PolyStepSegment x="50" y="0"/>
+                  <PolyStepSegment x="50" y="-40"/>
+                  <PolyStepSegment x="0" y="-40"/>
+                  <PolyStepSegment x="0" y="0"/>
+                </Polygon>
+              </Contour>
+            </Features>
+          </Set>
+          <Set net="DDR_DQ0"><Pad><Location x="40" y="-20"/><StandardPrimitiveRef id="TH_RECT"/><PinRef componentRef="J1" pin="1"/></Pad></Set>
+          <Set net="GND"><Pad><Location x="42.54" y="-20"/><StandardPrimitiveRef id="TH_OVAL"/><PinRef componentRef="J1" pin="2"/></Pad></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="SIG2">
+          <Set net="DDR_DQ0">
+            <Features><Line startX="22" startY="-22" endX="30" endY="-22"><LineDescRef id="W127"/></Line></Features>
+          </Set>
+          <Set net="DDR_DQ0"><Pad><Location x="40" y="-20"/><StandardPrimitiveRef id="TH_RECT"/><PinRef componentRef="J1" pin="1"/></Pad></Set>
+          <Set net="GND"><Pad><Location x="42.54" y="-20"/><StandardPrimitiveRef id="TH_OVAL"/><PinRef componentRef="J1" pin="2"/></Pad></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="BOTTOM">
+          <Set net="DDR_DQ0">
+            <Features><Line startX="30" startY="-22" endX="40" endY="-20"><LineDescRef id="W127"/></Line></Features>
+          </Set>
+          <Set net="DDR_DQ0"><Pad><Location x="40" y="-20"/><StandardPrimitiveRef id="TH_RECT"/><PinRef componentRef="J1" pin="1"/></Pad></Set>
+          <Set net="GND"><Pad><Location x="42.54" y="-20"/><StandardPrimitiveRef id="TH_OVAL"/><PinRef componentRef="J1" pin="2"/></Pad></Set>
+          <Set net="DDR_DQ0" padUsage="VIA"><Pad><Location x="30" y="-22"/><StandardPrimitiveRef id="VIA_045"/></Pad></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="DRILL_1_4">
+          <Set net="GND"><Hole name="V3" diameter="0.3" platingStatus="VIA" plusTol="0" minusTol="0" x="9" y="-20"/></Set>
+          <Set net="DDR_DQ0"><Hole name="H1" diameter="1.0" platingStatus="PLATED" plusTol="0" minusTol="0" x="40" y="-20"/></Set>
+          <Set net="GND"><Hole name="H2" diameter="1.0" platingStatus="PLATED" plusTol="0" minusTol="0" x="42.54" y="-20"/></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="DRILL_1_3">
+          <Set net="DDR_DQ0"><Hole name="V1" diameter="0.2" platingStatus="VIA" plusTol="0" minusTol="0" x="22" y="-22"/></Set>
+        </LayerFeature>
+        <LayerFeature layerRef="DRILL_3_4">
+          <Set net="DDR_DQ0"><Hole name="V2" diameter="0.2" platingStatus="VIA" plusTol="0" minusTol="0" x="30" y="-22"/></Set>
+        </LayerFeature>
+      </Step>
+    </CadData>
+  </Ecad>
+</IPC-2581>
