@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-4/03-seeded-faults (02b partial: waits for the owner's Vivado CSV)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-4/04-phase4-gate (02b partial: waits for the owner's Vivado CSV)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
 **Finished phases:** 0, 1, 2, 3
 
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | done | b9a064b |
 | [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
 | [02b-package-delays](steps/phase-4/02b-package-delays.md) | partial | 50c3e0a |
-| [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | pending | |
+| [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | done | 7a78363 |
 | [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
@@ -38,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 03-seeded-faults — done (7a78363)
+- What exists: skewgate/eval/seed.py (`SEEDERS`: lengthen, cut, plane_gap, squeeze, via_stub; `Variant`), skewgate/eval/run.py (`evaluate`), `skewgate eval`, pipeline `run_board(board, name, tier, constraints)`, evals/seeded_artix-dc-scm.json
+- Next step will use: `evaluate()` result `per_fault`, docs/triage/artix-dc-scm.md, T1/T2 times
+- Run: uv run skewgate eval boards/artix-dc-scm/artix-dc-scm.kicad_pcb --constraints boards/artix-dc-scm/constraints.yaml --seeds 2 --out evals/seeded_artix-dc-scm.json
+- Decision: D-040 (model-level seeding, hit = new expected finding)
+- Open/problem: 8/8 hits on four fault types; squeeze 0/2 (no spacing rule, crosstalk off); xdc_swap needs an XDC
 
 ### 02b-package-delays — partial (50c3e0a)
 - What exists: skewgate/board/package_delay.py (`parse_package_delays`, `load_package_delays`), `FpgaSpec.package_delays` (xdc now optional), t1.skew `package_delays()`, `Member.package_ps`, `NetLength.ends`
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints boards/artix-dc-scm/constraints.yaml
 - Decision: D-036 (copper overlap), D-037 (prefixes/endpoints), D-038 (crosstalk off until calibrated)
 - Open/problem: 33 skew findings undecided without package delay; T1 5.5 s, T2 9.5 s on the board
-
-### 01-choose-reference-board — done (b9a064b)
-- What exists: scripts/fetch_boards.sh (pinned b9856f7 of antmicro/artix-dc-scm → boards/artix-dc-scm/, git-ignored), boards/README.md record (Apache-2.0, counts, times); fix in board/length.py (split nodes carry the track layer)
-- Next step will use: `bash scripts/fetch_boards.sh`, then `uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints <new constraints.yaml>` (ddr3 + artix7 packs; DDR3_* net names, FPGA U14, DRAM U7)
-- Run: bash scripts/fetch_boards.sh && uv run skewgate info boards/artix-dc-scm/artix-dc-scm.kicad_pcb
-- Decision: D-035 (pinned fetch, not committed); owner: Kintex-410T board may be the second board (noted in phase-5/04)
-- Open/problem: 8 layers, KiCad 9 file; info 3.8 s, DDR3 lengths 4.3 s
