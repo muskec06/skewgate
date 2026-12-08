@@ -1,4 +1,16 @@
-# Phase 1 — T1 fast checks (history)
+# Phase 1 — T1 fast checks (archived)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-kicad-drc](steps/phase-1/01-kicad-drc.md) | done | 8fcef96 |
+| [02-connectivity](steps/phase-1/02-connectivity.md) | done | 46fa5df |
+| [03-length-delay](steps/phase-1/03-length-delay.md) | done | c36bd6e |
+| [04-skew-groups](steps/phase-1/04-skew-groups.md) | done | 6d5df3f |
+| [05-spacing](steps/phase-1/05-spacing.md) | done | 2f85c9e |
+| [06-phase1-gate](steps/phase-1/06-phase1-gate.md) | done | 99d6867 |
+
 
 ## Old handoff notes
 
@@ -15,3 +27,10 @@
 - Run: uv run pytest -q tests/test_connectivity.py
 - Decision: D-022 (zone outline = filled, pad rectangle either orientation, CheckResult notes)
 - Open/problem: plane_split fixture CTRL now returns to F.Cu by a via; four_layer test board fixed to be fully connected; 50k segments: 0.3 s
+
+### 03-length-delay — done (c36bd6e)
+- What exists: skewgate/board/delay.py (`StackupDelays.track_ps_per_mm/via_length/via_ps`, `microstrip_eps_eff`, `ps_per_mm`), skewgate/board/length.py (`pad_to_pad(board, net, (ref, pin), (ref, pin)) -> PathResult`, `net_lengths(board, nets) -> list[NetLength]`, `build_length_graph`, `arc_length`), `skewgate lengths`
+- Next step will use: `net_lengths(board, nets)` (`.delay_ps`, `.length_mm`, `.path`), `StackupDelays(board).track_ps_per_mm(layer, width)` to convert ps offsets to mm
+- Run: uv run skewgate lengths tests/data/four_layer.kicad_pcb
+- Decision: D-023 (length/delay conventions; die delay excluded)
+- Open/problem: multi-pad nets report "total" routed length only; 50k segments / 100 nets: 1.7 s

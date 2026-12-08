@@ -3,34 +3,33 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-1/06-phase1-gate
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-1-interim.md
-**Finished phases:** 0
+**Next step:** phase-2/01-constraints-schema
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-1-phase-end.md
+**Finished phases:** 0, 1
 
 ## Phases
 
 | Phase | Name | Steps | State |
 | --- | --- | --- | --- |
 | 0 | Foundation | 5 | done |
-| 1 | T1 fast checks | 6 | active |
-| 2 | Constraint compiler | 5 | pending |
+| 1 | T1 fast checks | 6 | done |
+| 2 | Constraint compiler | 5 | active |
 | 3 | T2 checks | 6 | pending |
 | 4 | Reference board | 4 | pending |
 | 5 | T3 + DDR4 | 5 | pending |
 | 6 | ECAD interop | 5 | pending |
 | 7 | Product | — | pending |
 
-## Phase 1 — T1 fast checks
+## Phase 2 — Constraint compiler
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-kicad-drc](steps/phase-1/01-kicad-drc.md) | done | 8fcef96 |
-| [02-connectivity](steps/phase-1/02-connectivity.md) | done | 46fa5df |
-| [03-length-delay](steps/phase-1/03-length-delay.md) | done | c36bd6e |
-| [04-skew-groups](steps/phase-1/04-skew-groups.md) | done | 6d5df3f |
-| [05-spacing](steps/phase-1/05-spacing.md) | done | 2f85c9e |
-| [06-phase1-gate](steps/phase-1/06-phase1-gate.md) | pending | |
+| [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | pending | |
+| [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | pending | |
+| [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | pending | |
+| [04-rule-packs](steps/phase-2/04-rule-packs.md) | pending | |
+| [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
 
@@ -39,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 06-phase1-gate — done (99d6867)
+- What exists: scripts/gate_phase1.py (tier 1 on all fixtures vs expectations, T1 timing, evals/phase1_gate.json), tests/fixtures/expected.py (`TIER1`, `CONSTRAINTS` per fixture), tests/fixtures/constraints/base.yaml, tests/test_gate_phase1.py, docs/steps/phase-3/*
+- Next step will use: skewgate/constraints/groups.py and spacing.py are the phase-1 formats to replace; fixtures' YAML in tests/fixtures/constraints/ must keep giving TIER1
+- Run: uv run python scripts/gate_phase1.py
+- Decision: gate compares only skewgate's own t1.* findings; kicad.* depend on the installed KiCad
+- Open/problem: T1 on the 5,000-segment board 0.2 s without kicad-cli; DRC time unknown
 
 ### 05-spacing — done (2f85c9e)
 - What exists: skewgate/constraints/spacing.py (`SpacingRule`, `spacing_rules`), skewgate/checks/t1/spacing.py (`t1.parallel_spacing`, `parallel_overlap`, `same_diff_pair`), spacing rule added to tests/fixtures/constraints/bus.yaml
@@ -53,10 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check <board> --tier 1 --constraints tests/fixtures/constraints/bus.yaml
 - Decision: D-024 (best-window skew, _P/_N pairs)
 - Open/problem: package delay not included (noted in each message); multi-pad nets use total routed delay
-
-### 03-length-delay — done (c36bd6e)
-- What exists: skewgate/board/delay.py (`StackupDelays.track_ps_per_mm/via_length/via_ps`, `microstrip_eps_eff`, `ps_per_mm`), skewgate/board/length.py (`pad_to_pad(board, net, (ref, pin), (ref, pin)) -> PathResult`, `net_lengths(board, nets) -> list[NetLength]`, `build_length_graph`, `arc_length`), `skewgate lengths`
-- Next step will use: `net_lengths(board, nets)` (`.delay_ps`, `.length_mm`, `.path`), `StackupDelays(board).track_ps_per_mm(layer, width)` to convert ps offsets to mm
-- Run: uv run skewgate lengths tests/data/four_layer.kicad_pcb
-- Decision: D-023 (length/delay conventions; die delay excluded)
-- Open/problem: multi-pad nets report "total" routed length only; 50k segments / 100 nets: 1.7 s
