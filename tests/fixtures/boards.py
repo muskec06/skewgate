@@ -29,12 +29,12 @@ def _bus(extra: dict[int, float]) -> BoardBuilder:
 
 
 def bus_matched() -> BoardBuilder:
-    """Lengths 31.0 .. 31.7 mm: spread 0.7 mm, inside a 1 mm match window."""
+    """Pad-to-pad lengths 30.0 .. 30.7 mm: spread 0.7 mm, inside a 1 mm match window."""
     return _bus({})
 
 
 def bus_skewed() -> BoardBuilder:
-    """Like bus_matched, but DQ7 has a 10 mm detour (41.7 mm)."""
+    """Like bus_matched, but DQ7 has a 10 mm detour (40.7 mm)."""
     return _bus({7: 10.0})
 
 

@@ -271,6 +271,8 @@ class NetLength:
     delay_ps: float | None
     layers: tuple[str, ...]
     vias: int
+    die_mm: float = 0.0
+    at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
 
 
 def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
@@ -282,11 +284,11 @@ def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
         g = build_length_graph(board, net, delays, all_items.get(net, []))
         pad_ids = sorted(g.pads)
         result = path_between(g, pad_ids[0], pad_ids[1]) if len(pad_ids) == 2 else None
+        at = (g.pads[pad_ids[0]].position.x, g.pads[pad_ids[0]].position.y) if pad_ids else None
         if result is not None:
+            path = f"{result.start}-{result.end}"
             out.append(
-                NetLength(
-                    net, f"{result.start}-{result.end}", result.length_mm, result.delay_ps, result.layers, result.vias
-                )
+                NetLength(net, path, result.length_mm, result.delay_ps, result.layers, result.vias, result.die_mm, at)
             )
             continue
         tracks = [it for it in g.items if it.kind == "track"]
@@ -302,5 +304,5 @@ def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
             delay = None if delay is None or per_mm is None else delay + seg * per_mm
         layers = tuple(la for la in board.copper_layers if any(la in it.layers for it in tracks))
         vias = sum(1 for it in g.items if it.kind == "via")
-        out.append(NetLength(net, "total", length, delay, layers, vias))
+        out.append(NetLength(net, "total", length, delay, layers, vias, 0.0, at))
     return out

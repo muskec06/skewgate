@@ -4,5 +4,6 @@
 
 from skewgate.checks.t1 import kicad_drc as kicad_drc
 from skewgate.checks.t1 import open_net as open_net
+from skewgate.checks.t1 import skew as skew
 
-__all__ = ["kicad_drc", "open_net"]
+__all__ = ["kicad_drc", "open_net", "skew"]

@@ -44,12 +44,12 @@ REGISTRY: dict[str, CheckSpec] = {}
 _TIER_PACKAGES = ("skewgate.checks.t1", "skewgate.checks.t2", "skewgate.checks.t3")
 
 
-def check(rule_id: str, tier: int) -> Callable[[CheckFn], CheckFn]:
+def check[F: CheckFn](rule_id: str, tier: int) -> Callable[[F], F]:
     """Register a check under a unique rule id and tier (1, 2 or 3)."""
     if tier not in (1, 2, 3):
         raise ValueError(f"tier must be 1, 2 or 3, got {tier}")
 
-    def register(fn: CheckFn) -> CheckFn:
+    def register(fn: F) -> F:
         known = REGISTRY.get(rule_id)
         if known is not None and known.fn is not fn:
             raise ValueError(f"duplicate check id {rule_id}")

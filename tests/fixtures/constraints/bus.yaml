@@ -1,0 +1,6 @@
+# Fixture target, not a vendor limit: 6 ps is about 1.05 mm on the fixture microstrip.
+groups:
+  - name: DQ
+    nets: ["DQ*"]
+    max_skew_ps: 6
+    source: "skewgate fixture target (tests/fixtures/README.md)"

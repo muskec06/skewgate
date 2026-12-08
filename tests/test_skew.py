@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Skew groups, delay range and pair skew."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from skewgate.checks.registry import CheckResult, CheckSpec
+from skewgate.checks.t1.skew import best_window, delay_range, skew
+from skewgate.constraints import Constraints, ConstraintsError, load_constraints
+from skewgate.pipeline import run_pipeline
+from skewgate.report import Finding
+from tests.fixtures.boards import FIXTURES
+from tests.fixtures.builder import BoardBuilder
+
+BUS_YAML = Path(__file__).parent / "fixtures" / "constraints" / "bus.yaml"
+SRC = "test source rev A sec 1"
+MICRO_PS = 5.70412  # ps/mm, fixture microstrip (see test_length_delay.py)
+
+
+def _c(*groups: dict[str, Any]) -> Constraints:
+    return Constraints(data={"groups": [{"source": SRC, **g} for g in groups]})
+
+
+def _skew(name: str, c: Constraints) -> list[Finding]:
+    result = skew(FIXTURES[name]().build(), c)
+    assert isinstance(result, CheckResult)
+    return result.findings
+
+
+def test_best_window() -> None:
+    assert best_window([0, 1, 2, 10], 3) == (0, 3)
+    assert best_window([0, 10, 11, 12], 3) == (10, 13)
+    assert best_window([5], 1) == (5, 6)
+
+
+def test_fixture_window() -> None:
+    c = load_constraints(BUS_YAML)
+    assert _skew("bus_matched", c) == []
+    (f,) = _skew("bus_skewed", c)
+    assert (f.rule_id, f.subject, f.unit, f.limit, f.source) == (
+        "t1.skew",
+        "DQ7",
+        "ps",
+        6.0,
+        c.data["groups"][0]["source"],
+    )
+    # window covers DQ0..DQ6 (30.0..30.6 mm); DQ7 is 40.7 mm
+    assert f.measured == pytest.approx((40.7 - 30.0) * MICRO_PS, rel=1e-3)
+    assert "shorten by" in f.message and (f.x, f.y) == pytest.approx((0.0, 7 * 0.8))
+
+
+def test_relative_to_and_range() -> None:
+    c = _c({"name": "DQ", "nets": ["DQ[1-7]"], "max_skew_ps": 6, "relative_to": "DQ0", "max_ps": 200})
+    assert _skew("bus_matched", c) == []
+    (f,) = _skew("bus_skewed", c)
+    assert f.subject == "DQ7" and f.measured == pytest.approx(10.7 * MICRO_PS, rel=1e-3)
+    (r,) = delay_range(FIXTURES["bus_skewed"]().build(), c)
+    assert (r.rule_id, r.subject, r.limit) == ("t1.delay_range", "DQ7", 200.0)
+    assert r.measured == pytest.approx(40.7 * MICRO_PS, rel=1e-3)
+    low = _c(
+        {"name": "DQ", "nets": ["DQ*"], "min_ps": 172}
+    )  # 30.0 mm = 171.1 ps, 30.1 mm = 171.7 ps, 30.2 mm = 172.3 ps
+    assert {f.subject for f in delay_range(FIXTURES["bus_matched"]().build(), low)} == {"DQ0", "DQ1"}
+
+
+def test_pair_skew_and_reference_pair() -> None:
+    b = BoardBuilder()
+    for net, y, extra in (("CK_P", 0.0, 0.0), ("CK_N", 0.5, 2.0), ("A0", 3.0, 0.0)):
+        b.pad("U1", net, net, (0, y)).pad("U2", net, net, (20 + extra, y)).track(net, [(0, y), (20 + extra, y)])
+    c = _c(
+        {"name": "CK", "nets": ["CK_*"], "pairs": True, "max_pair_skew_ps": 2},
+        {"name": "ADDR", "nets": ["A*"], "max_skew_ps": 3, "relative_to": "CK"},
+    )
+    result = skew(b.build(), c)
+    assert isinstance(result, CheckResult)
+    by_rule = {f.rule_id: f for f in result.findings}
+    assert by_rule["t1.pair_skew"].subject == "CK_N"
+    assert by_rule["t1.pair_skew"].measured == pytest.approx(2 * MICRO_PS, rel=1e-3)
+    # A0 (20 mm) vs CK pair average (21 mm): -1 mm = -5.7 ps, limit 3 ps
+    assert by_rule["t1.skew"].subject == "A0" and "lengthen by" in by_rule["t1.skew"].message
+
+
+def test_empty_group_and_bad_constraints() -> None:
+    (f,) = _skew("bus_matched", _c({"name": "X", "nets": ["NOPE*"], "max_skew_ps": 1}))
+    assert f.severity.value == "warning" and f.subject == "X"
+    with pytest.raises(ConstraintsError, match="source"):
+        skew(FIXTURES["bus_matched"]().build(), Constraints(data={"groups": [{"name": "X", "nets": ["DQ*"]}]}))
+    with pytest.raises(ConstraintsError, match="relative_to"):
+        _skew("bus_matched", _c({"name": "X", "nets": ["DQ*"], "max_skew_ps": 1, "relative_to": "CLK"}))
+
+
+def test_pipeline_with_constraints(tmp_path: Path) -> None:
+    specs = [CheckSpec("t1.skew", 1, skew), CheckSpec("t1.delay_range", 1, delay_range)]
+    path = FIXTURES["bus_skewed"]().write(tmp_path / "bus_skewed.kicad_pcb")
+    report = run_pipeline(path, 1, BUS_YAML, specs=specs)
+    assert [(r.rule_id, r.status) for r in report.checks] == [("t1.delay_range", "skipped"), ("t1.skew", "ok")]
+    assert report.exit_code() == 1 and [f.subject for f in report.findings] == ["DQ7"]
+    no_groups = run_pipeline(path, 1, specs=specs)
+    assert {r.status for r in no_groups.checks} == {"skipped"}
