@@ -184,6 +184,7 @@ class Group(_Entry):
     min_delay: Delay | None = None
     max_delay: Delay | None = None
     max_pair_skew: Delay | None = None
+    max_stub: Length | None = None  # via stub length (t2.via_stub)
 
     @model_validator(mode="after")
     def _check(self) -> Group:

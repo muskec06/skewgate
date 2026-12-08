@@ -3,5 +3,6 @@
 """Tier 2: checks under 5 min on the reference board."""
 
 from skewgate.checks.t2 import reference as reference
+from skewgate.checks.t2 import via_stub as via_stub
 
-__all__ = ["reference"]
+__all__ = ["reference", "via_stub"]

@@ -76,10 +76,23 @@ def tight_parallel() -> BoardBuilder:
     return b
 
 
+def via_stub() -> BoardBuilder:
+    """6 layers. HS uses a through via only from F.Cu to In1.Cu: 2.14 mm stub to B.Cu.
+    LS makes the same layer change with a blind F.Cu-In1.Cu via: no stub."""
+    b = BoardBuilder(copper=6, planes=("In2.Cu",))
+    for net, y, span in (("HS", 0.0, ("F.Cu", "B.Cu")), ("LS", 3.0, ("F.Cu", "In1.Cu"))):
+        b.pad("U1", net, net, (0, y)).pad("U2", net, net, (20, y))
+        b.track(net, [(0, y), (5, y)]).via(net, (5, y), span=span)
+        b.track(net, [(5, y), (15, y)], layer="In1.Cu").via(net, (15, y), span=("F.Cu", "In1.Cu"))
+        b.track(net, [(15, y), (20, y)])
+    return b
+
+
 FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
     "bus_matched": bus_matched,
     "bus_skewed": bus_skewed,
     "plane_split": plane_split,
     "open_net": open_net,
     "tight_parallel": tight_parallel,
+    "via_stub": via_stub,
 }

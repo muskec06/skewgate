@@ -1,0 +1,7 @@
+# Fixture target, not a vendor limit. Used by via_stub.
+version: 1
+groups:
+  - name: FAST
+    nets: [HS, LS]
+    max_stub: 0.5 mm
+    source: {document: skewgate fixture targets, revision: "1", section: "via_stub"}

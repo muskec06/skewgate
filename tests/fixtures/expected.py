@@ -14,6 +14,7 @@ _DIR = Path(__file__).parent / "constraints"
 BUS = _DIR / "bus.yaml"  # DQ delay group + spacing
 BASE = _DIR / "base.yaml"  # spacing only
 PLANE = _DIR / "plane.yaml"  # layer roles + reference group + spacing
+STUB = _DIR / "stub.yaml"  # via stub limit
 
 CONSTRAINTS: dict[str, Path] = {
     "bus_matched": BUS,
@@ -21,6 +22,7 @@ CONSTRAINTS: dict[str, Path] = {
     "open_net": BASE,
     "plane_split": PLANE,
     "tight_parallel": BASE,
+    "via_stub": STUB,
 }
 
 TIER1: dict[str, list[tuple[str, str]]] = {
@@ -29,6 +31,7 @@ TIER1: dict[str, list[tuple[str, str]]] = {
     "open_net": [("t1.open_net", "RST")],
     "plane_split": [],  # its reference-plane finding is tier 2 (TIER2)
     "tight_parallel": [("t1.parallel_spacing", "A / B")],
+    "via_stub": [],
 }
 
 # Tier 2 runs tiers 1 and 2: tier-1 expectations plus the tier-2 findings.
@@ -40,5 +43,6 @@ TIER2: dict[str, list[tuple[str, str]]] = {
         "open_net": [],
         "plane_split": [("t2.reference_plane", "CLK")],
         "tight_parallel": [],
+        "via_stub": [("t2.via_stub", "HS")],
     }.items()
 }
