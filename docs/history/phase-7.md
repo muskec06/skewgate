@@ -33,3 +33,10 @@
 - Run: uv run pytest -q tests/test_ci.py
 - Decision: none (inputs passed through env, not interpolated into the script)
 - Open/problem: action not yet run on GitHub; Marketplace publishing is the owner's call
+
+### 04-packaging — done (e486311)
+- What exists: pyproject metadata, rule packs force-included as skewgate/rules (`RULES_DIR` prefers them), tests/test_package.py (`package` marker), docs/licenses.md
+- Next step will use: docs/reports/2026-12-08-licensing-options.md; LICENSE, README license section
+- Run: uv run pytest -q -m package tests/test_package.py
+- Decision: D-051 (packs in the wheel; package marker kept out of the fast suite)
+- Open/problem: shellingham (typer dependency) is ISC: owner to confirm; 05 waits for the owner's offer decision

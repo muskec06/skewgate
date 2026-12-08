@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none planned — the owner chooses the next phase (proposal: docs/reports/2026-12-08-phase-7-phase-end.md)
+**Next step:** phase-8/02-tool-environment — waiting for the owner (where to install kicad-cli + openEMS); 01 partial: owner confirms pack values
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
@@ -20,8 +20,19 @@ Rules: CLAUDE.md → "Session routine".
 | 5 | T3 + DDR4 | 5 | done (gate open) |
 | 6 | ECAD interop | 5 | done (gate open) |
 | 7 | Product | 6 | done |
+| 8 | Field validation | 5 | active |
 
-## Open items (all phases done)
+## Phase 8 — Field validation
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
+| [02-tool-environment](steps/phase-8/02-tool-environment.md) | pending (owner) | |
+| [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | pending | |
+| [04-third-board](steps/phase-8/04-third-board.md) | pending (owner) | |
+| [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
+
+## Open items
 
 Carried over (gates open): phase 6 (D-049) reader equivalence needs kicad-cli; phase 5 (D-046) T3
 needs openEMS (also finish phase-5/01 slow validation); phase 4 (D-041) needs the owner's Vivado
@@ -36,6 +47,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-pack-source-check — partial (a1783c4)
+- What exists: docs/triage/pack-sources.md (status per pack limit), rules/ddr3.yaml sources for DQ-DQS and addr-CK now UG586 v4.2 "DDR3 SDRAM, Trace Lengths"
+- Next step will use: owner's PDF copies of UG586/UG583/UG471 to confirm values
+- Run: uv run skewgate constraints validate boards/artix-dc-scm/constraints.yaml
+- Decision: D-053 (phase 8 chosen); values only corroborated, `verified` stays false
+- Open/problem: docs.amd.com renders by script; DDR3 pair skew 2 ps and impedances not found on the pages read
+- Left: verbatim confirmation of every row; UG583 and UG471 not read
+
 ### 06-phase7-gate — done (dad0064)
 - What exists: scripts/gate_phase7.py (wheel install, HTML, docs, action) → evals/phase7_gate.json: PASS
 - Next step will use: owner's choice of the next phase (proposal in docs/reports/2026-12-08-phase-7-phase-end.md)
@@ -49,10 +68,3 @@ States: pending · partial · done · skipped · deferred
 - Run: bash scripts/check.sh
 - Decision: D-052 (option A: AGPL-3.0-only + commercial; CLA; shellingham ISC approved)
 - Open/problem: CLA text and prices are the owner's (outside the repo)
-
-### 04-packaging — done (e486311)
-- What exists: pyproject metadata, rule packs force-included as skewgate/rules (`RULES_DIR` prefers them), tests/test_package.py (`package` marker), docs/licenses.md
-- Next step will use: docs/reports/2026-12-08-licensing-options.md; LICENSE, README license section
-- Run: uv run pytest -q -m package tests/test_package.py
-- Decision: D-051 (packs in the wheel; package marker kept out of the fast suite)
-- Open/problem: shellingham (typer dependency) is ISC: owner to confirm; 05 waits for the owner's offer decision
