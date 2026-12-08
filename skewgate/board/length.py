@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Routed length and delay per net and per pad-to-pad path.
+
+Conventions:
+- Track length is centerline length; arcs use their true arc length.
+- Copper inside pads is not counted: a track end inside a pad joins it at 0 mm.
+- Where items meet off-center (track end on another track or via), the offset
+  counts as track length with no delay (small by construction).
+- A via adds the vertical distance between the layers the path enters and
+  leaves (skewgate.board.delay); via stubs are not counted here.
+- Pad-to-die length is added to the path length. Its delay is not known from
+  the board (package flight time) and is left out of delay_ps; die_mm says
+  how much length that is.
+"""
+
+from __future__ import annotations
+
+import heapq
+import math
+from collections import defaultdict
+from dataclasses import dataclass, field
+from itertools import pairwise
+
+from skewgate.board.delay import StackupDelays
+from skewgate.board.graph import EPS, Item, in_pad, net_items, path_dist, touching_pairs
+from skewgate.board.model import Board, Pad
+
+type XY = tuple[float, float]
+type Key = tuple[str, int, str]  # (kind, id, layer)
+
+
+def arc_length(start: XY, mid: XY, end: XY) -> float:
+    """Length of the circular arc through three points (chord if collinear)."""
+    (x1, y1), (x2, y2), (x3, y3) = start, mid, end
+    d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
+    if abs(d) < 1e-12:
+        return math.dist(start, end)
+    ux = ((x1**2 + y1**2) * (y2 - y3) + (x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / d
+    uy = ((x1**2 + y1**2) * (x3 - x2) + (x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / d
+    r = math.dist((ux, uy), start)
+    a1 = math.atan2(y1 - uy, x1 - ux)
+    a2 = math.atan2(y2 - uy, x2 - ux)
+    a3 = math.atan2(y3 - uy, x3 - ux)
+    sweep = (a3 - a1) % (2 * math.pi)
+    if (a2 - a1) % (2 * math.pi) > sweep:  # mid not on the ccw sweep: go the other way
+        sweep = 2 * math.pi - sweep
+    return r * sweep
+
+
+@dataclass(frozen=True)
+class Edge:
+    to: Key
+    length: float
+    delay: float | None
+    kind: str  # track | via | join
+
+
+@dataclass(frozen=True)
+class PathResult:
+    net: str
+    start: str  # "U1.A1"
+    end: str
+    length_mm: float  # track + via + die
+    delay_ps: float | None  # tracks + vias; None if the stackup lacks data
+    track_mm: float
+    via_mm: float
+    die_mm: float
+    vias: int
+    layers: tuple[str, ...]
+
+
+@dataclass
+class NetLengthGraph:
+    """Weighted graph of one net: nodes are (kind, id, layer)."""
+
+    net: str
+    board: Board
+    items: list[Item]
+    edges: dict[Key, list[Edge]] = field(default_factory=lambda: defaultdict(list))
+    pads: dict[int, Pad] = field(default_factory=dict[int, Pad])
+
+    def link(self, a: Key, b: Key, length: float, delay: float | None, kind: str) -> None:
+        self.edges[a].append(Edge(b, length, delay, kind))
+        self.edges[b].append(Edge(a, length, delay, kind))
+
+    def shortest(self, a: Key, b: Key) -> list[tuple[Key, Edge]] | None:
+        """Dijkstra on length; returns the edges along the path."""
+        best: dict[Key, float] = {a: 0.0}
+        prev: dict[Key, tuple[Key, Edge]] = {}
+        heap: list[tuple[float, Key]] = [(0.0, a)]
+        while heap:
+            dist, node = heapq.heappop(heap)
+            if node == b:
+                break
+            if dist > best.get(node, math.inf):
+                continue
+            for e in self.edges.get(node, []):
+                nd = dist + e.length
+                if nd < best.get(e.to, math.inf) - 1e-12:
+                    best[e.to] = nd
+                    prev[e.to] = (node, e)
+                    heapq.heappush(heap, (nd, e.to))
+        if b not in best:
+            return None
+        path: list[tuple[Key, Edge]] = []
+        node = b
+        while node != a:
+            p, e = prev[node]
+            path.append((p, e))
+            node = p
+        path.reverse()
+        return path
+
+
+def _project(p: XY, a: XY, b: XY) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = dx * dx + dy * dy
+    return 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / n))
+
+
+def build_length_graph(
+    board: Board, net: str, delays: StackupDelays | None = None, items: list[Item] | None = None
+) -> NetLengthGraph:
+    """Graph of one net; pass `items` (from net_items) when building many nets."""
+    delays = delays or StackupDelays(board)
+    items = net_items(board).get(net, []) if items is None else items
+    g = NetLengthGraph(net=net, board=board, items=items)
+    copper = board.copper_layers
+    pads = board.pads
+    splits: dict[int, list[tuple[float, Key]]] = defaultdict(list)  # track item -> (t, split node)
+    split_nodes: list[tuple[Key, float]] = []  # split node id -> (joined node, join length)
+
+    def end_key(i: int, end: int) -> Key:
+        return ("end", i * 2 + end, next(iter(items[i].layers)))
+
+    def via_key(i: int, layer: str) -> Key:
+        return ("via", i, layer)
+
+    def track_end_join(i: int, p: XY, node: Key) -> None:
+        """Join point p (an end of another item lying on track i) to node.
+
+        The join edge carries the distance from p to where it meets track i's
+        centerline, so overlapping copper cannot shorten a path.
+        """
+        t = items[i]
+        for k, e in enumerate(t.ends):
+            if math.dist(p, e) <= t.width / 2 + EPS:
+                g.link(end_key(i, k), node, math.dist(p, e), 0.0, "join")
+                return
+        if len(t.path) == 2:  # T-junction on a straight segment: split it there
+            a, b = t.path
+            u = _project(p, a, b)
+            foot = (a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))
+            splits[i].append((u, ("split", len(split_nodes), "")))
+            split_nodes.append((node, math.dist(p, foot)))
+        else:  # arcs are not split: join the nearer end
+            k = 0 if math.dist(p, t.ends[0]) <= math.dist(p, t.ends[1]) else 1
+            g.link(end_key(i, k), node, math.dist(p, t.ends[k]), 0.0, "join")
+
+    for idx, it in enumerate(items):
+        if it.kind == "pad":
+            g.pads[idx] = pads[it.index]
+        elif it.kind == "via":
+            span = [la for la in copper if la in it.layers]
+            for a, b in pairwise(span):
+                g.link(via_key(idx, a), via_key(idx, b), delays.via_length(a, b) or 0.0, delays.via_ps(a, b), "via")
+
+    for i, j in touching_pairs(items):
+        a, b = items[i], items[j]
+        if a.kind == "zone" or b.kind == "zone":
+            continue
+        if b.kind == "track" and a.kind != "track":
+            i, j, a, b = j, i, b, a
+        shared = sorted(a.layers & b.layers, key=copper.index)
+        if a.kind == "track" and b.kind == "track":
+            for k, e in enumerate(a.ends):
+                if path_dist(e, b.path) <= b.width / 2 + EPS:
+                    track_end_join(j, e, end_key(i, k))
+            for k, e in enumerate(b.ends):
+                if path_dist(e, a.path) <= a.width / 2 + EPS:
+                    track_end_join(i, e, end_key(j, k))
+        elif a.kind == "track":
+            layer = shared[0]
+            node: Key = via_key(j, layer) if b.kind == "via" else ("pad", j, "")
+            if b.kind == "via":
+                assert b.center is not None
+                track_end_join(i, b.center, node)
+            else:
+                for k, e in enumerate(a.ends):
+                    if in_pad(e, b):
+                        g.link(end_key(i, k), node, 0.0, 0.0, "join")
+        elif a.kind == "via" and b.kind == "via":
+            assert a.center is not None and b.center is not None
+            for layer in shared:
+                g.link(via_key(i, layer), via_key(j, layer), math.dist(a.center, b.center), 0.0, "join")
+        elif "via" in (a.kind, b.kind):
+            vi = i if a.kind == "via" else j
+            pi = j if a.kind == "via" else i
+            for layer in shared:
+                g.link(via_key(vi, layer), ("pad", pi, ""), 0.0, 0.0, "join")
+
+    for i, it in enumerate(items):
+        if it.kind != "track":
+            continue
+        layer = next(iter(it.layers))
+        per_mm = delays.track_ps_per_mm(layer, it.width)
+        if len(it.path) == 3:
+            length = arc_length(*it.path)
+            g.link(end_key(i, 0), end_key(i, 1), length, None if per_mm is None else length * per_mm, "track")
+            continue
+        chain: list[tuple[float, Key]] = [(0.0, end_key(i, 0)), *sorted(splits[i]), (1.0, end_key(i, 1))]
+        for _, key in splits[i]:
+            joined, join_len = split_nodes[key[1]]
+            g.link(key, joined, join_len, 0.0, "join")
+        full = math.dist(*it.path)
+        for (t0, k0), (t1, k1) in pairwise(chain):
+            length = (t1 - t0) * full
+            g.link(k0, k1, length, None if per_mm is None else length * per_mm, "track")
+    return g
+
+
+def _pad_name(pad: Pad) -> str:
+    return f"{pad.refdes}.{pad.pin}"
+
+
+def path_between(g: NetLengthGraph, a: int, b: int) -> PathResult | None:
+    """Shortest routed path between two pad items of the graph (by item index)."""
+    edges = g.shortest(("pad", a, ""), ("pad", b, ""))
+    if edges is None:
+        return None
+    pa, pb = g.pads[a], g.pads[b]
+    track = sum(e.length for _, e in edges if e.kind == "track")
+    via = sum(e.length for _, e in edges if e.kind == "via")
+    join = sum(e.length for _, e in edges if e.kind == "join")
+    die = (pa.die_length or 0.0) + (pb.die_length or 0.0)
+    delays = [e.delay for _, e in edges]
+    delay = None if any(d is None for d in delays) else sum(d or 0.0 for d in delays)
+    vias = {node[1] for node, e in edges if e.kind == "via"}
+    layers = sorted({node[2] for node, e in edges if e.kind == "track"}, key=g.board.copper_layers.index)
+    return PathResult(
+        net=g.net,
+        start=_pad_name(pa),
+        end=_pad_name(pb),
+        length_mm=track + via + join + die,
+        delay_ps=delay,
+        track_mm=track + join,
+        via_mm=via,
+        die_mm=die,
+        vias=len(vias),
+        layers=tuple(layers),
+    )
+
+
+def pad_to_pad(board: Board, net: str, a: tuple[str, str], b: tuple[str, str]) -> PathResult | None:
+    """Path between pads a and b, given as (refdes, pin); None if not connected."""
+    g = build_length_graph(board, net)
+    index = {(p.refdes, p.pin): i for i, p in g.pads.items()}
+    if a not in index or b not in index:
+        raise KeyError(f"pad {a if a not in index else b} is not on net {net}")
+    return path_between(g, index[a], index[b])
+
+
+@dataclass(frozen=True)
+class NetLength:
+    """Per-net figures: the pad-to-pad path for 2-pad nets, else routed totals."""
+
+    net: str
+    path: str  # "U1.1-U2.1", or "total" for nets without exactly two connected pads
+    length_mm: float
+    delay_ps: float | None
+    layers: tuple[str, ...]
+    vias: int
+
+
+def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
+    delays = StackupDelays(board)
+    names = nets if nets is not None else sorted({n.name for n in board.nets})
+    all_items = net_items(board)
+    out: list[NetLength] = []
+    for net in names:
+        g = build_length_graph(board, net, delays, all_items.get(net, []))
+        pad_ids = sorted(g.pads)
+        result = path_between(g, pad_ids[0], pad_ids[1]) if len(pad_ids) == 2 else None
+        if result is not None:
+            out.append(
+                NetLength(
+                    net, f"{result.start}-{result.end}", result.length_mm, result.delay_ps, result.layers, result.vias
+                )
+            )
+            continue
+        tracks = [it for it in g.items if it.kind == "track"]
+        if not tracks and not pad_ids:
+            continue
+        length = 0.0
+        delay: float | None = 0.0
+        for it in tracks:
+            layer = next(iter(it.layers))
+            seg = arc_length(*it.path) if len(it.path) == 3 else math.dist(*it.path)
+            per_mm = delays.track_ps_per_mm(layer, it.width)
+            length += seg
+            delay = None if delay is None or per_mm is None else delay + seg * per_mm
+        layers = tuple(la for la in board.copper_layers if any(la in it.layers for it in tracks))
+        vias = sum(1 for it in g.items if it.kind == "via")
+        out.append(NetLength(net, "total", length, delay, layers, vias))
+    return out

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise
 
@@ -61,11 +62,11 @@ def _seg_dist(p: XY, a: XY, b: XY) -> float:
     return math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)
 
 
-def _path_dist(p: XY, path: tuple[XY, ...]) -> float:
+def path_dist(p: XY, path: tuple[XY, ...]) -> float:
     return min(_seg_dist(p, a, b) for a, b in pairwise(path))
 
 
-def _in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
+def in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
     assert pad.center is not None
     dx, dy = abs(p[0] - pad.center[0]), abs(p[1] - pad.center[1])
     hx, hy = pad.half[0] + grow + EPS, pad.half[1] + grow + EPS
@@ -100,22 +101,22 @@ def touches(a: Item, b: Item) -> bool:
         a, b = b, a
     if a.kind == "track":
         if b.kind == "track":
-            return any(_path_dist(e, b.path) <= b.width / 2 + EPS for e in a.ends) or any(
-                _path_dist(e, a.path) <= a.width / 2 + EPS for e in b.ends
+            return any(path_dist(e, b.path) <= b.width / 2 + EPS for e in a.ends) or any(
+                path_dist(e, a.path) <= a.width / 2 + EPS for e in b.ends
             )
         if b.kind == "via":
             assert b.center is not None
-            return _path_dist(b.center, a.path) <= a.width / 2 + b.width / 2 + EPS
-        return any(_in_pad(e, b) for e in a.ends)  # pad
+            return path_dist(b.center, a.path) <= a.width / 2 + b.width / 2 + EPS
+        return any(in_pad(e, b) for e in a.ends)  # pad
     if a.kind == "via" and b.kind == "via":
         assert a.center is not None and b.center is not None
         return math.dist(a.center, b.center) <= (a.width + b.width) / 2 + EPS
     if a.kind == "pad" and b.kind == "pad":
         assert a.center is not None
-        return _in_pad(a.center, b, grow=max(a.half))
+        return in_pad(a.center, b, grow=max(a.half))
     via, pad = (a, b) if a.kind == "via" else (b, a)
     assert via.center is not None
-    return _in_pad(via.center, pad)
+    return in_pad(via.center, pad)
 
 
 def _bbox(points: list[XY], grow: float) -> tuple[float, float, float, float]:
@@ -165,16 +166,8 @@ def net_items(board: Board) -> dict[str, list[Item]]:
     return out
 
 
-def build_graph(net: str, items: list[Item]) -> NetGraph:
-    """Union-find over touching items, candidate pairs by a sweep on bbox x."""
-    parent = list(range(len(items)))
-
-    def find(i: int) -> int:
-        while parent[i] != i:
-            parent[i] = parent[parent[i]]
-            i = parent[i]
-        return i
-
+def touching_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
+    """Index pairs of touching items; candidates come from a sweep on bbox x."""
     order = sorted(range(len(items)), key=lambda i: items[i].bbox[0])
     for pos, i in enumerate(order):
         a = items[i]
@@ -184,9 +177,24 @@ def build_graph(net: str, items: list[Item]) -> NetGraph:
                 break
             if b.bbox[1] > a.bbox[3] or b.bbox[3] < a.bbox[1]:
                 continue
-            ri, rj = find(i), find(j)
-            if ri != rj and touches(a, b):
-                parent[ri] = rj
+            if touches(a, b):
+                yield i, j
+
+
+def build_graph(net: str, items: list[Item]) -> NetGraph:
+    """Union-find over touching items."""
+    parent = list(range(len(items)))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i, j in touching_pairs(items):
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            parent[ri] = rj
     groups: dict[int, list[int]] = defaultdict(list)
     for i in range(len(items)):
         groups[find(i)].append(i)

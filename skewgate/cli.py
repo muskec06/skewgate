@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 from typing import Annotated
 
@@ -11,6 +12,7 @@ import typer
 
 from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
+from skewgate.board.length import net_lengths
 from skewgate.constraints import ConstraintsError
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
@@ -70,3 +72,23 @@ def info(board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file."
     typer.echo(f"vias: {len(b.vias)}")
     typer.echo(f"pads: {len(b.pads)} on {len(b.footprints)} footprints")
     typer.echo(f"zones: {len(b.zones)}")
+
+
+@app.command()
+def lengths(
+    board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")],
+    net_pattern: Annotated[str, typer.Option("--net-pattern", help="Glob on net names.")] = "*",
+) -> None:
+    """Print routed length and delay per net (pad-to-pad for 2-pad nets)."""
+    try:
+        b = load_board(board)
+    except (BoardFormatError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    nets = sorted(n.name for n in b.nets if fnmatch.fnmatchcase(n.name, net_pattern))
+    rows = net_lengths(b, nets)
+    typer.echo(f"{'net':<20} {'path':<16} {'length mm':>10} {'delay ps':>9} {'vias':>4}  layers")
+    for r in rows:
+        delay = f"{r.delay_ps:9.1f}" if r.delay_ps is not None else f"{'-':>9}"
+        typer.echo(f"{r.net:<20} {r.path:<16} {r.length_mm:10.3f} {delay} {r.vias:>4}  {','.join(r.layers)}")
+    typer.echo("delay excludes pad-to-die (package) delay; length includes pad-to-die length")
