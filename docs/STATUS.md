@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-6/02-reader-equivalence
+**Next step:** phase-6/03-altium-rules (02 partial: run where kicad-cli exists)
 **Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-5-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046)
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ipc2581-reader](steps/phase-6/01-ipc2581-reader.md) | done | 158e862 |
-| [02-reader-equivalence](steps/phase-6/02-reader-equivalence.md) | pending | |
+| [02-reader-equivalence](steps/phase-6/02-reader-equivalence.md) | partial | e16ce95 |
 | [03-altium-rules](steps/phase-6/03-altium-rules.md) | pending | |
 | [04-export-watch-docs](steps/phase-6/04-export-watch-docs.md) | pending | |
 | [05-phase6-gate](steps/phase-6/05-phase6-gate.md) | pending | |
@@ -45,6 +45,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-reader-equivalence — partial (e16ce95)
+- What exists: tests/test_reader_equivalence.py (`kicad`: export via kicad-cli, compare pads, vias, routed copper, lengths, T1-2 findings)
+- Next step will use: `run_board`, constraints schema (groups, impedance, spacing, net_classes) for the Altium rule export
+- Run: uv run pytest -q -m kicad tests/test_reader_equivalence.py
+- Decision: none (format limits listed in the step file)
+- Open/problem: never ran: no kicad-cli here; the IPC reader has only seen the hand-written file
+- Left: run with kicad-cli (KiCad 8+), fix reader details it exposes
+
 ### 01-ipc2581-reader — done (158e862)
 - What exists: skewgate/board/ipc2581.py (`load_ipc2581`, `is_ipc2581`, `Ipc2581Error`), `load_board` dispatch by content, `Board.layer_aliases`, tests/data/four_layer.xml
 - Next step will use: `load_board(<export>.xml)`; tests/test_ipc2581.py `_pads` comparison pattern
@@ -59,10 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-046 (phase 5 closed with its gate open: no openEMS here)
 - Open/problem: FAIL here: openEMS validation not run, t3.field_solve skipped; T3 solves no coupled pairs yet; source build of openEMS was not allowed in this session
 - Left: run the gate where openEMS is installed; add coupled-pair solving for the crosstalk comparison
-
-### 04-ddr4-board — done (835046e)
-- What exists: boards/data-center-dram-tester/constraints.yaml, docs/triage/data-center-dram-tester.{md,yaml} (47 true, 1 undecided), KiCad 7 reading, `FpgaSpec.die_length_ps_per_mm`
-- Next step will use: `scripts/gate_phase4.py` as the model for gate_phase5; triage yaml; `select_sections`, `openems.run`
-- Run: uv run skewgate check boards/data-center-dram-tester/data-center-rdimm-ddr4-tester.kicad_pcb --tier 3 --constraints boards/data-center-dram-tester/constraints.yaml
-- Decision: D-045 (KiCad 7 files; die length x ps/mm as package delay)
-- Open/problem: times T1 6.5 s, T1+T2 30 s, T3 skipped (no openEMS); 1V0_SYS open net needs kicad-cli DRC

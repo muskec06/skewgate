@@ -36,3 +36,10 @@ Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, fin
 - Run: uv run pytest -q tests/test_packs.py
 - Decision: D-044 (one endpoint pair for fly-by; _T/_C not pair-checked; ALERT_N/RESET_N untimed)
 - Open/problem: board candidates checked for 04: data-center-dram-tester (12 Cu, DDR4 RDIMM, Apache-2.0, KiCad 7 file) and kintex-410t-devboard (10 Cu, DDR3L, Apache-2.0, KiCad 9)
+
+### 04-ddr4-board — done (835046e)
+- What exists: boards/data-center-dram-tester/constraints.yaml, docs/triage/data-center-dram-tester.{md,yaml} (47 true, 1 undecided), KiCad 7 reading, `FpgaSpec.die_length_ps_per_mm`
+- Next step will use: `scripts/gate_phase4.py` as the model for gate_phase5; triage yaml; `select_sections`, `openems.run`
+- Run: uv run skewgate check boards/data-center-dram-tester/data-center-rdimm-ddr4-tester.kicad_pcb --tier 3 --constraints boards/data-center-dram-tester/constraints.yaml
+- Decision: D-045 (KiCad 7 files; die length x ps/mm as package delay)
+- Open/problem: times T1 6.5 s, T1+T2 30 s, T3 skipped (no openEMS); 1V0_SYS open net needs kicad-cli DRC
