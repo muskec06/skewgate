@@ -55,7 +55,8 @@ def load_board(path: str | Path) -> Board:
         raise BoardFormatError(
             f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 8); open and save the board in KiCad 10"
         )
-    return _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
+    board = _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
+    return board.model_copy(update={"source": str(path)})
 
 
 def _pt(node: list[Node] | None) -> Point:

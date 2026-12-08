@@ -20,7 +20,7 @@ def _length(board: Board, net: str) -> float:
 def test_round_trip(name: str, tmp_path: Path) -> None:
     builder = FIXTURES[name]()
     path = builder.write(tmp_path / f"{name}.kicad_pcb")
-    assert load_board(path) == builder.build()
+    assert load_board(path).model_copy(update={"source": None}) == builder.build()
 
 
 def test_bus_lengths() -> None:

@@ -36,7 +36,7 @@ def main() -> int:
             try:
                 builder = FIXTURES[name]()
                 path = builder.write(tmp_path / f"{name}.kicad_pcb")
-                if load_board(path) != builder.build():
+                if load_board(path).model_copy(update={"source": None}) != builder.build():
                     raise AssertionError("round trip differs")
                 report = run_pipeline(path, 3)
                 write_report(report, tmp_path / name)

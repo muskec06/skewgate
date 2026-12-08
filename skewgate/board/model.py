@@ -122,6 +122,7 @@ class Zone(_Frozen):
 
 class Board(_Frozen):
     version: int
+    source: str | None = None  # path the board was read from; external tools need it
     generator: str | None = None
     thickness: float | None = None
     layers: tuple[Layer, ...]
