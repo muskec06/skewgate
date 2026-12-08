@@ -3,7 +3,7 @@
   "gates": {
     "gates": {
       "phase4": false,
-      "phase5": false,
+      "phase5": true,
       "phase6": true
     },
     "pass": false
@@ -30,7 +30,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 6.4,
+    "seconds": 6.8,
     "status": "ran"
   }
 }

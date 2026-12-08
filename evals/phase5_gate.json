@@ -2,9 +2,46 @@
   "board": "data-center-rdimm-ddr4-tester.kicad_pcb",
   "budget_s": 14400.0,
   "crosstalk_vs_solved": {
-    "pass": false,
-    "reason": "t3.field_solve solves impedance sections only",
-    "status": "not available"
+    "pass": true,
+    "sections": [
+      {
+        "cross_section": "w 0.090 gap 0.099 h 0.106 top 0.13 er 4.45",
+        "detail": "aggressor DQS6_P, screen 35.6 %",
+        "factor": 1.0,
+        "kb": 0.087,
+        "layer": "In5.Cu",
+        "pass": true,
+        "screen_pct": 35.63,
+        "seconds": 12.4,
+        "solved_pct": 8.701,
+        "victim": "DQ54"
+      },
+      {
+        "cross_section": "w 0.090 gap 0.112 h 0.106 top 0.13 er 4.45",
+        "detail": "aggressor DQS1_P, screen 32.0 %",
+        "factor": 0.976,
+        "kb": 0.0696,
+        "layer": "In5.Cu",
+        "pass": true,
+        "screen_pct": 32.05,
+        "seconds": 12.1,
+        "solved_pct": 6.798,
+        "victim": "DQ14"
+      },
+      {
+        "cross_section": "w 0.100 gap 0.124 h 0.126 top 0.112 er 3.90",
+        "detail": "aggressor DQ42, screen 30.1 %",
+        "factor": 1.0,
+        "kb": 0.0666,
+        "layer": "In2.Cu",
+        "pass": true,
+        "screen_pct": 30.05,
+        "seconds": 14.0,
+        "solved_pct": 6.656,
+        "victim": "DQ47"
+      }
+    ],
+    "status": "ran"
   },
   "findings": {
     "false": 0,
@@ -20,16 +57,16 @@
     "z0": 51.35,
     "z0_solved": 51.02
   },
-  "pass": false,
+  "pass": true,
   "t3": {
     "reason": null,
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 24.52,
-    "2": 22.91,
-    "3": 302.76
+    "1": 27.2,
+    "2": 26.39,
+    "3": 321.34
   },
-  "total_s": 355.58,
+  "total_s": 380.63,
   "triage_problems": []
 }

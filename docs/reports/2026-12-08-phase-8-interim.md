@@ -22,7 +22,7 @@ screen gives 30–36 % and the 2D solve 6.7–8.7 %: the screen stays an upper b
 | Test count / state | 235 passed + 11 slow/kicad / green | 226 / green | green |
 | Coupled solve vs Cohn (3 stripline cases) | within 0.5 % (Kb) | — | < 1 % |
 | Gate 5 part 3 (DDR4, top 3 DQ sections) | PASS: screen 30–36 % >= solved 6.7–8.7 % | not available | PASS |
-| Gate 5 overall | rerun in progress (parts 1–2 unchanged) | FAIL | PASS |
+| Gate 5 overall | PASS (T1–T3 381 s, 52 true / 0 false) | FAIL | PASS |
 | ButterStick tiers 1–3 | 6.4 s, 40 true / 0 false | — | 0 false |
 
 ## New decisions
