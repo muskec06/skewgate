@@ -1,0 +1,36 @@
+{
+  "gate": "phase8",
+  "gates": {
+    "gates": {
+      "phase4": false,
+      "phase5": false,
+      "phase6": true
+    },
+    "pass": false
+  },
+  "packs": {
+    "limits": 21,
+    "pass": false,
+    "unverified": {
+      "boards/artix-dc-scm/constraints.yaml": 1,
+      "boards/butterstick/constraints.yaml": 7,
+      "boards/data-center-dram-tester/constraints.yaml": 2,
+      "rules/artix7.yaml": 1,
+      "rules/ddr3.yaml": 5,
+      "rules/ddr4.yaml": 5
+    }
+  },
+  "pass": false,
+  "third_board": {
+    "findings": {
+      "false": 0,
+      "true": 40,
+      "undecided": 0,
+      "untriaged": 0
+    },
+    "pass": true,
+    "problems": [],
+    "seconds": 6.4,
+    "status": "ran"
+  }
+}

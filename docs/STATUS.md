@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-8/05-phase8-gate; 03 partial: owner accepts gate 5 part 3 and sends the Vivado CSV; 01 partial: owner confirms pack values
+**Next step:** waiting for the owner — 01 (confirm 21 pack/board limits, set verified), 03 (Vivado pkg_delays.csv for gate 4; accept or schedule gate 5 part 3, coupled-line solve), then rerun 05
 **Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
 | [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
 | [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | done | a68e796 |
-| [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
+| [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | partial (script runs: FAIL, owner items) | COMMIT |
 
 ## Open items
 
@@ -48,6 +48,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase8-gate — partial (COMMIT)
+- What exists: scripts/gate_phase8.py → evals/phase8_gate.json: FAIL (packs 21 limits unverified; gate 4 open; gate 5 part 3 n/a; gate 6 PASS; ButterStick 40 true / 0 false, 6.4 s)
+- Next step will use: owner answers; then `uv run python scripts/gate_phase{4,5,6,8}.py`
+- Run: uv run python scripts/gate_phase8.py
+- Decision: none
+- Open/problem: board-level "skewgate triage screen" limits can only be accepted by the owner, not verified from a document
+- Left: owner verifies pack limits (01); Vivado CSV → phase-4/02b; gate 5 part 3 needs a coupled-line solver (new check) or owner acceptance; phase report and phase 9 proposal after the gate
+
 ### 04b-third-board-triage — done (a68e796)
 - What exists: boards/butterstick/constraints.yaml (Lattice FPGA-TN-02038 limits, mil→ps at 6.5 ps/mm), docs/triage/butterstick.{md,yaml} (40 true / 0 false), graph via-pad overlap (inscribed circle)
 - Next step will use: scripts/gate_phase7.py as model, evals/*.json, docs/triage/*.yaml
@@ -61,11 +69,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate lengths boards/butterstick/ButterStick.kicad_pcb --net-pattern '/FPGA-DDR3L/DQ*'
 - Decision: D-059 (KiCad 6 accepted)
 - Open/problem: net names /FPGA-DDR3L/LDQS_P etc. do not match the ddr3 pack derive; Lattice limits not sourced yet
-
-### 03-close-open-gates — partial (c145c24)
-- What exists: gate 6 PASS; gate 5 parts 1-2 pass (Z0 0.65 % off, 52 true / 0 false, T1-T3 379 s); sim/openems.py `z0_line`, `solved_z0`, graded `mesh`; graph `_in_zone`; IPC refdes/pin suffix undo
-- Next step will use: scripts/fetch_boards.sh pattern, docs/triage/*.yaml format, rules/ddr3.yaml (ButterStick has DDR3L)
-- Run: uv run python scripts/gate_phase5.py && uv run python scripts/gate_phase6.py
-- Decision: D-057 (T3 Z0 method), D-058 (zone reach; kicad.* filters)
-- Open/problem: closed-form Z0 ignores copper thickness (t/h 0.47 on DDR4 board: 64 vs ~56 ohm)
-- Left: gate 5 part 3 needs a coupled-line solver (new check, owner to accept or schedule); gate 4 needs pkg_delays.csv; seeded squeeze 0/2 (unchanged)
