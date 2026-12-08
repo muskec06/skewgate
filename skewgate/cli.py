@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import fnmatch
+import json
 from pathlib import Path
 from typing import Annotated
 
@@ -15,6 +16,7 @@ from skewgate.board import BoardFormatError, load_board
 from skewgate.board.length import net_lengths
 from skewgate.constraints import ConstraintsError, load_constraints
 from skewgate.constraints.kicad_dru import emit_kicad_dru
+from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 
@@ -137,3 +139,39 @@ def constraints_emit_kicad(
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
     typer.echo(f"wrote {out}: {rules} rules")
+
+
+@constraints_app.command("kicad-pro")
+def constraints_kicad_pro(
+    path: Annotated[Path, typer.Argument(help="constraints.yaml")],
+    board: Annotated[Path, typer.Option("--board", help="The .kicad_pcb; its .kicad_pro is patched.")],
+    out: Annotated[Path | None, typer.Option("--out", help="Write the JSON patch here.")] = None,
+    apply: Annotated[bool, typer.Option("--apply", help="Patch the .kicad_pro in place (keeps .bak).")] = False,
+) -> None:
+    """Net classes and tuning profiles as a .kicad_pro patch; prints the diff."""
+    try:
+        c = load_constraints(path)
+        b = load_board(board)
+    except ConstraintsError as exc:
+        for line in exc.errors:
+            typer.echo(f"error: {line}", err=True)
+        raise typer.Exit(2) from exc
+    except (BoardFormatError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    patch = build_patch(c, b)
+    if out is not None:
+        out.write_text(json.dumps(patch, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        typer.echo(f"wrote {out}")
+    project = board.with_suffix(".kicad_pro")
+    if not project.is_file():
+        typer.echo(f"error: {project} not found", err=True)
+        raise typer.Exit(2)
+    if apply:
+        diff = apply_patch(project, patch)
+        typer.echo(f"patched {project} (backup {project.name}.bak)")
+    else:
+        _, diff = patch_project(json.loads(project.read_text(encoding="utf-8")), patch)
+        typer.echo(f"dry run on {project.name}; use --apply to write")
+    for line in diff or ["no changes"]:
+        typer.echo(line)
