@@ -56,4 +56,5 @@ by the Free Software Foundation. It is distributed WITHOUT ANY WARRANTY. See
 
 Using skewgate inside a product or service whose source you do not want to
 publish under the AGPL requires a commercial license from the copyright
-holder. Contact: github.com/muskec06.
+holder; see [LICENSE-COMMERCIAL.md](LICENSE-COMMERCIAL.md). Contact: github.com/muskec06.
+Contributions need a contributor license agreement first ([CONTRIBUTING.md](CONTRIBUTING.md)).

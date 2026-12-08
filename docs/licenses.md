@@ -21,9 +21,8 @@ metadata of `uv export --no-dev` (versions from uv.lock).
 | colorama | (Windows only) | BSD-3-Clause | typer |
 | shellingham | 1.5.4 | ISC | typer |
 
-Open: shellingham is ISC, a permissive license equivalent in effect to MIT/BSD-2 but not on
-the list; it arrived with typer in phase 0. Owner to confirm (or typer's shell completion
-extra would have to go).
+shellingham is ISC (permissive, equivalent in effect to MIT/BSD-2); approved by the owner on
+2026-12-08 as an exception to the MIT/BSD/Apache-2.0/PSF list (D-052).
 
 Build only (not shipped): hatchling (MIT). External programs, run as subprocesses only and
 never linked: kicad-cli (GPL-3.0+), openEMS (GPL-3.0).

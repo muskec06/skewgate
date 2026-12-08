@@ -46,7 +46,7 @@ packages = ["skewgate"]
 "rules" = "skewgate/rules"  # rule packs ship inside the package (D-051)
 
 [tool.hatch.build.targets.sdist]
-include = ["skewgate", "rules", "tests", "docs/*.md", "README.md", "LICENSE", "action.yml"]
+include = ["skewgate", "rules", "tests", "docs/*.md", "README.md", "LICENSE", "LICENSE-COMMERCIAL.md", "action.yml"]
 
 [tool.ruff]
 line-length = 120
