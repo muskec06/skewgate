@@ -39,3 +39,10 @@ Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, fin
 - Run: uv run pytest -q tests/test_ipc2581.py
 - Decision: D-047 (y negated, copper renamed by stack order, aliases kept)
 - Open/problem: format limits: no die length, pin function or net classes; zones are the exported contours; not yet tried on a real KiCad/Altium export
+
+### 03-altium-rules — done (8199d60)
+- What exists: skewgate/constraints/altium_rul.py (`emit_altium_rul(constraints, ps_per_mm)`, `scope`), CLI `skewgate constraints emit-altium --out x.RUL [--ps-per-mm]`, golden tests/data/golden/*.RUL
+- Next step will use: CLI commands `check`, `constraints emit-altium`, `load_board` on IPC-2581 for the export/watch workflow docs
+- Run: uv run pytest -q tests/test_altium_rul.py
+- Decision: D-048 (.RUL text, experimental; ps converted only with --ps-per-mm)
+- Open/problem: record layout from Altium's text form, not a published spec: needs one Altium import to confirm keys and ';' comment lines

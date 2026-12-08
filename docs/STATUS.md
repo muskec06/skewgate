@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-7/01-html-report
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-7/02-github-action
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-6-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
 
@@ -25,7 +25,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-html-report](steps/phase-7/01-html-report.md) | pending | |
+| [01-html-report](steps/phase-7/01-html-report.md) | done | fdb9306 |
 | [02-github-action](steps/phase-7/02-github-action.md) | pending | |
 | [03-user-docs](steps/phase-7/03-user-docs.md) | pending | |
 | [04-packaging](steps/phase-7/04-packaging.md) | pending | |
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-html-report — done (fdb9306)
+- What exists: skewgate/report/html.py (`render_html(report)`), `skewgate check --html <file>`, golden tests/data/golden/bus_skewed.html
+- Next step will use: `skewgate check ... --out out --html out/report.html`, exit codes 0/1/2
+- Run: uv run pytest -q tests/test_report_html.py
+- Decision: D-050 (self-contained stdlib HTML, no run times)
+- Open/problem: none
+
 ### 05-phase6-gate — partial (942debf)
 - What exists: scripts/gate_phase6.py (equivalence, IPC reader, Altium golden, watch) → evals/phase6_gate.json; phase-7 step files
 - Next step will use: skewgate/report (`summary`, `write_report`, Report model) for the HTML report
@@ -59,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_watch.py
 - Decision: none (polling, settle one interval before reading)
 - Open/problem: none
-
-### 03-altium-rules — done (8199d60)
-- What exists: skewgate/constraints/altium_rul.py (`emit_altium_rul(constraints, ps_per_mm)`, `scope`), CLI `skewgate constraints emit-altium --out x.RUL [--ps-per-mm]`, golden tests/data/golden/*.RUL
-- Next step will use: CLI commands `check`, `constraints emit-altium`, `load_board` on IPC-2581 for the export/watch workflow docs
-- Run: uv run pytest -q tests/test_altium_rul.py
-- Decision: D-048 (.RUL text, experimental; ps converted only with --ps-per-mm)
-- Open/problem: record layout from Altium's text form, not a published spec: needs one Altium import to confirm keys and ';' comment lines
