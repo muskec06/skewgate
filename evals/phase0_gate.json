@@ -1,0 +1,17 @@
+{
+  "fixtures": {
+    "bus_matched": "ok, exit 0, 0 findings",
+    "bus_skewed": "ok, exit 0, 0 findings",
+    "open_net": "ok, exit 0, 0 findings",
+    "plane_split": "ok, exit 0, 0 findings",
+    "tight_parallel": "ok, exit 0, 0 findings"
+  },
+  "gate": "phase0",
+  "large_board": {
+    "file_kb": 395,
+    "load_s": 0.206,
+    "peak_mb": 15.9,
+    "segments": 5000
+  },
+  "pass": true
+}
