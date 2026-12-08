@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<title>skewgate report: bus_skewed.kicad_pcb</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1b1f24}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin-top:2rem;border-bottom:1px solid #d0d7de}
+.banner{background:#fff8c5;border:1px solid #d4a72c;padding:.5rem .75rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d0d7de;padding:.25rem .5rem;
+text-align:left;vertical-align:top}th{background:#f6f8fa}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.error{color:#cf222e;font-weight:600}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
+ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
+<body>
+<h1>skewgate report: bus_skewed.kicad_pcb</h1>
+<p class="banner">skewgate 0.0.1: screening against the limits in the constraints, not sign-off. Each finding names the measured value, the limit and the source of the limit.</p>
+<ul>
+<li>board: <code>bus_skewed.kicad_pcb</code></li>
+<li>tiers: 1, 2</li>
+<li>constraints: <code>bus.yaml</code> (sha256 a7b83c7d18e6)</li>
+<li>findings: <span class="error">1 error</span>, <span class="warning">0 warning</span>, <span class="info">0 info</span></li>
+</ul>
+<h2>Notes</h2>
+<ul>
+<li>connections: 8 complete, 0 open</li>
+<li>parallel spacing: 233 segment pairs screened</li>
+<li>delay groups: 1 checked (package (pad-to-die) delay not included)</li>
+</ul>
+<h2>Findings by rule</h2>
+<h3>t1.skew (1 error)</h3>
+<table>
+<tr><th>severity</th><th>net / refdes</th><th>location</th><th>measured</th><th>limit</th><th>unit</th><th>source</th><th>message</th></tr>
+<tr><td><span class="error">error</span></td><td>DQ7</td><td>(0, 5.6) F.Cu</td><td class="n">61.034</td><td class="n">6</td><td>ps</td><td>skewgate fixture targets 1, tests/fixtures/README.md, bus</td><td>group DQ: delay 232.2 ps outside window [171.1, 177.1] ps (limit 6 ps); shorten by 55.0 ps (9.65 mm); package (pad-to-die) delay not included</td></tr>
+</table>
+<h2>Checks</h2>
+<table>
+<tr><th>check</th><th>tier</th><th>status</th><th>findings</th><th>reason</th></tr>
+<tr><td>t1.delay_range</td><td class="n">1</td><td>skipped</td><td class="n">0</td><td>no group has min_delay or max_delay</td></tr>
+<tr><td>t1.open_net</td><td class="n">1</td><td>ok</td><td class="n">0</td><td></td></tr>
+<tr><td>t1.parallel_spacing</td><td class="n">1</td><td>ok</td><td class="n">0</td><td></td></tr>
+<tr><td>t1.skew</td><td class="n">1</td><td>ok</td><td class="n">1</td><td></td></tr>
+<tr><td>t2.crosstalk</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no group has rise_time and max_crosstalk</td></tr>
+<tr><td>t2.decoupling</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no decoupling rules in the constraints</td></tr>
+<tr><td>t2.fpga_pins</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no fpga entry in the constraints</td></tr>
+<tr><td>t2.layer_role</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no plane layers in constraints</td></tr>
+<tr><td>t2.reference_plane</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no group names a reference</td></tr>
+<tr><td>t2.via_stub</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no group has max_stub</td></tr>
+</table>
+<p>Tiers not run: 3.</p>
+<h2>Sources of the limits</h2>
+<ul>
+<li>skewgate fixture targets 1, tests/fixtures/README.md, bus</li>
+</ul>
+</body>
+</html>

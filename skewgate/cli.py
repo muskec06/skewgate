@@ -48,6 +48,7 @@ def check(
     tier: Annotated[int, typer.Option("--tier", min=1, max=3, help="Run tiers 1..N.")] = 1,
     constraints: Annotated[Path | None, typer.Option("--constraints", help="Per-board constraints.yaml.")] = None,
     out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
+    html: Annotated[Path | None, typer.Option("--html", help="Also write a self-contained HTML report.")] = None,
 ) -> None:
     """Run the checks of tiers 1..N; write findings.json and summary.txt.
 
@@ -59,6 +60,11 @@ def check(
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
     write_report(report, out)
+    if html is not None:
+        from skewgate.report.html import render_html
+
+        html.parent.mkdir(parents=True, exist_ok=True)
+        html.write_text(render_html(report), encoding="utf-8")
     typer.echo(summary(report))
     raise typer.Exit(report.exit_code())
 

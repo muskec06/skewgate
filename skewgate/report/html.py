@@ -1,0 +1,116 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Self-contained HTML report (own writer, stdlib only, D-050).
+
+One file: inline CSS, no scripts, no external URLs, all text escaped. Deterministic: same
+report gives the same bytes (check run times are left out on purpose).
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from html import escape
+
+from skewgate.report.model import Finding, Report, Severity
+from skewgate.report.write import sort_findings
+
+_CSS = """
+body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1b1f24}
+h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin-top:2rem;border-bottom:1px solid #d0d7de}
+.banner{background:#fff8c5;border:1px solid #d4a72c;padding:.5rem .75rem;margin:1rem 0}
+table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d0d7de;padding:.25rem .5rem;
+text-align:left;vertical-align:top}th{background:#f6f8fa}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.error{color:#cf222e;font-weight:600}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
+ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}
+""".strip()
+
+
+def _e(text: object) -> str:
+    return escape(str(text), quote=True)
+
+
+def _num(value: float | None) -> str:
+    return "-" if value is None else f"{value:g}"
+
+
+def _loc(f: Finding) -> str:
+    if f.x is None or f.y is None:
+        return _e(f.layer or "-")
+    return _e(f"({f.x:g}, {f.y:g})" + (f" {f.layer}" if f.layer else ""))
+
+
+def _table(head: list[str], rows: list[list[str]], numeric: set[int] | None = None) -> list[str]:
+    numeric = numeric or set()
+    out = ["<table>", "<tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr>"]
+    for row in rows:
+        cells = "".join(f'<td class="n">{c}</td>' if i in numeric else f"<td>{c}</td>" for i, c in enumerate(row))
+        out.append(f"<tr>{cells}</tr>")
+    out.append("</table>")
+    return out
+
+
+def render_html(report: Report) -> str:
+    counts = report.counts()
+    title = f"skewgate report: {report.board}"
+    out = [
+        "<!DOCTYPE html>",
+        '<html lang="en">',
+        '<head><meta charset="utf-8">',
+        f"<title>{_e(title)}</title>",
+        f"<style>{_CSS}</style></head>",
+        "<body>",
+        f"<h1>{_e(title)}</h1>",
+        f'<p class="banner">skewgate {_e(report.tool_version)}: screening against the limits in the constraints, '
+        "not sign-off. Each finding names the measured value, the limit and the source of the limit.</p>",
+        "<ul>",
+        f"<li>board: <code>{_e(report.board)}</code></li>",
+        f"<li>tiers: {_e(', '.join(map(str, report.tiers)))}</li>",
+        f"<li>constraints: <code>{_e(report.constraints or 'none')}</code>"
+        + (f" (sha256 {_e(report.constraints_sha256[:12])})" if report.constraints_sha256 else "")
+        + "</li>",
+        "<li>findings: "
+        + ", ".join(f'<span class="{s.value}">{counts[s]} {s.value}</span>' for s in Severity)
+        + "</li>",
+        "</ul>",
+    ]
+    notes = [*report.notes, *(r.note for r in report.checks if r.note)]
+    if notes:
+        out += ["<h2>Notes</h2>", "<ul>", *(f"<li>{_e(n)}</li>" for n in notes), "</ul>"]
+    by_rule: dict[str, list[Finding]] = {}
+    for f in sort_findings(list(report.findings)):
+        by_rule.setdefault(f.rule_id, []).append(f)
+    out.append("<h2>Findings by rule</h2>")
+    if not by_rule:
+        out.append("<p>No findings.</p>")
+    for rule_id in sorted(by_rule):
+        items = by_rule[rule_id]
+        sev = Counter(f.severity for f in items)
+        out.append(f"<h3>{_e(rule_id)} ({', '.join(f'{sev[s]} {s.value}' for s in Severity if sev[s])})</h3>")
+        rows = [
+            [
+                f'<span class="{f.severity.value}">{_e(f.severity.value)}</span>',
+                _e(f.subject),
+                _loc(f),
+                _e(_num(f.measured)),
+                _e(_num(f.limit)),
+                _e(f.unit or ""),
+                _e(f.source),
+                _e(f.message),
+            ]
+            for f in items
+        ]
+        out += _table(
+            ["severity", "net / refdes", "location", "measured", "limit", "unit", "source", "message"], rows, {3, 4}
+        )
+    out.append("<h2>Checks</h2>")
+    checks = sorted(report.checks, key=lambda c: (c.tier, c.rule_id))
+    rows = [[_e(c.rule_id), _e(c.tier), _e(c.status), _e(c.findings), _e(c.reason or "")] for c in checks]
+    out += _table(["check", "tier", "status", "findings", "reason"], rows, {1, 3})
+    missing = [t for t in (1, 2, 3) if t not in report.tiers]
+    if missing:
+        out.append(f"<p>Tiers not run: {_e(', '.join(map(str, missing)))}.</p>")
+    sources = sorted({f.source for f in report.findings})
+    if sources:
+        out += ["<h2>Sources of the limits</h2>", "<ul>", *(f"<li>{_e(s)}</li>" for s in sources), "</ul>"]
+    out += ["</body>", "</html>"]
+    return "\n".join(out) + "\n"
