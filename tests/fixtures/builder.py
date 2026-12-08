@@ -74,6 +74,7 @@ class BoardBuilder:
     vias: list[Via] = field(default_factory=list[Via])
     zones: list[Zone] = field(default_factory=list[Zone])
     footprints: dict[str, list[_Pad]] = field(default_factory=dict[str, list[_Pad]])
+    values: dict[str, str] = field(default_factory=dict[str, str])
 
     # -- layers ----------------------------------------------------------------
     @property
@@ -158,6 +159,11 @@ class BoardBuilder:
         self.footprints.setdefault(refdes, []).append(entry)
         return self
 
+    def value(self, refdes: str, text: str) -> BoardBuilder:
+        """Set the Value property of footprint `refdes`."""
+        self.values[refdes] = text
+        return self
+
     def zone(self, net: str, layer: str, outline: Sequence[XY], name: str | None = None) -> BoardBuilder:
         self.net(net)
         self.zones.append(Zone(net=net, layers=(layer,), outline=tuple(_p(p) for p in outline), name=name))
@@ -196,6 +202,7 @@ class BoardBuilder:
                 rotation=0.0,
                 layer="F.Cu",
                 pads=tuple(models),
+                value=self.values.get(refdes, ""),
             )
             result.append((fp, local))
         return result
@@ -249,6 +256,8 @@ class BoardBuilder:
                 f"\t(footprint {_q(fp.lib_id)} (layer {_q(fp.layer)}) (at {_f(fp.position.x)} {_f(fp.position.y)})"
             )
             out.append(f'\t\t(property "Reference" {_q(fp.refdes)} (at 0 0) (layer "F.SilkS"))')
+            if fp.value:
+                out.append(f'\t\t(property "Value" {_q(fp.value)} (at 0 0) (layer "F.Fab"))')
             for pad, (lx, ly) in zip(fp.pads, local, strict=True):
                 drill = f" (drill {_f(pad.drill)})" if pad.drill else ""
                 die = f" (die_length {_f(pad.die_length)})" if pad.die_length is not None else ""

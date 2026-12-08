@@ -109,6 +109,7 @@ class Footprint(_Frozen):
     rotation: float
     layer: str
     pads: tuple[Pad, ...]
+    value: str = ""  # the footprint's Value property, e.g. "100nF"
 
 
 class Zone(_Frozen):

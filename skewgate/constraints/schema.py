@@ -229,6 +229,43 @@ class SpacingRule(_Entry):
         return (self.gap_factor.value if self.gap_factor else 0.0) * max(width_a, width_b)
 
 
+class DecouplingRule(_Entry):
+    """Per device matching `device` and per power net matching `nets`: at least `min_count`
+    capacitors (refdes C*, one pad on the power net, one on a `ground` net, value `value`
+    if given) within `max_distance` of a device pin on that net. The entry's source covers
+    `min_count`."""
+
+    device: str = Field(min_length=1)  # refdes glob, e.g. "U*"
+    nets: Globs
+    ground: Globs = ("GND*",)
+    value: str | None = None  # e.g. "100nF"; compared as capacitance
+    min_count: int = Field(default=1, ge=1)
+    max_distance: Length | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> DecouplingRule:
+        if self.source is None:
+            raise ValueError("decoupling rule needs a source for min_count (D-007)")
+        if self.value is not None and farads(self.value) is None:
+            raise ValueError(f"cannot read capacitor value {self.value!r}; write e.g. '100nF' or '4u7'")
+        return self
+
+
+_CAP = re.compile(r"^\s*(\d+(?:\.\d+)?)\s*([pnuµm]?)(\d*)\s*F?(?![A-Za-z0-9])", re.IGNORECASE)
+_CAP_SCALE = {"": 1.0, "p": 1e-12, "n": 1e-9, "u": 1e-6, "µ": 1e-6, "m": 1e-3}
+
+
+def farads(text: str) -> float | None:
+    """Capacitance of a value field such as '100nF', '0.1u', '4u7', '1 uF 16V'; None if unreadable."""
+    m = _CAP.match(text)
+    if not m:
+        return None
+    whole, prefix, frac = m.groups()
+    if frac and ("." in whole or not prefix):
+        return None
+    return float(f"{whole}.{frac}" if frac else whole) * _CAP_SCALE[prefix.lower()]
+
+
 class BoardInfo(_Model):
     name: str = Field(min_length=1)
     notes: str | None = None
@@ -251,6 +288,7 @@ class ConstraintSet(_Model):
     net_classes: tuple[NetClassSpec, ...] = ()
     groups: tuple[Group, ...] = ()
     spacing: tuple[SpacingRule, ...] = ()
+    decoupling: tuple[DecouplingRule, ...] = ()
 
     @model_validator(mode="after")
     def _names(self) -> ConstraintSet:
@@ -259,10 +297,11 @@ class ConstraintSet(_Model):
         _unique(self.net_classes, "net class")
         _unique(self.groups, "group")
         _unique(self.spacing, "spacing")
+        _unique(self.decoupling, "decoupling")
         return self
 
     def entries(self) -> Iterator[tuple[str, _Entry]]:
-        for section in ("layers", "impedance", "net_classes", "groups", "spacing"):
+        for section in ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling"):
             for entry in getattr(self, section):
                 yield section, entry
 

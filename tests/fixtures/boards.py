@@ -88,6 +88,25 @@ def via_stub() -> BoardBuilder:
     return b
 
 
+def decoupling() -> BoardBuilder:
+    """VCC at y=0 and GND at y=2 joined by zone strips. U1 has C1/C2 (100nF) close and C5
+    (10uF, other value); U2 has C3 close and C4 15 mm away: one short and one too far."""
+    b = BoardBuilder()
+    b.zone("VCC", "F.Cu", [(-5, -0.5), (50, -0.5), (50, 0.5), (-5, 0.5)])
+    b.zone("GND", "F.Cu", [(-5, 1.5), (50, 1.5), (50, 2.5), (-5, 2.5)])
+    for ref, x in (("U1", 0.0), ("U2", 30.0)):
+        b.pad(ref, "1", "VCC", (x, 0)).pad(ref, "2", "GND", (x, 2))
+    for ref, x, value in (
+        ("C1", 2, "100nF"),
+        ("C2", -2, "100n"),
+        ("C5", 3.5, "10uF"),
+        ("C3", 32, "0.1uF"),
+        ("C4", 45, "100nF"),
+    ):
+        b.pad(ref, "1", "VCC", (x, 0)).pad(ref, "2", "GND", (x, 2)).value(ref, value)
+    return b
+
+
 FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
     "bus_matched": bus_matched,
     "bus_skewed": bus_skewed,
@@ -95,4 +114,5 @@ FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
     "open_net": open_net,
     "tight_parallel": tight_parallel,
     "via_stub": via_stub,
+    "decoupling": decoupling,
 }

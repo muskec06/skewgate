@@ -163,15 +163,19 @@ class _Reader:
         at = atoms(child(node, "at") or ["at", "0", "0"])
         ox, oy = float(at[0]), float(at[1])
         rot = float(at[2]) if len(at) > 2 else 0.0
-        refdes = ""
+        refdes, fp_value = "", ""
         for prop in children(node, "property"):
             p = atoms(prop)
             if len(p) >= 2 and p[0] == "Reference":
                 refdes = p[1]
+            elif len(p) >= 2 and p[0] == "Value":
+                fp_value = p[1]
         for text in children(node, "fp_text"):
             t = atoms(text)
             if not refdes and len(t) >= 2 and t[0] == "reference":
                 refdes = t[1]
+            elif not fp_value and len(t) >= 2 and t[0] == "value":
+                fp_value = t[1]
         cos, sin = math.cos(math.radians(rot)), math.sin(math.radians(rot))
         pads: list[Pad] = []
         for pad in children(node, "pad"):
@@ -204,6 +208,7 @@ class _Reader:
             rotation=rot,
             layer=value(node, "layer") or "F.Cu",
             pads=tuple(pads),
+            value=fp_value,
         )
 
     def _via(self, node: list[Node]) -> Via:

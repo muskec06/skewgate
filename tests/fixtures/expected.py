@@ -16,6 +16,7 @@ BASE = _DIR / "base.yaml"  # spacing only
 PLANE = _DIR / "plane.yaml"  # layer roles + reference group + spacing
 STUB = _DIR / "stub.yaml"  # via stub limit
 XTALK = _DIR / "xtalk.yaml"  # crosstalk screen limit
+DECOUPLING = _DIR / "decoupling.yaml"  # decoupling count and distance
 
 CONSTRAINTS: dict[str, Path] = {
     "bus_matched": BUS,
@@ -24,6 +25,7 @@ CONSTRAINTS: dict[str, Path] = {
     "plane_split": PLANE,
     "tight_parallel": BASE,
     "via_stub": STUB,
+    "decoupling": DECOUPLING,
 }
 
 TIER1: dict[str, list[tuple[str, str]]] = {
@@ -33,6 +35,7 @@ TIER1: dict[str, list[tuple[str, str]]] = {
     "plane_split": [],  # its reference-plane finding is tier 2 (TIER2)
     "tight_parallel": [("t1.parallel_spacing", "A / B")],
     "via_stub": [],
+    "decoupling": [],
 }
 
 # Tier 2 runs tiers 1 and 2: tier-1 expectations plus the tier-2 findings.
@@ -45,5 +48,6 @@ TIER2: dict[str, list[tuple[str, str]]] = {
         "plane_split": [("t2.reference_plane", "CLK")],
         "tight_parallel": [],
         "via_stub": [("t2.via_stub", "HS")],
+        "decoupling": [("t2.decoupling", "C4 VCC"), ("t2.decoupling", "U2 VCC")],
     }.items()
 }

@@ -1,0 +1,10 @@
+# Fixture target, not a vendor limit. Used by decoupling.
+version: 1
+decoupling:
+  - name: U_VCC
+    device: "U*"
+    nets: [VCC]
+    value: 100nF
+    min_count: 2
+    max_distance: 5 mm
+    source: {document: skewgate fixture targets, revision: "1", section: "decoupling"}
