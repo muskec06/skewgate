@@ -5,3 +5,10 @@
 - Run: bash scripts/fetch_boards.sh && uv run skewgate info boards/artix-dc-scm/artix-dc-scm.kicad_pcb
 - Decision: D-035 (pinned fetch, not committed); owner: Kintex-410T board may be the second board (noted in phase-5/04)
 - Open/problem: 8 layers, KiCad 9 file; info 3.8 s, DDR3 lengths 4.3 s
+
+### 02-run-and-triage — done (128cd61)
+- What exists: boards/artix-dc-scm/constraints.yaml (prefixes, endpoints, layer roles, T2 screen group), docs/triage/artix-dc-scm.md (every finding triaged), graph.py copper-overlap rules (`path_gap`, `track_in_pad`, `zones_overlap`), `net_lengths(..., endpoints)`, `ConstraintSet.prefixes/endpoints`
+- Next step will use: `net_lengths` endpoints (FPGA pad = first endpoint), `skew._finding` messages, triage table rows "undecided"
+- Run: uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints boards/artix-dc-scm/constraints.yaml
+- Decision: D-036 (copper overlap), D-037 (prefixes/endpoints), D-038 (crosstalk off until calibrated)
+- Open/problem: 33 skew findings undecided without package delay; T1 5.5 s, T2 9.5 s on the board

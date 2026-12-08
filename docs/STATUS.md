@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-4/04-phase4-gate (02b partial: waits for the owner's Vivado CSV)
+**Next step:** owner supplies Vivado package CSV → finish phase-4/02b, then re-run phase-4/04 gate
 **Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
 **Finished phases:** 0, 1, 2, 3
@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
 | [02b-package-delays](steps/phase-4/02b-package-delays.md) | partial | 50c3e0a |
 | [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | done | 7a78363 |
-| [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
+| [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | partial | aafe9f6 |
 
 States: pending · partial · done · skipped · deferred
 
@@ -38,6 +38,14 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 04-phase4-gate — partial (aafe9f6)
+- What exists: scripts/gate_phase4.py (tiers 1+2 on the reference board vs docs/triage/artix-dc-scm.yaml, seeded results; evals/phase4_gate.json)
+- Next step will use: docs/triage/artix-dc-scm.yaml verdicts (update after 02b), `python scripts/gate_phase4.py`
+- Run: bash scripts/fetch_boards.sh && uv run python scripts/gate_phase4.py
+- Decision: undecided findings fail the gate (no false alarm may hide in them)
+- Open/problem: FAIL — 0 false, 26 true, 33 undecided (t1.skew/pair_skew need package delays); 10 s of 300 s
+- Left: 02b CSV + re-triage; phase report; archive phase 4; phase-5 table; phase-6 step files; CLAUDE.md phase
 
 ### 03-seeded-faults — done (7a78363)
 - What exists: skewgate/eval/seed.py (`SEEDERS`: lengthen, cut, plane_gap, squeeze, via_stub; `Variant`), skewgate/eval/run.py (`evaluate`), `skewgate eval`, pipeline `run_board(board, name, tier, constraints)`, evals/seeded_artix-dc-scm.json
@@ -53,10 +61,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-039 (user-supplied Vivado CSV, never committed)
 - Open/problem: public xc7a100tfgg484pkg.txt has no delays; AMD gives them only via Vivado
 - Left: owner runs `link_design -part xc7a100tfgg484-1; write_csv pkg_delays.csv`; re-triage the 33 undecided rows
-
-### 02-run-and-triage — done (128cd61)
-- What exists: boards/artix-dc-scm/constraints.yaml (prefixes, endpoints, layer roles, T2 screen group), docs/triage/artix-dc-scm.md (every finding triaged), graph.py copper-overlap rules (`path_gap`, `track_in_pad`, `zones_overlap`), `net_lengths(..., endpoints)`, `ConstraintSet.prefixes/endpoints`
-- Next step will use: `net_lengths` endpoints (FPGA pad = first endpoint), `skew._finding` messages, triage table rows "undecided"
-- Run: uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints boards/artix-dc-scm/constraints.yaml
-- Decision: D-036 (copper overlap), D-037 (prefixes/endpoints), D-038 (crosstalk off until calibrated)
-- Open/problem: 33 skew findings undecided without package delay; T1 5.5 s, T2 9.5 s on the board
