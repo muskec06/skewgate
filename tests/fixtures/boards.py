@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Fixture boards with known good and known bad properties (see README.md)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from tests.fixtures.builder import BoardBuilder
+
+PITCH = 0.8  # mm between bus nets
+BUS_X = 30.0  # mm between driver and receiver pads
+
+
+def _bus(extra: dict[int, float]) -> BoardBuilder:
+    """8 nets DQ0..DQ7 from U1 to U2 on F.Cu; net i gets a bump adding 0.1*i mm (+extra)."""
+    b = BoardBuilder(planes=("In1.Cu",))
+    for i in range(8):
+        net, y = f"DQ{i}", i * PITCH
+        b.pad("U1", str(i + 1), net, (0, y)).pad("U2", str(i + 1), net, (BUS_X, y))
+        h = 0.05 * i + extra.get(i, 0.0) / 2  # bump height; adds 2*h of length
+        sign = 1 if i == 7 else -1 if i == 0 else 1
+        if h > 0:
+            b.track(net, [(0, y), (10, y), (10, y + sign * h), (11, y + sign * h), (11, y), (BUS_X, y)])
+        else:
+            b.track(net, [(0, y), (BUS_X, y)])
+    b.zone("GND", "In1.Cu", [(-2, -8), (BUS_X + 2, -8), (BUS_X + 2, 14), (-2, 14)])
+    return b
+
+
+def bus_matched() -> BoardBuilder:
+    """Lengths 31.0 .. 31.7 mm: spread 0.7 mm, inside a 1 mm match window."""
+    return _bus({})
+
+
+def bus_skewed() -> BoardBuilder:
+    """Like bus_matched, but DQ7 has a 10 mm detour (41.7 mm)."""
+    return _bus({7: 10.0})
+
+
+def plane_split() -> BoardBuilder:
+    """CLK on F.Cu crosses a 1 mm gap (x 14.5..15.5) between two GND zones on In1.Cu."""
+    b = BoardBuilder(planes=("In1.Cu",))
+    b.pad("U1", "1", "CLK", (0, 0)).pad("U2", "1", "CLK", (30, 0))
+    b.track("CLK", [(0, 0), (30, 0)])
+    b.pad("U1", "2", "CTRL", (0, 4)).pad("U2", "2", "CTRL", (30, 4))
+    b.track("CTRL", [(0, 4), (14, 4), (14, 8)])  # stays over the left zone
+    b.track("CTRL", [(14, 8), (14, 9)])
+    b.via("CTRL", (14, 9))
+    b.track("CTRL", [(14, 9), (30, 9), (30, 4)], layer="B.Cu")  # B.Cu refers to In2.Cu
+    b.zone("GND", "In1.Cu", [(-2, -5), (14.5, -5), (14.5, 12), (-2, 12)], name="GND left")
+    b.zone("GND", "In1.Cu", [(15.5, -5), (32, -5), (32, 12), (15.5, 12)], name="GND right")
+    b.zone("GND", "In2.Cu", [(-2, -5), (32, -5), (32, 12), (-2, 12)], name="GND solid")
+    return b
+
+
+def open_net() -> BoardBuilder:
+    """RST joins U1.1, R1.1 and C1.1, but only U1.1 to R1.1 is routed: C1.1 is open."""
+    b = BoardBuilder()
+    b.pad("U1", "1", "RST", (0, 0)).pad("R1", "1", "RST", (10, 0)).pad("C1", "1", "RST", (10, 5))
+    b.track("RST", [(0, 0), (10, 0)])
+    b.pad("R1", "2", "VCC", (11, 0)).pad("C1", "2", "GND", (11, 5))
+    b.pad("U1", "2", "VCC", (0, 2))
+    b.track("VCC", [(0, 2), (11, 2), (11, 0)])  # VCC is complete
+    return b
+
+
+def tight_parallel() -> BoardBuilder:
+    """A/B run 10 mm with a 0.1 mm edge gap (0.2 mm pitch, 0.1 mm width); C/D with 0.5 mm gap."""
+    b = BoardBuilder()
+    for net, y in (("A", 0.0), ("B", 0.2), ("C", 3.0), ("D", 3.6)):
+        b.pad("U1", net, net, (0, y), size=(0.1, 0.1)).pad("U2", net, net, (10, y), size=(0.1, 0.1))
+        b.track(net, [(0, y), (10, y)], width=0.1)
+    return b
+
+
+FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
+    "bus_matched": bus_matched,
+    "bus_skewed": bus_skewed,
+    "plane_split": plane_split,
+    "open_net": open_net,
+    "tight_parallel": tight_parallel,
+}
