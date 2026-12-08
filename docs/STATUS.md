@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/04-decoupling-count
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-3/05-fpga-pins-xdc
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
 **Finished phases:** 0, 1, 2
 
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
 | [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
 | [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
-| [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | pending | |
+| [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | done | bae921d |
 | [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | pending | |
 | [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | pending | |
 
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 04-decoupling-count — done (bae921d)
+- What exists: skewgate/checks/t2/decoupling.py (`capacitors(board, rule, net)`, `t2.decoupling`), schema `DecouplingRule` + `farads()`, `Footprint.value` (reader + builder `.value()`), fixture `decoupling` + constraints/decoupling.yaml
+- Next step will use: `Board.footprints`/`Pad.pin_function`, constraints for the FPGA refdes, new reader for .xdc in skewgate/board/
+- Run: uv run pytest -q tests/test_decoupling.py
+- Decision: D-033 (nearest-device assignment, far caps not counted)
+- Open/problem: interim report docs/reports/2026-12-08-phase-3-interim.md written
 
 ### 03-crosstalk-screen — done (2860ba7)
 - What exists: skewgate/checks/t2/crosstalk.py (`crosstalk_pairs`, `Coupling.estimate_pct`, `t2.crosstalk`), `Group.rise_time`/`max_crosstalk`, tests/fixtures/constraints/xtalk.yaml
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_via_stub.py
 - Decision: D-031 (stub definition, backdrill not modelled)
 - Open/problem: gates 0-2 still pass with the new fixture
-
-### 01-layer-role-reference — done (544f1f5)
-- What exists: skewgate/checks/t2/reference.py (`t2.layer_role`, `t2.reference_plane`), schema `LayerRole` (`spec.layers`), `Group.reference`, tests/fixtures/constraints/plane.yaml, `TIER2` in tests/fixtures/expected.py, `graph.in_polygon` now public
-- Next step will use: `build_length_graph` / `net_items` + `touches` for layers used at a via, `StackupDelays.via_length` for stub length, `TIER2` for new fixtures
-- Run: uv run pytest -q tests/test_reference.py
-- Decision: D-030 (adjacent-layer outline reference, 0.1 mm sampling)
-- Open/problem: arcs not sampled; antipads/fills not modelled (stated in the summary note)
