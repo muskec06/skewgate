@@ -9,7 +9,7 @@
 | [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
 | [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | done | bae921d |
 | [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | done | 3bbe160 |
-| [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | done | (see history) |
+| [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | done | aa6c3ee |
 
 ## Old handoff notes
 

@@ -38,7 +38,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 06-phase3-gate — done (see git log)
+### 06-phase3-gate — done (aa6c3ee)
 - What exists: scripts/gate_phase3.py (tiers 1+2 on all fixtures vs TIER2, T2 time on 5,000-segment board; evals/phase3_gate.json), docs/steps/phase-5/*, phase-3 report
 - Next step will use: `skewgate info` / `skewgate lengths`, boards/README.md for the license record
 - Run: uv run python scripts/gate_phase3.py

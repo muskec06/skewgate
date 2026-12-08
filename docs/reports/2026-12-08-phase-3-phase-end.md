@@ -10,7 +10,7 @@ has been checked yet; that is phase 4, which first needs the owner's license app
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 05-fpga-pins-xdc | 3bbe160 | Own XDC reader; reports swapped pins, unported I/O pins, bank VCCO vs IOSTANDARD and clocks on pins that are not clock-capable. |
-| 06-phase3-gate | (this push) | Gate script, crosstalk grid speed-up (14 s → 2.7 s on the large board), phase-5 step files. |
+| 06-phase3-gate | aa6c3ee | Gate script, crosstalk grid speed-up (14 s → 2.7 s on the large board), phase-5 step files. |
 
 ## Measurements
 | Metric | Value | Previous | Target |
