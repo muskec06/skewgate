@@ -34,3 +34,10 @@
 - Run: uv run pytest -q tests/test_crosstalk.py
 - Decision: D-032 (K/(1+(D/H)^2) upper bound, saturation length from rise time)
 - Open/problem: arcs not included; H is center-to-center distance to the nearest copper layer
+
+### 04-decoupling-count — done (bae921d)
+- What exists: skewgate/checks/t2/decoupling.py (`capacitors(board, rule, net)`, `t2.decoupling`), schema `DecouplingRule` + `farads()`, `Footprint.value` (reader + builder `.value()`), fixture `decoupling` + constraints/decoupling.yaml
+- Next step will use: `Board.footprints`/`Pad.pin_function`, constraints for the FPGA refdes, new reader for .xdc in skewgate/board/
+- Run: uv run pytest -q tests/test_decoupling.py
+- Decision: D-033 (nearest-device assignment, far caps not counted)
+- Open/problem: interim report docs/reports/2026-12-08-phase-3-interim.md written

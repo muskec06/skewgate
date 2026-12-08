@@ -25,7 +25,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | pending | |
+| [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | partial | |
 | [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | pending | |
 | [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | pending | |
 | [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
@@ -37,6 +37,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 01-choose-reference-board — partial (waiting for owner)
+- What exists: shortlist (layer count and KiCad version not yet checked): 1) antmicro/artix-dc-scm, XC7A100T + DDR3 AS4C256M16D3, Apache-2.0, KiCad; 2) antmicro/kintex-410t-devboard, Kintex-7 + DDR3L, Apache-2.0, KiCad (not Artix); 3) none found with CERN-OHL for Artix-7 + DDR3
+- Next step will use: owner's choice; then boards/<name>/ + boards/README.md record, `skewgate info`/`lengths`
+- Run: nothing yet
+- Decision: none (license decision is the owner's)
+- Left: owner approval; check layer count/KiCad version of the chosen repo; add files; run info/lengths
 
 ### 06-phase3-gate — done (aa6c3ee)
 - What exists: scripts/gate_phase3.py (tiers 1+2 on all fixtures vs TIER2, T2 time on 5,000-segment board; evals/phase3_gate.json), docs/steps/phase-5/*, phase-3 report
@@ -51,10 +58,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_fpga_pins.py
 - Decision: D-034 (own XDC reader; pin functions + family regexes)
 - Open/problem: artix7 VCCO table unverified (UG471); differential input standards may legally sit in other banks
-
-### 04-decoupling-count — done (bae921d)
-- What exists: skewgate/checks/t2/decoupling.py (`capacitors(board, rule, net)`, `t2.decoupling`), schema `DecouplingRule` + `farads()`, `Footprint.value` (reader + builder `.value()`), fixture `decoupling` + constraints/decoupling.yaml
-- Next step will use: `Board.footprints`/`Pad.pin_function`, constraints for the FPGA refdes, new reader for .xdc in skewgate/board/
-- Run: uv run pytest -q tests/test_decoupling.py
-- Decision: D-033 (nearest-device assignment, far caps not counted)
-- Open/problem: interim report docs/reports/2026-12-08-phase-3-interim.md written
