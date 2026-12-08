@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-0/04-fixture-boards
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** none
+**Next step:** phase-0/05-phase0-gate
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-0-interim.md
 **Finished phases:** none
 
 ## Phases
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-skeleton](steps/phase-0/01-skeleton.md) | done | f45cb1c |
 | [02-board-reader](steps/phase-0/02-board-reader.md) | done | 7782d78 |
 | [03-findings-report](steps/phase-0/03-findings-report.md) | done | fd82e94 |
-| [04-fixture-boards](steps/phase-0/04-fixture-boards.md) | pending | |
+| [04-fixture-boards](steps/phase-0/04-fixture-boards.md) | done | 2fa64d8 |
 | [05-phase0-gate](steps/phase-0/05-phase0-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
@@ -38,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 04-fixture-boards — done (2fa64d8)
+- What exists: tests/fixtures/builder.py (`BoardBuilder`: `pad`, `track`, `via`, `zone`, `build() -> Board`, `write(path)`), tests/fixtures/boards.py (`FIXTURES`: bus_matched, bus_skewed, plane_split, open_net, tight_parallel), tests/fixtures/README.md (expected findings), tests/test_fixtures.py
+- Next step will use: `FIXTURES[name]().build()` / `.write(tmp_path / "x.kicad_pcb")` in check tests
+- Run: uv run pytest -q tests/test_fixtures.py
+- Decision: fixtures are generated in tests, no fixture .kicad_pcb committed; coordinates rounded to 6 decimals for exact round trip
+- Open/problem: fixtures use rotation 0 footprints only; rotated pads covered by tests/data/four_layer.kicad_pcb
 
 ### 03-findings-report — done (fd82e94)
 - What exists: report/model.py (`Finding`, `Severity`, `CheckRun`, `Report.exit_code`), report/write.py (`write_report`, `summary`, `sort_findings`), checks/registry.py (`@check(rule_id, tier)`, `SkipCheck`, `run_checks`, `select`, `load_builtin_checks`), constraints/model.py (`Constraints` raw-data stub, `load_constraints`), pipeline.py (`run_pipeline`)
@@ -52,16 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate info tests/data/four_layer.kicad_pcb
 - Decision: D-017 (versions >= KiCad 8, net classes from .kicad_pro), D-018 (nets by name, copper order by name)
 - Open/problem: 18 MB / 150k-segment synthetic board loads in ~4.5 s (parse 1.6 s, pydantic 2.5 s); use `model_construct` if T1 budget gets tight; die_delay and zone fills not read
-
-### 01-skeleton — done (f45cb1c)
-- What exists: pyproject.toml (uv/hatchling, ruff line 120, pyright strict on skewgate/), skewgate/cli.py (typer `app`: `check`, `--version`), empty sub-packages board/report/checks/t1-3/constraints/eval, scripts/setup.sh, scripts/check.sh, .github/workflows/ci.yml, tests/test_cli.py
-- Next step will use: `skewgate.board` package (empty), `skewgate.cli.check(board, tier, constraints)`
-- Run: bash scripts/setup.sh && bash scripts/check.sh
-- Decision: D-016 (ISC transitive deps accepted); ruff line-length 120 to fit existing scripts/progress.py
-- Open/problem: kicad-cli and openEMS absent in the container; scripts map deprecated UV_NATIVE_TLS to UV_SYSTEM_CERTS
-
-### planning — done
-- What exists: CLAUDE.md, docs/ (PROJECT, DECISIONS, STATUS, CONTINUE, steps for phases 0–1), scripts/progress.py, LICENSE (AGPL-3.0)
-- Next step will use: docs/steps/phase-0/01-skeleton.md
-- Run: python3 scripts/progress.py
-- Open/problem: no code, pyproject or CI yet; step 01 creates them
