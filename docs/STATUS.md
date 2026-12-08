@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-7/03-user-docs
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-7/04-packaging
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-6-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
 
@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-html-report](steps/phase-7/01-html-report.md) | done | fdb9306 |
 | [02-github-action](steps/phase-7/02-github-action.md) | done | b6c0497 |
-| [03-user-docs](steps/phase-7/03-user-docs.md) | pending | |
+| [03-user-docs](steps/phase-7/03-user-docs.md) | done | 48ba130 |
 | [04-packaging](steps/phase-7/04-packaging.md) | pending | |
 | [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | pending | |
 | [06-phase7-gate](steps/phase-7/06-phase7-gate.md) | pending | |
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-user-docs — done (48ba130)
+- What exists: README.md (install, first run), docs/constraints.md (one validated example per section), docs/rules.md (all rule ids), tests/test_docs.py
+- Next step will use: pyproject.toml, rules/*.yaml (must ship as package data), `skewgate --version`
+- Run: uv run pytest -q tests/test_docs.py
+- Decision: none
+- Open/problem: none
+
 ### 02-github-action — done (b6c0497)
 - What exists: action.yml (composite: setup-uv, `python -m skewgate.ci`, upload-artifact), skewgate/ci.py (`run_ci`, `main`), docs/workflows.md example
 - Next step will use: README, docs/workflows.md, CLI help texts, rules/*.yaml, constraints schema for docs/constraints.md and docs/rules.md
@@ -58,11 +65,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_report_html.py
 - Decision: D-050 (self-contained stdlib HTML, no run times)
 - Open/problem: none
-
-### 05-phase6-gate — partial (942debf)
-- What exists: scripts/gate_phase6.py (equivalence, IPC reader, Altium golden, watch) → evals/phase6_gate.json; phase-7 step files
-- Next step will use: skewgate/report (`summary`, `write_report`, Report model) for the HTML report
-- Run: uv run python scripts/gate_phase6.py
-- Decision: D-049 (phase 6 closed with its gate open: no kicad-cli here)
-- Open/problem: FAIL here only on reader equivalence (not run); the other three parts pass
-- Left: run the gate where kicad-cli (KiCad 8+) exists
