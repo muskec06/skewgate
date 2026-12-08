@@ -95,6 +95,12 @@ class StackupDelays:
             return None
         return _weighted(above or below)
 
+    def dielectric_sides(self, layer: str) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+        """(height mm, eps_r) of the dielectric toward the next copper on each side (below, above);
+        None on a side with no copper (outer layer)."""
+        above, below = self._neighbours(layer)
+        return (_weighted(below) if below else None), (_weighted(above) if above else None)
+
     def eps_eff(self, layer: str, width: float) -> float | None:
         above, below = self._neighbours(layer)
         if above and below:

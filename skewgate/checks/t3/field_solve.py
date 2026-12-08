@@ -2,10 +2,12 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Check t3.field_solve: openEMS section solves of the sections ranked by skewgate.sim.select.
 
-Solved now: impedance sections on outer layers. The section's cross-section (microstrip over
-its plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load
-at the target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057). Selected
-crosstalk and via-stub sections are listed in the note; their solvers come later.
+Impedance sections on outer layers (openEMS): the section's cross-section (microstrip over its
+plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
+target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
+Same-layer crosstalk sections (own 2D electrostatic solve, no openEMS needed): measured =
+100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060). Broadside crosstalk and
+via-stub sections are listed in the note; their solvers come later.
 Each result is a section solve against the T2 limit, not sign-off.
 """
 
@@ -19,6 +21,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
+from skewgate.sim.coupled import NEXT_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
 
@@ -51,6 +54,42 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
     )
 
 
+def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | None:
+    cl = section.coupled
+    assert cl is not None
+    g = next(g for g in constraints.spec.groups if g.name == section.group)
+    assert g.max_crosstalk is not None
+    res = solve_extrapolated(cl)
+    pct = 100 * res.kb * section.factor
+    if pct <= g.max_crosstalk.value + 1e-9:
+        return None
+    kind = "stripline" if cl.top is not None else "microstrip"
+    return Finding(
+        rule_id="t3.field_solve",
+        tier=3,
+        severity=Severity.WARNING,
+        subject=f"{section.net} <- {section.detail.split(',')[0].removeprefix('aggressor ')}",
+        x=round(section.x, 3),
+        y=round(section.y, 3),
+        layer=section.layer,
+        measured=round(pct, 2),
+        limit=g.max_crosstalk.value,
+        unit="pct",
+        source=str(g.max_crosstalk.source),
+        message=(
+            f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm): "
+            f"Kb {res.kb:.4f} x length factor {section.factor:.2f} = {pct:.1f} % of the aggressor swing; "
+            f"{section.detail}; reference {NEXT_SOURCE}; section solve, not sign-off"
+        ),
+    )
+
+
+def _solvable(s: Section, has_openems: bool) -> bool:
+    if s.kind == "impedance":
+        return has_openems
+    return s.kind == "crosstalk" and s.coupled is not None
+
+
 @check("t3.field_solve", 3)
 def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     sections = select_sections(board, constraints)
@@ -59,8 +98,10 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     budget = constraints.spec.t3
     chosen = sections[: budget.max_sections]
     listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in chosen)
-    if find_openems() is None:
-        raise SkipCheck(f"openEMS not found; would solve: {listing}")
+    has_openems = find_openems() is not None
+    if not any(_solvable(s, has_openems) for s in chosen):
+        reason = "openEMS not found" if not has_openems else "no selected section has a solver yet"
+        raise SkipCheck(f"{reason}; would solve: {listing}")
     deadline = time.perf_counter() + budget.max_minutes * 60
     findings: list[Finding] = []
     solved = 0
@@ -68,22 +109,25 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     left: list[str] = []
     with tempfile.TemporaryDirectory(prefix="skewgate-t3-") as tmp:
         for k, s in enumerate(chosen):
-            if s.kind != "impedance":
+            if not _solvable(s, has_openems):
                 unsupported.append(f"{s.kind} {s.net}")
                 continue
             if time.perf_counter() > deadline:
                 left.append(s.net)
                 continue
             try:
-                f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
-            except OpenEmsError as exc:
-                raise SkipCheck(f"openEMS failed on {s.net}: {exc}") from exc
+                if s.kind == "crosstalk":
+                    f = _solve_crosstalk(s, constraints)
+                else:
+                    f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
+            except (OpenEmsError, SolveError) as exc:
+                raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
             solved += 1
             if f is not None:
                 findings.append(f)
     note = f"field solve: {solved} section(s) solved of {len(sections)} candidates"
     if unsupported:
-        note += f"; selected but no solver yet: {', '.join(unsupported)}"
+        note += f"; selected but not solved here: {', '.join(unsupported)}"
     if left:
         note += f"; time budget reached before: {', '.join(left)}"
     return CheckResult(findings, note=note)

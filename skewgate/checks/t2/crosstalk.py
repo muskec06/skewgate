@@ -44,6 +44,8 @@ class Coupling:
     h: float = 0.0
     at: tuple[float, float, str] = (0.0, 0.0, "")
     lsat: float = math.inf
+    width: float = 0.0  # victim width at the closest point
+    dz: float = 0.0  # vertical offset at the closest point (0: same layer)
 
     @property
     def estimate_pct(self) -> float:
@@ -131,6 +133,7 @@ def _add(
         c.lsat = min(c.lsat, g.rise_time.value / per_mm / 2)
     if d < c.d_min:
         c.d_min, c.h, c.at = d, h, (mx, my, victim.layer)
+        c.width, c.dz = victim.width, dz
 
 
 @check("t2.crosstalk", 2)

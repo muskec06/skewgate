@@ -16,12 +16,14 @@ import fnmatch
 import math
 from dataclasses import dataclass
 
+from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
-from skewgate.checks.t2.crosstalk import crosstalk_pairs
+from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import ImpedanceTarget
+from skewgate.sim.coupled import CoupledLine
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
@@ -38,6 +40,9 @@ class Section:
     detail: str
     microstrip: Microstrip | None = None  # set for impedance sections
     target: ImpedanceTarget | None = None
+    coupled: CoupledLine | None = None  # set for same-layer crosstalk sections with stackup data
+    group: str = ""  # crosstalk: the victim's group
+    factor: float = 1.0  # crosstalk: min(1, coupled length / Lsat)
 
 
 def _group_nets(board: Board, constraints: Constraints) -> list[str]:
@@ -76,23 +81,50 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
     return out
 
 
+def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) -> CoupledLine | None:
+    """Cross-section of a same-layer pair at its closest point; None for broadside pairs, touching
+    edges or a stackup without dielectric data. An inner layer becomes a stripline with the
+    thickness-weighted eps_r of both sides."""
+    gap = c.d_min - c.width
+    layer = c.at[2]
+    if c.dz > 0 or gap <= 0 or c.width <= 0:
+        return None
+    below, above = delays.dielectric_sides(layer)
+    cu = next((la.thickness for la in (board.stackup.layers if board.stackup else ()) if la.name == layer), None)
+    copper = cu or 0.035
+    if below and above:
+        er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
+        return CoupledLine(c.width, gap, below[0], er, copper, top=above[0])
+    side = below or above
+    if side is None:
+        return None
+    return CoupledLine(c.width, gap, side[0], side[1], copper)
+
+
 def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section]:
     try:
         pairs = crosstalk_pairs(board, constraints)
     except SkipCheck:
         return []
-    return [
-        Section(
-            "crosstalk",
-            c.victim,
-            c.estimate_pct / 100,
-            c.at[0],
-            c.at[1],
-            c.at[2],
-            f"aggressor {c.aggressor}, screen {c.estimate_pct:.1f} %",
+    delays = StackupDelays(board)
+    out: list[Section] = []
+    for c in pairs:
+        factor = min(1.0, c.length / c.lsat) if c.lsat > 0 else 1.0
+        out.append(
+            Section(
+                "crosstalk",
+                c.victim,
+                c.estimate_pct / 100,
+                c.at[0],
+                c.at[1],
+                c.at[2],
+                f"aggressor {c.aggressor}, screen {c.estimate_pct:.1f} %",
+                coupled=coupled_line_from_board(board, delays, c),
+                group=c.group,
+                factor=factor,
+            )
         )
-        for c in pairs
-    ]
+    return out
 
 
 def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]:

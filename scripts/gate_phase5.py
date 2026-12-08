@@ -11,9 +11,11 @@ Parts (all must pass):
    and the whole run fits the T3 budget; no false or untriaged finding against
    docs/triage/data-center-dram-tester.yaml (KiCad's own DRC results, kicad.*, are the
    board's and are not triaged here).
-3. T2 crosstalk screen >= solved coupling on every section solved by both (the screen
-   is an upper bound). T3 solves impedance sections only so far, so this part reports
-   "not available" until it solves coupled pairs.
+3. T2 crosstalk screen >= solved coupling on the top crosstalk sections (the screen is an
+   upper bound). The board's constraints set no crosstalk limit, so the gate adds a
+   calibration group over the DQ nets (rise time 300 ps, limit 5 %: gate values, not board
+   limits), takes the 3 highest-ranked same-layer sections and solves them with the 2D
+   coupled-line solver (D-060).
 Writes evals/phase5_gate.json; exit 0 on pass. Needs `bash scripts/fetch_boards.sh`.
 """
 
@@ -25,14 +27,19 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import cast
 
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from skewgate.board.load import load_board  # noqa: E402
+from skewgate.constraints import constraints_from_data  # noqa: E402
 from skewgate.pipeline import run_pipeline  # noqa: E402
+from skewgate.sim.coupled import solve_extrapolated  # noqa: E402
 from skewgate.sim.openems import Microstrip, OpenEmsError, find_openems, run  # noqa: E402
+from skewgate.sim.select import crosstalk_candidates  # noqa: E402
 
 NAME = "data-center-dram-tester"
 BOARD = ROOT / "boards" / NAME / "data-center-rdimm-ddr4-tester.kicad_pcb"
@@ -62,6 +69,45 @@ def validate() -> dict[str, object]:
     }
 
 
+CAL_SRC = {"document": "skewgate gate phase5", "revision": "1", "section": "calibration group, not a board limit"}
+CAL_GROUP = {
+    "name": "XTALK_CAL",
+    "nets": ["DQ[0-9]*"],
+    "rise_time": "300 ps",
+    "max_crosstalk": "5 pct",
+    "source": CAL_SRC,
+}
+
+
+def crosstalk_vs_solved(n: int = 3) -> dict[str, object]:
+    data = yaml.safe_load(CONSTRAINTS.read_text())
+    data["groups"] = [CAL_GROUP, *data["groups"]]
+    sections = [s for s in crosstalk_candidates(load_board(BOARD), constraints_from_data(data)) if s.coupled]
+    rows: list[dict[str, object]] = []
+    for s in sections[:n]:
+        assert s.coupled is not None
+        res = solve_extrapolated(s.coupled)
+        solved = 100 * res.kb * s.factor
+        rows.append(
+            {
+                "victim": s.net,
+                "detail": s.detail,
+                "layer": s.layer,
+                "cross_section": f"w {s.coupled.width:.3f} gap {s.coupled.gap:.3f} h {s.coupled.height:.3f} "
+                f"top {s.coupled.top} er {s.coupled.eps_r:.2f}",
+                "screen_pct": round(100 * s.score, 2),
+                "solved_pct": round(solved, 3),
+                "kb": round(res.kb, 4),
+                "factor": round(s.factor, 3),
+                "seconds": round(res.seconds, 1),
+                "pass": 100 * s.score + 1e-9 >= solved,
+            }
+        )
+    if not rows:
+        return {"status": "not available", "reason": "no same-layer crosstalk section", "pass": False}
+    return {"status": "ran", "sections": rows, "pass": all(bool(r["pass"]) for r in rows)}
+
+
 def main() -> int:
     if not BOARD.exists():
         print("gate phase5: board missing; run bash scripts/fetch_boards.sh")
@@ -83,7 +129,7 @@ def main() -> int:
         counts[verdict] = counts.get(verdict, 0) + 1
         if verdict in ("false", "untriaged"):
             bad.append(f"{verdict}: {f.rule_id} {f.subject}")
-    crosstalk = {"status": "not available", "reason": "t3.field_solve solves impedance sections only", "pass": False}
+    crosstalk = crosstalk_vs_solved()
     t3_ok = t3 is not None and t3.status == "ok" and total < BUDGET_S and not bad
     ok = bool(check["pass"]) and t3_ok and bool(crosstalk["pass"])
     result = {
@@ -103,6 +149,9 @@ def main() -> int:
     print(f"openEMS validation: {check['status']} ({check.get('reason') or check.get('rel_error')})")
     print(f"T1-T3: {total:.1f} s (budget {BUDGET_S:.0f} s), per tier {tiers}; t3.field_solve {t3_state['status']}")
     print(f"findings {counts}; crosstalk vs solved: {crosstalk['status']}")
+    for row in cast(list[dict[str, object]], crosstalk.get("sections", [])):
+        verdict = "ok" if row["pass"] else "SCREEN BELOW SOLVE"
+        print(f"  {row['victim']} ({row['detail']}): solved {row['solved_pct']} % - {verdict}")
     for item in bad[:10]:
         print(f"  {item}")
     print(f"gate phase5: {'PASS' if ok else 'FAIL'}")

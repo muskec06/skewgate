@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** waiting for the owner — 01 (confirm 21 pack/board limits, set verified), 03 (Vivado pkg_delays.csv for gate 4; accept or schedule gate 5 part 3, coupled-line solve), then rerun 05
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
+**Next step:** waiting for the owner — 01 (confirm 21 pack/board limits, set verified), 03 (Vivado pkg_delays.csv for gate 4), then rerun 05
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-8-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
 
 ## Phases
@@ -29,6 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
+| [03b-coupled-line-solver](steps/phase-8/03b-coupled-line-solver.md) | done | (this commit) |
 | [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
 | [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | done | a68e796 |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | partial (script runs: FAIL, owner items) | ba6970e |
@@ -44,9 +45,16 @@ States: pending · partial · done · skipped · deferred
 
 ## Tried and rejected (at most 5 lines; older ones go to history)
 
-- none yet
+- openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 03b-coupled-line-solver — done (HASH)
+- What exists: skewgate/sim/coupled.py (CoupledLine, solve_coupled, solve_extrapolated → CoupledResult.kb/z_even/z_odd), select.coupled_line_from_board, t3.field_solve crosstalk findings, gate 5 part 3
+- Next step will use: `solve_extrapolated(CoupledLine(w, gap, h, er, copper, top))`; Section.coupled/factor/group
+- Run: uv run pytest -q -m slow tests/test_coupled.py && uv run python scripts/gate_phase5.py
+- Decision: D-060 (own 2D solve, not openEMS, for crosstalk)
+- Open/problem: T2 screen about 4x above the solve on DDR4 DQ (calibration candidate); full gate 5 rerun result in the next commit
 
 ### 05-phase8-gate — partial (ba6970e)
 - What exists: scripts/gate_phase8.py → evals/phase8_gate.json: FAIL (packs 21 limits unverified; gate 4 open; gate 5 part 3 n/a; gate 6 PASS; ButterStick 40 true / 0 false, 6.4 s)
@@ -62,10 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --constraints boards/butterstick/constraints.yaml
 - Decision: D-058 extended (via ring overlapping a pad joins it)
 - Open/problem: second rank (U12) not measured; no Lattice impedance target, so T3 skips
-
-### 04a-third-board-add — done (684f2c5)
-- What exists: boards/butterstick via scripts/fetch_boards.sh (CERN-OHL-1.2), load.py MIN_VERSION 20211014 (KiCad 6), equivalence test covers it
-- Next step will use: rules/ddr3.yaml derive regexes, boards/artix-dc-scm/constraints.yaml as model, docs/triage/*.yaml format
-- Run: uv run skewgate lengths boards/butterstick/ButterStick.kicad_pcb --net-pattern '/FPGA-DDR3L/DQ*'
-- Decision: D-059 (KiCad 6 accepted)
-- Open/problem: net names /FPGA-DDR3L/LDQS_P etc. do not match the ddr3 pack derive; Lattice limits not sourced yet
