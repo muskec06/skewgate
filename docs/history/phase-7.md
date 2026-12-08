@@ -47,3 +47,10 @@
 - Run: bash scripts/check.sh
 - Decision: D-052 (option A: AGPL-3.0-only + commercial; CLA; shellingham ISC approved)
 - Open/problem: CLA text and prices are the owner's (outside the repo)
+
+### 06-phase7-gate — done (dad0064)
+- What exists: scripts/gate_phase7.py (wheel install, HTML, docs, action) → evals/phase7_gate.json: PASS
+- Next step will use: owner's choice of the next phase (proposal in docs/reports/2026-12-08-phase-7-phase-end.md)
+- Run: uv run python scripts/gate_phase7.py
+- Decision: none
+- Open/problem: gates of phases 4-6 still open (Vivado CSV, openEMS, kicad-cli)

@@ -37,6 +37,8 @@ from skewgate.board.model import (
 _UNITS = {"MILLIMETER": 1.0, "MICRON": 0.001, "INCH": 25.4, "MILS": 0.0254}
 _COPPER = {"CONDUCTOR": "signal", "SIGNAL": "signal", "PLANE": "power", "MIXED": "mixed", "CONDFILM": "signal"}
 _DIELECTRIC = {"DIELCORE": "core", "DIELPREG": "prepreg", "DIELBASE": "core", "DIELADHV": "prepreg"}
+_Feat = tuple[str, Point, tuple[str, float, float], float, str | None]  # layer, pos, shape, rot, net
+_Hole = tuple[str, Point, float, str | None, str]  # drill layer, pos, diameter, net, plating
 _SUFFIX = re.compile(r"(.+)_(\d+)")
 _NO_NET = {"", "no net", "no_net", "$none$"}
 _KEY = 1e-4  # mm; positions are matched on this grid
@@ -83,29 +85,37 @@ def _key(x: float, y: float) -> tuple[int, int]:
     return round(x / _KEY), round(y / _KEY)
 
 
-def _net_renames(root: ET.Element) -> dict[str, str]:
-    """Undo exporter suffixes: KiCad 9 writes net GND as GND_2 when a layer or spec is named GND.
+def _undo_suffix(names: set[str], others: set[str]) -> dict[str, str]:
+    """Map ``X_<n>`` back to ``X`` when ``X`` is not in `names` but is in `others`.
 
-    IPC-2581 names share one namespace, so a net whose name collides with another element gets
-    ``_<n>`` appended. A net ``X_<n>`` maps back to ``X`` only when no net is named ``X`` and
-    some non-net element is (D-056).
+    IPC-2581 identifiers share one namespace, so KiCad 9 appends ``_<n>`` to a net or refdes
+    that collides with a layer, spec or pin name (net GND -> GND_2 beside layer GND, refdes
+    C10 -> C10_1 beside BGA pin C10). Ambiguous maps are dropped (D-056).
     """
+    out: dict[str, str] = {}
+    for n in sorted(names):
+        m = _SUFFIX.fullmatch(n)
+        if m and m.group(1) in others and m.group(1) not in names:
+            out[n] = m.group(1)
+    return out if len(set(out.values())) == len(out) else {}
+
+
+def _renames(root: ET.Element) -> tuple[dict[str, str], dict[str, str], set[str]]:
+    """(net renames, refdes renames, all identifiers) for this file."""
     nets: set[str] = set()
+    refs: set[str] = set()
+    idents: set[str] = set()
     for el in root.iter():
         tag = _tag(el)
         if tag == "Set" and el.get("net") is not None:
             nets.add(el.get("net", ""))
-        elif tag == "LogicalNet" and el.get("name") is not None:
+        elif tag == "LogicalNet":
             nets.add(el.get("name", ""))
-    others = {el.get("name", "") for el in root.iter() if _tag(el) != "LogicalNet"} - nets
-    out: dict[str, str] = {}
-    for n in sorted(nets):
-        m = _SUFFIX.fullmatch(n)
-        if m and m.group(1) in others and m.group(1) not in nets:
-            out[n] = m.group(1)
-    if len(set(out.values())) != len(out):  # two candidates for one name: keep exporter names
-        return {}
-    return out
+        elif tag == "Component":
+            refs.add(el.get("refDes", ""))
+        else:
+            idents.update(v for k in ("name", "number", "pin") if (v := el.get(k)) is not None)
+    return _undo_suffix(nets, idents - nets), _undo_suffix(refs, idents | nets), idents | nets | refs
 
 
 def is_ipc2581(text: str) -> bool:
@@ -170,7 +180,7 @@ class _Reader:
         self.step = _kid(cad, "Step")
         if self.step is None:
             raise Ipc2581Error("no <Step>")
-        self.renames = _net_renames(root)
+        self.renames, self.ref_renames, self.idents = _renames(root)
 
     # -- helpers -------------------------------------------------------------
     def _shape(self, el: ET.Element, scale: float) -> tuple[str, float, float]:
@@ -278,8 +288,8 @@ class _Reader:
         segments: list[Segment] = []
         arcs: list[Arc] = []
         zones: list[Zone] = []
-        holes: list[tuple[str, Point, float, str | None, str]] = []  # drill layer, pos, diameter, net, plating
-        pad_feats: dict[tuple[str, str], list[tuple[str, Point, tuple[str, float, float], float, str | None]]] = {}
+        holes: list[_Hole] = []  # drill layer, pos, diameter, net, plating
+        pad_feats: dict[tuple[str, str], list[_Feat]] = {}
         via_pads: dict[tuple[int, int], float] = {}
         net_order: list[str] = []
 
@@ -376,19 +386,46 @@ class _Reader:
                 arcs.append(Arc(start=prev, mid=mid, end=cur, width=width, layer=layer, net=net))
                 prev = cur
 
-    def _hole_at(
-        self, holes: list[tuple[str, Point, float, str | None, str]], pos: Point, vias: bool
-    ) -> tuple[str, Point, float, str | None, str] | None:
+    def _hole_at(self, holes: list[_Hole], pos: Point, vias: bool) -> _Hole | None:
         k = _key(pos.x, pos.y)
         for h in holes:
             if (h[4] == "VIA") == vias and _key(h[1].x, h[1].y) == k:
                 return h
         return None
 
+    def _pad(
+        self,
+        pads: list[Pad],
+        ref: str,
+        pin: str,
+        feats: list[_Feat],
+        order: list[str],
+        holes: list[_Hole],
+        net_hint: str | None,
+    ) -> None:
+        layers = tuple(sorted({f[0] for f in feats}, key=order.index))
+        _, pos, (shape, w, h), rot, net = feats[0]
+        if round(rot) % 180 == 90:
+            w, h = h, w
+        hole = self._hole_at(holes, pos, vias=False)
+        pads.append(
+            Pad(
+                refdes=ref,
+                pin=pin,
+                net=net if net is not None else net_hint,
+                position=pos,
+                layers=layers,
+                kind="thru_hole" if hole is not None and hole[4] == "PLATED" else "smd",
+                shape=shape,
+                size=(w, h),
+                drill=hole[2] if hole is not None else None,
+            )
+        )
+
     def _footprints(
         self,
-        pad_feats: dict[tuple[str, str], list[tuple[str, Point, tuple[str, float, float], float, str | None]]],
-        holes: list[tuple[str, Point, float, str | None, str]],
+        pad_feats: dict[tuple[str, str], list[_Feat]],
+        holes: list[_Hole],
     ) -> tuple[Footprint, ...]:
         assert self.step is not None
         values = self._bom_values()
@@ -401,31 +438,21 @@ class _Reader:
         order = list(self.copper.values())
         out: list[Footprint] = []
         for comp in _kids(self.step, "Component"):
-            ref = comp.get("refDes", "")
+            raw = comp.get("refDes", "")
+            ref = self.ref_renames.get(raw, raw)
             loc = _kid(comp, "Location")
             xf = _kid(comp, "Xform")
             pads: list[Pad] = []
-            for (cref, pin), feats in sorted(pad_feats.items()):
-                if cref != ref:
-                    continue
-                layers = tuple(sorted({f[0] for f in feats}, key=order.index))
-                _, pos, (shape, w, h), rot, net = feats[0]
-                if round(rot) % 180 == 90:
-                    w, h = h, w
-                hole = self._hole_at(holes, pos, vias=False)
-                pads.append(
-                    Pad(
-                        refdes=ref,
-                        pin=pin,
-                        net=net if net is not None else pin_nets.get((ref, pin)),
-                        position=pos,
-                        layers=layers,
-                        kind="thru_hole" if hole is not None and hole[4] == "PLATED" else "smd",
-                        shape=shape,
-                        size=(w, h),
-                        drill=hole[2] if hole is not None else None,
-                    )
-                )
+            own = sorted((pin, feats) for (cref, pin), feats in pad_feats.items() if cref == raw)
+            pins = {pin for pin, _ in own}
+            for raw_pin, all_feats in own:
+                m = _SUFFIX.fullmatch(raw_pin)  # pin C1 beside refdes C1 is written C1_1 (D-056)
+                pin = m.group(1) if m and m.group(1) not in pins and m.group(1) in self.idents else raw_pin
+                by_pos: dict[tuple[int, int], list[_Feat]] = {}
+                for f in all_feats:  # several pads may share one pin number (shield, thermal)
+                    by_pos.setdefault(_key(f[1].x, f[1].y), []).append(f)
+                for _, feats in sorted(by_pos.items()):
+                    self._pad(pads, ref, pin, feats, order, holes, net_hint=pin_nets.get((raw, raw_pin)))
             out.append(
                 Footprint(
                     refdes=ref,
@@ -451,9 +478,7 @@ class _Reader:
                     out[rd.get("name", "")] = value
         return out
 
-    def _vias(
-        self, holes: list[tuple[str, Point, float, str | None, str]], via_pads: dict[tuple[int, int], float]
-    ) -> tuple[Via, ...]:
+    def _vias(self, holes: list[_Hole], via_pads: dict[tuple[int, int], float]) -> tuple[Via, ...]:
         order = list(self.copper.values())
         out: list[Via] = []
         for drill_layer, pos, dia, net, plating in holes:

@@ -8,26 +8,28 @@
   },
   "findings": {
     "false": 0,
-    "true": 47,
-    "undecided": 1,
+    "true": 52,
+    "undecided": 0,
     "untriaged": 0
   },
   "gate": "phase5",
   "openems_validation": {
-    "pass": false,
-    "reason": "openEMS not found",
-    "status": "not run"
+    "pass": true,
+    "rel_error": 0.0065,
+    "status": "ran",
+    "z0": 51.35,
+    "z0_solved": 51.02
   },
   "pass": false,
   "t3": {
-    "reason": "openEMS not found; would solve: impedance CB3 (F.Cu), impedance CB7 (F.Cu), impedance CK0_N (F.Cu), impedance CK0_P (F.Cu), impedance CK1_N (F.Cu)",
-    "status": "skipped"
+    "reason": null,
+    "status": "ok"
   },
   "tier_seconds": {
-    "1": 1.01,
-    "2": 21.71,
-    "3": 0.0
+    "1": 25.03,
+    "2": 23.04,
+    "3": 325.57
   },
-  "total_s": 51.34,
+  "total_s": 379.36,
   "triage_problems": []
 }

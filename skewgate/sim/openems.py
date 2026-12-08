@@ -19,7 +19,7 @@ import math
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import pairwise
 from pathlib import Path
 
@@ -29,6 +29,8 @@ from skewgate.board.model import Board
 C0_MM_PER_S = 299_792_458_000.0
 Z0_SOURCE = "Hammerstad 1975; Pozar, Microwave Engineering 4th ed., eq. 3.196"
 PORT_R = 50.0
+PML_CELLS = 8
+_PML = f"PML_{PML_CELLS}"
 
 
 class OpenEmsError(RuntimeError):
@@ -91,23 +93,73 @@ class Mesh:
     z: list[float]
 
 
+def _graded(start: float, end: float, d0: float, dmax: float, ratio: float = 1.4) -> list[float]:
+    """Lines from `start` toward `end` (either direction), `start` excluded, `end` included: cells
+    grow from d0 by `ratio` up to dmax, then all are scaled down to end exactly on `end`."""
+    span = abs(end - start)
+    cells: list[float] = []
+    d = d0
+    while sum(cells) < span - 1e-9:
+        d = min(d * ratio, dmax)
+        cells.append(d)
+    k = span / sum(cells) if cells else 1.0
+    sign = 1.0 if end >= start else -1.0
+    out: list[float] = []
+    pos = start
+    for c in cells:
+        pos += sign * c * k
+        out.append(round(pos, 6))
+    if out:
+        out[-1] = round(end, 6)
+    return out
+
+
+def _axis(inner: list[float], d_lo: float, d_hi: float, side: float, dmax: float) -> list[float]:
+    """Inner lines, graded margins of `side` on both ends, then PML_CELLS cells of the outer size."""
+    lo = _graded(inner[0], inner[0] - side, d_lo, dmax)
+    hi = _graded(inner[-1], inner[-1] + side, d_hi, dmax)
+    d_out_lo = abs(lo[-1] - lo[-2]) if len(lo) > 1 else dmax
+    d_out_hi = abs(hi[-1] - hi[-2]) if len(hi) > 1 else dmax
+    pml_lo = [round(lo[-1] - d_out_lo * k, 6) for k in range(1, PML_CELLS + 1)]
+    pml_hi = [round(hi[-1] + d_out_hi * k, 6) for k in range(1, PML_CELLS + 1)]
+    return sorted({*pml_lo, *lo, *inner, *hi, *pml_hi})
+
+
 def mesh(ms: Microstrip, f_max: float) -> Mesh:
-    """Rectilinear mesh: lambda/20 at f_max in the dielectric, finer across the strip."""
+    """Graded rectilinear mesh (D-057): width/10 across the strip, height/8 through the substrate,
+    length/20 (at most lambda/20) along the line; cells grow by 1.4 up to lambda/20 over a margin
+    of 10 * height + width, then PML_CELLS absorbing cells on every open side."""
     lam = C0_MM_PER_S / f_max / math.sqrt(ms.eps_r)
     coarse = lam / 20
-    fine = min(ms.width / 4, ms.height / 4)
     side = 10 * ms.height + ms.width
     w2 = ms.width / 2
-    x = _lines(-side, ms.length + side, coarse, [0.0, ms.length])
-    y_inner = _lines(-w2 - ms.height, w2 + ms.height, fine, [-w2, w2])
-    y = sorted({*_lines(-side, side, coarse, [y_inner[0], y_inner[-1]]), *y_inner})
-    z = sorted(
-        {
-            *_lines(0.0, ms.height, ms.height / 4, []),
-            *_lines(ms.height, ms.height + side, coarse, [ms.height + ms.copper]),
-        }
-    )
+    dx = min(coarse, ms.length / 20)
+    x = _axis(_lines(0.0, ms.length, dx, []), dx, dx, side, coarse)
+    fy = ms.width / 10
+    y = _axis(_lines(-w2 - ms.height, w2 + ms.height, fy, [-w2, w2]), fy, fy, side, coarse)
+    fz = ms.height / 8
+    z_in = _lines(0.0, ms.height + ms.copper, fz, [ms.height])
+    z_up = _graded(z_in[-1], z_in[-1] + side, fz, coarse)
+    d_top = abs(z_up[-1] - z_up[-2]) if len(z_up) > 1 else coarse
+    z = sorted({*z_in, *z_up, *(round(z_up[-1] + d_top * k, 6) for k in range(1, PML_CELLS + 1))})
     return Mesh(x, y, z)
+
+
+def z0_line(ms: Microstrip, f_max: float) -> Microstrip:
+    """The same cross-section with a length that puts two full |Z_in| swings between 1 GHz and
+    f_max: Z0 is a property of the cross-section, so a short board section is solved long."""
+    v = C0_MM_PER_S / math.sqrt(ms.eps_eff)
+    span = max(f_max - 1e9, 1e9)
+    return replace(ms, length=round(v / span, 3))  # swing period v / (2 L) = span / 2
+
+
+def solved_z0(res: SimResult, f_lo: float = 1e9) -> float:
+    """Line Z0 from |Z_in| of a loaded line: it swings between Z_L and Z0**2 / Z_L, so over a band
+    holding a full period sqrt(min * max) is Z0 (D-057)."""
+    band = [abs(z) for f, z in zip(res.freqs, res.z_in, strict=True) if f >= f_lo]
+    if not band:
+        raise OpenEmsError("no frequencies above the band start")
+    return math.sqrt(min(band) * max(band))
 
 
 def _box(parent: ET.Element, p1: tuple[float, float, float], p2: tuple[float, float, float], prio: int) -> None:
@@ -117,15 +169,13 @@ def _box(parent: ET.Element, p1: tuple[float, float, float], p2: tuple[float, fl
     ET.SubElement(box, "P2", X=f"{p2[0]:g}", Y=f"{p2[1]:g}", Z=f"{p2[2]:g}")
 
 
-def build_xml(ms: Microstrip, f_max: float, load_r: float, timesteps: int = 60000) -> ET.ElementTree[ET.Element]:
+def build_xml(ms: Microstrip, f_max: float, load_r: float, timesteps: int = 1_000_000) -> ET.ElementTree[ET.Element]:
     """openEMS input for the microstrip section (units: mm, DeltaUnit 1e-3 m)."""
     m = mesh(ms, f_max)
     root = ET.Element("openEMS")
     fdtd = ET.SubElement(root, "FDTD", NumberOfTimesteps=str(timesteps), endCriteria="1e-5", f_max=f"{f_max:g}")
     ET.SubElement(fdtd, "Excitation", Type="0", f0=f"{f_max / 2:g}", fc=f"{f_max / 2:g}")
-    ET.SubElement(
-        fdtd, "BoundaryCond", xmin="PML_8", xmax="PML_8", ymin="PML_8", ymax="PML_8", zmin="PEC", zmax="PML_8"
-    )
+    ET.SubElement(fdtd, "BoundaryCond", xmin=_PML, xmax=_PML, ymin=_PML, ymax=_PML, zmin="PEC", zmax=_PML)
     csx = ET.SubElement(root, "ContinuousStructure", CoordSystem="0")
     props = ET.SubElement(csx, "Properties")
     h, w2, t = ms.height, ms.width / 2, ms.copper

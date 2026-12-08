@@ -140,6 +140,23 @@ def _points(item: Item) -> tuple[XY, ...]:
     return (item.center,) if item.center is not None else ()
 
 
+def _reach(item: Item) -> float:
+    """Copper radius around the item's points: half the track width or via diameter, the
+    smaller half side of a pad."""
+    if item.kind == "pad":
+        return min(item.half)
+    return item.width / 2
+
+
+def _in_zone(outline: tuple[XY, ...], pts: tuple[XY, ...], reach: float) -> bool:
+    """A point inside the outline, or copper within `reach` of its edge (a via centred on the
+    boundary overlaps the fill)."""
+    if any(in_polygon(p, outline) for p in pts):
+        return True
+    ring = (*outline, outline[0])
+    return reach > 0 and any(path_dist(p, ring) <= reach + EPS for p in pts)
+
+
 def touches(a: Item, b: Item) -> bool:
     if not (a.layers & b.layers):
         return False
@@ -147,7 +164,7 @@ def touches(a: Item, b: Item) -> bool:
         zone, other = (a, b) if a.kind == "zone" else (b, a)
         if other.kind == "zone":  # same-net zones that overlap fill as one area
             return zones_overlap(zone.outline, other.outline)
-        return any(in_polygon(p, zone.outline) for p in _points(other))
+        return _in_zone(zone.outline, _points(other), _reach(other))
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":

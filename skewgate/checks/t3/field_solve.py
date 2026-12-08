@@ -2,8 +2,9 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Check t3.field_solve: openEMS section solves of the sections ranked by skewgate.sim.select.
 
-Solved now: impedance sections on outer layers (microstrip over its plane, load
-at the target impedance; measured = mean |Z_in| over 1 GHz .. f_max). Selected
+Solved now: impedance sections on outer layers. The section's cross-section (microstrip over
+its plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load
+at the target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057). Selected
 crosstalk and via-stub sections are listed in the note; their solvers come later.
 Each result is a section solve against the T2 limit, not sign-off.
 """
@@ -18,17 +19,16 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
-from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run
+from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
 
 
 def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
     ms, target = section.microstrip, section.target
     assert ms is not None and target is not None
-    res = run(ms, f_max, target.target.value, work)
-    band = [abs(z) for f, z in zip(res.freqs, res.z_in, strict=True) if f >= 1e9]
-    mean = sum(band) / len(band) if band else float("nan")
-    dev = abs(mean - target.target.value) / target.target.value
+    res = run(z0_line(ms, f_max), f_max, target.target.value, work)
+    z0 = solved_z0(res)
+    dev = abs(z0 - target.target.value) / target.target.value
     if dev * 100 <= target.tolerance.value + 1e-9:
         return None
     return Finding(
@@ -39,12 +39,12 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
-        measured=round(mean, 2),
+        measured=round(z0, 2),
         limit=target.target.value,
         unit="ohm",
         source=str(target.source),
         message=(
-            f"openEMS section solve: mean |Z_in| {mean:.1f} ohm, "
+            f"openEMS section solve: line Z0 {z0:.1f} ohm (cross-section of a {ms.length:.2f} mm section), "
             f"target {target.target.given} +/- {target.tolerance.given}; "
             f"{section.detail}; reference {Z0_SOURCE}; section solve, not sign-off"
         ),

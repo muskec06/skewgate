@@ -4,11 +4,13 @@
 """Phase 5 gate: T3 runs within its budget on the DDR4 board and agrees with T2.
 
 Parts (all must pass):
-1. openEMS validation: a microstrip loaded with its closed-form Z0 keeps |Z_in| within
-   10 % of Z0 from 1 to 5 GHz (the slow test in tests/test_openems.py).
+1. openEMS validation: the line Z0 read from a loaded microstrip solve, sqrt(min * max) of
+   |Z_in| from 1 to 5 GHz, is within 5 % of the closed form (the slow test in
+   tests/test_openems.py; D-057).
 2. T1-T3 on boards/data-center-dram-tester: t3.field_solve ran (not skipped or failed)
    and the whole run fits the T3 budget; no false or untriaged finding against
-   docs/triage/data-center-dram-tester.yaml.
+   docs/triage/data-center-dram-tester.yaml (KiCad's own DRC results, kicad.*, are the
+   board's and are not triaged here).
 3. T2 crosstalk screen >= solved coupling on every section solved by both (the screen
    is an upper bound). T3 solves impedance sections only so far, so this part reports
    "not available" until it solves coupled pairs.
@@ -18,6 +20,7 @@ Writes evals/phase5_gate.json; exit 0 on pass. Needs `bash scripts/fetch_boards.
 from __future__ import annotations
 
 import json
+import math
 import sys
 import tempfile
 import time
@@ -48,8 +51,15 @@ def validate() -> dict[str, object]:
         except OpenEmsError as exc:
             return {"status": "failed", "reason": str(exc), "pass": False}
     band = [abs(z) for f, z in zip(res.freqs, res.z_in, strict=True) if 1e9 <= f <= 5e9]
-    worst = max(abs(z - MS.z0) / MS.z0 for z in band) if band else 1.0
-    return {"status": "ran", "z0": round(MS.z0, 2), "worst_rel_error": round(worst, 4), "pass": worst < 0.10}
+    z0 = math.sqrt(min(band) * max(band)) if band else 0.0
+    err = abs(z0 - MS.z0) / MS.z0
+    return {
+        "status": "ran",
+        "z0": round(MS.z0, 2),
+        "z0_solved": round(z0, 2),
+        "rel_error": round(err, 4),
+        "pass": err < 0.05,
+    }
 
 
 def main() -> int:
@@ -67,7 +77,7 @@ def main() -> int:
     counts: dict[str, int] = {"true": 0, "false": 0, "undecided": 0, "untriaged": 0}
     bad: list[str] = []
     for f in report.findings:
-        if f.rule_id == "kicad.drc":
+        if f.rule_id.startswith("kicad."):
             continue
         verdict = triage.get((f.rule_id, f.subject), "untriaged")
         counts[verdict] = counts.get(verdict, 0) + 1
@@ -90,7 +100,7 @@ def main() -> int:
         "pass": ok,
     }
     (ROOT / "evals" / "phase5_gate.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    print(f"openEMS validation: {check['status']} ({check.get('reason') or check.get('worst_rel_error')})")
+    print(f"openEMS validation: {check['status']} ({check.get('reason') or check.get('rel_error')})")
     print(f"T1-T3: {total:.1f} s (budget {BUDGET_S:.0f} s), per tier {tiers}; t3.field_solve {t3_state['status']}")
     print(f"findings {counts}; crosstalk vs solved: {crosstalk['status']}")
     for item in bad[:10]:

@@ -7,18 +7,18 @@
   "gate": "phase6",
   "ipc2581_reader": {
     "pass": true,
-    "result": "7 passed in 0.14s",
+    "result": "9 passed in 0.54s",
     "status": "ran"
   },
-  "pass": false,
+  "pass": true,
   "reader_equivalence": {
-    "pass": false,
-    "reason": "kicad-cli not found",
-    "status": "not run"
+    "pass": true,
+    "result": "2 passed in 192.42s (0:03:12)",
+    "status": "ran"
   },
   "watch_smoke": {
     "pass": true,
-    "result": "3 passed in 0.26s",
+    "result": "3 passed in 2.26s",
     "status": "ran"
   }
 }

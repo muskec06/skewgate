@@ -3,11 +3,12 @@
 """KiCad and IPC-2581 readers give the same board model for the same design (phase-6/02).
 
 The IPC-2581 file is exported with `kicad-cli pcb export ipc2581`, so these tests carry the
-`kicad` marker. Known format limits (not compared): die lengths, pin functions and net
-classes are not in IPC-2581; zones arrive as filled contours rather than outlines; the
-copper layer names map back by stack order (D-047). KiCad 9.0.9 writes the dielectric
-stack shifted by one (silkscreen as the first dielectric, the last prepreg dropped), so via
-lengths are compared with the KiCad stackup and the exported total is only reported (D-056).
+`kicad` marker. Known format limits (not compared): die lengths, pin functions and net classes
+are not in IPC-2581, nor pads without pin number and net; zones arrive as filled contours
+rather than outlines; the copper layer names map back by stack order (D-047). KiCad 9.0.9
+writes the dielectric stack shifted by one (silkscreen as the first dielectric, the last
+prepreg dropped), so via lengths are compared with the KiCad stackup and the exported total is
+only reported (D-056).
 """
 
 import math
@@ -48,6 +49,10 @@ def _export(board: Path) -> Path:
     return target
 
 
+def _named_pads(board: Board) -> list[tuple[str, str, str | None]]:
+    return sorted((p.refdes, p.pin, p.net) for f in board.footprints for p in f.pads if p.pin or p.net)
+
+
 def _routed(board: Board) -> dict[str, float]:
     out: dict[str, float] = {}
     for s in board.segments:
@@ -68,7 +73,8 @@ def test_readers_agree(board: Path, constraints: Path | None) -> None:
     a = load_board(board)
     b = load_board(_export(board))
     assert [la.name for la in b.layers] == [la.name for la in a.layers if la.is_copper]
-    assert sum(len(f.pads) for f in b.footprints) == sum(len(f.pads) for f in a.footprints)
+    # pads with neither pin number nor net (fiducials, mounting holes) have no PinRef in IPC-2581
+    assert _named_pads(b) == _named_pads(a)
     assert len(b.vias) == len(a.vias)
     if a.stackup is not None:  # exporter stack bug (D-056): measure both with the KiCad stack
         b = b.model_copy(update={"stackup": a.stackup})
@@ -82,5 +88,16 @@ def test_readers_agree(board: Path, constraints: Path | None) -> None:
         assert abs(lb[net].length_mm - (r.length_mm - r.die_mm)) < LENGTH_TOL_MM, net
     fa = run_board(a, board.name, 2, constraints)
     fb = run_board(b, board.name, 2, constraints)
-    key = sorted((f.rule_id, f.subject) for f in fa.findings if not f.rule_id.startswith("kicad."))
-    assert sorted((f.rule_id, f.subject) for f in fb.findings if not f.rule_id.startswith("kicad.")) == key
+    # IPC zones are fill contours with via anti-pads cut out, inside the KiCad outlines, so the
+    # reference-plane check can only find more gaps there (D-056)
+    plane = "t2.reference_plane"
+    ka = sorted(
+        (f.rule_id, f.subject) for f in fa.findings if not f.rule_id.startswith("kicad.") and f.rule_id != plane
+    )
+    kb = sorted(
+        (f.rule_id, f.subject) for f in fb.findings if not f.rule_id.startswith("kicad.") and f.rule_id != plane
+    )
+    assert kb == ka
+    assert {f.subject for f in fa.findings if f.rule_id == plane} <= {
+        f.subject for f in fb.findings if f.rule_id == plane
+    }

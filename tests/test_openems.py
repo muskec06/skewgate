@@ -3,6 +3,7 @@
 """openEMS wrapper: input generation and output reading without openEMS; one slow run with it."""
 
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from skewgate.sim.openems import (
     Microstrip,
     OpenEmsError,
+    SimResult,
     build_xml,
     dft,
     find_openems,
@@ -18,6 +20,8 @@ from skewgate.sim.openems import (
     read_probe,
     run,
     s11,
+    solved_z0,
+    z0_line,
 )
 
 MS = Microstrip(width=3.0, length=30.0, height=1.6, eps_r=4.3)
@@ -67,10 +71,15 @@ def test_missing_openems(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
 @pytest.mark.slow
 @pytest.mark.skipif(find_openems() is None, reason="openEMS not installed")
 def test_microstrip_against_closed_form(tmp_path: Path) -> None:
-    """With the load at the closed-form Z0, the input impedance stays within 10 % of it."""
-    res = run(MS, 6e9, MS.z0, tmp_path / "w")
-    mid = [abs(z) for f, z in zip(res.freqs, res.z_in, strict=True) if 1e9 <= f <= 5e9]
-    assert all(abs(z - MS.z0) / MS.z0 < 0.10 for z in mid), mid
+    """The line impedance read from the solve is within 5 % of the closed form.
+
+    |Z_in| of a line with load Z_L swings between Z_L and Z0**2 / Z_L, so over a band holding a
+    full period sqrt(min * max) is the line's Z0; lumped-port parasitics add a ripple of about
+    +-10 % that this reading does not depend on (D-057).
+    """
+    res = run(z0_line(MS, 6e9), 6e9, MS.z0, tmp_path / "w")
+    z0 = solved_z0(res)
+    assert abs(z0 - MS.z0) / MS.z0 < 0.05, (z0, [abs(z) for z in res.z_in])
 
 
 def test_from_board() -> None:
@@ -80,3 +89,25 @@ def test_from_board() -> None:
     ms = microstrip_from_board(board, "F.Cu", 0.2, 10.0)
     assert ms is not None and (ms.height, ms.eps_r, ms.copper) == (0.5, 4.3, 0.035)
     assert microstrip_from_board(board, "In1.Cu", 0.2, 10.0) is None
+
+
+def test_graded_mesh_small_section() -> None:
+    """A 0.7 mm breakout section still gets cells along the line, smooth grading and room for
+    the PML outside the 10 * h + w margin (D-057)."""
+    ms = Microstrip(width=0.1, length=0.7, height=0.074, eps_r=3.9)
+    m = mesh(ms, 5e9)
+    for axis in (m.x, m.y, m.z):
+        cells = [b - a for a, b in pairwise(axis)]
+        assert all(c > 0 for c in cells)
+        assert all(max(a, b) / min(a, b) <= 1.6 for a, b in pairwise(cells))
+    assert sum(1 for v in m.x if 0 < v < 0.7) >= 10
+    side = 10 * 0.074 + 0.1
+    assert m.y[8] < -0.05 - side + 1e-6 and m.y[-9] > 0.05 + side - 1e-6
+
+
+def test_z0_line_and_solved_z0() -> None:
+    long = z0_line(Microstrip(width=0.1, length=0.7, height=0.074, eps_r=3.9), 5e9)
+    v = 299_792_458_000.0 / math.sqrt(long.eps_eff)
+    assert long.length == pytest.approx(v / 4e9, abs=1e-3)  # two swings in 1..5 GHz
+    res = SimResult([1e9, 2e9, 3e9], [complex(40, 0), complex(90, 5), complex(60, 0)], 0.0)
+    assert solved_z0(res) == pytest.approx(math.sqrt(40 * abs(complex(90, 5))))

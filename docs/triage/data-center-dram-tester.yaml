@@ -4,8 +4,8 @@ board: data-center-dram-tester
 findings:
 - rule: t1.open_net
   subject: 1V0_SYS
-  verdict: undecided
-  reason: isolated pads of 1V0_SYS; zone fill (thermal spokes) not modelled; needs kicad-cli DRC
+  verdict: 'false'
+  reason: 'false alarm, fixed in phase-8/03: the via joining U15.E6 and C242.1 sits on the In2.Cu zone edge; zone contact now counts copper reach; KiCad DRC reports 0 unconnected'
 - rule: t1.skew
   subject: BA0
   verdict: 'true'
@@ -194,3 +194,23 @@ findings:
   subject: ODT0
   verdict: 'true'
   reason: through via F.Cu-B.Cu used to In2.Cu leaves a 1.43 mm stub; above the 1 mm triage screen, not a vendor limit
+- rule: t3.field_solve
+  subject: CB3
+  verdict: 'true'
+  reason: 'F.Cu BGA breakout section 0.71 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 40 ohm target (ddr4 pack, unverified); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
+- rule: t3.field_solve
+  subject: CB7
+  verdict: 'true'
+  reason: 'F.Cu BGA breakout section 0.71 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 40 ohm target (ddr4 pack, unverified); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
+- rule: t3.field_solve
+  subject: CK0_N
+  verdict: 'true'
+  reason: 'F.Cu BGA breakout section 0.61 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 40 ohm target (ddr4 pack, unverified); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
+- rule: t3.field_solve
+  subject: CK0_P
+  verdict: 'true'
+  reason: 'F.Cu BGA breakout section 0.61 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 40 ohm target (ddr4 pack, unverified); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
+- rule: t3.field_solve
+  subject: CK1_N
+  verdict: 'true'
+  reason: 'F.Cu BGA breakout section 0.62 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 40 ohm target (ddr4 pack, unverified); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'

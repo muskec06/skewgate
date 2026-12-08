@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from skewgate.board import load_board
-from skewgate.board.graph import connectivity
+from skewgate.board.graph import Item, connectivity, touches
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.open_net import open_net
 from skewgate.constraints import Constraints
@@ -108,3 +108,12 @@ def test_track_over_pad_and_overlapping_copper() -> None:
     graphs = {g.net: g for g in connectivity(b.build())}
     assert len(graphs["A"].islands) == 1
     assert len(graphs["P"].islands) == 1
+
+
+def test_via_on_zone_edge_joins() -> None:
+    """A via centred on the zone outline overlaps the fill (seen on data-center-dram-tester)."""
+    zone = Item("zone", 0, frozenset({"In2.Cu"}), (0, 0, 10, 10), outline=((0, 0), (10, 0), (10, 10), (0, 10)))
+    on_edge = Item("via", 0, frozenset({"In2.Cu"}), (9.75, 4.75, 10.25, 5.25), width=0.5, center=(10.0, 5.0))
+    outside = Item("via", 1, frozenset({"In2.Cu"}), (10.5, 4.75, 11.0, 5.25), width=0.5, center=(10.75, 5.0))
+    assert touches(zone, on_edge) and touches(on_edge, zone)
+    assert not touches(zone, outside)

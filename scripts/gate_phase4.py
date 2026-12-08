@@ -42,7 +42,7 @@ def main() -> int:
     counts: dict[str, int] = {"true": 0, "false": 0, "undecided": 0, "untriaged": 0}
     open_items: list[str] = []
     for f in report.findings:
-        if f.rule_id == "kicad.drc":
+        if f.rule_id.startswith("kicad."):
             continue
         verdict = triage.get((f.rule_id, f.subject), "untriaged")
         counts[verdict] = counts.get(verdict, 0) + 1

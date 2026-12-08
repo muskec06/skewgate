@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-8/03-close-open-gates (tools installed; artix-dc-scm IPC export cached in out/ipc-cache); 01 partial: owner confirms pack values
+**Next step:** phase-8/04-third-board (ButterStick approved); 03 partial: owner accepts gate 5 part 3 and sends the Vivado CSV; 01 partial: owner confirms pack values
 **Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
-| [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | pending | |
+| [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | COMMIT |
 | [04-third-board](steps/phase-8/04-third-board.md) | pending (owner approved ButterStick, D-055) | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
@@ -47,6 +47,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-close-open-gates — partial (COMMIT)
+- What exists: gate 6 PASS; gate 5 parts 1-2 pass (Z0 0.65 % off, 52 true / 0 false, T1-T3 379 s); sim/openems.py `z0_line`, `solved_z0`, graded `mesh`; graph `_in_zone`; IPC refdes/pin suffix undo
+- Next step will use: scripts/fetch_boards.sh pattern, docs/triage/*.yaml format, rules/ddr3.yaml (ButterStick has DDR3L)
+- Run: uv run python scripts/gate_phase5.py && uv run python scripts/gate_phase6.py
+- Decision: D-057 (T3 Z0 method), D-058 (zone reach; kicad.* filters)
+- Open/problem: closed-form Z0 ignores copper thickness (t/h 0.47 on DDR4 board: 64 vs ~56 ohm)
+- Left: gate 5 part 3 needs a coupled-line solver (new check, owner to accept or schedule); gate 4 needs pkg_delays.csv; seeded squeeze 0/2 (unchanged)
+
 ### 02-tool-environment — done (2cd59e8)
 - What exists: scripts/install_tools.sh (kicad 9.0.9 PPA, openEMS → /opt/openEMS), docs/tooling.md; ipc2581 `_net_renames`
 - Next step will use: out/ipc-cache/artix-dc-scm-*.xml (20 min export), tests/test_reader_equivalence.py, scripts/gate_phase5.py/gate_phase6.py
@@ -61,10 +69,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-053 (phase 8 chosen); values only corroborated, `verified` stays false
 - Open/problem: docs.amd.com renders by script; DDR3 pair skew 2 ps and impedances not found on the pages read
 - Left: verbatim confirmation of every row; UG583 and UG471 not read
-
-### 06-phase7-gate — done (dad0064)
-- What exists: scripts/gate_phase7.py (wheel install, HTML, docs, action) → evals/phase7_gate.json: PASS
-- Next step will use: owner's choice of the next phase (proposal in docs/reports/2026-12-08-phase-7-phase-end.md)
-- Run: uv run python scripts/gate_phase7.py
-- Decision: none
-- Open/problem: gates of phases 4-6 still open (Vivado CSV, openEMS, kicad-cli)

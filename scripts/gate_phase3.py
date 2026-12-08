@@ -51,7 +51,7 @@ def main() -> int:
             try:
                 path = FIXTURES[name]().write(tmp / f"{name}.kicad_pcb")
                 report = run_pipeline(path, 2, CONSTRAINTS[name])
-                got = sorted({(f.rule_id, f.subject) for f in report.findings if f.rule_id != "kicad.drc"})
+                got = sorted({(f.rule_id, f.subject) for f in report.findings if not f.rule_id.startswith("kicad.")})
                 want = sorted(TIER2[name])
                 row["missing"] = [list(x) for x in want if x not in got]
                 row["extra"] = [list(x) for x in got if x not in want]
