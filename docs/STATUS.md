@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
-| [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | COMMIT |
+| [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | pending | |
 | [04-third-board](steps/phase-8/04-third-board.md) | pending (owner approved ButterStick, D-055) | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
@@ -47,7 +47,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-tool-environment — done (COMMIT)
+### 02-tool-environment — done (2cd59e8)
 - What exists: scripts/install_tools.sh (kicad 9.0.9 PPA, openEMS → /opt/openEMS), docs/tooling.md; ipc2581 `_net_renames`
 - Next step will use: out/ipc-cache/artix-dc-scm-*.xml (20 min export), tests/test_reader_equivalence.py, scripts/gate_phase5.py/gate_phase6.py
 - Run: bash scripts/install_tools.sh && bash scripts/setup.sh
