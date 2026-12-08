@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from skewgate.board import kicad_drc
 from skewgate.board.model import Board
 from skewgate.checks.registry import REGISTRY, CheckSpec, SkipCheck, check, select
 from skewgate.cli import app
@@ -104,7 +105,9 @@ def test_decorator_registers_and_rejects_duplicates() -> None:
         del REGISTRY["T-REG"]
 
 
-def test_cli_check_writes_files(tmp_path: Path) -> None:
+def test_cli_check_writes_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # the fixture board has real DRC errors; without kicad-cli the run is clean (exit 0)
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
     out = tmp_path / "out"
     result = CliRunner().invoke(app, ["check", str(BOARD), "--tier", "1", "--out", str(out)])
     assert result.exit_code == 0, result.output

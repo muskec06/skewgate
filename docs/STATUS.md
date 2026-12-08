@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-8/02-tool-environment — waiting for the owner (where to install kicad-cli + openEMS); 01 partial: owner confirms pack values
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-8/03-close-open-gates (tools installed; artix-dc-scm IPC export cached in out/ipc-cache); 01 partial: owner confirms pack values
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
 
@@ -27,9 +27,9 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
-| [02-tool-environment](steps/phase-8/02-tool-environment.md) | pending (owner) | |
+| [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | COMMIT |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | pending | |
-| [04-third-board](steps/phase-8/04-third-board.md) | pending (owner: pick from docs/triage/third-board-shortlist.md) | |
+| [04-third-board](steps/phase-8/04-third-board.md) | pending (owner approved ButterStick, D-055) | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
 ## Open items
@@ -47,6 +47,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-tool-environment — done (COMMIT)
+- What exists: scripts/install_tools.sh (kicad 9.0.9 PPA, openEMS → /opt/openEMS), docs/tooling.md; ipc2581 `_net_renames`
+- Next step will use: out/ipc-cache/artix-dc-scm-*.xml (20 min export), tests/test_reader_equivalence.py, scripts/gate_phase5.py/gate_phase6.py
+- Run: bash scripts/install_tools.sh && bash scripts/setup.sh
+- Decision: D-054 (cloud env tools), D-055 (ButterStick approved), D-056 (KiCad 9 export quirks)
+- Open/problem: artix-dc-scm equivalence: IPC reader finds 2404 of 2468 pads; KiCad 9 stack shifted by one
+
 ### 01-pack-source-check — partial (a1783c4)
 - What exists: docs/triage/pack-sources.md (status per pack limit), rules/ddr3.yaml sources for DQ-DQS and addr-CK now UG586 v4.2 "DDR3 SDRAM, Trace Lengths"
 - Next step will use: owner's PDF copies of UG586/UG583/UG471 to confirm values
@@ -61,10 +68,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase7.py
 - Decision: none
 - Open/problem: gates of phases 4-6 still open (Vivado CSV, openEMS, kicad-cli)
-
-### 05-licensing-decision — done (5afc4ce)
-- What exists: LICENSE-COMMERCIAL.md, README license section, CONTRIBUTING.md (CLA first), docs/licenses.md (ISC approved)
-- Next step will use: tests/test_package.py, tests/test_report_html.py, tests/test_docs.py, tests/test_ci.py, scripts/gate_phase6.py as model
-- Run: bash scripts/check.sh
-- Decision: D-052 (option A: AGPL-3.0-only + commercial; CLA; shellingham ISC approved)
-- Open/problem: CLA text and prices are the owner's (outside the repo)

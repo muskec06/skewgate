@@ -14,6 +14,7 @@ Not read: net classes, pin functions, die lengths (not in the format), silkscree
 from __future__ import annotations
 
 import math
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
@@ -36,6 +37,7 @@ from skewgate.board.model import (
 _UNITS = {"MILLIMETER": 1.0, "MICRON": 0.001, "INCH": 25.4, "MILS": 0.0254}
 _COPPER = {"CONDUCTOR": "signal", "SIGNAL": "signal", "PLANE": "power", "MIXED": "mixed", "CONDFILM": "signal"}
 _DIELECTRIC = {"DIELCORE": "core", "DIELPREG": "prepreg", "DIELBASE": "core", "DIELADHV": "prepreg"}
+_SUFFIX = re.compile(r"(.+)_(\d+)")
 _NO_NET = {"", "no net", "no_net", "$none$"}
 _KEY = 1e-4  # mm; positions are matched on this grid
 
@@ -79,6 +81,31 @@ def _units(el: ET.Element | None, default: float) -> float:
 
 def _key(x: float, y: float) -> tuple[int, int]:
     return round(x / _KEY), round(y / _KEY)
+
+
+def _net_renames(root: ET.Element) -> dict[str, str]:
+    """Undo exporter suffixes: KiCad 9 writes net GND as GND_2 when a layer or spec is named GND.
+
+    IPC-2581 names share one namespace, so a net whose name collides with another element gets
+    ``_<n>`` appended. A net ``X_<n>`` maps back to ``X`` only when no net is named ``X`` and
+    some non-net element is (D-056).
+    """
+    nets: set[str] = set()
+    for el in root.iter():
+        tag = _tag(el)
+        if tag == "Set" and el.get("net") is not None:
+            nets.add(el.get("net", ""))
+        elif tag == "LogicalNet" and el.get("name") is not None:
+            nets.add(el.get("name", ""))
+    others = {el.get("name", "") for el in root.iter() if _tag(el) != "LogicalNet"} - nets
+    out: dict[str, str] = {}
+    for n in sorted(nets):
+        m = _SUFFIX.fullmatch(n)
+        if m and m.group(1) in others and m.group(1) not in nets:
+            out[n] = m.group(1)
+    if len(set(out.values())) != len(out):  # two candidates for one name: keep exporter names
+        return {}
+    return out
 
 
 def is_ipc2581(text: str) -> bool:
@@ -143,6 +170,7 @@ class _Reader:
         self.step = _kid(cad, "Step")
         if self.step is None:
             raise Ipc2581Error("no <Step>")
+        self.renames = _net_renames(root)
 
     # -- helpers -------------------------------------------------------------
     def _shape(self, el: ET.Element, scale: float) -> tuple[str, float, float]:
@@ -174,9 +202,10 @@ class _Reader:
                 return self._shape(child, self.mm)
         return "custom", 0.0, 0.0
 
-    @staticmethod
-    def net(name: str | None) -> str | None:
-        return None if name is None or name.strip().lower() in _NO_NET else name
+    def net(self, name: str | None) -> str | None:
+        if name is None or name.strip().lower() in _NO_NET:
+            return None
+        return self.renames.get(name, name)
 
     def arc(self, start: Point, end: Point, center: Point, cw_ipc: bool) -> Point:
         """Mid point of an arc in model coordinates; the y flip turns IPC clockwise into

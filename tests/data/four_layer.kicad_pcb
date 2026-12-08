@@ -60,7 +60,7 @@
 		(min_thickness 0.2)
 		(fill yes (thermal_gap 0.5) (thermal_bridge_width 0.5))
 		(polygon (pts (xy 0 0) (xy 50 0) (xy 50 40) (xy 0 40)))
-		(filled_polygon (layer "In1.Cu") (pts (xy 0.1 0.1) (xy 49.9 0.1) (xy 49.9 39.9)))
+		(filled_polygon (layer "In1.Cu") (pts (xy 0.1 0.1) (xy 49.9 0.1) (xy 49.9 39.9) (xy 0.1 39.9)))
 	)
 	(gr_line (start 0 0) (end 50 0) (stroke (width 0.05) (type default)) (layer "Edge.Cuts"))
 )

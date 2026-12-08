@@ -40,3 +40,10 @@
 - Run: uv run pytest -q -m package tests/test_package.py
 - Decision: D-051 (packs in the wheel; package marker kept out of the fast suite)
 - Open/problem: shellingham (typer dependency) is ISC: owner to confirm; 05 waits for the owner's offer decision
+
+### 05-licensing-decision — done (5afc4ce)
+- What exists: LICENSE-COMMERCIAL.md, README license section, CONTRIBUTING.md (CLA first), docs/licenses.md (ISC approved)
+- Next step will use: tests/test_package.py, tests/test_report_html.py, tests/test_docs.py, tests/test_ci.py, scripts/gate_phase6.py as model
+- Run: bash scripts/check.sh
+- Decision: D-052 (option A: AGPL-3.0-only + commercial; CLA; shellingham ISC approved)
+- Open/problem: CLA text and prices are the owner's (outside the repo)

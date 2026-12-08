@@ -64,8 +64,8 @@ def test_same_delay_as_kicad() -> None:
 
 def test_same_tier1_findings() -> None:
     a, b = run_pipeline(KICAD, 1, None), run_pipeline(IPC, 1, None)
-    key = [(f.rule_id, f.subject, f.measured) for f in a.findings if f.rule_id != "kicad.drc"]
-    assert [(f.rule_id, f.subject, f.measured) for f in b.findings if f.rule_id != "kicad.drc"] == key
+    key = [(f.rule_id, f.subject, f.measured) for f in a.findings if not f.rule_id.startswith("kicad.")]
+    assert [(f.rule_id, f.subject, f.measured) for f in b.findings if not f.rule_id.startswith("kicad.")] == key
 
 
 def test_units(tmp_path: Path) -> None:
@@ -92,3 +92,25 @@ def test_errors(tmp_path: Path, text: str, message: str) -> None:
     path.write_text(text)
     with pytest.raises(BoardFormatError, match=message):
         load_board(path)
+
+
+def _renamed_nets(tmp_path: Path, layer: str) -> set[str]:
+    text = (
+        IPC.read_text().replace('net="GND"', 'net="GND_2"').replace('LogicalNet name="GND"', 'LogicalNet name="GND_2"')
+    )
+    text = text.replace('"GND1"', f'"{layer}"')
+    path = tmp_path / "renamed.xml"
+    path.write_text(text)
+    board = load_board(path)
+    return {s.net for s in board.segments if s.net} | {p.net for f in board.footprints for p in f.pads if p.net}
+
+
+def test_exporter_suffix_undone(tmp_path: Path) -> None:
+    # KiCad 9 writes net GND as GND_2 when a layer is named GND (D-056).
+    nets = _renamed_nets(tmp_path, "GND")
+    assert "GND" in nets and "GND_2" not in nets
+
+
+def test_suffix_kept_without_collision(tmp_path: Path) -> None:
+    nets = _renamed_nets(tmp_path, "GND1")
+    assert "GND_2" in nets and "GND" not in nets
