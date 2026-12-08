@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/06-phase3-gate
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
-**Finished phases:** 0, 1, 2
+**Next step:** phase-4/01-choose-reference-board (stops for the owner's license approval)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
+**Finished phases:** 0, 1, 2, 3
 
 ## Phases
 
@@ -15,22 +15,20 @@ Rules: CLAUDE.md → "Session routine".
 | 0 | Foundation | 5 | done |
 | 1 | T1 fast checks | 6 | done |
 | 2 | Constraint compiler | 5 | done |
-| 3 | T2 checks | 6 | active |
-| 4 | Reference board | 4 | pending |
+| 3 | T2 checks | 6 | done |
+| 4 | Reference board | 4 | active |
 | 5 | T3 + DDR4 | 5 | pending |
 | 6 | ECAD interop | 5 | pending |
 | 7 | Product | — | pending |
 
-## Phase 3 — T2 checks
+## Phase 4 — Reference board
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
-| [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
-| [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
-| [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | done | bae921d |
-| [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | done | 3bbe160 |
-| [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | pending | |
+| [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | pending | |
+| [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | pending | |
+| [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | pending | |
+| [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
 
@@ -39,6 +37,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 06-phase3-gate — done (see git log)
+- What exists: scripts/gate_phase3.py (tiers 1+2 on all fixtures vs TIER2, T2 time on 5,000-segment board; evals/phase3_gate.json), docs/steps/phase-5/*, phase-3 report
+- Next step will use: `skewgate info` / `skewgate lengths`, boards/README.md for the license record
+- Run: uv run python scripts/gate_phase3.py
+- Decision: none new (crosstalk grid cell = reach, same results)
+- Open/problem: phase-4/01 needs the owner's approval of the board license before any board file is added
 
 ### 05-fpga-pins-xdc — done (3bbe160)
 - What exists: skewgate/board/xdc.py (`parse_xdc`, `load_xdc`, `XdcPort`), skewgate/checks/t2/fpga_pins.py (`t2.fpga_pins`, `norm`, `net_volts`), schema `IoStandards` + `FpgaSpec` (sections `io_standards`, `fpga`), artix7 pack VCCO table, builder `pad(function=...)`, fixture `fpga_pins` + constraints/fpga.yaml/.xdc
@@ -53,10 +58,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_decoupling.py
 - Decision: D-033 (nearest-device assignment, far caps not counted)
 - Open/problem: interim report docs/reports/2026-12-08-phase-3-interim.md written
-
-### 03-crosstalk-screen — done (2860ba7)
-- What exists: skewgate/checks/t2/crosstalk.py (`crosstalk_pairs`, `Coupling.estimate_pct`, `t2.crosstalk`), `Group.rise_time`/`max_crosstalk`, tests/fixtures/constraints/xtalk.yaml
-- Next step will use: `Board.footprints`/`Pad.net`, board reader (add footprint `value`), registry `@check`, `TIER2` for the new `decoupling` fixture
-- Run: uv run pytest -q tests/test_crosstalk.py
-- Decision: D-032 (K/(1+(D/H)^2) upper bound, saturation length from rise time)
-- Open/problem: arcs not included; H is center-to-center distance to the nearest copper layer

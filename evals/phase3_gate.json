@@ -1,0 +1,106 @@
+{
+  "budget_s": 300.0,
+  "fixtures": {
+    "bus_matched": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "bus_skewed": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "decoupling": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "fpga_pins": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "open_net": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "plane_split": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "tight_parallel": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    },
+    "via_stub": {
+      "extra": [],
+      "failed_checks": [],
+      "missing": [],
+      "ok": true
+    }
+  },
+  "gate": "phase3",
+  "pass": true,
+  "t2_large_board": {
+    "checks": {
+      "kicad.drc": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t1.delay_range": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t1.open_net": {
+        "s": 0.051,
+        "status": "ok"
+      },
+      "t1.parallel_spacing": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t1.skew": {
+        "s": 0.115,
+        "status": "ok"
+      },
+      "t2.crosstalk": {
+        "s": 2.667,
+        "status": "ok"
+      },
+      "t2.decoupling": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t2.fpga_pins": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t2.layer_role": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t2.reference_plane": {
+        "s": 0.069,
+        "status": "ok"
+      },
+      "t2.via_stub": {
+        "s": 2.206,
+        "status": "ok"
+      }
+    },
+    "findings": 440,
+    "segments": 5000,
+    "total_s": 5.174
+  }
+}

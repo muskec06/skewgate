@@ -1,4 +1,15 @@
-# Phase 3 — T2 checks (history)
+# Phase 3 — T2 checks (archived)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
+| [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
+| [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
+| [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | done | bae921d |
+| [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | done | 3bbe160 |
+| [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | done | (see history) |
 
 ## Old handoff notes
 
@@ -16,3 +27,10 @@
 - Run: uv run pytest -q tests/test_via_stub.py
 - Decision: D-031 (stub definition, backdrill not modelled)
 - Open/problem: gates 0-2 still pass with the new fixture
+
+### 03-crosstalk-screen — done (2860ba7)
+- What exists: skewgate/checks/t2/crosstalk.py (`crosstalk_pairs`, `Coupling.estimate_pct`, `t2.crosstalk`), `Group.rise_time`/`max_crosstalk`, tests/fixtures/constraints/xtalk.yaml
+- Next step will use: `Board.footprints`/`Pad.net`, board reader (add footprint `value`), registry `@check`, `TIER2` for the new `decoupling` fixture
+- Run: uv run pytest -q tests/test_crosstalk.py
+- Decision: D-032 (K/(1+(D/H)^2) upper bound, saturation length from rise time)
+- Open/problem: arcs not included; H is center-to-center distance to the nearest copper layer

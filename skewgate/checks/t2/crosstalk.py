@@ -69,12 +69,13 @@ def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
     segs = [s for s in board.segments if s.net and s.layer in copper]
     heights = {la: _height(board, delays, la) for la in copper}
     reach = D_OVER_H_MAX * max((h for h in heights.values() if h), default=1.0)
+    cell = max(CELL_MM, reach)  # a pair closer than `reach` always shares a cell
     grid: dict[tuple[int, int], list[int]] = defaultdict(list)
     for i, s in enumerate(segs):
         x0, x1 = sorted((s.start.x, s.end.x))
         y0, y1 = sorted((s.start.y, s.end.y))
-        for cx in range(math.floor((x0 - reach) / CELL_MM), math.floor((x1 + reach) / CELL_MM) + 1):
-            for cy in range(math.floor((y0 - reach) / CELL_MM), math.floor((y1 + reach) / CELL_MM) + 1):
+        for cx in range(math.floor(x0 / cell), math.floor(x1 / cell) + 2):
+            for cy in range(math.floor(y0 / cell), math.floor(y1 / cell) + 2):
                 grid[(cx, cy)].append(i)
     victim_group: dict[str, Group] = {}
     for g in groups:
