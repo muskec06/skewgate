@@ -15,6 +15,7 @@ BUS = _DIR / "bus.yaml"  # DQ delay group + spacing
 BASE = _DIR / "base.yaml"  # spacing only
 PLANE = _DIR / "plane.yaml"  # layer roles + reference group + spacing
 STUB = _DIR / "stub.yaml"  # via stub limit
+XTALK = _DIR / "xtalk.yaml"  # crosstalk screen limit
 
 CONSTRAINTS: dict[str, Path] = {
     "bus_matched": BUS,

@@ -185,6 +185,8 @@ class Group(_Entry):
     max_delay: Delay | None = None
     max_pair_skew: Delay | None = None
     max_stub: Length | None = None  # via stub length (t2.via_stub)
+    rise_time: Delay | None = None  # aggressor edge rate for the crosstalk screen
+    max_crosstalk: Ratio | None = None  # t2.crosstalk, percent of the aggressor swing
 
     @model_validator(mode="after")
     def _check(self) -> Group:
@@ -194,6 +196,8 @@ class Group(_Entry):
             raise ValueError("max_pair_skew needs pairs: true")
         if self.min_delay and self.max_delay and self.min_delay.value > self.max_delay.value:
             raise ValueError("min_delay is larger than max_delay")
+        if (self.rise_time is None) != (self.max_crosstalk is None):
+            raise ValueError("rise_time and max_crosstalk go together")
         return self
 
 

@@ -1,0 +1,8 @@
+# Fixture target, not a vendor limit. Used by the crosstalk screen tests.
+version: 1
+groups:
+  - name: BUS
+    nets: [A, B, C, D]
+    rise_time: 1000 ps
+    max_crosstalk: 5 pct
+    source: {document: skewgate fixture targets, revision: "1", section: "crosstalk"}

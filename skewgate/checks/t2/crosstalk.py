@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Check t2.crosstalk: closed-form upper-bound screen of coupled noise.
+
+estimate = K / (1 + (D/H)^2), with
+- D: center-to-center distance of the two traces (same layer: in-plane gap;
+  adjacent layers: combined with the vertical distance between the layers),
+- H: height of the victim trace above its nearest copper layer,
+- K = min(1, coupled length / saturation length) as an upper bound (K < 1 in
+  the source; 1 is the worst case), saturation length = rise_time * v / 2.
+Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall,
+1993, ch. 5 (crosstalk in solid ground planes, K/(1+(D/H)^2)); E. Bogatin,
+"Signal and Power Integrity - Simplified", 2nd ed., 2009, ch. 10 (near-end
+saturation length). This is a screen, not a simulation.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import math
+from collections import defaultdict
+from dataclasses import dataclass
+
+from skewgate.board.delay import StackupDelays
+from skewgate.board.model import Board, Segment
+from skewgate.checks.registry import CheckResult, SkipCheck, check
+from skewgate.checks.t1.spacing import parallel_overlap, same_diff_pair
+from skewgate.constraints.model import Constraints
+from skewgate.constraints.schema import Group
+from skewgate.report.model import Finding, Severity
+
+SOURCE = "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10"
+D_OVER_H_MAX = 10.0  # beyond this the estimate is under 1 %
+CELL_MM = 2.0
+
+
+@dataclass
+class Coupling:
+    victim: str
+    aggressor: str
+    group: str
+    length: float = 0.0
+    d_min: float = math.inf
+    h: float = 0.0
+    at: tuple[float, float, str] = (0.0, 0.0, "")
+    lsat: float = math.inf
+
+    @property
+    def estimate_pct(self) -> float:
+        k = min(1.0, self.length / self.lsat) if self.lsat > 0 else 1.0
+        return 100.0 * k / (1.0 + (self.d_min / self.h) ** 2) if self.h > 0 else 100.0 * k
+
+
+def _height(board: Board, delays: StackupDelays, layer: str) -> float | None:
+    copper = list(board.copper_layers)
+    i = copper.index(layer)
+    hs = [delays.via_length(layer, copper[j]) for j in (i - 1, i + 1) if 0 <= j < len(copper)]
+    known = [h for h in hs if h is not None]
+    return min(known) if known else None
+
+
+def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
+    """Victim/aggressor couplings for every group with a rise time, worst first."""
+    groups = [g for g in constraints.spec.groups if g.rise_time is not None]
+    if not groups:
+        raise SkipCheck("no group has rise_time and max_crosstalk")
+    delays = StackupDelays(board)
+    copper = list(board.copper_layers)
+    segs = [s for s in board.segments if s.net and s.layer in copper]
+    heights = {la: _height(board, delays, la) for la in copper}
+    reach = D_OVER_H_MAX * max((h for h in heights.values() if h), default=1.0)
+    grid: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for i, s in enumerate(segs):
+        x0, x1 = sorted((s.start.x, s.end.x))
+        y0, y1 = sorted((s.start.y, s.end.y))
+        for cx in range(math.floor((x0 - reach) / CELL_MM), math.floor((x1 + reach) / CELL_MM) + 1):
+            for cy in range(math.floor((y0 - reach) / CELL_MM), math.floor((y1 + reach) / CELL_MM) + 1):
+                grid[(cx, cy)].append(i)
+    victim_group: dict[str, Group] = {}
+    for g in groups:
+        for n in board.nets:
+            if n.name not in victim_group and any(fnmatch.fnmatchcase(n.name, p) for p in g.nets):
+                victim_group[n.name] = g
+    seen: set[tuple[int, int]] = set()
+    out: dict[tuple[str, str], Coupling] = {}
+    for bucket in grid.values():
+        for x, i in enumerate(bucket):
+            for j in bucket[x + 1 :]:
+                key = (min(i, j), max(i, j))
+                if key in seen:
+                    continue
+                seen.add(key)
+                a, b = segs[key[0]], segs[key[1]]
+                assert a.net is not None and b.net is not None
+                if a.net == b.net or same_diff_pair(a.net, b.net):
+                    continue
+                if abs(copper.index(a.layer) - copper.index(b.layer)) > 1:
+                    continue
+                for victim, aggressor in ((a, b), (b, a)):
+                    assert victim.net is not None and aggressor.net is not None
+                    g = victim_group.get(victim.net)
+                    if g is not None:
+                        _add(out, g, victim, aggressor, board, delays, heights)
+    return sorted(out.values(), key=lambda c: (-c.estimate_pct, c.victim, c.aggressor))
+
+
+def _add(
+    out: dict[tuple[str, str], Coupling],
+    g: Group,
+    victim: Segment,
+    aggressor: Segment,
+    board: Board,
+    delays: StackupDelays,
+    heights: dict[str, float | None],
+) -> None:
+    over = parallel_overlap(victim, aggressor)
+    h = heights.get(victim.layer)
+    if over is None or not h:
+        return
+    length, dist, (mx, my) = over
+    dz = 0.0 if victim.layer == aggressor.layer else (delays.via_length(victim.layer, aggressor.layer) or 0.0)
+    d = math.hypot(dist, dz)
+    if d > D_OVER_H_MAX * h:
+        return
+    assert victim.net is not None and aggressor.net is not None and g.rise_time is not None
+    c = out.setdefault((victim.net, aggressor.net), Coupling(victim.net, aggressor.net, g.name))
+    c.length += length
+    per_mm = delays.track_ps_per_mm(victim.layer, victim.width)
+    if per_mm:
+        c.lsat = min(c.lsat, g.rise_time.value / per_mm / 2)
+    if d < c.d_min:
+        c.d_min, c.h, c.at = d, h, (mx, my, victim.layer)
+
+
+@check("t2.crosstalk", 2)
+def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
+    pairs = crosstalk_pairs(board, constraints)
+    limits = {g.name: g for g in constraints.spec.groups}
+    findings: list[Finding] = []
+    for c in pairs:
+        g = limits[c.group]
+        assert g.max_crosstalk is not None and g.rise_time is not None
+        est = c.estimate_pct
+        if est <= g.max_crosstalk.value + 1e-9:
+            continue
+        findings.append(
+            Finding(
+                rule_id="t2.crosstalk",
+                tier=2,
+                severity=Severity.WARNING,
+                subject=f"{c.victim} <- {c.aggressor}",
+                x=round(c.at[0], 3),
+                y=round(c.at[1], 3),
+                layer=c.at[2],
+                measured=round(est, 2),
+                limit=g.max_crosstalk.value,
+                unit="pct",
+                source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
+                message=(
+                    f"group {g.name}: upper-bound screen {est:.1f} % (D {c.d_min:.3f} mm, H {c.h:.3f} mm, "
+                    f"coupled {c.length:.2f} mm, Lsat {c.lsat:.2f} mm at {g.rise_time.given}); not a simulation"
+                ),
+            )
+        )
+    top = f"; worst {pairs[0].victim} <- {pairs[0].aggressor} {pairs[0].estimate_pct:.1f} %" if pairs else ""
+    return CheckResult(findings, note=f"crosstalk screen: {len(pairs)} victim/aggressor pairs{top}")
