@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-7/04-packaging
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-6-phase-end.md
+**Next step:** phase-7/05-licensing-decision — waiting for the owner (options: docs/reports/2026-12-08-licensing-options.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-7-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
 
 ## Phases
@@ -28,8 +28,8 @@ Rules: CLAUDE.md → "Session routine".
 | [01-html-report](steps/phase-7/01-html-report.md) | done | fdb9306 |
 | [02-github-action](steps/phase-7/02-github-action.md) | done | b6c0497 |
 | [03-user-docs](steps/phase-7/03-user-docs.md) | done | 48ba130 |
-| [04-packaging](steps/phase-7/04-packaging.md) | pending | |
-| [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | pending | |
+| [04-packaging](steps/phase-7/04-packaging.md) | done | e486311 |
+| [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | partial (awaiting owner) | |
 | [06-phase7-gate](steps/phase-7/06-phase7-gate.md) | pending | |
 
 Carried over (gates open): phase 6 (D-049) reader equivalence needs kicad-cli; phase 5 (D-046) T3
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-packaging — done (e486311)
+- What exists: pyproject metadata, rule packs force-included as skewgate/rules (`RULES_DIR` prefers them), tests/test_package.py (`package` marker), docs/licenses.md
+- Next step will use: docs/reports/2026-12-08-licensing-options.md; LICENSE, README license section
+- Run: uv run pytest -q -m package tests/test_package.py
+- Decision: D-051 (packs in the wheel; package marker kept out of the fast suite)
+- Open/problem: shellingham (typer dependency) is ISC: owner to confirm; 05 waits for the owner's offer decision
+
 ### 03-user-docs — done (48ba130)
 - What exists: README.md (install, first run), docs/constraints.md (one validated example per section), docs/rules.md (all rule ids), tests/test_docs.py
 - Next step will use: pyproject.toml, rules/*.yaml (must ship as package data), `skewgate --version`
@@ -58,10 +65,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ci.py
 - Decision: none (inputs passed through env, not interpolated into the script)
 - Open/problem: action not yet run on GitHub; Marketplace publishing is the owner's call
-
-### 01-html-report — done (fdb9306)
-- What exists: skewgate/report/html.py (`render_html(report)`), `skewgate check --html <file>`, golden tests/data/golden/bus_skewed.html
-- Next step will use: `skewgate check ... --out out --html out/report.html`, exit codes 0/1/2
-- Run: uv run pytest -q tests/test_report_html.py
-- Decision: D-050 (self-contained stdlib HTML, no run times)
-- Open/problem: none
