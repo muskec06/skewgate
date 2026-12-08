@@ -1,0 +1,19 @@
+# Triage — butterstick (ButterStick r1.0, ECP5UM5G-85F + 2x DDR3L)
+
+Run: `uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --constraints boards/butterstick/constraints.yaml`
+(T1-T3 6.8 s; kicad.drc 3.7 s, t1.skew 1.3 s, t1.open_net 0.5 s). Machine-readable verdicts:
+butterstick.yaml. Limits: Lattice FPGA-TN-02038 Rev 2.1, Table 16.1, items 9.2-9.11, written in
+mil and compared as delay at 6.5 ps/mm (Micron TN-41-13 Rev. B); all `verified: false`.
+Paths: FPGA U4 to the first DRAM U11; the second rank (U12: CK1, CS1, CKE1, ODT1) is not measured.
+
+| Finding | Count | Verdict | Reason |
+| --- | --- | --- | --- |
+| t1.skew DQ0-7, LDM vs LDQS | 9 | true | 17-26 ps: DQ run partly on F.Cu/B.Cu microstrip, LDQS only on In2/In5 stripline; lengths are within +/-50 mil except DQ6 (-59) and LDM (-65), so the written length rule is mostly met while delay is not |
+| t1.skew DQ9-15, UDM vs UDQS | 8 | true | 9.5-16.7 ps; DQ partly on F.Cu, UDQS inner only; lengths -44 to -77 mil |
+| t1.skew A0-15, BA0-2, RAS, CAS, WE vs CK0 | 22 | true | -300 to -470 mil vs CK0 (34 mm on B.Cu); address is T-routed to both ranks; uniform offset looks intended, owner checks against the ECP5 DDR3 IP timing |
+| t1.pair_skew CK0 | 1 | true | P-N 16 mil (2.5 ps) vs +/-10 mil |
+
+Not run: t3.field_solve (no impedance target: FPGA-TN-02038 gives none), t2.via_stub (Lattice gives
+a 600 mil termination stub, not a via stub), t2.crosstalk (spacing rules 2W/3W are not a
+crosstalk ratio). Fixed while triaging: t1.open_net P_1.35_DRAM was a false alarm (a via ring
+overlapping C36.1 and C89.1 was not joined; D-058); KiCad DRC reports 0 unconnected.

@@ -182,7 +182,12 @@ def touches(a: Item, b: Item) -> bool:
         return in_pad(a.center, b, grow=max(a.half))
     via, pad = (a, b) if a.kind == "via" else (b, a)
     assert via.center is not None
-    return in_pad(via.center, pad)
+    assert pad.center is not None
+    if in_pad(via.center, pad):
+        return True
+    # via ring overlapping the pad: tested against the pad's inscribed circle so that a
+    # dog-bone via next to a BGA ball does not short-cut its neck (D-058)
+    return math.dist(via.center, pad.center) <= min(pad.half) + via.width / 2 + EPS
 
 
 def _bbox(points: list[XY], grow: float) -> tuple[float, float, float, float]:

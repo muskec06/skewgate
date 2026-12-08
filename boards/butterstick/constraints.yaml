@@ -1,0 +1,53 @@
+# Constraints for butterstick-fpga/butterstick-hardware r1.0 (board files: bash scripts/fetch_boards.sh).
+# Triage notes: docs/triage/butterstick.md. ECP5 (U4) drives two DDR3L x16 parts (U11, U12) that
+# share the DQ bus (two ranks). Net names (/FPGA-DDR3L/, LDQS/UDQS) do not fit the ddr3 pack, whose
+# values are Xilinx MIG anyway, so the groups are written here with Lattice limits.
+#
+# Lattice gives length limits in mil; skewgate compares delay. Converted at 6.5 ps/mm (Micron
+# TN-41-13 Rev. B, "Propagation Delay": inner layers about 6.5 ps/mm): 10 mil = 1.65 ps,
+# 50 mil = 8.3 ps, 100 mil = 16.5 ps. Delay matching is the intent of these length rules.
+version: 1
+# Measured FPGA to the first DRAM (U11); the U12 branch is the second rank (see triage notes).
+endpoints: {"*": [U4, U11]}
+
+groups:
+  - name: DQ_lane0
+    nets: ["/FPGA-DDR3L/DQ[0-7]", /FPGA-DDR3L/LDM]
+    relative_to: /FPGA-DDR3L/LDQS
+    max_skew: 8.3 ps  # +/-50 mil
+    verified: false
+    source: &tn {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.2"}
+  - name: DQ_lane1
+    nets: ["/FPGA-DDR3L/DQ[8-9]", "/FPGA-DDR3L/DQ1[0-5]", /FPGA-DDR3L/UDM]
+    relative_to: /FPGA-DDR3L/UDQS
+    max_skew: 8.3 ps  # +/-50 mil
+    verified: false
+    source: *tn
+  - name: DQS_lanes
+    nets: [/FPGA-DDR3L/LDQS_P, /FPGA-DDR3L/UDQS_P]
+    max_skew: 16.5 ps  # +/-100 mil, LDQS vs UDQS
+    verified: false
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.9"}
+  - name: DQS_pairs
+    nets: ["/FPGA-DDR3L/?DQS_[PN]"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # +/-10 mil
+    verified: false
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.7"}
+  - name: ADDR_CMD
+    nets: ["/FPGA-DDR3L/A[0-9]", "/FPGA-DDR3L/A1[0-5]", "/FPGA-DDR3L/BA[0-2]", /FPGA-DDR3L/RAS, /FPGA-DDR3L/CAS, /FPGA-DDR3L/WE, /FPGA-DDR3L/CS0, /FPGA-DDR3L/CKE0, /FPGA-DDR3L/ODT0]
+    relative_to: /FPGA-DDR3L/CK0
+    max_skew: 16.5 ps  # +/-100 mil
+    verified: false
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.10"}
+  - name: CK_pairs
+    nets: ["/FPGA-DDR3L/CK[01]_[PN]"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # +/-10 mil
+    verified: false
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.11"}
+  - name: DDR3_T2
+    nets: ["/FPGA-DDR3L/*"]
+    reference: [GND]
+    verified: false
+    source: {document: skewgate triage screen, revision: "1", section: "docs/triage/butterstick.md"}

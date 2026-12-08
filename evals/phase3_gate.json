@@ -55,7 +55,7 @@
   "t2_large_board": {
     "checks": {
       "kicad.drc": {
-        "s": 1.011,
+        "s": 1.061,
         "status": "ok"
       },
       "t1.delay_range": {
@@ -63,7 +63,7 @@
         "status": "skipped"
       },
       "t1.open_net": {
-        "s": 0.046,
+        "s": 0.04,
         "status": "ok"
       },
       "t1.parallel_spacing": {
@@ -71,11 +71,11 @@
         "status": "skipped"
       },
       "t1.skew": {
-        "s": 0.162,
+        "s": 0.16,
         "status": "ok"
       },
       "t2.crosstalk": {
-        "s": 2.704,
+        "s": 2.48,
         "status": "ok"
       },
       "t2.decoupling": {
@@ -91,16 +91,16 @@
         "status": "skipped"
       },
       "t2.reference_plane": {
-        "s": 0.071,
+        "s": 0.057,
         "status": "ok"
       },
       "t2.via_stub": {
-        "s": 2.301,
+        "s": 2.004,
         "status": "ok"
       }
     },
     "findings": 1312,
     "segments": 5000,
-    "total_s": 6.362
+    "total_s": 5.875
   }
 }

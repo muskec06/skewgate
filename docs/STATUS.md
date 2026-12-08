@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-8/04b-third-board-triage; 03 partial: owner accepts gate 5 part 3 and sends the Vivado CSV; 01 partial: owner confirms pack values
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-8/05-phase8-gate; 03 partial: owner accepts gate 5 part 3 and sends the Vivado CSV; 01 partial: owner confirms pack values
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
 
@@ -30,7 +30,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
 | [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
-| [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | pending | |
+| [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | done | COMMIT |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
 ## Open items
@@ -48,6 +48,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04b-third-board-triage — done (COMMIT)
+- What exists: boards/butterstick/constraints.yaml (Lattice FPGA-TN-02038 limits, mil→ps at 6.5 ps/mm), docs/triage/butterstick.{md,yaml} (40 true / 0 false), graph via-pad overlap (inscribed circle)
+- Next step will use: scripts/gate_phase7.py as model, evals/*.json, docs/triage/*.yaml
+- Run: uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --constraints boards/butterstick/constraints.yaml
+- Decision: D-058 extended (via ring overlapping a pad joins it)
+- Open/problem: second rank (U12) not measured; no Lattice impedance target, so T3 skips
+
 ### 04a-third-board-add — done (684f2c5)
 - What exists: boards/butterstick via scripts/fetch_boards.sh (CERN-OHL-1.2), load.py MIN_VERSION 20211014 (KiCad 6), equivalence test covers it
 - Next step will use: rules/ddr3.yaml derive regexes, boards/artix-dc-scm/constraints.yaml as model, docs/triage/*.yaml format
@@ -62,10 +69,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-057 (T3 Z0 method), D-058 (zone reach; kicad.* filters)
 - Open/problem: closed-form Z0 ignores copper thickness (t/h 0.47 on DDR4 board: 64 vs ~56 ohm)
 - Left: gate 5 part 3 needs a coupled-line solver (new check, owner to accept or schedule); gate 4 needs pkg_delays.csv; seeded squeeze 0/2 (unchanged)
-
-### 02-tool-environment — done (2cd59e8)
-- What exists: scripts/install_tools.sh (kicad 9.0.9 PPA, openEMS → /opt/openEMS), docs/tooling.md; ipc2581 `_net_renames`
-- Next step will use: out/ipc-cache/artix-dc-scm-*.xml (20 min export), tests/test_reader_equivalence.py, scripts/gate_phase5.py/gate_phase6.py
-- Run: bash scripts/install_tools.sh && bash scripts/setup.sh
-- Decision: D-054 (cloud env tools), D-055 (ButterStick approved), D-056 (KiCad 9 export quirks)
-- Open/problem: artix-dc-scm equivalence: IPC reader finds 2404 of 2468 pads; KiCad 9 stack shifted by one

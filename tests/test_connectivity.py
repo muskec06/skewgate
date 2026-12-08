@@ -117,3 +117,11 @@ def test_via_on_zone_edge_joins() -> None:
     outside = Item("via", 1, frozenset({"In2.Cu"}), (10.5, 4.75, 11.0, 5.25), width=0.5, center=(10.75, 5.0))
     assert touches(zone, on_edge) and touches(on_edge, zone)
     assert not touches(zone, outside)
+
+
+def test_via_overlapping_pad_edge_joins() -> None:
+    """Via ring overlapping a pad edge joins it (seen on ButterStick C36.1)."""
+    pad = Item("pad", 0, frozenset({"B.Cu"}), (0, 0, 0.6, 0.6), center=(0.3, 0.3), half=(0.3, 0.3))
+    near = Item("via", 0, frozenset({"B.Cu"}), (0.5, 0.1, 0.9, 0.5), width=0.4, center=(0.75, 0.3))
+    far = Item("via", 1, frozenset({"B.Cu"}), (0.7, 0.1, 1.1, 0.5), width=0.4, center=(0.95, 0.3))
+    assert touches(pad, near) and not touches(pad, far)

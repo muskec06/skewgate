@@ -1,0 +1,164 @@
+# Machine-readable triage for phase-8/04b; human notes in butterstick.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: butterstick
+findings:
+- rule: t1.pair_skew
+  subject: /FPGA-DDR3L/CK0_N
+  verdict: 'true'
+  reason: CK0 P-N differ by 16 mil (2.5 ps), over the +/-10 mil (1.65 ps) rule; real by the rule
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A0
+  verdict: 'true'
+  reason: -301 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A1
+  verdict: 'true'
+  reason: -360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A10
+  verdict: 'true'
+  reason: -399 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A11
+  verdict: 'true'
+  reason: -393 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A12
+  verdict: 'true'
+  reason: -360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A13
+  verdict: 'true'
+  reason: -370 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A14
+  verdict: 'true'
+  reason: -391 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A15
+  verdict: 'true'
+  reason: -367 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A2
+  verdict: 'true'
+  reason: -384 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A3
+  verdict: 'true'
+  reason: -334 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A4
+  verdict: 'true'
+  reason: -419 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A5
+  verdict: 'true'
+  reason: -316 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A6
+  verdict: 'true'
+  reason: -414 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A7
+  verdict: 'true'
+  reason: -470 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A8
+  verdict: 'true'
+  reason: -428 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/A9
+  verdict: 'true'
+  reason: -351 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/BA0
+  verdict: 'true'
+  reason: -345 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/BA1
+  verdict: 'true'
+  reason: -447 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/BA2
+  verdict: 'true'
+  reason: -358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/CAS
+  verdict: 'true'
+  reason: -411 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ0
+  verdict: 'true'
+  reason: delay 16.6 ps vs LDQS; length +4 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ1
+  verdict: 'true'
+  reason: delay 25.0 ps vs LDQS; length -49 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ10
+  verdict: 'true'
+  reason: delay 11.2 ps vs UDQS; length -49 mil (length within the written +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ11
+  verdict: 'true'
+  reason: delay 11.7 ps vs UDQS; length -49 mil (length within the written +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ12
+  verdict: 'true'
+  reason: delay 14.9 ps vs UDQS; length -68 mil (length also outside +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ13
+  verdict: 'true'
+  reason: delay 11.1 ps vs UDQS; length -46 mil (length within the written +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ14
+  verdict: 'true'
+  reason: delay 12.6 ps vs UDQS; length -59 mil (length also outside +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ15
+  verdict: 'true'
+  reason: delay 14.5 ps vs UDQS; length -65 mil (length also outside +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ2
+  verdict: 'true'
+  reason: delay 26.0 ps vs LDQS; length -50 mil (length also outside +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ3
+  verdict: 'true'
+  reason: delay 22.8 ps vs LDQS; length -36 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ4
+  verdict: 'true'
+  reason: delay 20.6 ps vs LDQS; length -25 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ5
+  verdict: 'true'
+  reason: delay 22.0 ps vs LDQS; length -31 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ6
+  verdict: 'true'
+  reason: delay 25.6 ps vs LDQS; length -59 mil (length also outside +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ7
+  verdict: 'true'
+  reason: delay 23.9 ps vs LDQS; length -38 mil (length within the written +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/DQ9
+  verdict: 'true'
+  reason: delay 16.7 ps vs UDQS; length -77 mil (length also outside +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/LDM
+  verdict: 'true'
+  reason: delay 26.4 ps vs LDQS; length -65 mil (length also outside +/-50 mil); DQ partly on F.Cu/B.Cu microstrip while LDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/RAS
+  verdict: 'true'
+  reason: -358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+- rule: t1.skew
+  subject: /FPGA-DDR3L/UDM
+  verdict: 'true'
+  reason: delay 9.5 ps vs UDQS; length -44 mil (length within the written +/-50 mil); DQ partly on F.Cu while UDQS runs only on In2/In5, so equal lengths give unequal delay
+- rule: t1.skew
+  subject: /FPGA-DDR3L/WE
+  verdict: 'true'
+  reason: -458 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
