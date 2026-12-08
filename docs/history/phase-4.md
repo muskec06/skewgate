@@ -25,3 +25,18 @@
 - Run: uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints boards/artix-dc-scm/constraints.yaml
 - Decision: D-036 (copper overlap), D-037 (prefixes/endpoints), D-038 (crosstalk off until calibrated)
 - Open/problem: 33 skew findings undecided without package delay; T1 5.5 s, T2 9.5 s on the board
+
+### 03-seeded-faults — done (7a78363)
+- What exists: skewgate/eval/seed.py (`SEEDERS`: lengthen, cut, plane_gap, squeeze, via_stub; `Variant`), skewgate/eval/run.py (`evaluate`), `skewgate eval`, pipeline `run_board(board, name, tier, constraints)`, evals/seeded_artix-dc-scm.json
+- Next step will use: `evaluate()` result `per_fault`, docs/triage/artix-dc-scm.md, T1/T2 times
+- Run: uv run skewgate eval boards/artix-dc-scm/artix-dc-scm.kicad_pcb --constraints boards/artix-dc-scm/constraints.yaml --seeds 2 --out evals/seeded_artix-dc-scm.json
+- Decision: D-040 (model-level seeding, hit = new expected finding)
+- Open/problem: 8/8 hits on four fault types; squeeze 0/2 (no spacing rule, crosstalk off); xdc_swap needs an XDC
+
+### 02b-package-delays — partial (50c3e0a)
+- What exists: skewgate/board/package_delay.py (`parse_package_delays`, `load_package_delays`), `FpgaSpec.package_delays` (xdc now optional), t1.skew `package_delays()`, `Member.package_ps`, `NetLength.ends`
+- Next step will use: boards/artix-dc-scm/constraints.yaml (commented fpga block with the Vivado command)
+- Run: uv run pytest -q tests/test_package_delay.py
+- Decision: D-039 (user-supplied Vivado CSV, never committed)
+- Open/problem: public xc7a100tfgg484pkg.txt has no delays; AMD gives them only via Vivado
+- Left: owner runs `link_design -part xc7a100tfgg484-1; write_csv pkg_delays.csv`; re-triage the 33 undecided rows
