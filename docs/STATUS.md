@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-2/02-dru-emitter
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-2/03-netclasses-tuning
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-1-phase-end.md
 **Finished phases:** 0, 1
 
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | done | 908895a |
-| [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | pending | |
+| [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | done | 898f9cd |
 | [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | pending | |
 | [04-rule-packs](steps/phase-2/04-rule-packs.md) | pending | |
 | [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | pending | |
@@ -38,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 02-dru-emitter — done (898f9cd)
+- What exists: skewgate/constraints/kicad_dru.py (`emit_kicad_dru(constraints) -> str`, `kicad_patterns(glob)`), `skewgate constraints emit-kicad <yaml> --out x.kicad_dru [--force]`, tests/data/constraints_full.yaml, tests/data/golden/*.kicad_dru
+- Next step will use: `kicad_patterns` for net-class patterns, `spec.net_classes`, `StackupDelays` (board/delay.py) for per-layer delay
+- Run: uv run skewgate constraints emit-kicad tests/data/constraints_full.yaml --out /tmp/x.kicad_dru
+- Decision: D-027 (rule layout, ps units, glob expansion, comments)
+- Open/problem: '#' comments, ps units in `length`/`skew` and `hole_size` syntax not yet verified by kicad-cli (kicad-marked test); regenerate goldens with the CLI when output changes on purpose
 
 ### 01-constraints-schema — done (908895a)
 - What exists: skewgate/constraints/schema.py (`ConstraintSet`, `Limit`, `Source`, `Group`, `SpacingRule`, `NetClassSpec`, `ImpedanceTarget`, `.limits()`), constraints/model.py (`load_constraints`, `constraints_from_data`, `Constraints.spec`, `ConstraintsError.errors` with file:line), `skewgate constraints validate`
@@ -52,10 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase1.py
 - Decision: gate compares only skewgate's own t1.* findings; kicad.* depend on the installed KiCad
 - Open/problem: T1 on the 5,000-segment board 0.2 s without kicad-cli; DRC time unknown
-
-### 05-spacing — done (2f85c9e)
-- What exists: skewgate/constraints/spacing.py (`SpacingRule`, `spacing_rules`), skewgate/checks/t1/spacing.py (`t1.parallel_spacing`, `parallel_overlap`, `same_diff_pair`), spacing rule added to tests/fixtures/constraints/bus.yaml
-- Next step will use: tests/fixtures/constraints/bus.yaml for every fixture; all tier-1 checks register via skewgate/checks/t1/__init__.py
-- Run: uv run pytest -q tests/test_spacing.py
-- Decision: D-025 (rule covers pair if either net matches; strictest wins; _P/_N exempt)
-- Open/problem: arcs not screened; 5,000 segments in 0.16 s

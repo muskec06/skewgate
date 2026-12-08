@@ -41,3 +41,10 @@
 - Run: uv run skewgate check <board> --tier 1 --constraints tests/fixtures/constraints/bus.yaml
 - Decision: D-024 (best-window skew, _P/_N pairs)
 - Open/problem: package delay not included (noted in each message); multi-pad nets use total routed delay
+
+### 05-spacing — done (2f85c9e)
+- What exists: skewgate/constraints/spacing.py (`SpacingRule`, `spacing_rules`), skewgate/checks/t1/spacing.py (`t1.parallel_spacing`, `parallel_overlap`, `same_diff_pair`), spacing rule added to tests/fixtures/constraints/bus.yaml
+- Next step will use: tests/fixtures/constraints/bus.yaml for every fixture; all tier-1 checks register via skewgate/checks/t1/__init__.py
+- Run: uv run pytest -q tests/test_spacing.py
+- Decision: D-025 (rule covers pair if either net matches; strictest wins; _P/_N exempt)
+- Open/problem: arcs not screened; 5,000 segments in 0.16 s
