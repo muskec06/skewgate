@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
-| [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | COMMIT |
+| [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
 | [04-third-board](steps/phase-8/04-third-board.md) | pending (owner approved ButterStick, D-055) | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
@@ -47,7 +47,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-close-open-gates — partial (COMMIT)
+### 03-close-open-gates — partial (c145c24)
 - What exists: gate 6 PASS; gate 5 parts 1-2 pass (Z0 0.65 % off, 52 true / 0 false, T1-T3 379 s); sim/openems.py `z0_line`, `solved_z0`, graded `mesh`; graph `_in_zone`; IPC refdes/pin suffix undo
 - Next step will use: scripts/fetch_boards.sh pattern, docs/triage/*.yaml format, rules/ddr3.yaml (ButterStick has DDR3L)
 - Run: uv run python scripts/gate_phase5.py && uv run python scripts/gate_phase6.py
