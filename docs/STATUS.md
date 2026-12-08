@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-5/05-phase5-gate (01 partial: slow validation needs openEMS)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-4-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041)
+**Next step:** phase-6/01-ipc2581-reader
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-5-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046)
 
 ## Phases
 
@@ -17,23 +17,25 @@ Rules: CLAUDE.md → "Session routine".
 | 2 | Constraint compiler | 5 | done |
 | 3 | T2 checks | 6 | done |
 | 4 | Reference board | 5 | done (gate open) |
-| 5 | T3 + DDR4 | 5 | active |
-| 6 | ECAD interop | 5 | pending |
+| 5 | T3 + DDR4 | 5 | done (gate open) |
+| 6 | ECAD interop | 5 | active |
 | 7 | Product | — | pending |
 
-## Phase 5 — T3 + DDR4
+## Phase 6 — ECAD interop
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-openems-wrapper](steps/phase-5/01-openems-wrapper.md) | partial | 480c827 |
-| [02-net-selection](steps/phase-5/02-net-selection.md) | done | 062ad1c |
-| [03-ddr4-rule-pack](steps/phase-5/03-ddr4-rule-pack.md) | done | 3644f7f |
-| [04-ddr4-board](steps/phase-5/04-ddr4-board.md) | done | 835046e |
-| [05-phase5-gate](steps/phase-5/05-phase5-gate.md) | pending | |
+| [01-ipc2581-reader](steps/phase-6/01-ipc2581-reader.md) | pending | |
+| [02-reader-equivalence](steps/phase-6/02-reader-equivalence.md) | pending | |
+| [03-altium-rules](steps/phase-6/03-altium-rules.md) | pending | |
+| [04-export-watch-docs](steps/phase-6/04-export-watch-docs.md) | pending | |
+| [05-phase6-gate](steps/phase-6/05-phase6-gate.md) | pending | |
 
-Owner reminder (asked 2026-12-08): remind the owner about the Vivado `pkg_delays.csv` at the phase-5 gate.
+Carried over from phase 5 (D-046): where openEMS is installed, finish 01 (`pytest -m slow tests/test_openems.py`)
+and re-run `scripts/gate_phase5.py`.
 Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, finish
 [02b-package-delays](steps/phase-4/02b-package-delays.md) and re-run `scripts/gate_phase4.py`.
+Owner reminder (asked 2026-12-08): remind the owner about the Vivado `pkg_delays.csv` (done at the phase-5 gate; repeat at the phase-6 gate).
 
 States: pending · partial · done · skipped · deferred
 
@@ -42,6 +44,14 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-phase5-gate — partial (96038a2)
+- What exists: scripts/gate_phase5.py (openEMS validation, T1-T3 on the DDR4 board, triage, crosstalk vs solved) → evals/phase5_gate.json
+- Next step will use: phase-6/01: the board model in skewgate/board/model.py and the loader pattern of skewgate/board/load.py
+- Run: uv run python scripts/gate_phase5.py  (needs bash scripts/fetch_boards.sh)
+- Decision: D-046 (phase 5 closed with its gate open: no openEMS here)
+- Open/problem: FAIL here: openEMS validation not run, t3.field_solve skipped; T3 solves no coupled pairs yet; source build of openEMS was not allowed in this session
+- Left: run the gate where openEMS is installed; add coupled-pair solving for the crosstalk comparison
 
 ### 04-ddr4-board — done (835046e)
 - What exists: boards/data-center-dram-tester/constraints.yaml, docs/triage/data-center-dram-tester.{md,yaml} (47 true, 1 undecided), KiCad 7 reading, `FpgaSpec.die_length_ps_per_mm`
@@ -57,9 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-044 (one endpoint pair for fly-by; _T/_C not pair-checked; ALERT_N/RESET_N untimed)
 - Open/problem: board candidates checked for 04: data-center-dram-tester (12 Cu, DDR4 RDIMM, Apache-2.0, KiCad 7 file) and kintex-410t-devboard (10 Cu, DDR3L, Apache-2.0, KiCad 9)
 
-### 02-net-selection — done (062ad1c)
-- What exists: skewgate/sim/select.py (`select_sections`, `Section`, impedance/crosstalk/via_stub candidates), skewgate/checks/t3/field_solve.py (`t3.field_solve`), schema `T3Budget` (`spec.t3`)
-- Next step will use: rules/ddr3.yaml as the model for rules/ddr4.yaml, `packs.derive_groups`, tests/test_packs.py patterns
-- Run: uv run pytest -q tests/test_t3_select.py
-- Decision: D-043 (closed-form ranking, one section per kind and net, budget)
-- Open/problem: only outer-layer impedance is solved; on the reference board T3 is skipped (no openEMS here) and lists DDR3_A0, A1, A10, A11, A12

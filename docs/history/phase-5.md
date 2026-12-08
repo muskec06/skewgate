@@ -1,4 +1,26 @@
-# Phase 5 — handoff notes moved from STATUS
+# Phase 5 — T3 + DDR4 (archived; gate open, D-046)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-openems-wrapper](../steps/phase-5/01-openems-wrapper.md) | partial | 480c827 |
+| [02-net-selection](../steps/phase-5/02-net-selection.md) | done | 062ad1c |
+| [03-ddr4-rule-pack](../steps/phase-5/03-ddr4-rule-pack.md) | done | 3644f7f |
+| [04-ddr4-board](../steps/phase-5/04-ddr4-board.md) | done | 835046e |
+| [05-phase5-gate](../steps/phase-5/05-phase5-gate.md) | partial | 96038a2 |
+
+Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, finish
+[02b-package-delays](../steps/phase-4/02b-package-delays.md) and re-run `scripts/gate_phase4.py`.
+
+## Handoff notes
+
+### 02-net-selection — done (062ad1c)
+- What exists: skewgate/sim/select.py (`select_sections`, `Section`, impedance/crosstalk/via_stub candidates), skewgate/checks/t3/field_solve.py (`t3.field_solve`), schema `T3Budget` (`spec.t3`)
+- Next step will use: rules/ddr3.yaml as the model for rules/ddr4.yaml, `packs.derive_groups`, tests/test_packs.py patterns
+- Run: uv run pytest -q tests/test_t3_select.py
+- Decision: D-043 (closed-form ranking, one section per kind and net, budget)
+- Open/problem: only outer-layer impedance is solved; on the reference board T3 is skipped (no openEMS here) and lists DDR3_A0, A1, A10, A11, A12
 
 ### 01-openems-wrapper — partial (480c827)
 - What exists: skewgate/sim/openems.py (`Microstrip` + `.z0`, `microstrip_from_board`, `mesh`, `build_xml`, `run`, `read_probe`, `dft`, `s11`, `find_openems`, `OpenEmsError`), `StackupDelays.outer_dielectric`
