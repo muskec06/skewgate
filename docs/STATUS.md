@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | pending (owner) | |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | pending | |
-| [04-third-board](steps/phase-8/04-third-board.md) | pending (owner) | |
+| [04-third-board](steps/phase-8/04-third-board.md) | pending (owner: pick from docs/triage/third-board-shortlist.md) | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
 ## Open items
