@@ -48,3 +48,10 @@
 - Run: uv run pytest -q tests/test_spacing.py
 - Decision: D-025 (rule covers pair if either net matches; strictest wins; _P/_N exempt)
 - Open/problem: arcs not screened; 5,000 segments in 0.16 s
+
+### 06-phase1-gate — done (99d6867)
+- What exists: scripts/gate_phase1.py (tier 1 on all fixtures vs expectations, T1 timing, evals/phase1_gate.json), tests/fixtures/expected.py (`TIER1`, `CONSTRAINTS` per fixture), tests/fixtures/constraints/base.yaml, tests/test_gate_phase1.py, docs/steps/phase-3/*
+- Next step will use: skewgate/constraints/groups.py and spacing.py are the phase-1 formats to replace; fixtures' YAML in tests/fixtures/constraints/ must keep giving TIER1
+- Run: uv run python scripts/gate_phase1.py
+- Decision: gate compares only skewgate's own t1.* findings; kicad.* depend on the installed KiCad
+- Open/problem: T1 on the 5,000-segment board 0.2 s without kicad-cli; DRC time unknown

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-2/03-netclasses-tuning
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-2/04-rule-packs
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-1-phase-end.md
 **Finished phases:** 0, 1
 
@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | done | 908895a |
 | [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | done | 898f9cd |
-| [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | pending | |
+| [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | done | 26cbb84 |
 | [04-rule-packs](steps/phase-2/04-rule-packs.md) | pending | |
 | [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | pending | |
 
@@ -38,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 03-netclasses-tuning — done (26cbb84)
+- What exists: skewgate/constraints/kicad_pro.py (`build_patch(constraints, board)`, `patch_project(project, patch) -> (project, diff)`, `apply_patch(path, patch)`), `skewgate constraints kicad-pro <yaml> --board b.kicad_pcb [--out p.json] [--apply]`
+- Next step will use: `constraints_from_data`, `ConstraintSet` entries; `includes` field still unresolved
+- Run: uv run skewgate constraints kicad-pro tests/data/constraints_full.yaml --board tests/data/four_layer.kicad_pcb
+- Decision: D-028 (patch workflow, pattern order, tuning profiles not written)
+- Open/problem: KiCad 10 tuning-profile project key unknown → verify on a KiCad 10 install, then write profiles in apply_patch
 
 ### 02-dru-emitter — done (898f9cd)
 - What exists: skewgate/constraints/kicad_dru.py (`emit_kicad_dru(constraints) -> str`, `kicad_patterns(glob)`), `skewgate constraints emit-kicad <yaml> --out x.kicad_dru [--force]`, tests/data/constraints_full.yaml, tests/data/golden/*.kicad_dru
@@ -52,10 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate constraints validate tests/fixtures/constraints/bus.yaml
 - Decision: D-026 (limit format, unit conversion, phase-1 formats removed)
 - Open/problem: `includes` is parsed but not resolved yet (step 04)
-
-### 06-phase1-gate — done (99d6867)
-- What exists: scripts/gate_phase1.py (tier 1 on all fixtures vs expectations, T1 timing, evals/phase1_gate.json), tests/fixtures/expected.py (`TIER1`, `CONSTRAINTS` per fixture), tests/fixtures/constraints/base.yaml, tests/test_gate_phase1.py, docs/steps/phase-3/*
-- Next step will use: skewgate/constraints/groups.py and spacing.py are the phase-1 formats to replace; fixtures' YAML in tests/fixtures/constraints/ must keep giving TIER1
-- Run: uv run python scripts/gate_phase1.py
-- Decision: gate compares only skewgate's own t1.* findings; kicad.* depend on the installed KiCad
-- Open/problem: T1 on the 5,000-segment board 0.2 s without kicad-cli; DRC time unknown
