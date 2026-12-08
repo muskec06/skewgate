@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-2/04-rule-packs
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-1-phase-end.md
+**Next step:** phase-2/05-phase2-gate
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-2-interim.md
 **Finished phases:** 0, 1
 
 ## Phases
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | done | 908895a |
 | [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | done | 898f9cd |
 | [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | done | 26cbb84 |
-| [04-rule-packs](steps/phase-2/04-rule-packs.md) | pending | |
+| [04-rule-packs](steps/phase-2/04-rule-packs.md) | done | 9b76ba6 |
 | [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
@@ -38,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 04-rule-packs — done (9b76ba6)
+- What exists: rules/ddr3.yaml, rules/artix7.yaml, skewgate/constraints/packs.py (`find_pack`, `load_pack`, `derive_groups`, `resolve(constraints, board) -> (constraints, notes)`, `unverified`), schema `PackFile`/`Derive`/`DeriveMember`, `Limit.verified`, `Report.notes`; pipeline resolves includes after loading the board
+- Next step will use: `resolve`, `unverified`, `emit_kicad_dru`, `build_patch`, tests/fixtures/expected.py for the gate
+- Run: uv run pytest -q tests/test_packs.py
+- Decision: D-029 (pack format, override order, verified flag)
+- Open/problem: every ddr3 value is verified: false (from memory of UG586, revision unconfirmed) → owner must check each value; package delay still not applied
 
 ### 03-netclasses-tuning — done (26cbb84)
 - What exists: skewgate/constraints/kicad_pro.py (`build_patch(constraints, board)`, `patch_project(project, patch) -> (project, diff)`, `apply_patch(path, patch)`), `skewgate constraints kicad-pro <yaml> --board b.kicad_pcb [--out p.json] [--apply]`
@@ -52,10 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate constraints emit-kicad tests/data/constraints_full.yaml --out /tmp/x.kicad_dru
 - Decision: D-027 (rule layout, ps units, glob expansion, comments)
 - Open/problem: '#' comments, ps units in `length`/`skew` and `hole_size` syntax not yet verified by kicad-cli (kicad-marked test); regenerate goldens with the CLI when output changes on purpose
-
-### 01-constraints-schema — done (908895a)
-- What exists: skewgate/constraints/schema.py (`ConstraintSet`, `Limit`, `Source`, `Group`, `SpacingRule`, `NetClassSpec`, `ImpedanceTarget`, `.limits()`), constraints/model.py (`load_constraints`, `constraints_from_data`, `Constraints.spec`, `ConstraintsError.errors` with file:line), `skewgate constraints validate`
-- Next step will use: `constraints.spec.net_classes / groups / spacing`, `Limit.value` (internal units) and `str(Limit.source)` for rule comments
-- Run: uv run skewgate constraints validate tests/fixtures/constraints/bus.yaml
-- Decision: D-026 (limit format, unit conversion, phase-1 formats removed)
-- Open/problem: `includes` is parsed but not resolved yet (step 04)
