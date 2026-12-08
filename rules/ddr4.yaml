@@ -1,0 +1,68 @@
+# DDR4 rule pack for FPGA memory interfaces (fly-by topology).
+# 7-series MIG does not support DDR4; values follow the UltraScale PCB design guide.
+# All values are paraphrased from the cited document and marked verified: false
+# until the owner has checked each one against it.
+version: 1
+pack:
+  name: ddr4
+  title: DDR4 SDRAM (fly-by topology), UltraScale-class FPGA memory interface
+  notes:
+    - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>/DBI<lane>/DM_DBI<lane>, DQS<lane>_P/_N (or _T/_C), CK|CLK<n>_P/_N (or _T/_C); set `prefixes: {ddr4: <prefix>}` when other buses share the names."
+    - "P/N pair skew is measured only for _P/_N names; _T/_C pairs are grouped but not pair-checked (skewgate pairs by _P/_N)."
+    - "Fly-by: address/command/control is checked against CK between the board's `endpoints` (FPGA and one memory device); per-device checks for several devices are not modelled yet."
+    - "ALERT_N (open drain, memory to FPGA) and RESET_N are not timed and stay out of ADDR_CMD."
+    - "Skew checks exclude package delay unless fpga.package_delays is given (D-039)."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 5 ps          # DQ/DM/DBI to DQS of the same byte lane, +/-
+    verified: false
+    source: &ug583 {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, skew constraints"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 8 ps          # address/command/control to CK, +/-
+    verified: false
+    source: *ug583
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1 ps     # P to N within a CK or DQS pair
+    verified: false
+    source: *ug583
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    relative_to: "{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:DM_DBI|DM|DBI)(?:_N)?(?P<lane>\d+)(?:_N)?'}
+  - template: addr_cmd
+    name: ADDR_CMD
+    relative_to: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+(?:_[A-Z]+_N)?|BA\d|BG\d|ACT(?:_N)?|PAR(?:ITY)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
+  - template: diff_pair
+    name: "DQS{lane}_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_(?:[PN]|T|C)'}
+  - template: diff_pair
+    name: CK_pair
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_(?:[PN]|T|C)', lane_from: null}
+
+impedance:
+  - name: ddr4-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: false
+    source: {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, impedance"}
+  - name: ddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: false
+    source: {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, impedance"}

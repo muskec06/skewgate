@@ -115,3 +115,33 @@ def test_prefix_filter_and_endpoints() -> None:
     # all lanes 20 mm FPGA-DRAM (the 10 mm tails ignored); ADDR_CMD only held DDR3_CS
     assert [(f.subject, "matches no routed net" in f.message) for f in res.findings] == [("ADDR_CMD", True)]
     assert res.note is not None and "DDR3_CS (no pad on U14 or U7)" in res.note
+
+
+def test_ddr4_derivation() -> None:
+    """DDR4 pack: DBI lanes, BG/ACT_N/PAR in ADDR_CMD, ALERT_N/RESET_N left out."""
+    b = BoardBuilder()
+    nets = [f"DDR4_DQ{i}" for i in range(16)] + ["DDR4_DM_DBI0", "DDR4_DM_DBI1"]
+    nets += ["DDR4_A0", "DDR4_A16_RAS_N", "DDR4_BA0", "DDR4_BG0", "DDR4_ACT_N", "DDR4_PAR", "DDR4_CS_N"]
+    nets += ["DDR4_CKE", "DDR4_ODT", "DDR4_ALERT_N", "DDR4_RESET_N", "QSPI_DQ0"]
+    nets += [f"DDR4_{p}_{s}" for p in ("DQS0", "DQS1", "CK0") for s in "PN"]
+    b.net(*nets)
+    data = {"includes": ["ddr4"], "prefixes": {"ddr4": "DDR4_"}}
+    packed, notes = resolve(constraints_from_data(data), b.build())
+    groups = {g.name: g for g in packed.spec.groups}
+    assert sorted(groups) == ["ADDR_CMD", "CK_pair", "DQS0_pair", "DQS1_pair", "DQ_lane0", "DQ_lane1"]
+    assert groups["DQ_lane1"].relative_to == "DDR4_DQS1" and "DDR4_DM_DBI1" in groups["DQ_lane1"].nets
+    assert len(groups["DQ_lane0"].nets) == 9
+    addr = groups["ADDR_CMD"]
+    assert addr.relative_to == "DDR4_CK0" and "DDR4_ALERT_N" not in addr.nets and "DDR4_RESET_N" not in addr.nets
+    assert set(addr.nets) == {
+        "DDR4_A0",
+        "DDR4_A16_RAS_N",
+        "DDR4_BA0",
+        "DDR4_BG0",
+        "DDR4_ACT_N",
+        "DDR4_PAR",
+        "DDR4_CS_N",
+        "DDR4_CKE",
+        "DDR4_ODT",
+    }
+    assert groups["CK_pair"].pairs and notes == []
