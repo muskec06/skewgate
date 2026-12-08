@@ -1,0 +1,19 @@
+# Permanent decisions
+
+Every session reads this. One line: `D-NNN | date | step | decision | reason`.
+A changed decision is not deleted; append "→ replaced by D-MMM".
+
+| No | Date | Step | Decision | Reason |
+| --- | --- | --- | --- | --- |
+| D-001 | 2026-12-08 | planning | skewgate checks only; it never routes or edits copper; no LLM-drawn traces | Public LLM routing tests are slow, costly and fail high-speed rules |
+| D-002 | 2026-12-08 | planning | License AGPL-3.0-only, copyright Mustafa Keceli; commercial licenses sold separately | Protects the owner's rights; allows a commercial product |
+| D-003 | 2026-12-08 | planning | No GPL code imported or linked (pcbnew, KiCad sources, openEMS bindings); external tools only as subprocesses; own .kicad_pcb parser | Keeps the right to relicense commercially |
+| D-004 | 2026-12-08 | planning | No external contributions without a signed CLA | Single copyright holder |
+| D-005 | 2026-12-08 | planning | KiCad 10 is the only supported ECAD format for now | Open format, CLI, time-domain tuning |
+| D-006 | 2026-12-08 | planning | Three tiers with budgets: T1 under 10 s, T2 under 5 min, T3 hours | Fast feedback on every edit |
+| D-007 | 2026-12-08 | planning | Constraints are data (YAML) with a cited source per limit | Auditable, new interfaces without code changes |
+| D-008 | 2026-12-08 | planning | Output is screening, never sign-off; reports state measured value, limit and what was not checked | Honest positioning, liability |
+| D-009 | 2026-12-08 | planning | Board ladder: 6–8 layer Artix-7 + DDR3, then 10–12 layer DDR4, HDI last | Cost of prototypes, verifiability |
+| D-010 | 2026-12-08 | planning | Python 3.12 + uv, single package `skewgate/`, ruff, pytest, pyright strict | Same toolchain as the owner's other repos |
+| D-011 | 2026-12-08 | planning | Everything in the repo is English; replies to the user are Turkish | Owner preference; product audience |
+| D-012 | 2026-12-08 | planning | Tests needing kicad-cli use the `kicad` marker and skip when it is missing | Dev containers may lack KiCad |

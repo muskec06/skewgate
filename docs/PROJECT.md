@@ -1,0 +1,105 @@
+# skewgate — Project Document
+
+> Planning: claude.ai chat, 8 December 2026. Update this file when the plan changes.
+
+## 1. Summary
+
+skewgate checks FPGA + DDR boards designed in KiCad 10. It compiles vendor
+guidelines into constraints, runs checks in three speed tiers and prints one
+short report with a CI exit code.
+
+Thesis: frontier LLMs can drive ECAD tools, but public tests show they are
+slow and expensive at routing and fail exactly on high-speed rules. In
+Quilter's 62-hour GPT-6 Astra run on an 8-layer i.MX 8M Mini + LPDDR4 board
+(Altium, autorouter off) the DDR routing failed its delay and skew rules,
+thousands of segments landed on layers reserved for ground and power, 21 of
+1,109 connections stayed open and API usage cost about 2,900 USD. Each of
+those would be caught in seconds by a check that runs on every edit. So the
+LLM should produce constraints and interpret findings, and deterministic code
+should measure the board.
+
+## 2. Users
+
+- First user: the owner, on own FPGA + DDR designs.
+- Target: small hardware teams and freelance designers using KiCad for boards
+  with BGA FPGAs/SoCs and DDR3/DDR4 memory, who cannot afford commercial SI
+  tools for every iteration.
+
+## 3. Scope
+
+| In scope | Out of scope |
+| --- | --- |
+| Reading .kicad_pcb, stackup, netlist, FPGA pin files (XDC) | Routing, placement, editing copper |
+| Constraint files and rule packs (DDR3, DDR4, FPGA families) | Schematic capture, BOM |
+| Tiered checks, findings JSON, short text summary, CI exit code | SI sign-off, IBIS/eye-diagram simulation |
+| Field-solver runs on selected nets via openEMS (T3) | Altium/Cadence formats (later, if there is demand) |
+
+## 4. Pipeline
+
+```
+guidelines ─┐
+netlist/XDC ─┼─> constraint compiler ─> T1 ─┐
+board+stackup┘   (constraints.yaml →        T2 ─┼─> findings.json + summary ─> fix ─> rerun
+                  KiCad rules, net classes) T3 ─┘
+```
+
+| Tier | Budget | Runs | Checks |
+| --- | --- | --- | --- |
+| T1 | seconds | every edit | KiCad DRC, open connections, length/delay, skew groups, spacing |
+| T2 | minutes | every commit | layer role, reference-plane crossing, via stub, crosstalk screen, decoupling count, FPGA pin/bank/clock |
+| T3 | hours | before fabrication | field solver on selected nets (impedance, coupling) |
+
+## 5. Modules
+
+| Module | Content | Phase |
+| --- | --- | --- |
+| skewgate/board | s-expression parser, board model (stackup, nets, tracks, vias, pads, zones) | 0 |
+| skewgate/report | Finding model, JSON writer, summary printer, exit codes | 0 |
+| skewgate/checks/t1 | fast checks | 1 |
+| skewgate/constraints | constraints schema, rule packs, KiCad rule emitter | 2 |
+| skewgate/checks/t2 | geometry and pin checks | 3 |
+| skewgate/eval | seeded-fault evaluation on reference boards | 4 |
+| skewgate/checks/t3 | openEMS wrapper | 5 |
+
+## 6. Phases and steps
+
+Step files exist for phases 0 and 1. The gate step of each phase writes the
+step files of the next phase from this list.
+
+| Phase | Name | Steps |
+| --- | --- | --- |
+| 0 | Foundation | skeleton; board reader; findings and report; fixture boards; gate |
+| 1 | T1 fast checks | KiCad DRC wrapper; connectivity; length and delay; skew groups; spacing; gate |
+| 2 | Constraint compiler | constraints schema; .kicad_dru emitter; net classes and tuning profiles; DDR3 + Artix-7 rule packs; gate |
+| 3 | T2 checks | layer role + reference plane; via stub; crosstalk screen; decoupling count; FPGA pin/bank/clock from XDC; gate |
+| 4 | Reference board | choose an open Artix-7 + DDR3 board (license check); run and triage; seeded-fault evaluation; gate: zero false alarms, full run under 5 min |
+| 5 | T3 + DDR4 | openEMS wrapper; net selection; DDR4 rule pack; 10–12 layer board; gate |
+| 6 | Product | HTML report, GitHub Action, docs, packaging, pricing/licensing decision |
+
+Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
+HDI last. Layer count is not the hard part; the constraints are.
+
+## 7. Nearby tools
+
+- Quilter: autonomous layout (commercial). skewgate does not compete on routing.
+- fabgate: pre-fabrication quality gate for KiCad with CI exit codes (general purpose).
+- pcbsight: PCB review for AI agents on .kicad_pcb (connectivity, clearance, current).
+- Difference: FPGA + DDR specific checks (delay/skew, reference plane,
+  pin/bank/clock) and constraints generated from vendor guidelines.
+
+## 8. Licensing
+
+- Code: AGPL-3.0-only, copyright Mustafa Keceli (D-002).
+- Commercial licenses are sold separately by the copyright holder. To keep
+  that possible the owner must hold all copyright: no external contributions
+  without a signed CLA (CONTRIBUTING.md) and no GPL code linked in (D-003).
+
+## 9. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| False alarms destroy trust | Phase 4 gate: zero false alarms on a known-good board |
+| KiCad 10 file format changes | own parser with fixture tests per KiCad version |
+| Users read a pass as sign-off | wording rule in CLAUDE.md; report states what was not checked |
+| No hardware to validate against | open reference boards that are known to work; seeded faults |
+| kicad-cli missing in CI/dev container | `kicad` marker, tests skip; own checks do not depend on it |
