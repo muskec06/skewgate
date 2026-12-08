@@ -1,25 +1,49 @@
 # skewgate
 
-Tiered check pipeline for FPGA + DDR boards designed in KiCad 10.
+Tiered screening checks for FPGA + DDR boards (KiCad 7–10 files or IPC-2581 exports).
 
-skewgate compiles vendor guidelines into constraints, checks the board in
-three speed tiers and prints one short report:
+skewgate turns vendor layout guidelines into machine-readable constraints, checks the board in
+three speed tiers and prints one short report: what was measured, against which limit, from
+which document. It is a screening tool, not signal-integrity sign-off, and it never routes or
+edits a board.
 
-| Tier | Budget | Checks |
+| Tier | Typical time | Checks |
 | --- | --- | --- |
-| T1 | seconds | DRC, open connections, length/delay, skew groups, spacing |
-| T2 | minutes | reference plane, via stub, crosstalk screen, decoupling, FPGA pin/bank/clock |
-| T3 | hours | field solver on selected nets |
+| T1 | seconds | KiCad DRC (optional), open nets, delay windows, skew groups, pair skew, parallel spacing |
+| T2 | minutes | layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
+| T3 | hours | openEMS field solver on the worst sections (skipped with a list when openEMS is missing) |
 
-It is a screening tool, not a signal-integrity sign-off. It does not route or
-edit boards.
+## Install
 
-Status: planning finished, no code yet. See docs/STATUS.md.
+Python 3.12 and [uv](https://docs.astral.sh/uv/):
 
-## Working on this repo
+```bash
+git clone https://github.com/muskec06/skewgate && cd skewgate && uv sync
+```
 
-Development runs in step-sized Claude Code sessions. Start with
-docs/CONTINUE.md; rules are in CLAUDE.md.
+## First run
+
+```bash
+uv run skewgate check tests/data/four_layer.kicad_pcb --tier 2 --html out/report.html
+```
+
+`out/summary.txt`, `out/findings.json` and `out/report.html` hold the result. Exit code 0: no
+errors, 1: errors found, 2: could not run. With constraints:
+
+```bash
+uv run skewgate constraints validate boards/artix-dc-scm/constraints.yaml
+```
+
+## Documentation
+
+- [docs/constraints.md](docs/constraints.md): writing constraints.yaml, rule packs, sources
+- [docs/rules.md](docs/rules.md): every rule id, what it measures and its known limits
+- [docs/workflows.md](docs/workflows.md): watch mode, IPC-2581 from other ECAD tools, CI and the GitHub Action
+
+## Development
+
+Development runs in step-sized sessions; see CLAUDE.md and docs/STATUS.md.
+`bash scripts/setup.sh` then `bash scripts/check.sh` (ruff, pyright, fast tests).
 
 ## License
 
