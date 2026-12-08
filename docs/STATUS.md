@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/02-via-stub
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-3/03-crosstalk-screen
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
 **Finished phases:** 0, 1, 2
 
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
-| [02-via-stub](steps/phase-3/02-via-stub.md) | pending | |
+| [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
 | [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | pending | |
 | [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | pending | |
 | [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | pending | |
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 02-via-stub — done (9f47713)
+- What exists: skewgate/checks/t2/via_stub.py (`via_stubs(board, net)`, `t2.via_stub`), `Group.max_stub`, fixture `via_stub` (6 layers) + tests/fixtures/constraints/stub.yaml, TIER1/TIER2 entries
+- Next step will use: `parallel_overlap` and the grid in checks/t1/spacing.py, `StackupDelays` (heights, eps), group fields for rise time / max crosstalk to add to schema
+- Run: uv run pytest -q tests/test_via_stub.py
+- Decision: D-031 (stub definition, backdrill not modelled)
+- Open/problem: gates 0-2 still pass with the new fixture
 
 ### 01-layer-role-reference — done (544f1f5)
 - What exists: skewgate/checks/t2/reference.py (`t2.layer_role`, `t2.reference_plane`), schema `LayerRole` (`spec.layers`), `Group.reference`, tests/fixtures/constraints/plane.yaml, `TIER2` in tests/fixtures/expected.py, `graph.in_polygon` now public
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase2.py
 - Decision: none new
 - Open/problem: KiCad acceptance of emitted rules skipped (no kicad-cli); phase-4/01 needs the owner's license approval of a reference board
-
-### 04-rule-packs — done (9b76ba6)
-- What exists: rules/ddr3.yaml, rules/artix7.yaml, skewgate/constraints/packs.py (`find_pack`, `load_pack`, `derive_groups`, `resolve(constraints, board) -> (constraints, notes)`, `unverified`), schema `PackFile`/`Derive`/`DeriveMember`, `Limit.verified`, `Report.notes`; pipeline resolves includes after loading the board
-- Next step will use: `resolve`, `unverified`, `emit_kicad_dru`, `build_patch`, tests/fixtures/expected.py for the gate
-- Run: uv run pytest -q tests/test_packs.py
-- Decision: D-029 (pack format, override order, verified flag)
-- Open/problem: every ddr3 value is verified: false (from memory of UG586, revision unconfirmed) → owner must check each value; package delay still not applied

@@ -33,3 +33,10 @@
 - Run: uv run skewgate constraints kicad-pro tests/data/constraints_full.yaml --board tests/data/four_layer.kicad_pcb
 - Decision: D-028 (patch workflow, pattern order, tuning profiles not written)
 - Open/problem: KiCad 10 tuning-profile project key unknown → verify on a KiCad 10 install, then write profiles in apply_patch
+
+### 04-rule-packs — done (9b76ba6)
+- What exists: rules/ddr3.yaml, rules/artix7.yaml, skewgate/constraints/packs.py (`find_pack`, `load_pack`, `derive_groups`, `resolve(constraints, board) -> (constraints, notes)`, `unverified`), schema `PackFile`/`Derive`/`DeriveMember`, `Limit.verified`, `Report.notes`; pipeline resolves includes after loading the board
+- Next step will use: `resolve`, `unverified`, `emit_kicad_dru`, `build_patch`, tests/fixtures/expected.py for the gate
+- Run: uv run pytest -q tests/test_packs.py
+- Decision: D-029 (pack format, override order, verified flag)
+- Open/problem: every ddr3 value is verified: false (from memory of UG586, revision unconfirmed) → owner must check each value; package delay still not applied
