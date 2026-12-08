@@ -1,0 +1,76 @@
+{
+  "board": "artix-dc-scm.kicad_pcb",
+  "budget_s": 300.0,
+  "failed_checks": [],
+  "findings": {
+    "false": 0,
+    "true": 26,
+    "undecided": 33,
+    "untriaged": 0
+  },
+  "gate": "phase4",
+  "open": [
+    "undecided: t1.pair_skew DDR3_CLK_P",
+    "undecided: t1.skew DDR3_A0",
+    "undecided: t1.skew DDR3_A1",
+    "undecided: t1.skew DDR3_A11",
+    "undecided: t1.skew DDR3_A12",
+    "undecided: t1.skew DDR3_A13",
+    "undecided: t1.skew DDR3_A2",
+    "undecided: t1.skew DDR3_A3",
+    "undecided: t1.skew DDR3_A4",
+    "undecided: t1.skew DDR3_A5",
+    "undecided: t1.skew DDR3_A6",
+    "undecided: t1.skew DDR3_A7",
+    "undecided: t1.skew DDR3_A8",
+    "undecided: t1.skew DDR3_A9",
+    "undecided: t1.skew DDR3_BA0",
+    "undecided: t1.skew DDR3_BA2",
+    "undecided: t1.skew DDR3_CAS",
+    "undecided: t1.skew DDR3_CKE",
+    "undecided: t1.skew DDR3_DM0",
+    "undecided: t1.skew DDR3_DM1",
+    "undecided: t1.skew DDR3_DQ0",
+    "undecided: t1.skew DDR3_DQ1",
+    "undecided: t1.skew DDR3_DQ11",
+    "undecided: t1.skew DDR3_DQ12",
+    "undecided: t1.skew DDR3_DQ15",
+    "undecided: t1.skew DDR3_DQ3",
+    "undecided: t1.skew DDR3_DQ4",
+    "undecided: t1.skew DDR3_DQ5",
+    "undecided: t1.skew DDR3_DQ6",
+    "undecided: t1.skew DDR3_DQ8",
+    "undecided: t1.skew DDR3_ODT",
+    "undecided: t1.skew DDR3_RAS",
+    "undecided: t1.skew DDR3_WE"
+  ],
+  "pass": false,
+  "seeded": {
+    "cut": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    },
+    "lengthen": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    },
+    "plane_gap": {
+      "extra": 26,
+      "hit": 2,
+      "seeded": 2
+    },
+    "squeeze": {
+      "extra": 0,
+      "hit": 0,
+      "seeded": 2
+    },
+    "via_stub": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    }
+  },
+  "tiers_1_2_s": 9.97
+}

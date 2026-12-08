@@ -1,0 +1,240 @@
+# Machine-readable triage for scripts/gate_phase4.py; human notes in artix-dc-scm.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: artix-dc-scm
+findings:
+- rule: t1.pair_skew
+  subject: DDR3_CLK_P
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A0
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A1
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A11
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A12
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A13
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A2
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A3
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A4
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A5
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A6
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A7
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A8
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_A9
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_BA0
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_BA2
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_CAS
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_CKE
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DM0
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DM1
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ0
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ1
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ11
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ12
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ15
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ3
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ4
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ5
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ6
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_DQ8
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_ODT
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_RAS
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t1.skew
+  subject: DDR3_WE
+  verdict: undecided
+  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+- rule: t2.layer_role
+  subject: VCC3V3
+  verdict: 'true'
+  reason: track on the GND plane layer In1.Cu
+- rule: t2.reference_plane
+  subject: DDR3_A0
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A1
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A10
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A11
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A12
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A13
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A14
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A2
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A3
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A4
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A5
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A6
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A7
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A8
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_A9
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_BA0
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_BA1
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_BA2
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_CAS
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_CKE
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_CLK_N
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_CLK_P
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_ODT
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_RAS
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t2.reference_plane
+  subject: DDR3_WE
+  verdict: 'true'
+  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
