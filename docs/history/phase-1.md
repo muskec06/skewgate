@@ -34,3 +34,10 @@
 - Run: uv run skewgate lengths tests/data/four_layer.kicad_pcb
 - Decision: D-023 (length/delay conventions; die delay excluded)
 - Open/problem: multi-pad nets report "total" routed length only; 50k segments / 100 nets: 1.7 s
+
+### 04-skew-groups — done (6d5df3f)
+- What exists: skewgate/constraints/groups.py (`DelayGroup`, `delay_groups(constraints)`), skewgate/checks/t1/skew.py (`t1.skew` incl. `t1.pair_skew` findings, `t1.delay_range`, `best_window`), tests/fixtures/constraints/bus.yaml, `check[F]` decorator keeps the function type
+- Next step will use: constraints read from `constraints.data[...]` with a pydantic model and `ConstraintsError` (same pattern as groups.py); `Finding.source` from the constraint entry
+- Run: uv run skewgate check <board> --tier 1 --constraints tests/fixtures/constraints/bus.yaml
+- Decision: D-024 (best-window skew, _P/_N pairs)
+- Open/problem: package delay not included (noted in each message); multi-pad nets use total routed delay
