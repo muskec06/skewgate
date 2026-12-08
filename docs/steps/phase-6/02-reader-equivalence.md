@@ -10,3 +10,11 @@
 **Done when:** equivalence test written (kicad marker) and passing where kicad-cli exists; check clean; pushed.
 
 **Out of scope:** Altium output.
+
+**Step note (2026-12-08):** tests/test_reader_equivalence.py compares the two readers on
+four_layer.kicad_pcb and artix-dc-scm (kicad marker). Not run yet: no kicad-cli in the
+session container. Format limits left out of the comparison: die length (IPC-2581 has none,
+so lengths compare as routed length = KiCad length − die), pin functions, net classes, zone
+outlines (the export carries filled contours), non-copper pad layers, layer names (mapped by
+stack order, D-047). Arcs compare by chord pairs. Expected risks on first run: how KiCad
+writes via pads and drill spans, and net names of unconnected pads.
