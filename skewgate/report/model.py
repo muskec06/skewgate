@@ -67,6 +67,7 @@ class CheckRun(BaseModel):
     seconds: float = 0.0
     findings: int = 0
     reason: str | None = None
+    note: str | None = None
 
 
 class Report(BaseModel):

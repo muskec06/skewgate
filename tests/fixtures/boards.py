@@ -47,7 +47,9 @@ def plane_split() -> BoardBuilder:
     b.track("CTRL", [(0, 4), (14, 4), (14, 8)])  # stays over the left zone
     b.track("CTRL", [(14, 8), (14, 9)])
     b.via("CTRL", (14, 9))
-    b.track("CTRL", [(14, 9), (30, 9), (30, 4)], layer="B.Cu")  # B.Cu refers to In2.Cu
+    b.track("CTRL", [(14, 9), (30, 9), (30, 5)], layer="B.Cu")  # B.Cu refers to In2.Cu
+    b.via("CTRL", (30, 5))
+    b.track("CTRL", [(30, 5), (30, 4)])
     b.zone("GND", "In1.Cu", [(-2, -5), (14.5, -5), (14.5, 12), (-2, 12)], name="GND left")
     b.zone("GND", "In1.Cu", [(15.5, -5), (32, -5), (32, 12), (15.5, 12)], name="GND right")
     b.zone("GND", "In2.Cu", [(-2, -5), (32, -5), (32, 12), (-2, 12)], name="GND solid")

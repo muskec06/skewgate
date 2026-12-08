@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Connectivity graph and the t1.open_net check."""
+
+from pathlib import Path
+
+import pytest
+
+from skewgate.board import load_board
+from skewgate.board.graph import connectivity
+from skewgate.checks.registry import CheckResult, CheckSpec
+from skewgate.checks.t1.open_net import open_net
+from skewgate.constraints import Constraints
+from skewgate.pipeline import run_pipeline
+from skewgate.report import summary
+from tests.fixtures.boards import FIXTURES
+from tests.fixtures.builder import BoardBuilder
+from tests.fixtures.large import large_board
+
+DATA = Path(__file__).parent / "data"
+
+
+def _run(b: BoardBuilder) -> CheckResult:
+    result = open_net(b.build(), Constraints())
+    assert isinstance(result, CheckResult)
+    return result
+
+
+@pytest.mark.parametrize("name", sorted(FIXTURES))
+def test_fixtures(name: str) -> None:
+    result = _run(FIXTURES[name]())
+    if name == "open_net":
+        assert len(result.findings) == 1
+        f = result.findings[0]
+        assert (f.subject, f.x, f.y, f.measured, f.limit) == ("RST", 10.0, 5.0, 2.0, 1.0)
+        assert "C1.1" in f.message and "U1.1" in f.message
+        assert result.note == "connections: 1 complete, 1 open"
+    else:
+        assert result.findings == []
+
+
+def test_bus_matched_counts() -> None:
+    assert _run(FIXTURES["bus_matched"]()).note == "connections: 8 complete, 0 open"
+
+
+def test_layer_change_needs_via() -> None:
+    b = BoardBuilder().pad("U1", "1", "N", (0, 0)).pad("U2", "1", "N", (10, 0), layer="B.Cu")
+    b.track("N", [(0, 0), (5, 0)]).track("N", [(5, 0), (10, 0)], layer="B.Cu")
+    assert len(_run(b).findings) == 1  # F.Cu and B.Cu tracks meet at x=5 without a via
+    b.via("N", (5, 0))
+    assert _run(b).findings == []
+
+
+def test_blind_via_span_and_t_junction() -> None:
+    b = BoardBuilder(copper=6).pad("U1", "1", "N", (0, 0)).pad("U2", "1", "N", (10, 3))
+    b.track("N", [(0, 0), (4, 0)]).via("N", (4, 0), span=("F.Cu", "In2.Cu"))
+    b.track("N", [(4, 0), (10, 0)], layer="In3.Cu")  # In3 is outside the via span
+    b.track("N", [(10, 0), (10, 3)], layer="In3.Cu")
+    assert len(_run(b).findings) == 1
+    b.via("N", (10, 3), span=("In3.Cu", "F.Cu"))  # in-pad via
+    b.track("N", [(6, 0), (6, -2)], layer="In2.Cu")  # spur ends on the In3 track: wrong layer
+    assert len(_run(b).findings) == 1
+    b.track("N", [(4, 0), (6, 0.0)], layer="In2.Cu")  # joins via to spur; spur meets In3? no
+    b.via("N", (6, -2), span=("In2.Cu", "In3.Cu"))
+    b.track("N", [(6, -2), (7, 0)], layer="In3.Cu")  # ends on the body of the In3 track (T-junction)
+    assert _run(b).findings == []
+
+
+def test_zone_joins_pads_and_vias() -> None:
+    b = BoardBuilder().pad("U1", "1", "GND", (0, 0)).pad("U2", "1", "GND", (10, 0))
+    b.via("GND", (0.5, 0)).track("GND", [(0, 0), (0.5, 0)])
+    assert len(_run(b).findings) == 1
+    b.via("GND", (10, 0.5)).track("GND", [(10, 0), (10, 0.5)])
+    b.zone("GND", "In1.Cu", [(-1, -1), (11, -1), (11, 1), (-1, 1)])
+    assert _run(b).findings == []
+
+
+def test_through_hole_pads_and_arcs_on_real_file() -> None:
+    board = load_board(DATA / "four_layer.kicad_pcb")
+    graphs = {g.net: g for g in connectivity(board)}
+    dq = graphs["DDR_DQ0"].pad_islands(board)
+    assert len(dq) == 1 and {p.refdes for p in dq[0]} == {"U1", "J1"}
+
+
+def test_summary_line(tmp_path: Path) -> None:
+    path = FIXTURES["open_net"]().write(tmp_path / "open_net.kicad_pcb")
+    report = run_pipeline(path, 1, specs=[CheckSpec("t1.open_net", 1, open_net)])
+    text = summary(report)
+    assert "connections: 1 complete, 1 open" in text
+    assert report.exit_code() == 1
+
+
+def test_large_board_is_connected() -> None:
+    assert _run(large_board(2000)).note == "connections: 100 complete, 0 open"

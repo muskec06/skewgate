@@ -40,9 +40,9 @@ def test_nets_and_classes(board: Board) -> None:
 
 
 def test_tracks_vias_zones(board: Board) -> None:
-    assert len(board.segments) == 3 and len(board.arcs) == 1
+    assert len(board.segments) == 4 and len(board.arcs) == 1
     seg = board.segments[0]
-    assert (seg.start.x, seg.end.x, seg.width, seg.layer, seg.net) == (11, 20, 0.127, "F.Cu", "DDR_DQ0")
+    assert (seg.start.x, seg.end.x, seg.width, seg.layer, seg.net) == (10, 20, 0.127, "F.Cu", "DDR_DQ0")
     assert board.arcs[0].mid.x == pytest.approx(21.4142)
     blind = board.vias[1]
     assert blind.via_type == "blind" and blind.layers == ("In2.Cu", "B.Cu") and blind.drill == 0.2

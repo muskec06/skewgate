@@ -3,5 +3,6 @@
 """Tier 1: fast checks (under 10 s on the reference board)."""
 
 from skewgate.checks.t1 import kicad_drc as kicad_drc
+from skewgate.checks.t1 import open_net as open_net
 
-__all__ = ["kicad_drc"]
+__all__ = ["kicad_drc", "open_net"]

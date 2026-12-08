@@ -13,7 +13,16 @@ from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import CheckRun, Finding
 
-type CheckFn = Callable[[Board, Constraints], list[Finding]]
+
+@dataclass(frozen=True)
+class CheckResult:
+    """Findings plus a one-line note for the summary (e.g. "connections: 9 complete, 1 open")."""
+
+    findings: list[Finding]
+    note: str | None = None
+
+
+type CheckFn = Callable[[Board, Constraints], list[Finding] | CheckResult]
 
 
 class SkipCheck(Exception):
@@ -71,7 +80,7 @@ def run_checks(
     for spec in specs:
         start = time.perf_counter()
         try:
-            found = spec.fn(board, constraints)
+            result = spec.fn(board, constraints)
         except SkipCheck as exc:
             runs.append(CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="skipped", reason=exc.reason))
             continue
@@ -80,6 +89,9 @@ def run_checks(
             runs.append(CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="failed", reason=reason))
             continue
         seconds = round(time.perf_counter() - start, 3)
+        found, note = (result.findings, result.note) if isinstance(result, CheckResult) else (result, None)
         findings.extend(found)
-        runs.append(CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="ok", seconds=seconds, findings=len(found)))
+        runs.append(
+            CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="ok", seconds=seconds, findings=len(found), note=note)
+        )
     return findings, runs
