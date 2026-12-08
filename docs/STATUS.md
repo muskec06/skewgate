@@ -3,17 +3,17 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-0/05-phase0-gate
+**Next step:** phase-1/01-kicad-drc
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-0-interim.md
-**Finished phases:** none
+**Last report:** docs/reports/2026-12-08-phase-0-phase-end.md
+**Finished phases:** 0
 
 ## Phases
 
 | Phase | Name | Steps | State |
 | --- | --- | --- | --- |
-| 0 | Foundation | 5 | active |
-| 1 | T1 fast checks | 6 | pending |
+| 0 | Foundation | 5 | done |
+| 1 | T1 fast checks | 6 | active |
 | 2 | Constraint compiler | 5 | pending |
 | 3 | T2 checks | 6 | pending |
 | 4 | Reference board | 4 | pending |
@@ -21,15 +21,16 @@ Rules: CLAUDE.md → "Session routine".
 | 6 | ECAD interop | 5 | pending |
 | 7 | Product | — | pending |
 
-## Phase 0 — Foundation
+## Phase 1 — T1 fast checks
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-skeleton](steps/phase-0/01-skeleton.md) | done | f45cb1c |
-| [02-board-reader](steps/phase-0/02-board-reader.md) | done | 7782d78 |
-| [03-findings-report](steps/phase-0/03-findings-report.md) | done | fd82e94 |
-| [04-fixture-boards](steps/phase-0/04-fixture-boards.md) | done | 2fa64d8 |
-| [05-phase0-gate](steps/phase-0/05-phase0-gate.md) | pending | |
+| [01-kicad-drc](steps/phase-1/01-kicad-drc.md) | pending | |
+| [02-connectivity](steps/phase-1/02-connectivity.md) | pending | |
+| [03-length-delay](steps/phase-1/03-length-delay.md) | pending | |
+| [04-skew-groups](steps/phase-1/04-skew-groups.md) | pending | |
+| [05-spacing](steps/phase-1/05-spacing.md) | pending | |
+| [06-phase1-gate](steps/phase-1/06-phase1-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
 
@@ -38,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-phase0-gate — done (db66c85)
+- What exists: scripts/gate_phase0.py (all fixtures load + run tier 3, writes evals/phase0_gate.json), tests/fixtures/large.py (`large_board(segments)`), tests/conftest.py (skips `kicad` tests without kicad-cli), tests/test_kicad_accepts.py, docs/steps/phase-2/*
+- Next step will use: `SkipCheck` for a missing kicad-cli, `@check("kicad.<type>", 1)` in skewgate/checks/t1/, register by importing in t1/__init__.py
+- Run: uv run python scripts/gate_phase0.py
+- Decision: none new; 5,000-segment board loads in 0.21 s, 16 MB peak
+- Open/problem: kicad-cli absent here, so the acceptance test of written fixtures by KiCad has not run yet
 
 ### 04-fixture-boards — done (2fa64d8)
 - What exists: tests/fixtures/builder.py (`BoardBuilder`: `pad`, `track`, `via`, `zone`, `build() -> Board`, `write(path)`), tests/fixtures/boards.py (`FIXTURES`: bus_matched, bus_skewed, plane_split, open_net, tight_parallel), tests/fixtures/README.md (expected findings), tests/test_fixtures.py
@@ -52,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check tests/data/four_layer.kicad_pcb --tier 1 --out out/
 - Decision: D-019 (tier N runs 1..N; skipped vs failed, failed gives exit 2)
 - Open/problem: Constraints holds raw YAML only until phase 2; timings make findings.json differ between runs (findings order is stable)
-
-### 02-board-reader — done (7782d78)
-- What exists: skewgate/board/sexpr.py (`parse`, `child`, `children`, `atoms`, `value`, `number`), board/model.py (frozen pydantic `Board`, `Pad`, `Via`, `Segment`, `Arc`, `Zone`, `Stackup`, `NetClass`), board/load.py (`load_board`, `BoardFormatError`), `skewgate info`
-- Next step will use: `Board.pads/.segments/.vias/.nets`, `Point(x, y)`, layer names as strings
-- Run: uv run skewgate info tests/data/four_layer.kicad_pcb
-- Decision: D-017 (versions >= KiCad 8, net classes from .kicad_pro), D-018 (nets by name, copper order by name)
-- Open/problem: 18 MB / 150k-segment synthetic board loads in ~4.5 s (parse 1.6 s, pydantic 2.5 s); use `model_construct` if T1 budget gets tight; die_delay and zone fills not read
