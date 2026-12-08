@@ -1,4 +1,15 @@
-# Phase 2 — Constraint compiler (history)
+# Phase 2 — Constraint compiler (archived)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | done | 908895a |
+| [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | done | 898f9cd |
+| [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | done | 26cbb84 |
+| [04-rule-packs](steps/phase-2/04-rule-packs.md) | done | 9b76ba6 |
+| [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | done | 1bf03e4 |
+
 
 ## Old handoff notes
 
@@ -8,3 +19,10 @@
 - Run: uv run skewgate constraints validate tests/fixtures/constraints/bus.yaml
 - Decision: D-026 (limit format, unit conversion, phase-1 formats removed)
 - Open/problem: `includes` is parsed but not resolved yet (step 04)
+
+### 02-dru-emitter — done (898f9cd)
+- What exists: skewgate/constraints/kicad_dru.py (`emit_kicad_dru(constraints) -> str`, `kicad_patterns(glob)`), `skewgate constraints emit-kicad <yaml> --out x.kicad_dru [--force]`, tests/data/constraints_full.yaml, tests/data/golden/*.kicad_dru
+- Next step will use: `kicad_patterns` for net-class patterns, `spec.net_classes`, `StackupDelays` (board/delay.py) for per-layer delay
+- Run: uv run skewgate constraints emit-kicad tests/data/constraints_full.yaml --out /tmp/x.kicad_dru
+- Decision: D-027 (rule layout, ps units, glob expansion, comments)
+- Open/problem: '#' comments, ps units in `length`/`skew` and `hole_size` syntax not yet verified by kicad-cli (kicad-marked test); regenerate goldens with the CLI when output changes on purpose

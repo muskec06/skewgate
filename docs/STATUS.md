@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-2/05-phase2-gate
+**Next step:** phase-3/01-layer-role-reference
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-2-interim.md
-**Finished phases:** 0, 1
+**Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
+**Finished phases:** 0, 1, 2
 
 ## Phases
 
@@ -14,22 +14,23 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- | --- |
 | 0 | Foundation | 5 | done |
 | 1 | T1 fast checks | 6 | done |
-| 2 | Constraint compiler | 5 | active |
-| 3 | T2 checks | 6 | pending |
+| 2 | Constraint compiler | 5 | done |
+| 3 | T2 checks | 6 | active |
 | 4 | Reference board | 4 | pending |
 | 5 | T3 + DDR4 | 5 | pending |
 | 6 | ECAD interop | 5 | pending |
 | 7 | Product | — | pending |
 
-## Phase 2 — Constraint compiler
+## Phase 3 — T2 checks
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-constraints-schema](steps/phase-2/01-constraints-schema.md) | done | 908895a |
-| [02-dru-emitter](steps/phase-2/02-dru-emitter.md) | done | 898f9cd |
-| [03-netclasses-tuning](steps/phase-2/03-netclasses-tuning.md) | done | 26cbb84 |
-| [04-rule-packs](steps/phase-2/04-rule-packs.md) | done | 9b76ba6 |
-| [05-phase2-gate](steps/phase-2/05-phase2-gate.md) | pending | |
+| [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | pending | |
+| [02-via-stub](steps/phase-3/02-via-stub.md) | pending | |
+| [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | pending | |
+| [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | pending | |
+| [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | pending | |
+| [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
 
@@ -38,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-phase2-gate — done (1bf03e4)
+- What exists: scripts/gate_phase2.py (validate, tier 1 vs expectations, .kicad_dru, .kicad_pro patch per fixture; pack source check; evals/phase2_gate.json), docs/steps/phase-4/*
+- Next step will use: `constraints.spec` (add `layers` roles and group `reference` to schema.py), `Board.zones` outlines, `StackupDelays` neighbours for the reference layer, tests/fixtures/expected.py (add TIER2)
+- Run: uv run python scripts/gate_phase2.py
+- Decision: none new
+- Open/problem: KiCad acceptance of emitted rules skipped (no kicad-cli); phase-4/01 needs the owner's license approval of a reference board
 
 ### 04-rule-packs — done (9b76ba6)
 - What exists: rules/ddr3.yaml, rules/artix7.yaml, skewgate/constraints/packs.py (`find_pack`, `load_pack`, `derive_groups`, `resolve(constraints, board) -> (constraints, notes)`, `unverified`), schema `PackFile`/`Derive`/`DeriveMember`, `Limit.verified`, `Report.notes`; pipeline resolves includes after loading the board
@@ -52,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate constraints kicad-pro tests/data/constraints_full.yaml --board tests/data/four_layer.kicad_pcb
 - Decision: D-028 (patch workflow, pattern order, tuning profiles not written)
 - Open/problem: KiCad 10 tuning-profile project key unknown → verify on a KiCad 10 install, then write profiles in apply_patch
-
-### 02-dru-emitter — done (898f9cd)
-- What exists: skewgate/constraints/kicad_dru.py (`emit_kicad_dru(constraints) -> str`, `kicad_patterns(glob)`), `skewgate constraints emit-kicad <yaml> --out x.kicad_dru [--force]`, tests/data/constraints_full.yaml, tests/data/golden/*.kicad_dru
-- Next step will use: `kicad_patterns` for net-class patterns, `spec.net_classes`, `StackupDelays` (board/delay.py) for per-layer delay
-- Run: uv run skewgate constraints emit-kicad tests/data/constraints_full.yaml --out /tmp/x.kicad_dru
-- Decision: D-027 (rule layout, ps units, glob expansion, comments)
-- Open/problem: '#' comments, ps units in `length`/`skew` and `hole_size` syntax not yet verified by kicad-cli (kicad-marked test); regenerate goldens with the CLI when output changes on purpose
