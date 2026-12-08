@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-7/06-phase7-gate
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-7-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
+**Next step:** none planned — the owner chooses the next phase (proposal: docs/reports/2026-12-08-phase-7-phase-end.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-7-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049), 7
 
 ## Phases
 
@@ -19,18 +19,9 @@ Rules: CLAUDE.md → "Session routine".
 | 4 | Reference board | 5 | done (gate open) |
 | 5 | T3 + DDR4 | 5 | done (gate open) |
 | 6 | ECAD interop | 5 | done (gate open) |
-| 7 | Product | 6 | active |
+| 7 | Product | 6 | done |
 
-## Phase 7 — Product
-
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-html-report](steps/phase-7/01-html-report.md) | done | fdb9306 |
-| [02-github-action](steps/phase-7/02-github-action.md) | done | b6c0497 |
-| [03-user-docs](steps/phase-7/03-user-docs.md) | done | 48ba130 |
-| [04-packaging](steps/phase-7/04-packaging.md) | done | e486311 |
-| [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | done | 5afc4ce |
-| [06-phase7-gate](steps/phase-7/06-phase7-gate.md) | pending | |
+## Open items (all phases done)
 
 Carried over (gates open): phase 6 (D-049) reader equivalence needs kicad-cli; phase 5 (D-046) T3
 needs openEMS (also finish phase-5/01 slow validation); phase 4 (D-041) needs the owner's Vivado
@@ -45,6 +36,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 06-phase7-gate — done (dad0064)
+- What exists: scripts/gate_phase7.py (wheel install, HTML, docs, action) → evals/phase7_gate.json: PASS
+- Next step will use: owner's choice of the next phase (proposal in docs/reports/2026-12-08-phase-7-phase-end.md)
+- Run: uv run python scripts/gate_phase7.py
+- Decision: none
+- Open/problem: gates of phases 4-6 still open (Vivado CSV, openEMS, kicad-cli)
+
 ### 05-licensing-decision — done (5afc4ce)
 - What exists: LICENSE-COMMERCIAL.md, README license section, CONTRIBUTING.md (CLA first), docs/licenses.md (ISC approved)
 - Next step will use: tests/test_package.py, tests/test_report_html.py, tests/test_docs.py, tests/test_ci.py, scripts/gate_phase6.py as model
@@ -58,10 +56,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package tests/test_package.py
 - Decision: D-051 (packs in the wheel; package marker kept out of the fast suite)
 - Open/problem: shellingham (typer dependency) is ISC: owner to confirm; 05 waits for the owner's offer decision
-
-### 03-user-docs — done (48ba130)
-- What exists: README.md (install, first run), docs/constraints.md (one validated example per section), docs/rules.md (all rule ids), tests/test_docs.py
-- Next step will use: pyproject.toml, rules/*.yaml (must ship as package data), `skewgate --version`
-- Run: uv run pytest -q tests/test_docs.py
-- Decision: none
-- Open/problem: none

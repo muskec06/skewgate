@@ -1,4 +1,24 @@
-# Phase 7 — handoff notes moved from STATUS
+# Phase 7 — Product (archived)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-html-report](../steps/phase-7/01-html-report.md) | done | fdb9306 |
+| [02-github-action](../steps/phase-7/02-github-action.md) | done | b6c0497 |
+| [03-user-docs](../steps/phase-7/03-user-docs.md) | done | 48ba130 |
+| [04-packaging](../steps/phase-7/04-packaging.md) | done | e486311 |
+| [05-licensing-decision](../steps/phase-7/05-licensing-decision.md) | done | 5afc4ce |
+| [06-phase7-gate](../steps/phase-7/06-phase7-gate.md) | done | dad0064 |
+
+## Handoff notes
+
+### 03-user-docs — done (48ba130)
+- What exists: README.md (install, first run), docs/constraints.md (one validated example per section), docs/rules.md (all rule ids), tests/test_docs.py
+- Next step will use: pyproject.toml, rules/*.yaml (must ship as package data), `skewgate --version`
+- Run: uv run pytest -q tests/test_docs.py
+- Decision: none
+- Open/problem: none
 
 ### 01-html-report — done (fdb9306)
 - What exists: skewgate/report/html.py (`render_html(report)`), `skewgate check --html <file>`, golden tests/data/golden/bus_skewed.html
