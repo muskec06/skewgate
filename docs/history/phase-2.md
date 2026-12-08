@@ -26,3 +26,10 @@
 - Run: uv run skewgate constraints emit-kicad tests/data/constraints_full.yaml --out /tmp/x.kicad_dru
 - Decision: D-027 (rule layout, ps units, glob expansion, comments)
 - Open/problem: '#' comments, ps units in `length`/`skew` and `hole_size` syntax not yet verified by kicad-cli (kicad-marked test); regenerate goldens with the CLI when output changes on purpose
+
+### 03-netclasses-tuning — done (26cbb84)
+- What exists: skewgate/constraints/kicad_pro.py (`build_patch(constraints, board)`, `patch_project(project, patch) -> (project, diff)`, `apply_patch(path, patch)`), `skewgate constraints kicad-pro <yaml> --board b.kicad_pcb [--out p.json] [--apply]`
+- Next step will use: `constraints_from_data`, `ConstraintSet` entries; `includes` field still unresolved
+- Run: uv run skewgate constraints kicad-pro tests/data/constraints_full.yaml --board tests/data/four_layer.kicad_pcb
+- Decision: D-028 (patch workflow, pattern order, tuning profiles not written)
+- Open/problem: KiCad 10 tuning-profile project key unknown → verify on a KiCad 10 install, then write profiles in apply_patch

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/01-layer-role-reference
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-3/02-via-stub
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
 **Finished phases:** 0, 1, 2
 
@@ -25,7 +25,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | pending | |
+| [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
 | [02-via-stub](steps/phase-3/02-via-stub.md) | pending | |
 | [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | pending | |
 | [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | pending | |
@@ -40,6 +40,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-layer-role-reference — done (544f1f5)
+- What exists: skewgate/checks/t2/reference.py (`t2.layer_role`, `t2.reference_plane`), schema `LayerRole` (`spec.layers`), `Group.reference`, tests/fixtures/constraints/plane.yaml, `TIER2` in tests/fixtures/expected.py, `graph.in_polygon` now public
+- Next step will use: `build_length_graph` / `net_items` + `touches` for layers used at a via, `StackupDelays.via_length` for stub length, `TIER2` for new fixtures
+- Run: uv run pytest -q tests/test_reference.py
+- Decision: D-030 (adjacent-layer outline reference, 0.1 mm sampling)
+- Open/problem: arcs not sampled; antipads/fills not modelled (stated in the summary note)
+
 ### 05-phase2-gate — done (1bf03e4)
 - What exists: scripts/gate_phase2.py (validate, tier 1 vs expectations, .kicad_dru, .kicad_pro patch per fixture; pack source check; evals/phase2_gate.json), docs/steps/phase-4/*
 - Next step will use: `constraints.spec` (add `layers` roles and group `reference` to schema.py), `Board.zones` outlines, `StackupDelays` neighbours for the reference layer, tests/fixtures/expected.py (add TIER2)
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_packs.py
 - Decision: D-029 (pack format, override order, verified flag)
 - Open/problem: every ddr3 value is verified: false (from memory of UG586, revision unconfirmed) → owner must check each value; package delay still not applied
-
-### 03-netclasses-tuning — done (26cbb84)
-- What exists: skewgate/constraints/kicad_pro.py (`build_patch(constraints, board)`, `patch_project(project, patch) -> (project, diff)`, `apply_patch(path, patch)`), `skewgate constraints kicad-pro <yaml> --board b.kicad_pcb [--out p.json] [--apply]`
-- Next step will use: `constraints_from_data`, `ConstraintSet` entries; `includes` field still unresolved
-- Run: uv run skewgate constraints kicad-pro tests/data/constraints_full.yaml --board tests/data/four_layer.kicad_pcb
-- Decision: D-028 (patch workflow, pattern order, tuning profiles not written)
-- Open/problem: KiCad 10 tuning-profile project key unknown → verify on a KiCad 10 install, then write profiles in apply_patch
