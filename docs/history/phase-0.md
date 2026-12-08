@@ -32,3 +32,10 @@
 - Run: uv run skewgate info tests/data/four_layer.kicad_pcb
 - Decision: D-017 (versions >= KiCad 8, net classes from .kicad_pro), D-018 (nets by name, copper order by name)
 - Open/problem: 18 MB / 150k-segment synthetic board loads in ~4.5 s (parse 1.6 s, pydantic 2.5 s); use `model_construct` if T1 budget gets tight; die_delay and zone fills not read
+
+### 03-findings-report — done (fd82e94)
+- What exists: report/model.py (`Finding`, `Severity`, `CheckRun`, `Report.exit_code`), report/write.py (`write_report`, `summary`, `sort_findings`), checks/registry.py (`@check(rule_id, tier)`, `SkipCheck`, `run_checks`, `select`, `load_builtin_checks`), constraints/model.py (`Constraints` raw-data stub, `load_constraints`), pipeline.py (`run_pipeline`)
+- Next step will use: `run_pipeline(board_path, tier, constraints_path, specs=None) -> Report`; checks register by importing modules from checks/t1..t3 `__init__`
+- Run: uv run skewgate check tests/data/four_layer.kicad_pcb --tier 1 --out out/
+- Decision: D-019 (tier N runs 1..N; skipped vs failed, failed gives exit 2)
+- Open/problem: Constraints holds raw YAML only until phase 2; timings make findings.json differ between runs (findings order is stable)
