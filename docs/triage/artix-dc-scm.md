@@ -31,3 +31,13 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 - t2.crosstalk with K = 1 gave 7–49 % for 0.1 mm gaps, far above typical field-solver values: off for this board
   until K is calibrated (D-038). This is a screen limit, not a board fault.
 - Screen values in constraints.yaml (`max_stub` 1 mm, reference GND) are triage choices, `verified: false`.
+
+## Seeded faults (step 03; `uv run skewgate eval ... --seeds 2`, evals/seeded_artix-dc-scm.json, about 1 min)
+| Fault | Seeded | Hit | Extra findings | Note |
+| --- | --- | --- | --- | --- |
+| lengthen (+10 mm detour) | 2 | 2 | 0 | |
+| cut (segment removed) | 2 | 2 | 0 | |
+| plane_gap (1 mm slot in GND under a DDR3 net) | 2 | 2 | 26 | other DDR3 nets crossing the slot: true findings of the seeded board |
+| via_stub (blind via made through, stub 1.10 mm) | 2 | 2 | 0 | |
+| squeeze (0.05 mm edge gap) | 2 | 0 | 0 | rule gap: no spacing rule in this board's constraints (t1.parallel_spacing skipped), crosstalk off (D-038) |
+| xdc_swap | 0 | — | — | no XDC for this board |

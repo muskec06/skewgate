@@ -1,0 +1,279 @@
+{
+  "baseline_findings": 59,
+  "baseline_s": 5.62,
+  "board": "artix-dc-scm.kicad_pcb",
+  "constraints": "boards/artix-dc-scm/constraints.yaml",
+  "not_seeded": {
+    "xdc_swap": "needs an XDC file in the constraints (fpga.xdc); none for this board"
+  },
+  "per_fault": {
+    "cut": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    },
+    "lengthen": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    },
+    "plane_gap": {
+      "extra": 26,
+      "hit": 2,
+      "seeded": 2
+    },
+    "squeeze": {
+      "extra": 0,
+      "hit": 0,
+      "seeded": 2
+    },
+    "via_stub": {
+      "extra": 0,
+      "hit": 2,
+      "seeded": 2
+    }
+  },
+  "tier": 2,
+  "variants": [
+    {
+      "description": "DDR3_A10: segment on In5.Cu replaced by a 5 mm detour (+10 mm)",
+      "expected": [
+        [
+          "t1.skew",
+          "DDR3_A10"
+        ]
+      ],
+      "extra": [],
+      "fault": "lengthen",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_A14: segment on In5.Cu replaced by a 5 mm detour (+10 mm)",
+      "expected": [
+        [
+          "t1.skew",
+          "DDR3_A14"
+        ]
+      ],
+      "extra": [],
+      "fault": "lengthen",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_A0: segment on In2.Cu removed",
+      "expected": [
+        [
+          "t1.open_net",
+          "DDR3_A0"
+        ]
+      ],
+      "extra": [],
+      "fault": "cut",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_A1: segment on In5.Cu removed",
+      "expected": [
+        [
+          "t1.open_net",
+          "DDR3_A1"
+        ]
+      ],
+      "extra": [],
+      "fault": "cut",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_DM0: 1 mm slot at y=136.78 in GND zones on In1.Cu, In3.Cu",
+      "expected": [
+        [
+          "t2.reference_plane",
+          "DDR3_DM0"
+        ]
+      ],
+      "extra": [
+        [
+          "t2.reference_plane",
+          "DDR3_DM1"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ0"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ1"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ10"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ11"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ12"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ14"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ15"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ3"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ4"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ5"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ6"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ8"
+        ]
+      ],
+      "fault": "plane_gap",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_DM1: 1 mm slot at y=137.98 in GND zones on In1.Cu, In3.Cu",
+      "expected": [
+        [
+          "t2.reference_plane",
+          "DDR3_DM1"
+        ]
+      ],
+      "extra": [
+        [
+          "t2.reference_plane",
+          "DDR3_DM0"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ0"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ1"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ10"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ11"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ12"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ14"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ15"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ3"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ4"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ5"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ6"
+        ],
+        [
+          "t2.reference_plane",
+          "DDR3_DQ8"
+        ]
+      ],
+      "fault": "plane_gap",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_A0 / DDR3_A1: 9.6 mm of DDR3_A1 added 0.05 mm (edge) beside DDR3_A0 on In2.Cu",
+      "expected": [
+        [
+          "t1.parallel_spacing",
+          "DDR3_A0 / DDR3_A1"
+        ]
+      ],
+      "extra": [],
+      "fault": "squeeze",
+      "hit": false,
+      "missing_check": [
+        "t1.parallel_spacing"
+      ]
+    },
+    {
+      "description": "DDR3_A1 / DDR3_A10: 13.7 mm of DDR3_A10 added 0.05 mm (edge) beside DDR3_A1 on In5.Cu",
+      "expected": [
+        [
+          "t1.parallel_spacing",
+          "DDR3_A1 / DDR3_A10"
+        ]
+      ],
+      "extra": [],
+      "fault": "squeeze",
+      "hit": false,
+      "missing_check": [
+        "t1.parallel_spacing"
+      ]
+    },
+    {
+      "description": "DDR3_A0: via F.Cu-In2.Cu at (101.28, 128.68) made through (stub about 1.10 mm)",
+      "expected": [
+        [
+          "t2.via_stub",
+          "DDR3_A0"
+        ]
+      ],
+      "extra": [],
+      "fault": "via_stub",
+      "hit": true,
+      "missing_check": []
+    },
+    {
+      "description": "DDR3_A12: via F.Cu-In2.Cu at (102.28, 127.67) made through (stub about 1.10 mm)",
+      "expected": [
+        [
+          "t2.via_stub",
+          "DDR3_A12"
+        ]
+      ],
+      "extra": [],
+      "fault": "via_stub",
+      "hit": true,
+      "missing_check": []
+    }
+  ]
+}

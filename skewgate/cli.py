@@ -62,6 +62,29 @@ def check(
     raise typer.Exit(report.exit_code())
 
 
+@app.command("eval")
+def eval_cmd(
+    board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")],
+    constraints: Annotated[Path | None, typer.Option(help="Board constraints.yaml.")] = None,
+    seeds: Annotated[int, typer.Option(help="Variants per fault type.")] = 2,
+    tier: Annotated[int, typer.Option(help="Highest tier to run.")] = 2,
+    out: Annotated[Path, typer.Option(help="JSON result file.")] = Path("evals/seeded.json"),
+) -> None:
+    """Seeded-fault evaluation: inject known faults and report detection per fault type."""
+    import json
+
+    from skewgate.eval.run import evaluate
+
+    result = evaluate(board, constraints, seeds, tier)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+    for fault, st in result["per_fault"].items():
+        typer.echo(f"{fault:<10} seeded {st['seeded']}  hit {st['hit']}  extra findings {st['extra']}")
+    for fault, why in result["not_seeded"].items():
+        typer.echo(f"{fault:<10} not seeded: {why}")
+    typer.echo(f"written: {out}")
+
+
 @app.command()
 def info(board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")]) -> None:
     """Print object counts of a board."""

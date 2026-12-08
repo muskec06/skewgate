@@ -9,6 +9,7 @@ from pathlib import Path
 
 from skewgate import __version__
 from skewgate.board import load_board
+from skewgate.board.model import Board
 from skewgate.checks.registry import CheckSpec, load_builtin_checks, run_checks, select
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve, unverified
@@ -23,7 +24,17 @@ def run_pipeline(
     specs: Iterable[CheckSpec] | None = None,
 ) -> Report:
     """Run checks of tiers 1..tier. Raises BoardFormatError/ConstraintsError/OSError."""
-    board = load_board(board_path)
+    return run_board(load_board(board_path), board_path.name, tier, constraints_path, specs)
+
+
+def run_board(
+    board: Board,
+    name: str,
+    tier: int,
+    constraints_path: Path | None = None,
+    specs: Iterable[CheckSpec] | None = None,
+) -> Report:
+    """As run_pipeline, on a board model already loaded (or modified, e.g. by skewgate.eval)."""
     constraints, notes = resolve(load_constraints(constraints_path), board)
     open_limits = unverified(constraints)
     if open_limits:
@@ -32,7 +43,7 @@ def run_pipeline(
         load_builtin_checks()
     findings, runs = run_checks(board, constraints, select(tier, specs))
     return Report(
-        board=board_path.name,
+        board=name,
         constraints=constraints.source,
         constraints_sha256=constraints.sha256,
         tool_version=__version__,
