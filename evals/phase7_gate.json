@@ -1,0 +1,20 @@
+{
+  "action": {
+    "pass": true,
+    "result": "3 passed in 0.16s"
+  },
+  "docs": {
+    "pass": true,
+    "result": "17 passed in 0.27s"
+  },
+  "gate": "phase7",
+  "html_report": {
+    "pass": true,
+    "result": "3 passed in 0.19s"
+  },
+  "pass": true,
+  "wheel_install": {
+    "pass": true,
+    "result": "1 passed in 2.06s"
+  }
+}
