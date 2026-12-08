@@ -167,9 +167,18 @@ class NetClassSpec(_Entry):
     diff_pair_gap: Length | None = None
 
 
+class LayerRole(_Entry):
+    """Role of a copper layer; `name` is the layer name, e.g. In1.Cu."""
+
+    role: Literal["signal", "plane", "mixed"]
+    nets: tuple[str, ...] = ()  # plane nets; their own tracks are allowed on the plane
+    max_escape: Length | None = None  # tracks per net up to this length are allowed on a plane
+
+
 class Group(_Entry):
     nets: Globs
     pairs: bool = False
+    reference: tuple[str, ...] = ()  # plane nets this group must run over (t2.reference_plane)
     relative_to: str | None = None
     max_skew: Delay | None = None
     min_delay: Delay | None = None
@@ -232,6 +241,7 @@ class ConstraintSet(_Model):
     version: Literal[1] = 1
     board: BoardInfo | None = None
     includes: tuple[str, ...] = ()
+    layers: tuple[LayerRole, ...] = ()
     impedance: tuple[ImpedanceTarget, ...] = ()
     net_classes: tuple[NetClassSpec, ...] = ()
     groups: tuple[Group, ...] = ()
@@ -239,6 +249,7 @@ class ConstraintSet(_Model):
 
     @model_validator(mode="after")
     def _names(self) -> ConstraintSet:
+        _unique(self.layers, "layer")
         _unique(self.impedance, "impedance")
         _unique(self.net_classes, "net class")
         _unique(self.groups, "group")
@@ -246,7 +257,7 @@ class ConstraintSet(_Model):
         return self
 
     def entries(self) -> Iterator[tuple[str, _Entry]]:
-        for section in ("impedance", "net_classes", "groups", "spacing"):
+        for section in ("layers", "impedance", "net_classes", "groups", "spacing"):
             for entry in getattr(self, section):
                 yield section, entry
 

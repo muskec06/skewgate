@@ -73,7 +73,7 @@ def in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
     return (dx <= hx and dy <= hy) or (dx <= hy and dy <= hx)
 
 
-def _in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
+def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
     x, y = p
     inside = False
     n = len(poly)
@@ -96,7 +96,7 @@ def touches(a: Item, b: Item) -> bool:
         return False
     if a.kind == "zone" or b.kind == "zone":
         zone, other = (a, b) if a.kind == "zone" else (b, a)
-        return other.kind != "zone" and any(_in_polygon(p, zone.outline) for p in _points(other))
+        return other.kind != "zone" and any(in_polygon(p, zone.outline) for p in _points(other))
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":

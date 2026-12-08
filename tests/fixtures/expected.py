@@ -13,12 +13,13 @@ from pathlib import Path
 _DIR = Path(__file__).parent / "constraints"
 BUS = _DIR / "bus.yaml"  # DQ delay group + spacing
 BASE = _DIR / "base.yaml"  # spacing only
+PLANE = _DIR / "plane.yaml"  # layer roles + reference group + spacing
 
 CONSTRAINTS: dict[str, Path] = {
     "bus_matched": BUS,
     "bus_skewed": BUS,
     "open_net": BASE,
-    "plane_split": BASE,
+    "plane_split": PLANE,
     "tight_parallel": BASE,
 }
 
@@ -26,6 +27,18 @@ TIER1: dict[str, list[tuple[str, str]]] = {
     "bus_matched": [],
     "bus_skewed": [("t1.skew", "DQ7")],
     "open_net": [("t1.open_net", "RST")],
-    "plane_split": [],  # its reference-plane finding is a tier-2 check (phase 3)
+    "plane_split": [],  # its reference-plane finding is tier 2 (TIER2)
     "tight_parallel": [("t1.parallel_spacing", "A / B")],
+}
+
+# Tier 2 runs tiers 1 and 2: tier-1 expectations plus the tier-2 findings.
+TIER2: dict[str, list[tuple[str, str]]] = {
+    name: [*TIER1[name], *extra]
+    for name, extra in {
+        "bus_matched": [],
+        "bus_skewed": [],
+        "open_net": [],
+        "plane_split": [("t2.reference_plane", "CLK")],
+        "tight_parallel": [],
+    }.items()
 }

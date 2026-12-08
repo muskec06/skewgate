@@ -1,0 +1,16 @@
+# Fixture targets, not vendor limits. Used by plane_split.
+version: 1
+layers:
+  - {name: In1.Cu, role: plane, nets: [GND], source: {document: skewgate fixture targets, revision: "1", section: "plane_split"}}
+  - {name: In2.Cu, role: plane, nets: [GND], source: {document: skewgate fixture targets, revision: "1", section: "plane_split"}}
+groups:
+  - name: CLOCKS
+    nets: [CLK, CTRL]
+    reference: [GND]
+    source: {document: skewgate fixture targets, revision: "1", section: "plane_split"}
+spacing:
+  - name: all
+    nets: ["*"]
+    min_gap: 0.15 mm
+    min_run: 2 mm
+    source: {document: skewgate fixture targets, revision: "1", section: "tests/fixtures/README.md, spacing"}
