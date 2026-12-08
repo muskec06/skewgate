@@ -6,5 +6,43 @@ pack:
   title: Xilinx Artix-7 FPGA family
   notes:
     - "Package flight time: take per-pin trace delay from the Xilinx package file (UG475, package files) and add it to pad-to-die delay; not applied yet."
-    - "Bank VCCO must match the I/O standard of its pins (DDR3: SSTL15, DDR3L: SSTL135); checked in phase 3 (t2.fpga_pins)."
+    - "Bank VCCO must match the I/O standard of its pins (DDR3: SSTL15, DDR3L: SSTL135); checked by t2.fpga_pins with the io_standards table below."
     - "Clocks should enter on clock-capable (MRCC/SRCC) pins; pin functions come from the footprint pad names."
+io_standards:
+  - name: artix7
+    # Artix-7 has HR banks only. Output/bidirectional VCCO per standard; differential
+    # inputs (LVDS_25 etc.) may sit in other banks: findings on input-only ports are a screen.
+    verified: false
+    source: {document: "Xilinx UG471 7 Series FPGAs SelectIO Resources", revision: "v1.10 (unverified)", section: "ch. 1, supported I/O standards and VCCO"}
+    vcco:
+      LVCMOS33: 3.3
+      LVTTL: 3.3
+      TMDS_33: 3.3
+      LVCMOS25: 2.5
+      LVDS_25: 2.5
+      MINI_LVDS_25: 2.5
+      RSDS_25: 2.5
+      PPDS_25: 2.5
+      BLVDS_25: 2.5
+      LVCMOS18: 1.8
+      SSTL18_I: 1.8
+      SSTL18_II: 1.8
+      DIFF_SSTL18_I: 1.8
+      DIFF_SSTL18_II: 1.8
+      HSTL_I_18: 1.8
+      HSTL_II_18: 1.8
+      DIFF_HSTL_I_18: 1.8
+      LVCMOS15: 1.5
+      SSTL15: 1.5
+      DIFF_SSTL15: 1.5
+      SSTL15_R: 1.5
+      HSTL_I: 1.5
+      HSTL_II: 1.5
+      DIFF_HSTL_I: 1.5
+      SSTL135: 1.35
+      DIFF_SSTL135: 1.35
+      SSTL135_R: 1.35
+      LVCMOS12: 1.2
+    io_bank: "^IO_.*_(\\d+)$"
+    vcco_pin: "^VCCO_(\\d+)$"
+    clock_pin: "_[MS]RCC_"

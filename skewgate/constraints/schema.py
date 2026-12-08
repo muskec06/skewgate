@@ -266,6 +266,36 @@ def farads(text: str) -> float | None:
     return float(f"{whole}.{frac}" if frac else whole) * _CAP_SCALE[prefix.lower()]
 
 
+class IoStandards(_Entry):
+    """FPGA family I/O data: VCCO volts per IOSTANDARD and pin-function patterns (regex).
+    The entry's source covers the table. Volts are plain numbers (not a limit unit)."""
+
+    vcco: dict[str, float] = Field(min_length=1)  # IOSTANDARD -> required bank VCCO in V
+    io_bank: str = r"^IO_.*_(\d+)$"  # pin function of a user I/O; group 1 = bank
+    vcco_pin: str = r"^VCCO_(\d+)$"  # pin function of a bank supply pin; group 1 = bank
+    clock_pin: str = r"_[MS]RCC_"  # clock-capable pin function
+
+    @model_validator(mode="after")
+    def _check(self) -> IoStandards:
+        if self.source is None:
+            raise ValueError("io_standards entry needs a source for its table (D-007)")
+        for key in ("io_bank", "vcco_pin", "clock_pin"):
+            try:
+                re.compile(getattr(self, key))
+            except re.error as exc:
+                raise ValueError(f"{key}: bad regex: {exc}") from exc
+        return self
+
+
+class FpgaSpec(_Entry):
+    """An FPGA on the board and its pin constraints file (path relative to the constraints file)."""
+
+    refdes: str = Field(min_length=1)
+    xdc: str = Field(min_length=1)
+    family: str = Field(min_length=1)  # name of an io_standards entry (may come from a pack)
+    net_voltages: dict[str, float] = {}  # VCCO net -> V, when the net name does not say it
+
+
 class BoardInfo(_Model):
     name: str = Field(min_length=1)
     notes: str | None = None
@@ -289,6 +319,8 @@ class ConstraintSet(_Model):
     groups: tuple[Group, ...] = ()
     spacing: tuple[SpacingRule, ...] = ()
     decoupling: tuple[DecouplingRule, ...] = ()
+    io_standards: tuple[IoStandards, ...] = ()
+    fpga: tuple[FpgaSpec, ...] = ()
 
     @model_validator(mode="after")
     def _names(self) -> ConstraintSet:
@@ -298,10 +330,21 @@ class ConstraintSet(_Model):
         _unique(self.groups, "group")
         _unique(self.spacing, "spacing")
         _unique(self.decoupling, "decoupling")
+        _unique(self.io_standards, "io_standards")
+        _unique(self.fpga, "fpga")
         return self
 
     def entries(self) -> Iterator[tuple[str, _Entry]]:
-        for section in ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling"):
+        for section in (
+            "layers",
+            "impedance",
+            "net_classes",
+            "groups",
+            "spacing",
+            "decoupling",
+            "io_standards",
+            "fpga",
+        ):
             for entry in getattr(self, section):
                 yield section, entry
 

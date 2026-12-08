@@ -1,0 +1,9 @@
+# Fixture target, not a vendor limit. Used by fpga_pins.
+version: 1
+includes: [artix7]
+fpga:
+  - name: FPGA
+    refdes: U1
+    xdc: fpga.xdc
+    family: artix7
+    source: {document: skewgate fixture targets, revision: "1", section: "fpga_pins"}

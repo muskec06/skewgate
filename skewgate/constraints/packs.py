@@ -20,7 +20,7 @@ from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 
 RULES_DIR = Path(__file__).resolve().parents[2] / "rules"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
-_SECTIONS = ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling")
+_SECTIONS = ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling", "io_standards", "fpga")
 
 
 def find_pack(name: str, base: Path | None = None) -> Path:

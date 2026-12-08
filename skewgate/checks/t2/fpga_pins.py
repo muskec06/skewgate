@@ -1,0 +1,185 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Check t2.fpga_pins: board nets on the FPGA footprint agree with its XDC file.
+
+Ports and nets are matched by a normalized name (case, separators and bus
+brackets ignored; hierarchical net paths use their last part): `ddr_dq[3]`
+matches net `/DDR_DQ3`. Banks and clock-capable pins come from the footprint's
+pin functions, read with the family's io_standards patterns.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from skewgate.board.model import Board, Footprint, Pad
+from skewgate.board.xdc import XdcError, XdcPort, load_xdc
+from skewgate.checks.registry import CheckResult, SkipCheck, check
+from skewgate.constraints.model import Constraints
+from skewgate.constraints.schema import FpgaSpec, IoStandards
+from skewgate.report.model import Finding, Severity
+
+_VOLTS = (
+    re.compile(r"(?<![0-9.])(\d+)V(\d+)", re.IGNORECASE),
+    re.compile(r"(?<![0-9.])(\d+(?:\.\d+)?)V(?![0-9A-Za-z])"),
+)
+
+
+def norm(name: str) -> str:
+    """Comparable form of a port or net name."""
+    return re.sub(r"[^0-9a-z]", "", name.rsplit("/", 1)[-1].lower())
+
+
+def net_volts(net: str, overrides: dict[str, float]) -> float | None:
+    """Voltage from `overrides` or from the net name (+1V8, VCC_3V3, 1.5V)."""
+    if net in overrides:
+        return overrides[net]
+    m = _VOLTS[0].search(net)
+    if m:
+        return float(f"{m.group(1)}.{m.group(2)}")
+    m = _VOLTS[1].search(net)
+    return float(m.group(1)) if m else None
+
+
+@dataclass
+class _Ctx:
+    fpga: FpgaSpec
+    fam: IoStandards
+    fp: Footprint
+    ports: dict[str, XdcPort]
+    xdc: str
+
+    def finding(
+        self,
+        subject: str,
+        pad: Pad | None,
+        message: str,
+        measured: float | None = None,
+        limit: float | None = None,
+        unit: str | None = None,
+    ) -> Finding:
+        at = pad.position if pad else self.fp.position
+        return Finding(
+            rule_id="t2.fpga_pins",
+            tier=2,
+            severity=Severity.ERROR,
+            subject=subject,
+            x=round(at.x, 3),
+            y=round(at.y, 3),
+            layer=self.fp.layer,
+            source=f"{self.xdc}; {self.fam.source}",
+            message=f"{self.fpga.refdes}: {message}",
+            measured=measured,
+            limit=limit,
+            unit=unit,
+        )
+
+
+def _banks(ctx: _Ctx) -> dict[str, str]:
+    """Bank number -> VCCO net."""
+    out: dict[str, str] = {}
+    for pad in ctx.fp.pads:
+        m = re.search(ctx.fam.vcco_pin, pad.pin_function or "")
+        if m and pad.net:
+            out.setdefault(m.group(1), pad.net)
+    return out
+
+
+def _check_fpga(ctx: _Ctx) -> list[Finding]:
+    fam = ctx.fam
+    pads = {p.pin: p for p in ctx.fp.pads}
+    by_net = {norm(p.net): p for p in ctx.fp.pads if p.net}
+    banks = _banks(ctx)
+    out: list[Finding] = []
+    used: set[str] = set()
+    for port in ctx.ports.values():
+        if port.pin is None:
+            continue
+        used.add(port.pin)
+        pad = pads.get(port.pin)
+        if pad is None:
+            out.append(ctx.finding(port.name, None, f"port {port.name} on pin {port.pin}: footprint has no such pin"))
+            continue
+        if pad.net is None or norm(pad.net) != norm(port.name):
+            other = by_net.get(norm(port.name))
+            where = f"; net for {port.name} is on pin {other.pin}" if other else ""
+            out.append(
+                ctx.finding(
+                    port.name,
+                    pad,
+                    f"port {port.name} on pin {port.pin}, board pin carries {pad.net or 'no net'}{where}",
+                )
+            )
+        func = pad.pin_function or ""
+        bank = re.search(fam.io_bank, func)
+        if port.iostandard and bank:
+            need = fam.vcco.get(port.iostandard.upper())
+            vnet = banks.get(bank.group(1))
+            have = net_volts(vnet, ctx.fpga.net_voltages) if vnet else None
+            if need is not None and have is not None and abs(need - have) > 1e-6:
+                out.append(
+                    ctx.finding(
+                        port.name,
+                        pad,
+                        f"{port.iostandard} needs VCCO {need:g} V, bank {bank.group(1)} is on {vnet} ({have:g} V)",
+                        measured=have,
+                        limit=need,
+                        unit="V",
+                    )
+                )
+        if port.clock and not re.search(fam.clock_pin, func):
+            out.append(
+                ctx.finding(
+                    port.name,
+                    pad,
+                    f"clock port {port.name} on pin {port.pin} ({func or 'no pin function'}) is not clock-capable",
+                )
+            )
+    for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
+        if pad.net and pad.pin not in used and re.search(fam.io_bank, pad.pin_function or ""):
+            out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the XDC"))
+    return out
+
+
+def _notes(ctx: _Ctx) -> list[str]:
+    notes: list[str] = []
+    banks = _banks(ctx)
+    for bank, net in sorted(banks.items()):
+        if net_volts(net, ctx.fpga.net_voltages) is None:
+            notes.append(f"{ctx.fpga.refdes} bank {bank}: voltage of {net} unknown (add fpga net_voltages)")
+    unknown = sorted(
+        {p.iostandard for p in ctx.ports.values() if p.iostandard and p.iostandard.upper() not in ctx.fam.vcco}
+    )
+    if unknown:
+        notes.append(f"{ctx.fpga.refdes}: IOSTANDARD not in {ctx.fam.name} table: {', '.join(unknown)}")
+    return notes
+
+
+@check("t2.fpga_pins", 2)
+def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
+    spec = constraints.spec
+    if not spec.fpga:
+        raise SkipCheck("no fpga entry in the constraints")
+    families = {f.name: f for f in spec.io_standards}
+    base = Path(constraints.source).parent if constraints.source else Path()
+    findings: list[Finding] = []
+    notes: list[str] = []
+    for fpga in spec.fpga:
+        fam = families.get(fpga.family)
+        if fam is None:
+            raise SkipCheck(f"fpga {fpga.name}: unknown family {fpga.family!r} (include its pack)")
+        fp = next((f for f in board.footprints if f.refdes == fpga.refdes), None)
+        if fp is None:
+            raise SkipCheck(f"fpga {fpga.name}: no footprint {fpga.refdes} on the board")
+        path = base / fpga.xdc
+        try:
+            ports = load_xdc(path)
+        except (OSError, XdcError) as exc:
+            raise SkipCheck(f"fpga {fpga.name}: cannot read {path}: {exc}") from exc
+        ctx = _Ctx(fpga, fam, fp, ports, fpga.xdc)
+        findings += _check_fpga(ctx)
+        notes += _notes(ctx)
+    note = "; ".join(notes) if notes else f"fpga pins: {len(spec.fpga)} device(s) checked"
+    return CheckResult(findings, note=note)

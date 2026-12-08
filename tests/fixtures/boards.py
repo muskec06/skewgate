@@ -107,6 +107,25 @@ def decoupling() -> BoardBuilder:
     return b
 
 
+def fpga_pins() -> BoardBuilder:
+    """FPGA U1 against constraints/fpga.xdc: DQ0/DQ1 swapped on A1/A2, LED (LVCMOS33) in a
+    1.8 V bank, CLK on a regular pin; CLK2 on an MRCC pin is fine."""
+    b = BoardBuilder()
+    pins = [
+        ("A1", "DQ1", "IO_L1P_T0_14", (0, 0)),
+        ("A2", "DQ0", "IO_L1N_T0_14", (1, 0)),
+        ("B1", "LED", "IO_L2P_T0_15", (0, 1)),
+        ("C1", "CLK", "IO_L3P_T0_15", (0, 2)),
+        ("C2", "CLK2", "IO_L12P_T1_MRCC_15", (1, 2)),
+        ("V1", "+1V5", "VCCO_14", (2, 0)),
+        ("V2", "+1V8", "VCCO_15", (2, 1)),
+        ("G1", "GND", "GND", (2, 2)),
+    ]
+    for pin, net, function, at in pins:
+        b.pad("U1", pin, net, at, size=(0.4, 0.4), function=function)
+    return b
+
+
 FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
     "bus_matched": bus_matched,
     "bus_skewed": bus_skewed,
@@ -115,4 +134,5 @@ FIXTURES: dict[str, Callable[[], BoardBuilder]] = {
     "tight_parallel": tight_parallel,
     "via_stub": via_stub,
     "decoupling": decoupling,
+    "fpga_pins": fpga_pins,
 }

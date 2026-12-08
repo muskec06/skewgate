@@ -58,6 +58,7 @@ class _Pad:
     size: XY
     drill: float | None
     die_length: float | None
+    function: str | None = None
 
 
 @dataclass
@@ -149,13 +150,15 @@ class BoardBuilder:
         size: XY = (0.4, 0.4),
         drill: float | None = None,
         die_length: float | None = None,
+        function: str | None = None,
     ) -> BoardBuilder:
-        """An SMD pad on `layer`, or a through-hole pad on all copper when `drill` is set."""
+        """An SMD pad on `layer`, or a through-hole pad on all copper when `drill` is set;
+        `function` is the KiCad pin function (e.g. "IO_L12P_T1_MRCC_14")."""
         if net:
             self.net(net)
         layers = self.copper_layers if drill else (layer,)
         kind = "thru_hole" if drill else "smd"
-        entry = _Pad(pin, net, at, layers, kind, size, drill, die_length)
+        entry = _Pad(pin, net, at, layers, kind, size, drill, die_length, function)
         self.footprints.setdefault(refdes, []).append(entry)
         return self
 
@@ -193,6 +196,7 @@ class BoardBuilder:
                         size=(_r(pad.size[0]), _r(pad.size[1])),
                         drill=_r(pad.drill) if pad.drill else None,
                         die_length=_r(pad.die_length) if pad.die_length is not None else None,
+                        pin_function=pad.function,
                     )
                 )
             fp = Footprint(
@@ -261,6 +265,7 @@ class BoardBuilder:
             for pad, (lx, ly) in zip(fp.pads, local, strict=True):
                 drill = f" (drill {_f(pad.drill)})" if pad.drill else ""
                 die = f" (die_length {_f(pad.die_length)})" if pad.die_length is not None else ""
+                die += f" (pinfunction {_q(pad.pin_function)})" if pad.pin_function else ""
                 layers = " ".join(_q(n) for n in pad.layers)
                 out.append(
                     f"\t\t(pad {_q(pad.pin)} {pad.kind} {pad.shape} (at {_f(lx)} {_f(ly)}) "
