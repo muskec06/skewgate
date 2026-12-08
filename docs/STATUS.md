@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-6/04-export-watch-docs (02 partial: run where kicad-cli exists)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-6/05-phase6-gate (02 partial: run where kicad-cli exists)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-5-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046)
 
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ipc2581-reader](steps/phase-6/01-ipc2581-reader.md) | done | 158e862 |
 | [02-reader-equivalence](steps/phase-6/02-reader-equivalence.md) | partial | e16ce95 |
 | [03-altium-rules](steps/phase-6/03-altium-rules.md) | done | 8199d60 |
-| [04-export-watch-docs](steps/phase-6/04-export-watch-docs.md) | pending | |
+| [04-export-watch-docs](steps/phase-6/04-export-watch-docs.md) | done | b3d35e4 |
 | [05-phase6-gate](steps/phase-6/05-phase6-gate.md) | pending | |
 
 Carried over from phase 5 (D-046): where openEMS is installed, finish 01 (`pytest -m slow tests/test_openems.py`)
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-export-watch-docs — done (b3d35e4)
+- What exists: skewgate/watch.py (`watch(board, tier, constraints, out, interval, max_runs, echo, sleep)`), CLI `skewgate watch`, docs/workflows.md
+- Next step will use: tests/test_ipc2581.py, tests/test_reader_equivalence.py, tests/test_altium_rul.py, scripts/gate_phase5.py as gate model
+- Run: uv run pytest -q tests/test_watch.py
+- Decision: none (polling, settle one interval before reading)
+- Open/problem: none
+
 ### 03-altium-rules — done (8199d60)
 - What exists: skewgate/constraints/altium_rul.py (`emit_altium_rul(constraints, ps_per_mm)`, `scope`), CLI `skewgate constraints emit-altium --out x.RUL [--ps-per-mm]`, golden tests/data/golden/*.RUL
 - Next step will use: CLI commands `check`, `constraints emit-altium`, `load_board` on IPC-2581 for the export/watch workflow docs
@@ -59,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: none (format limits listed in the step file)
 - Open/problem: never ran: no kicad-cli here; the IPC reader has only seen the hand-written file
 - Left: run with kicad-cli (KiCad 8+), fix reader details it exposes
-
-### 01-ipc2581-reader — done (158e862)
-- What exists: skewgate/board/ipc2581.py (`load_ipc2581`, `is_ipc2581`, `Ipc2581Error`), `load_board` dispatch by content, `Board.layer_aliases`, tests/data/four_layer.xml
-- Next step will use: `load_board(<export>.xml)`; tests/test_ipc2581.py `_pads` comparison pattern
-- Run: uv run pytest -q tests/test_ipc2581.py
-- Decision: D-047 (y negated, copper renamed by stack order, aliases kept)
-- Open/problem: format limits: no die length, pin function or net classes; zones are the exported contours; not yet tried on a real KiCad/Altium export
