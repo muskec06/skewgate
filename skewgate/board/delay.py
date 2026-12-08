@@ -88,6 +88,13 @@ class StackupDelays:
         above, below = self._neighbours(layer)
         return not above or not below
 
+    def outer_dielectric(self, layer: str) -> tuple[float, float] | None:
+        """(height mm, eps_r) between an outer layer and its plane; None for inner layers."""
+        above, below = self._neighbours(layer)
+        if above and below:
+            return None
+        return _weighted(above or below)
+
     def eps_eff(self, layer: str, width: float) -> float | None:
         above, below = self._neighbours(layer)
         if above and below:
