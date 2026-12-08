@@ -16,5 +16,5 @@ step() {  # name, command...
 step ruff uv run ruff check --quiet .
 step format uv run ruff format --check --quiet .
 step pyright uv run pyright
-step pytest uv run pytest -q -m "not slow and not kicad"
+step pytest uv run pytest -q -m "not slow and not kicad and not package"
 if [ $fail -eq 0 ]; then echo "check: OK"; else echo "check: FAIL"; exit 1; fi

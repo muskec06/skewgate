@@ -18,7 +18,9 @@ from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
 from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 
-RULES_DIR = Path(__file__).resolve().parents[2] / "rules"
+# Installed wheel: skewgate/rules; source checkout: <repo>/rules (D-051).
+_PACKAGED = Path(__file__).resolve().parents[1] / "rules"
+RULES_DIR = _PACKAGED if _PACKAGED.is_dir() else Path(__file__).resolve().parents[2] / "rules"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 _SECTIONS = ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling", "io_standards", "fpga")
 

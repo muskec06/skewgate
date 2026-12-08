@@ -3,10 +3,20 @@
 [project]
 name = "skewgate"
 version = "0.0.1"
-description = "Tiered check pipeline for FPGA + DDR boards designed in KiCad"
+description = "Tiered screening checks for FPGA + DDR boards (KiCad files and IPC-2581 exports)"
 readme = "README.md"
 license = "AGPL-3.0-only"
 authors = [{ name = "Mustafa Keceli" }]
+keywords = ["pcb", "kicad", "ipc-2581", "ddr", "fpga", "signal-integrity", "design-rule-check"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Manufacturing",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "typer>=0.12",
@@ -32,6 +42,12 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["skewgate"]
 
+[tool.hatch.build.targets.wheel.force-include]
+"rules" = "skewgate/rules"  # rule packs ship inside the package (D-051)
+
+[tool.hatch.build.targets.sdist]
+include = ["skewgate", "rules", "tests", "docs/*.md", "README.md", "LICENSE", "action.yml"]
+
 [tool.ruff]
 line-length = 120
 target-version = "py312"
@@ -52,4 +68,5 @@ addopts = "-ra --strict-markers"
 markers = [
     "slow: needs openEMS or runs long (T3)",
     "kicad: needs kicad-cli on PATH",
+    "package: builds the wheel and installs it into a fresh venv (needs uv and its package cache)",
 ]
