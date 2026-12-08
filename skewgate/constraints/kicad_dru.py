@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Emit KiCad custom design rules (.kicad_dru) from constraints (own writer, D-003).
+
+Each rule carries a comment with the source of its limit. Limits that KiCad
+rules cannot express (skew relative to a reference net, pair skew, gap as a
+factor of width, impedance) are written as comments and stay checked by
+skewgate. Delay limits use KiCad 10 time-domain units (ps). Output is
+deterministic: sections and entries in a fixed order, no timestamps.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from skewgate import __version__
+from skewgate.constraints.model import Constraints
+from skewgate.constraints.schema import Group, Limit, NetClassSpec, SpacingRule
+
+
+def _q(text: str) -> str:
+    return text.replace('"', "'")
+
+
+def _num(limit: Limit) -> str:
+    value = f"{limit.value:.6f}".rstrip("0").rstrip(".")
+    return f"{value}{limit.unit}"
+
+
+_BRACKET = re.compile(r"\[([^\]]+)\]")
+MAX_EXPANSION = 64
+
+
+def _chars(spec: str) -> list[str]:
+    out: list[str] = []
+    i = 0
+    while i < len(spec):
+        if i + 2 < len(spec) and spec[i + 1] == "-":
+            out += [chr(c) for c in range(ord(spec[i]), ord(spec[i + 2]) + 1)]
+            i += 3
+        else:
+            out.append(spec[i])
+            i += 1
+    return out
+
+
+def kicad_patterns(glob: str) -> list[str]:
+    """KiCad matches only * and ?: expand [..] sets into alternatives (or '?' when too many)."""
+    m = _BRACKET.search(glob)
+    if m is None:
+        return [glob]
+    head, tail = glob[: m.start()], glob[m.end() :]
+    choices = _chars(m.group(1))
+    if m.group(1).startswith(("!", "^")) or len(choices) > MAX_EXPANSION:
+        return kicad_patterns(head + "?" + tail)
+    out = [p for c in choices for p in kicad_patterns(head + c + tail)]
+    return out if len(out) <= MAX_EXPANSION else kicad_patterns(_BRACKET.sub("?", glob))
+
+
+def _condition(nets: tuple[str, ...]) -> str:
+    patterns = [p for n in nets for p in kicad_patterns(n)]
+    return " || ".join(f"A.NetName == '{_q(p)}'" for p in dict.fromkeys(patterns))
+
+
+def _rule(name: str, nets: tuple[str, ...], constraints: list[tuple[str, str, Limit]]) -> list[str]:
+    lines: list[str] = []
+    for _, _, limit in constraints:
+        lines.append(f"# {limit.given} from {limit.source}")
+    lines.append(f'(rule "{_q(name)}"')
+    for kind, bound, limit in constraints:
+        lines.append(f"  (constraint {kind} ({bound} {_num(limit)}))")
+    lines.append(f'  (condition "{_condition(nets)}"))')
+    return lines
+
+
+def _net_class(nc: NetClassSpec) -> list[str]:
+    out: list[str] = []
+    basic = [
+        (kind, "min", lim)
+        for kind, lim in (
+            ("track_width", nc.track_width),
+            ("clearance", nc.clearance),
+            ("via_diameter", nc.via_diameter),
+            ("hole_size", nc.via_drill),
+        )
+        if lim is not None
+    ]
+    if basic:
+        out += _rule(f"netclass {nc.name}", nc.nets, basic)
+    if nc.diff_pair_gap is not None:
+        out += _rule(f"netclass {nc.name} pair gap", nc.nets, [("diff_pair_gap", "min", nc.diff_pair_gap)])
+    if nc.diff_pair_width is not None:
+        out.append(
+            f"# netclass {nc.name}: diff pair width {nc.diff_pair_width.given} is set as net class width (.kicad_pro)"
+        )
+    return out
+
+
+def _group(g: Group) -> list[str]:
+    out: list[str] = []
+    if g.max_skew is not None and g.relative_to is None:
+        out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
+    elif g.max_skew is not None:
+        out.append(
+            f"# group {g.name}: skew {g.max_skew.given} relative to {g.relative_to} is not expressible here; "
+            "checked by skewgate t1.skew"
+        )
+    window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
+    if window:
+        for _, lim in window:
+            out.append(f"# {lim.given} from {lim.source}")
+        bounds = " ".join(f"({kind} {_num(lim)})" for kind, lim in window)
+        out += [
+            f'(rule "group {_q(g.name)} delay"',
+            f"  (constraint length {bounds})",
+            f'  (condition "{_condition(g.nets)}"))',
+        ]
+    if g.max_pair_skew is not None:
+        out.append(f"# group {g.name}: pair skew {g.max_pair_skew.given} is checked by skewgate t1.pair_skew")
+    return out
+
+
+def _spacing(r: SpacingRule) -> list[str]:
+    if r.min_gap is not None:
+        return _rule(f"spacing {r.name}", r.nets, [("clearance", "min", r.min_gap)])
+    assert r.gap_factor is not None
+    factor = f"{r.gap_factor.value:g}"
+    return [f"# spacing {r.name}: gap {factor} x trace width is checked by skewgate t1.parallel_spacing"]
+
+
+def emit_kicad_dru(constraints: Constraints) -> str:
+    spec = constraints.spec
+    out = [
+        "(version 1)",
+        f"# Generated by skewgate {__version__} from {Path(constraints.source).name if constraints.source else 'data'}"
+        + (f" (sha256 {constraints.sha256[:12]})" if constraints.sha256 else ""),
+        "# Screening rules derived from constraints.yaml; edit the YAML, not this file.",
+    ]
+    sections: list[list[str]] = []
+    sections += [_net_class(nc) for nc in sorted(spec.net_classes, key=lambda e: e.name)]
+    sections += [_group(g) for g in sorted(spec.groups, key=lambda e: e.name)]
+    sections += [_spacing(r) for r in sorted(spec.spacing, key=lambda e: e.name)]
+    for imp in sorted(spec.impedance, key=lambda e: e.name):
+        sections.append(
+            [
+                f"# impedance {imp.name}: {imp.target.given} +/- {imp.tolerance.given} on {', '.join(imp.layers)}; "
+                "not a KiCad rule (stackup / T3)"
+            ]
+        )
+    for block in sections:
+        if block:
+            out += ["", *block]
+    return "\n".join(out) + "\n"

@@ -14,6 +14,7 @@ from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.length import net_lengths
 from skewgate.constraints import ConstraintsError, load_constraints
+from skewgate.constraints.kicad_dru import emit_kicad_dru
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 
@@ -114,3 +115,25 @@ def constraints_validate(path: Annotated[Path, typer.Argument(help="constraints.
     )
     documents = sorted({lim.source.document for _, lim in limits})
     typer.echo(f"limits: {len(limits)}, all with a source; documents: {', '.join(documents) or '-'}")
+
+
+@constraints_app.command("emit-kicad")
+def constraints_emit_kicad(
+    path: Annotated[Path, typer.Argument(help="constraints.yaml")],
+    out: Annotated[Path, typer.Option("--out", help="Target .kicad_dru file.")],
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+) -> None:
+    """Write KiCad custom rules (.kicad_dru) derived from constraints."""
+    try:
+        c = load_constraints(path)
+    except ConstraintsError as exc:
+        for line in exc.errors:
+            typer.echo(f"error: {line}", err=True)
+        raise typer.Exit(2) from exc
+    if out.exists() and not force:
+        typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
+        raise typer.Exit(2)
+    text = emit_kicad_dru(c)
+    out.write_text(text, encoding="utf-8")
+    rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
+    typer.echo(f"wrote {out}: {rules} rules")

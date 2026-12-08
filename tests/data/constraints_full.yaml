@@ -1,0 +1,43 @@
+# Test data covering every constraint kind; values are test values, not vendor limits.
+version: 1
+board: {name: test board}
+impedance:
+  - name: single-ended
+    layers: [F.Cu, B.Cu]
+    target: 50 ohm
+    tolerance: 10 %
+    source: {document: test stackup note, revision: A, section: "2"}
+net_classes:
+  - name: DDR
+    nets: ["DDR_*"]
+    track_width: 4 mil
+    clearance: 0.1 mm
+    via_diameter: 0.45 mm
+    via_drill: 0.2 mm
+    diff_pair_width: 0.1 mm
+    diff_pair_gap: 0.15 mm
+    source: {document: test layout guide, revision: "1.0", section: "3.1"}
+groups:
+  - name: DQ0
+    nets: ["DDR_DQ[0-7]", "DDR_DM0"]
+    relative_to: DDR_DQS0
+    max_skew: 5 ps
+    min_delay: 100 ps
+    max_delay: 0.4 ns
+    source: {document: test layout guide, revision: "1.0", section: "4.2"}
+  - name: CK
+    nets: ["DDR_CK_*"]
+    pairs: true
+    max_skew: 10 ps
+    max_pair_skew: 1 ps
+    source: {document: test layout guide, revision: "1.0", section: "4.3"}
+spacing:
+  - name: dq-gap
+    nets: ["DDR_DQ*"]
+    gap_factor: 2 x
+    min_run: 2 mm
+    source: {document: test layout guide, revision: "1.0", section: "5"}
+  - name: ck-gap
+    nets: ["DDR_CK_*"]
+    min_gap: 0.3 mm
+    source: {document: test layout guide, revision: "1.0", section: "5"}
