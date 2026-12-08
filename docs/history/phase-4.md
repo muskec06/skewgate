@@ -1,3 +1,16 @@
+# Phase 4 — Reference board (archived; gate open, D-041)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | done | b9a064b |
+| [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
+| [02b-package-delays](steps/phase-4/02b-package-delays.md) | partial | 50c3e0a |
+| [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | done | 7a78363 |
+| [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | partial | aafe9f6 |
+
+## Old handoff notes
 
 ### 01-choose-reference-board — done (b9a064b)
 - What exists: scripts/fetch_boards.sh (pinned b9856f7 of antmicro/artix-dc-scm → boards/artix-dc-scm/, git-ignored), boards/README.md record (Apache-2.0, counts, times); fix in board/length.py (split nodes carry the track layer)
