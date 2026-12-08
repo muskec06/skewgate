@@ -32,7 +32,8 @@ should measure the board.
 | Reading .kicad_pcb, stackup, netlist, FPGA pin files (XDC) | Routing, placement, editing copper |
 | Constraint files and rule packs (DDR3, DDR4, FPGA families) | Schematic capture, BOM |
 | Tiered checks, findings JSON, short text summary, CI exit code | SI sign-off, IBIS/eye-diagram simulation |
-| Field-solver runs on selected nets via openEMS (T3) | Altium/Cadence formats (later, if there is demand) |
+| Field-solver runs on selected nets via openEMS (T3) | Native Altium/Cadence file formats (.PcbDoc, .brd) |
+| Other ECAD tools through IPC-2581 and generated rule files (phase 6) | ECAD plugins or panels (only after proven demand) |
 
 ## 4. Pipeline
 
@@ -74,12 +75,34 @@ step files of the next phase from this list.
 | 3 | T2 checks | layer role + reference plane; via stub; crosstalk screen; decoupling count; FPGA pin/bank/clock from XDC; gate |
 | 4 | Reference board | choose an open Artix-7 + DDR3 board (license check); run and triage; seeded-fault evaluation; gate: zero false alarms, full run under 5 min |
 | 5 | T3 + DDR4 | openEMS wrapper; net selection; DDR4 rule pack; 10–12 layer board; gate |
-| 6 | Product | HTML report, GitHub Action, docs, packaging, pricing/licensing decision |
+| 6 | ECAD interop | IPC-2581 reader into the same board model; equivalence test against the KiCad reader; Altium rule-file emitter from constraints.yaml; export/watch workflow docs; gate |
+| 7 | Product | HTML report, GitHub Action, docs, packaging, pricing/licensing decision |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
 
-## 7. Nearby tools
+## 7. Working with Altium and other ECAD tools
+
+Decision: a file-based feedback loop, no plugin (D-013, D-014).
+
+| Order | Path | When | Notes |
+| --- | --- | --- | --- |
+| 1 | Open the .PcbDoc in KiCad, save as .kicad_pcb, run skewgate | today, no code | stackup dielectric values and rules may not survive the import; verify the stackup by hand |
+| 2 | IPC-2581 export read by skewgate | phase 6 | one reader covers Altium, Cadence and Xpedition; checks stay unchanged |
+| 3 | Rule file generated from constraints.yaml and imported into the ECAD tool | phase 6 | the tool's own online DRC then enforces length and skew while routing |
+| 4 | Thin plugin: export, run, findings panel, jump to location | not planned | Windows-only, per-version upkeep; revisit when paying users ask |
+
+Daily loop with paths 2 and 3: the designer routes in the ECAD tool and
+exports IPC-2581 into the project folder with one output job; skewgate runs
+T1 on the new file (watch mode or commit hook); the summary and findings.json
+give net, layer, x/y, measured value and limit; the designer goes to the
+coordinate, fixes and exports again. The AI interprets and ranks findings; it
+does not touch the board.
+
+Consequence for the code from phase 0 on: checks use only the board model;
+nothing outside skewgate/board/ may depend on a file format.
+
+## 8. Nearby tools
 
 - Quilter: autonomous layout (commercial). skewgate does not compete on routing.
 - fabgate: pre-fabrication quality gate for KiCad with CI exit codes (general purpose).
@@ -87,14 +110,14 @@ HDI last. Layer count is not the hard part; the constraints are.
 - Difference: FPGA + DDR specific checks (delay/skew, reference plane,
   pin/bank/clock) and constraints generated from vendor guidelines.
 
-## 8. Licensing
+## 9. Licensing
 
 - Code: AGPL-3.0-only, copyright Mustafa Keceli (D-002).
 - Commercial licenses are sold separately by the copyright holder. To keep
   that possible the owner must hold all copyright: no external contributions
   without a signed CLA (CONTRIBUTING.md) and no GPL code linked in (D-003).
 
-## 9. Risks
+## 10. Risks
 
 | Risk | Mitigation |
 | --- | --- |

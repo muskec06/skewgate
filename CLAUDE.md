@@ -24,6 +24,8 @@ product. Detail: docs/PROJECT.md (never read top to bottom, see below).
 ## Core rules
 - Constraints are data, not code: rules/*.yaml and a per-board
   constraints.yaml. Every limit cites its source (document, revision, section).
+- Only skewgate/board/ knows file formats; checks, constraints and reports
+  use the board model alone (D-015).
 - Units inside: length mm, delay ps, impedance ohm, frequency Hz.
 - Every finding carries: rule id, tier, severity, net or refdes, location
   (x, y, layer), measured value, limit, source of the limit.

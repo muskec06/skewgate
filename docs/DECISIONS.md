@@ -17,3 +17,6 @@ A changed decision is not deleted; append "→ replaced by D-MMM".
 | D-010 | 2026-12-08 | planning | Python 3.12 + uv, single package `skewgate/`, ruff, pytest, pyright strict | Same toolchain as the owner's other repos |
 | D-011 | 2026-12-08 | planning | Everything in the repo is English; replies to the user are Turkish | Owner preference; product audience |
 | D-012 | 2026-12-08 | planning | Tests needing kicad-cli use the `kicad` marker and skip when it is missing | Dev containers may lack KiCad |
+| D-013 | 2026-12-08 | planning | Altium and other ECAD tools are served by file exchange: IPC-2581 reader plus generated rule files, in phase 6 after the reference-board gate; until then via KiCad's Altium import | One reader covers three commercial tools; checks must be proven first |
+| D-014 | 2026-12-08 | planning | No ECAD plugin or panel is built; revisit only when paying users ask | Windows-only, per-version upkeep, no sales channel yet |
+| D-015 | 2026-12-08 | planning | Only skewgate/board/ knows file formats; checks, constraints and reports use the board model alone | Lets phase 6 add readers without touching checks |

@@ -18,7 +18,8 @@ Rules: CLAUDE.md → "Session routine".
 | 3 | T2 checks | 6 | pending |
 | 4 | Reference board | 4 | pending |
 | 5 | T3 + DDR4 | 5 | pending |
-| 6 | Product | — | pending |
+| 6 | ECAD interop | 5 | pending |
+| 7 | Product | — | pending |
 
 ## Phase 0 — Foundation
 
