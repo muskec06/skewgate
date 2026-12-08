@@ -4,3 +4,9 @@ groups:
     nets: ["DQ*"]
     max_skew_ps: 6
     source: "skewgate fixture target (tests/fixtures/README.md)"
+spacing:
+  - name: all
+    nets: ["*"]
+    min_gap_mm: 0.15
+    min_run_mm: 2
+    source: "skewgate fixture target (tests/fixtures/README.md)"
