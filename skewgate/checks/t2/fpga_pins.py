@@ -166,7 +166,11 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
     base = Path(constraints.source).parent if constraints.source else Path()
     findings: list[Finding] = []
     notes: list[str] = []
-    for fpga in spec.fpga:
+    with_xdc = [f for f in spec.fpga if f.xdc]
+    if not with_xdc:
+        raise SkipCheck("no fpga entry names an xdc file")
+    for fpga in with_xdc:
+        assert fpga.xdc is not None
         fam = families.get(fpga.family)
         if fam is None:
             raise SkipCheck(f"fpga {fpga.name}: unknown family {fpga.family!r} (include its pack)")
@@ -181,5 +185,5 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
         ctx = _Ctx(fpga, fam, fp, ports, fpga.xdc)
         findings += _check_fpga(ctx)
         notes += _notes(ctx)
-    note = "; ".join(notes) if notes else f"fpga pins: {len(spec.fpga)} device(s) checked"
+    note = "; ".join(notes) if notes else f"fpga pins: {len(with_xdc)} device(s) checked"
     return CheckResult(findings, note=note)

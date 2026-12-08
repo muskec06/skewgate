@@ -25,7 +25,9 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | t2.layer_role VCC3V3 3.55 mm on In1.Cu (GND plane) | 1 | true | A real track on the plane layer; may be an intended escape (set `max_escape`). |
 
 ## Rule gaps for the owner
-- Package delay: Xilinx package files give per-pin delay; using them is a data/licence question (step 02b).
+- Package delay: supported since 02b (`fpga.package_delays`, Vivado `write_csv` or pin,min,max CSV). The public
+  xc7a100tfgg484pkg.txt has no delay columns; AMD gives per-pin delays only through Vivado (UG899, Package Trace
+  Length). The 33 "undecided" rows need that CSV; command in constraints.yaml.
 - t2.crosstalk with K = 1 gave 7–49 % for 0.1 mm gaps, far above typical field-solver values: off for this board
   until K is calibrated (D-038). This is a screen limit, not a board fault.
 - Screen values in constraints.yaml (`max_stub` 1 mm, reference GND) are triage choices, `verified: false`.

@@ -6,23 +6,58 @@ from __future__ import annotations
 
 import fnmatch
 from dataclasses import dataclass
+from pathlib import Path
 
 from skewgate.board.length import NetLength, net_lengths
 from skewgate.board.model import Board
+from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report.model import Finding, Severity
 
 NOTE = "package (pad-to-die) delay not included"
+PKG_NOTE = "FPGA package delay included (mid of min/max)"
 
 
 @dataclass(frozen=True)
 class Member:
     net: str
-    delay: float
-    ps_per_mm: float | None
+    delay: float  # routed delay plus FPGA package delay when known
+    ps_per_mm: float | None  # of the routed part
     info: NetLength
+    package_ps: float | None = None
+
+    @property
+    def note(self) -> str:
+        return PKG_NOTE if self.package_ps is not None else NOTE
+
+
+def package_delays(constraints: Constraints) -> dict[str, dict[str, float]]:
+    """FPGA refdes -> pin -> package delay (mid of min/max, ps), from the fpga entries."""
+    base = Path(constraints.source).parent if constraints.source else Path()
+    out: dict[str, dict[str, float]] = {}
+    for f in constraints.spec.fpga:
+        if not f.package_delays:
+            continue
+        try:
+            table = load_package_delays(base / f.package_delays)
+        except (OSError, PackageDelayError) as exc:
+            raise ConstraintsError(f"fpga {f.name}: cannot read package delays {f.package_delays}: {exc}") from exc
+        out[f.refdes] = {pin: (lo + hi) / 2 for pin, (lo, hi) in table.items()}
+    return out
+
+
+def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | None:
+    """Sum of package delays at the path ends that sit on an FPGA with a table."""
+    total: float | None = None
+    for end in info.ends:
+        ref, _, pin = end.partition(".")
+        if ref in pkg:
+            if pin not in pkg[ref]:
+                raise ConstraintsError(f"package delays of {ref} have no pin {pin} (net {info.net})")
+            total = (total or 0.0) + pkg[ref][pin]
+    return total
 
 
 def _members(
@@ -42,6 +77,7 @@ def _members(
         mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
         wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, set(names)))
         by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends)}
+    pkg = package_delays(constraints)
     out: dict[str, list[Member]] = {}
     refs: dict[str, float] = {}
     for g in groups:
@@ -50,7 +86,7 @@ def _members(
         for n in _refs([g], set(names)):
             r = lengths.get(n)
             if r is not None and r.delay_ps is not None:
-                refs[f"{g.name}\0{n}"] = r.delay_ps
+                refs[f"{g.name}\0{n}"] = r.delay_ps + (_package_ps(r, pkg) or 0.0)
         members: list[Member] = []
         for net in matched[g.name]:
             r = lengths.get(net)
@@ -61,7 +97,9 @@ def _members(
             if r.delay_ps is None:
                 raise SkipCheck(f"stackup lacks thickness or epsilon_r for {net}")
             routed = r.length_mm - r.die_mm
-            members.append(Member(net, r.delay_ps, r.delay_ps / routed if routed > 0 else None, r))
+            extra = _package_ps(r, pkg)
+            per_mm = r.delay_ps / routed if routed > 0 else None
+            members.append(Member(net, r.delay_ps + (extra or 0.0), per_mm, r, extra))
         out[g.name] = members
     return out, refs
 
@@ -114,7 +152,7 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
         limit=round(limit.value, 3),
         unit="ps",
         source=str(limit.source),
-        message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {NOTE}{_unverified(limit)}",
+        message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {m.note}{_unverified(limit)}",
     )
 
 
@@ -152,7 +190,9 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         if g.pairs:
             findings.extend(_pair_findings(g, ms))
     groups = len(members)
-    note = f"delay groups: {groups} checked ({NOTE})"
+    used = any(m.package_ps is not None for ms in members.values() for m in ms)
+    pkg_text = f"FPGA package delay included for {', '.join(sorted(package_delays(constraints)))}" if used else NOTE
+    note = f"delay groups: {groups} checked ({pkg_text})"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
     return CheckResult(findings, note=note)

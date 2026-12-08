@@ -289,10 +289,12 @@ class IoStandards(_Entry):
 
 
 class FpgaSpec(_Entry):
-    """An FPGA on the board and its pin constraints file (path relative to the constraints file)."""
+    """An FPGA on the board, its pin constraints file and its package delays (paths relative to
+    the constraints file; both user supplied, both optional)."""
 
     refdes: str = Field(min_length=1)
-    xdc: str = Field(min_length=1)
+    xdc: str | None = None  # t2.fpga_pins
+    package_delays: str | None = None  # Vivado write_csv output or pin,min_ps,max_ps; used by t1.skew
     family: str = Field(min_length=1)  # name of an io_standards entry (may come from a pack)
     net_voltages: dict[str, float] = {}  # VCCO net -> V, when the net name does not say it
 

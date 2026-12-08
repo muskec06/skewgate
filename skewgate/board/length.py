@@ -287,6 +287,7 @@ class NetLength:
     vias: int
     die_mm: float = 0.0
     at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
+    ends: tuple[str, str] = ("", "")  # "REF.PIN" of both path ends; empty for totals
 
 
 def _endpoint_pads(g: NetLengthGraph, ends: tuple[str, str]) -> tuple[int, int] | None:
@@ -325,7 +326,17 @@ def net_lengths(
         if result is not None:
             path = f"{result.start}-{result.end}"
             out.append(
-                NetLength(net, path, result.length_mm, result.delay_ps, result.layers, result.vias, result.die_mm, at)
+                NetLength(
+                    net,
+                    path,
+                    result.length_mm,
+                    result.delay_ps,
+                    result.layers,
+                    result.vias,
+                    result.die_mm,
+                    at,
+                    (result.start, result.end),
+                )
             )
             continue
         tracks = [it for it in g.items if it.kind == "track"]

@@ -23,3 +23,13 @@ groups:
     # stackup, far above field-solver values; it returns when K is calibrated (D-038, phase 5).
     verified: false
     source: {document: skewgate triage screen, revision: "1", section: "docs/triage/artix-dc-scm.md"}
+
+# FPGA package delays (step 02b): generate with Vivado and put the file next to this one
+# (it stays out of git: vendor data). Then uncomment:
+#   vivado -mode batch -source - <<< 'link_design -part xc7a100tfgg484-1; write_csv pkg_delays.csv'
+# fpga:
+#   - name: FPGA
+#     refdes: U14
+#     family: artix7
+#     package_delays: pkg_delays.csv
+#     source: {document: "Vivado write_csv package trace delays (UG899, Package Trace Length)", revision: "user run", section: "xc7a100tfgg484"}
