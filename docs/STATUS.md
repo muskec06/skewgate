@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
 | [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
 | [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | done | a68e796 |
-| [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | partial (script runs: FAIL, owner items) | COMMIT |
+| [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | partial (script runs: FAIL, owner items) | ba6970e |
 
 ## Open items
 
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase8-gate — partial (COMMIT)
+### 05-phase8-gate — partial (ba6970e)
 - What exists: scripts/gate_phase8.py → evals/phase8_gate.json: FAIL (packs 21 limits unverified; gate 4 open; gate 5 part 3 n/a; gate 6 PASS; ButterStick 40 true / 0 false, 6.4 s)
 - Next step will use: owner answers; then `uv run python scripts/gate_phase{4,5,6,8}.py`
 - Run: uv run python scripts/gate_phase8.py
