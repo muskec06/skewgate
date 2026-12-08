@@ -11,6 +11,9 @@ import typer
 
 from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
+from skewgate.constraints import ConstraintsError
+from skewgate.pipeline import run_pipeline
+from skewgate.report import summary, write_report
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
 
@@ -34,12 +37,22 @@ def main(
 @app.command()
 def check(
     board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")],
-    tier: Annotated[int, typer.Option("--tier", min=1, max=3, help="Check tier 1, 2 or 3.")] = 1,
+    tier: Annotated[int, typer.Option("--tier", min=1, max=3, help="Run tiers 1..N.")] = 1,
     constraints: Annotated[Path | None, typer.Option("--constraints", help="Per-board constraints.yaml.")] = None,
+    out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
 ) -> None:
-    """Run the checks of one tier on a board."""
-    del board, tier, constraints
-    typer.echo("not implemented yet")
+    """Run the checks of tiers 1..N; write findings.json and summary.txt.
+
+    Exit code: 0 no errors, 1 errors found, 2 could not run.
+    """
+    try:
+        report = run_pipeline(board, tier, constraints)
+    except (BoardFormatError, ConstraintsError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    write_report(report, out)
+    typer.echo(summary(report))
+    raise typer.Exit(report.exit_code())
 
 
 @app.command()

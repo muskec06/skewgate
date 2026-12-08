@@ -20,9 +20,3 @@ def test_version() -> None:
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert __version__ in result.output
-
-
-def test_check_not_implemented() -> None:
-    result = runner.invoke(app, ["check", "board.kicad_pcb", "--tier", "2"])
-    assert result.exit_code == 0
-    assert "not implemented yet" in result.output

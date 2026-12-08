@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""findings.json writer and short text summary."""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from pathlib import Path
+
+from skewgate.report.model import Finding, Report, Severity
+
+MAX_LINES = 30
+
+
+def sort_findings(findings: list[Finding]) -> tuple[Finding, ...]:
+    """Stable order: severity, rule_id, subject, location."""
+    return tuple(sorted(findings, key=Finding.sort_key))
+
+
+def to_json(report: Report) -> str:
+    return json.dumps(report.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+
+
+def write_report(report: Report, out_dir: Path) -> tuple[Path, Path]:
+    """Write findings.json and summary.txt into out_dir."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    json_path = out_dir / "findings.json"
+    text_path = out_dir / "summary.txt"
+    json_path.write_text(to_json(report), encoding="utf-8")
+    text_path.write_text(summary(report) + "\n", encoding="utf-8")
+    return json_path, text_path
+
+
+def _num(value: float | None, unit: str | None) -> str:
+    if value is None:
+        return "-"
+    return f"{value:g}{' ' + unit if unit else ''}"
+
+
+def describe(f: Finding) -> str:
+    loc = ""
+    if f.x is not None and f.y is not None:
+        loc = f" at ({f.x:g}, {f.y:g}{', ' + f.layer if f.layer else ''})"
+    elif f.layer:
+        loc = f" on {f.layer}"
+    measured = ""
+    if f.measured is not None or f.limit is not None:
+        measured = f": measured {_num(f.measured, f.unit)}, limit {_num(f.limit, f.unit)}"
+    return f"{f.severity.value} {f.rule_id} {f.subject}{loc}{measured} [{f.source}]"
+
+
+def summary(report: Report) -> str:
+    """Text summary of at most MAX_LINES lines."""
+    counts = report.counts()
+    ok = sum(1 for r in report.checks if r.status == "ok")
+    skipped = [r for r in report.checks if r.status != "ok"]
+    lines = [
+        f"skewgate {report.tool_version}: screening, not sign-off",
+        f"board: {report.board}  tiers: {','.join(map(str, report.tiers))}"
+        f"  constraints: {report.constraints or 'none'}",
+        f"checks: {ok} run, {len(skipped)} not run",
+        "findings: " + ", ".join(f"{counts[s]} {s.value}" for s in Severity),
+    ]
+    per_rule: dict[str, Counter[Severity]] = {}
+    for f in report.findings:
+        per_rule.setdefault(f.rule_id, Counter())[f.severity] += 1
+    if per_rule:
+        lines.append("per rule:")
+        for rule_id in sorted(per_rule):
+            c = per_rule[rule_id]
+            lines.append(f"  {rule_id}: " + ", ".join(f"{c[s]} {s.value}" for s in Severity if c[s]))
+    if report.findings:
+        lines.append("worst:")
+        worst = sorted(report.findings, key=lambda f: (f.severity.rank, -f.excess(), f.sort_key()))[:5]
+        lines.extend(f"  {describe(f)}" for f in worst)
+    not_checked = [f"  {r.rule_id} (T{r.tier}): {r.status}, {r.reason}" for r in skipped]
+    missing = [t for t in (1, 2, 3) if t not in report.tiers]
+    if missing:
+        not_checked.append(f"  tiers not run: {', '.join(map(str, missing))}")
+    if not_checked:
+        lines.append("not checked:")
+        lines.extend(not_checked)
+    if len(lines) > MAX_LINES:
+        extra = len(lines) - (MAX_LINES - 1)
+        lines = [*lines[: MAX_LINES - 1], f"... {extra} more lines in findings.json"]
+    return "\n".join(lines)
