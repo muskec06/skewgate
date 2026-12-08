@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-1/05-spacing
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-1/06-phase1-gate
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-1-interim.md
 **Finished phases:** 0
 
@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-connectivity](steps/phase-1/02-connectivity.md) | done | 46fa5df |
 | [03-length-delay](steps/phase-1/03-length-delay.md) | done | c36bd6e |
 | [04-skew-groups](steps/phase-1/04-skew-groups.md) | done | 6d5df3f |
-| [05-spacing](steps/phase-1/05-spacing.md) | pending | |
+| [05-spacing](steps/phase-1/05-spacing.md) | done | 2f85c9e |
 | [06-phase1-gate](steps/phase-1/06-phase1-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-spacing — done (2f85c9e)
+- What exists: skewgate/constraints/spacing.py (`SpacingRule`, `spacing_rules`), skewgate/checks/t1/spacing.py (`t1.parallel_spacing`, `parallel_overlap`, `same_diff_pair`), spacing rule added to tests/fixtures/constraints/bus.yaml
+- Next step will use: tests/fixtures/constraints/bus.yaml for every fixture; all tier-1 checks register via skewgate/checks/t1/__init__.py
+- Run: uv run pytest -q tests/test_spacing.py
+- Decision: D-025 (rule covers pair if either net matches; strictest wins; _P/_N exempt)
+- Open/problem: arcs not screened; 5,000 segments in 0.16 s
 
 ### 04-skew-groups — done (6d5df3f)
 - What exists: skewgate/constraints/groups.py (`DelayGroup`, `delay_groups(constraints)`), skewgate/checks/t1/skew.py (`t1.skew` incl. `t1.pair_skew` findings, `t1.delay_range`, `best_window`), tests/fixtures/constraints/bus.yaml, `check[F]` decorator keeps the function type
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate lengths tests/data/four_layer.kicad_pcb
 - Decision: D-023 (length/delay conventions; die delay excluded)
 - Open/problem: multi-pad nets report "total" routed length only; 50k segments / 100 nets: 1.7 s
-
-### 02-connectivity — done (46fa5df)
-- What exists: skewgate/board/graph.py (`connectivity(board) -> list[NetGraph]`, `net_items`, `build_graph`, `touches`, `NetGraph.pad_islands`), skewgate/checks/t1/open_net.py (`t1.open_net`), registry `CheckResult(findings, note)` + `CheckRun.note` shown in summary
-- Next step will use: `net_items(board)[net]` items (kind/index/layers/ends/path) and `touches()` to walk pad-to-pad paths; arcs are track items with index len(segments)+i
-- Run: uv run pytest -q tests/test_connectivity.py
-- Decision: D-022 (zone outline = filled, pad rectangle either orientation, CheckResult notes)
-- Open/problem: plane_split fixture CTRL now returns to F.Cu by a via; four_layer test board fixed to be fully connected; 50k segments: 0.3 s
