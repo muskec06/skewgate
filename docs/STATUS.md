@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-4/02-run-and-triage
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-4/02b-package-delays (needs the owner: source/licence of the Xilinx package file)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
 **Finished phases:** 0, 1, 2, 3
 
@@ -26,7 +26,8 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | done | b9a064b |
-| [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | pending | |
+| [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
+| [02b-package-delays](steps/phase-4/02b-package-delays.md) | pending | |
 | [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | pending | |
 | [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
 
@@ -37,6 +38,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 02-run-and-triage — done (128cd61)
+- What exists: boards/artix-dc-scm/constraints.yaml (prefixes, endpoints, layer roles, T2 screen group), docs/triage/artix-dc-scm.md (every finding triaged), graph.py copper-overlap rules (`path_gap`, `track_in_pad`, `zones_overlap`), `net_lengths(..., endpoints)`, `ConstraintSet.prefixes/endpoints`
+- Next step will use: `net_lengths` endpoints (FPGA pad = first endpoint), `skew._finding` messages, triage table rows "undecided"
+- Run: uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2 --constraints boards/artix-dc-scm/constraints.yaml
+- Decision: D-036 (copper overlap), D-037 (prefixes/endpoints), D-038 (crosstalk off until calibrated)
+- Open/problem: 33 skew findings undecided without package delay; T1 5.5 s, T2 9.5 s on the board
 
 ### 01-choose-reference-board — done (b9a064b)
 - What exists: scripts/fetch_boards.sh (pinned b9856f7 of antmicro/artix-dc-scm → boards/artix-dc-scm/, git-ignored), boards/README.md record (Apache-2.0, counts, times); fix in board/length.py (split nodes carry the track layer)
@@ -51,10 +59,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase3.py
 - Decision: none new (crosstalk grid cell = reach, same results)
 - Open/problem: phase-4/01 needs the owner's approval of the board license before any board file is added
-
-### 05-fpga-pins-xdc — done (3bbe160)
-- What exists: skewgate/board/xdc.py (`parse_xdc`, `load_xdc`, `XdcPort`), skewgate/checks/t2/fpga_pins.py (`t2.fpga_pins`, `norm`, `net_volts`), schema `IoStandards` + `FpgaSpec` (sections `io_standards`, `fpga`), artix7 pack VCCO table, builder `pad(function=...)`, fixture `fpga_pins` + constraints/fpga.yaml/.xdc
-- Next step will use: scripts/gate_phase2.py as the model for gate_phase3.py (tier-2 findings vs TIER2 for all fixtures), docs/PROJECT.md section 6 for phase-5 step files
-- Run: uv run pytest -q tests/test_fpga_pins.py
-- Decision: D-034 (own XDC reader; pin functions + family regexes)
-- Open/problem: artix7 VCCO table unverified (UG471); differential input standards may legally sit in other banks

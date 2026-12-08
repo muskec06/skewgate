@@ -41,3 +41,10 @@
 - Run: uv run pytest -q tests/test_decoupling.py
 - Decision: D-033 (nearest-device assignment, far caps not counted)
 - Open/problem: interim report docs/reports/2026-12-08-phase-3-interim.md written
+
+### 05-fpga-pins-xdc — done (3bbe160)
+- What exists: skewgate/board/xdc.py (`parse_xdc`, `load_xdc`, `XdcPort`), skewgate/checks/t2/fpga_pins.py (`t2.fpga_pins`, `norm`, `net_volts`), schema `IoStandards` + `FpgaSpec` (sections `io_standards`, `fpga`), artix7 pack VCCO table, builder `pad(function=...)`, fixture `fpga_pins` + constraints/fpga.yaml/.xdc
+- Next step will use: scripts/gate_phase2.py as the model for gate_phase3.py (tier-2 findings vs TIER2 for all fixtures), docs/PROJECT.md section 6 for phase-5 step files
+- Run: uv run pytest -q tests/test_fpga_pins.py
+- Decision: D-034 (own XDC reader; pin functions + family regexes)
+- Open/problem: artix7 VCCO table unverified (UG471); differential input standards may legally sit in other banks
