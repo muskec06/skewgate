@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
-| [03b-coupled-line-solver](steps/phase-8/03b-coupled-line-solver.md) | done | (this commit) |
+| [03b-coupled-line-solver](steps/phase-8/03b-coupled-line-solver.md) | done | b3031f2 |
 | [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
 | [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | done | a68e796 |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | partial (script runs: FAIL, owner items) | ba6970e |
@@ -49,7 +49,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-coupled-line-solver — done (HASH)
+### 03b-coupled-line-solver — done (b3031f2)
 - What exists: skewgate/sim/coupled.py (CoupledLine, solve_coupled, solve_extrapolated → CoupledResult.kb/z_even/z_odd), select.coupled_line_from_board, t3.field_solve crosstalk findings, gate 5 part 3
 - Next step will use: `solve_extrapolated(CoupledLine(w, gap, h, er, copper, top))`; Section.coupled/factor/group
 - Run: uv run pytest -q -m slow tests/test_coupled.py && uv run python scripts/gate_phase5.py
