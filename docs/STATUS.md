@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** owner supplies Vivado package CSV → finish phase-4/02b, then re-run phase-4/04 gate
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
-**Finished phases:** 0, 1, 2, 3
+**Next step:** phase-5/01-openems-wrapper
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-4-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041)
 
 ## Phases
 
@@ -16,20 +16,23 @@ Rules: CLAUDE.md → "Session routine".
 | 1 | T1 fast checks | 6 | done |
 | 2 | Constraint compiler | 5 | done |
 | 3 | T2 checks | 6 | done |
-| 4 | Reference board | 4 | active |
-| 5 | T3 + DDR4 | 5 | pending |
+| 4 | Reference board | 5 | done (gate open) |
+| 5 | T3 + DDR4 | 5 | active |
 | 6 | ECAD interop | 5 | pending |
 | 7 | Product | — | pending |
 
-## Phase 4 — Reference board
+## Phase 5 — T3 + DDR4
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | done | b9a064b |
-| [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
-| [02b-package-delays](steps/phase-4/02b-package-delays.md) | partial | 50c3e0a |
-| [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | done | 7a78363 |
-| [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | partial | aafe9f6 |
+| [01-openems-wrapper](steps/phase-5/01-openems-wrapper.md) | pending | |
+| [02-net-selection](steps/phase-5/02-net-selection.md) | pending | |
+| [03-ddr4-rule-pack](steps/phase-5/03-ddr4-rule-pack.md) | pending | |
+| [04-ddr4-board](steps/phase-5/04-ddr4-board.md) | pending | |
+| [05-phase5-gate](steps/phase-5/05-phase5-gate.md) | pending | |
+
+Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, finish
+[02b-package-delays](steps/phase-4/02b-package-delays.md) and re-run `scripts/gate_phase4.py`.
 
 States: pending · partial · done · skipped · deferred
 
