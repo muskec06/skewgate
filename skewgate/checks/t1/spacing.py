@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
-from skewgate.constraints.spacing import SpacingRule, spacing_rules
+from skewgate.constraints.schema import SpacingRule
 from skewgate.report.model import Finding, Severity
 
 MAX_ANGLE_DEG = 5.0
@@ -83,7 +83,7 @@ def _cells(seg: Segment, grow: float) -> list[tuple[int, int]]:
 
 @check("t1.parallel_spacing", 1)
 def parallel_spacing(board: Board, constraints: Constraints) -> CheckResult:
-    rules = spacing_rules(constraints)
+    rules = list(constraints.spec.spacing)
     if not rules:
         raise SkipCheck("no spacing rules in constraints")
     segs = [s for s in board.segments if s.net]
@@ -137,7 +137,7 @@ def parallel_spacing(board: Board, constraints: Constraints) -> CheckResult:
                 measured=round(c.worst_gap, 4),
                 limit=round(c.required, 4),
                 unit="mm",
-                source=c.rule.source,
+                source=str(c.rule.limit.source),
                 message=(
                     f"rule {c.rule.name}: {c.length:.2f} mm parallel run with edge gap down to "
                     f"{c.worst_gap:.3f} mm (limit {c.required:.3f} mm, min run {c.rule.min_run_mm:g} mm)"

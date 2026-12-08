@@ -1,7 +1,8 @@
-# Fixture target, not a vendor limit. Used by fixtures without a DQ bus.
+# Fixture targets, not vendor limits. Used by fixtures without a DQ bus.
+version: 1
 spacing:
   - name: all
     nets: ["*"]
-    min_gap_mm: 0.15
-    min_run_mm: 2
-    source: "skewgate fixture target (tests/fixtures/README.md)"
+    min_gap: 0.15 mm
+    min_run: 2 mm
+    source: {document: skewgate fixture targets, revision: "1", section: "tests/fixtures/README.md, spacing"}

@@ -120,6 +120,6 @@ def test_cli_check_bad_inputs(tmp_path: Path) -> None:
     result = runner.invoke(app, ["check", str(BOARD), "--constraints", str(bad), "--out", str(tmp_path)])
     assert result.exit_code == 2
     good = tmp_path / "ok.yaml"
-    good.write_text("board: test\n")
+    good.write_text("board: {name: test}\n")
     report = run_pipeline(BOARD, 1, good, specs=[])
     assert report.constraints_sha256 is not None and len(report.constraints_sha256) == 64

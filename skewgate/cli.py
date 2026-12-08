@@ -13,11 +13,13 @@ import typer
 from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.length import net_lengths
-from skewgate.constraints import ConstraintsError
+from skewgate.constraints import ConstraintsError, load_constraints
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
+constraints_app = typer.Typer(no_args_is_help=True, help="Work with constraints.yaml files.")
+app.add_typer(constraints_app, name="constraints")
 
 
 def _version_callback(value: bool) -> None:
@@ -92,3 +94,23 @@ def lengths(
         delay = f"{r.delay_ps:9.1f}" if r.delay_ps is not None else f"{'-':>9}"
         typer.echo(f"{r.net:<20} {r.path:<16} {r.length_mm:10.3f} {delay} {r.vias:>4}  {','.join(r.layers)}")
     typer.echo("delay excludes pad-to-die (package) delay; length includes pad-to-die length")
+
+
+@constraints_app.command("validate")
+def constraints_validate(path: Annotated[Path, typer.Argument(help="constraints.yaml")]) -> None:
+    """Validate a constraints file; print counts or the first errors."""
+    try:
+        c = load_constraints(path)
+    except ConstraintsError as exc:
+        for line in exc.errors:
+            typer.echo(f"error: {line}", err=True)
+        raise typer.Exit(2) from exc
+    spec = c.spec
+    limits = list(spec.limits())
+    typer.echo(f"{path.name}: valid (version {spec.version})")
+    typer.echo(
+        f"groups: {len(spec.groups)}, spacing: {len(spec.spacing)}, net classes: {len(spec.net_classes)}, "
+        f"impedance: {len(spec.impedance)}, includes: {len(spec.includes)}"
+    )
+    documents = sorted({lim.source.document for _, lim in limits})
+    typer.echo(f"limits: {len(limits)}, all with a source; documents: {', '.join(documents) or '-'}")

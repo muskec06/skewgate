@@ -9,19 +9,19 @@ import pytest
 
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.skew import best_window, delay_range, skew
-from skewgate.constraints import Constraints, ConstraintsError, load_constraints
+from skewgate.constraints import Constraints, ConstraintsError, constraints_from_data, load_constraints
 from skewgate.pipeline import run_pipeline
 from skewgate.report import Finding
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 
 BUS_YAML = Path(__file__).parent / "fixtures" / "constraints" / "bus.yaml"
-SRC = "test source rev A sec 1"
+SRC = {"document": "test doc", "revision": "A", "section": "1"}
 MICRO_PS = 5.70412  # ps/mm, fixture microstrip (see test_length_delay.py)
 
 
 def _c(*groups: dict[str, Any]) -> Constraints:
-    return Constraints(data={"groups": [{"source": SRC, **g} for g in groups]})
+    return constraints_from_data({"groups": [{"source": SRC, **g} for g in groups]})
 
 
 def _skew(name: str, c: Constraints) -> list[Finding]:
@@ -45,7 +45,7 @@ def test_fixture_window() -> None:
         "DQ7",
         "ps",
         6.0,
-        c.data["groups"][0]["source"],
+        "skewgate fixture targets 1, tests/fixtures/README.md, bus",
     )
     # window covers DQ0..DQ6 (30.0..30.6 mm); DQ7 is 40.7 mm
     assert f.measured == pytest.approx((40.7 - 30.0) * MICRO_PS, rel=1e-3)
@@ -53,7 +53,7 @@ def test_fixture_window() -> None:
 
 
 def test_relative_to_and_range() -> None:
-    c = _c({"name": "DQ", "nets": ["DQ[1-7]"], "max_skew_ps": 6, "relative_to": "DQ0", "max_ps": 200})
+    c = _c({"name": "DQ", "nets": ["DQ[1-7]"], "max_skew": "6 ps", "relative_to": "DQ0", "max_delay": "200 ps"})
     assert _skew("bus_matched", c) == []
     (f,) = _skew("bus_skewed", c)
     assert f.subject == "DQ7" and f.measured == pytest.approx(10.7 * MICRO_PS, rel=1e-3)
@@ -61,7 +61,7 @@ def test_relative_to_and_range() -> None:
     assert (r.rule_id, r.subject, r.limit) == ("t1.delay_range", "DQ7", 200.0)
     assert r.measured == pytest.approx(40.7 * MICRO_PS, rel=1e-3)
     low = _c(
-        {"name": "DQ", "nets": ["DQ*"], "min_ps": 172}
+        {"name": "DQ", "nets": ["DQ*"], "min_delay": "172 ps"}
     )  # 30.0 mm = 171.1 ps, 30.1 mm = 171.7 ps, 30.2 mm = 172.3 ps
     assert {f.subject for f in delay_range(FIXTURES["bus_matched"]().build(), low)} == {"DQ0", "DQ1"}
 
@@ -71,8 +71,8 @@ def test_pair_skew_and_reference_pair() -> None:
     for net, y, extra in (("CK_P", 0.0, 0.0), ("CK_N", 0.5, 2.0), ("A0", 3.0, 0.0)):
         b.pad("U1", net, net, (0, y)).pad("U2", net, net, (20 + extra, y)).track(net, [(0, y), (20 + extra, y)])
     c = _c(
-        {"name": "CK", "nets": ["CK_*"], "pairs": True, "max_pair_skew_ps": 2},
-        {"name": "ADDR", "nets": ["A*"], "max_skew_ps": 3, "relative_to": "CK"},
+        {"name": "CK", "nets": ["CK_*"], "pairs": True, "max_pair_skew": "2 ps"},
+        {"name": "ADDR", "nets": ["A*"], "max_skew": "3 ps", "relative_to": "CK"},
     )
     result = skew(b.build(), c)
     assert isinstance(result, CheckResult)
@@ -84,12 +84,12 @@ def test_pair_skew_and_reference_pair() -> None:
 
 
 def test_empty_group_and_bad_constraints() -> None:
-    (f,) = _skew("bus_matched", _c({"name": "X", "nets": ["NOPE*"], "max_skew_ps": 1}))
+    (f,) = _skew("bus_matched", _c({"name": "X", "nets": ["NOPE*"], "max_skew": "1 ps"}))
     assert f.severity.value == "warning" and f.subject == "X"
     with pytest.raises(ConstraintsError, match="source"):
-        skew(FIXTURES["bus_matched"]().build(), Constraints(data={"groups": [{"name": "X", "nets": ["DQ*"]}]}))
+        constraints_from_data({"groups": [{"name": "X", "nets": ["DQ*"], "max_skew": "1 ps"}]})
     with pytest.raises(ConstraintsError, match="relative_to"):
-        _skew("bus_matched", _c({"name": "X", "nets": ["DQ*"], "max_skew_ps": 1, "relative_to": "CLK"}))
+        _skew("bus_matched", _c({"name": "X", "nets": ["DQ*"], "max_skew": "1 ps", "relative_to": "CLK"}))
 
 
 def test_pipeline_with_constraints(tmp_path: Path) -> None:

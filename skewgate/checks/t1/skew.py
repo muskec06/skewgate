@@ -10,8 +10,8 @@ from dataclasses import dataclass
 from skewgate.board.length import NetLength, net_lengths
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
-from skewgate.constraints.groups import DelayGroup, delay_groups
 from skewgate.constraints.model import Constraints, ConstraintsError
+from skewgate.constraints.schema import Group, Limit
 from skewgate.report.model import Finding, Severity
 
 NOTE = "package (pad-to-die) delay not included"
@@ -27,7 +27,7 @@ class Member:
 
 def _members(board: Board, constraints: Constraints) -> tuple[dict[str, list[Member]], dict[str, float]]:
     """Members per group name, and delays of the relative_to reference nets."""
-    groups = delay_groups(constraints)
+    groups = list(constraints.spec.groups)
     if not groups:
         raise SkipCheck("no delay groups in constraints")
     names = sorted(n.name for n in board.nets)
@@ -50,7 +50,7 @@ def _members(board: Board, constraints: Constraints) -> tuple[dict[str, list[Mem
     return out, refs
 
 
-def _refs(groups: list[DelayGroup], names: set[str]) -> set[str]:
+def _refs(groups: list[Group], names: set[str]) -> set[str]:
     refs: set[str] = set()
     for g in groups:
         if g.relative_to:
@@ -58,7 +58,7 @@ def _refs(groups: list[DelayGroup], names: set[str]) -> set[str]:
     return refs
 
 
-def _ref_delay(group: DelayGroup, refs: dict[str, float]) -> float:
+def _ref_delay(group: Group, refs: dict[str, float]) -> float:
     assert group.relative_to is not None
     if group.relative_to in refs:
         return refs[group.relative_to]
@@ -81,9 +81,7 @@ def best_window(delays: list[float], width: float) -> tuple[float, float]:
     return best[1], best[1] + width
 
 
-def _finding(
-    rule: str, group: DelayGroup, m: Member, measured: float, limit: float, offset_ps: float, text: str
-) -> Finding:
+def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, offset_ps: float, text: str) -> Finding:
     action = "shorten" if offset_ps > 0 else "lengthen"
     mm = f" ({abs(offset_ps) / m.ps_per_mm:.2f} mm)" if m.ps_per_mm else ""
     at = m.info.at
@@ -96,9 +94,9 @@ def _finding(
         y=at[1] if at else None,
         layer=m.info.layers[0] if m.info.layers else None,
         measured=round(measured, 3),
-        limit=round(limit, 3),
+        limit=round(limit.value, 3),
         unit="ps",
-        source=group.source,
+        source=str(limit.source),
         message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {NOTE}",
     )
 
@@ -107,73 +105,76 @@ def _finding(
 def skew(board: Board, constraints: Constraints) -> CheckResult:
     members, refs = _members(board, constraints)
     findings: list[Finding] = []
-    for g in delay_groups(constraints):
+    for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
             findings.append(_empty(g))
             continue
-        if g.max_skew_ps is not None and g.relative_to is not None:
+        lim = g.max_skew
+        if lim is not None and g.relative_to is not None:
             ref = _ref_delay(g, refs)
             for m in ms:
                 diff = m.delay - ref
-                if abs(diff) > g.max_skew_ps + 1e-9:
-                    offset = diff - g.max_skew_ps if diff > 0 else diff + g.max_skew_ps
-                    text = f"{diff:+.1f} ps against {g.relative_to}, limit +/-{g.max_skew_ps:g} ps"
-                    findings.append(_finding("t1.skew", g, m, abs(diff), g.max_skew_ps, offset, text))
-        elif g.max_skew_ps is not None:
-            lo, hi = best_window([m.delay for m in ms], g.max_skew_ps)
+                if abs(diff) > lim.value + 1e-9:
+                    offset = diff - lim.value if diff > 0 else diff + lim.value
+                    text = f"{diff:+.1f} ps against {g.relative_to}, limit +/-{lim} ({lim.given})"
+                    findings.append(_finding("t1.skew", g, m, abs(diff), lim, offset, text))
+        elif lim is not None:
+            lo, hi = best_window([m.delay for m in ms], lim.value)
             for m in ms:
                 if m.delay > hi + 1e-9 or m.delay < lo - 1e-9:
                     offset = m.delay - hi if m.delay > hi else m.delay - lo
-                    text = f"delay {m.delay:.1f} ps outside window [{lo:.1f}, {hi:.1f}] ps"
+                    text = f"delay {m.delay:.1f} ps outside window [{lo:.1f}, {hi:.1f}] ps (limit {lim.given})"
                     spread = max(m.delay - lo, hi - m.delay)
-                    findings.append(_finding("t1.skew", g, m, spread, g.max_skew_ps, offset, text))
+                    findings.append(_finding("t1.skew", g, m, spread, lim, offset, text))
         if g.pairs:
             findings.extend(_pair_findings(g, ms))
     groups = len(members)
     return CheckResult(findings, note=f"delay groups: {groups} checked ({NOTE})")
 
 
-def _pair_findings(g: DelayGroup, ms: list[Member]) -> list[Finding]:
+def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
     by_net = {m.net: m for m in ms}
     out: list[Finding] = []
     for net in sorted(by_net):
-        if not net.endswith("_P") or f"{net[:-2]}_N" not in by_net or g.max_pair_skew_ps is None:
+        lim = g.max_pair_skew
+        if not net.endswith("_P") or f"{net[:-2]}_N" not in by_net or lim is None:
             continue
         p, n = by_net[net], by_net[f"{net[:-2]}_N"]
         diff = p.delay - n.delay
-        if abs(diff) > g.max_pair_skew_ps + 1e-9:
+        if abs(diff) > lim.value + 1e-9:
             longer = p if diff > 0 else n
-            offset = abs(diff) - g.max_pair_skew_ps
-            text = f"pair {net[:-2]} P-N {diff:+.1f} ps, limit {g.max_pair_skew_ps:g} ps"
-            out.append(_finding("t1.pair_skew", g, longer, abs(diff), g.max_pair_skew_ps, offset, text))
+            offset = abs(diff) - lim.value
+            text = f"pair {net[:-2]} P-N {diff:+.1f} ps, limit {lim} ({lim.given})"
+            out.append(_finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text))
     return out
 
 
-def _empty(g: DelayGroup) -> Finding:
+def _empty(g: Group) -> Finding:
     return Finding(
         rule_id="t1.skew",
         tier=1,
         severity=Severity.WARNING,
         subject=g.name,
-        source=g.source,
+        source=next((str(lim.source) for _, lim in g.limits()), "constraints file"),
         message=f"group {g.name} matches no routed net ({', '.join(g.nets)})",
     )
 
 
 @check("t1.delay_range", 1)
 def delay_range(board: Board, constraints: Constraints) -> list[Finding]:
-    groups = [g for g in delay_groups(constraints) if g.min_ps is not None or g.max_ps is not None]
+    groups = [g for g in constraints.spec.groups if g.min_delay is not None or g.max_delay is not None]
     if not groups:
-        raise SkipCheck("no group has min_ps or max_ps")
+        raise SkipCheck("no group has min_delay or max_delay")
     members, _ = _members(board, constraints)
     findings: list[Finding] = []
     for g in groups:
         for m in members[g.name]:
-            if g.max_ps is not None and m.delay > g.max_ps + 1e-9:
-                text = f"delay {m.delay:.1f} ps above max {g.max_ps:g} ps"
-                findings.append(_finding("t1.delay_range", g, m, m.delay, g.max_ps, m.delay - g.max_ps, text))
-            elif g.min_ps is not None and m.delay < g.min_ps - 1e-9:
-                text = f"delay {m.delay:.1f} ps below min {g.min_ps:g} ps"
-                findings.append(_finding("t1.delay_range", g, m, m.delay, g.min_ps, m.delay - g.min_ps, text))
+            hi, lo = g.max_delay, g.min_delay
+            if hi is not None and m.delay > hi.value + 1e-9:
+                text = f"delay {m.delay:.1f} ps above max {hi} ({hi.given})"
+                findings.append(_finding("t1.delay_range", g, m, m.delay, hi, m.delay - hi.value, text))
+            elif lo is not None and m.delay < lo.value - 1e-9:
+                text = f"delay {m.delay:.1f} ps below min {lo} ({lo.given})"
+                findings.append(_finding("t1.delay_range", g, m, m.delay, lo, m.delay - lo.value, text))
     return findings

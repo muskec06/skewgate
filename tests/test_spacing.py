@@ -11,12 +11,13 @@ import pytest
 from skewgate.board.model import Point, Segment
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t1.spacing import parallel_overlap, parallel_spacing
-from skewgate.constraints import Constraints, ConstraintsError, load_constraints
+from skewgate.constraints import Constraints, ConstraintsError, constraints_from_data, load_constraints
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.large import large_board
 
 YAML = Path(__file__).parent / "fixtures" / "constraints" / "bus.yaml"
+SRC = {"document": "test doc", "revision": "A", "section": "1"}
 
 
 def _run(b: BoardBuilder, c: Constraints) -> CheckResult:
@@ -26,7 +27,7 @@ def _run(b: BoardBuilder, c: Constraints) -> CheckResult:
 
 
 def _c(**rule: Any) -> Constraints:
-    return Constraints(data={"spacing": [{"name": "r", "nets": ["*"], "source": "src rev A sec 1", **rule}]})
+    return constraints_from_data({"spacing": [{"name": "r", "nets": ["*"], "source": SRC, **rule}]})
 
 
 def _seg(x0: float, y0: float, x1: float, y1: float) -> Segment:
@@ -58,26 +59,28 @@ def test_fixtures(name: str) -> None:
 
 def test_gap_factor_min_run_and_pairs() -> None:
     b = FIXTURES["tight_parallel"]()
-    assert len(_run(b, _c(gap_factor=2)).findings) == 1  # 2 x 0.1 mm = 0.2 mm > 0.1 mm gap
-    assert _run(b, _c(gap_factor=0.5)).findings == []
-    assert _run(b, _c(min_gap_mm=0.15, min_run_mm=11)).findings == []
+    assert len(_run(b, _c(gap_factor="2 x")).findings) == 1  # 2 x 0.1 mm = 0.2 mm > 0.1 mm gap
+    assert _run(b, _c(gap_factor="0.5 x")).findings == []
+    assert _run(b, _c(min_gap="0.15 mm", min_run="11 mm")).findings == []
     pair = BoardBuilder()
     for net, y in (("CK_P", 0.0), ("CK_N", 0.2)):
         pair.track(net, [(0, y), (10, y)], width=0.1)
-    assert _run(pair, _c(min_gap_mm=0.15)).findings == []  # inside one differential pair
+    assert _run(pair, _c(min_gap="0.15 mm")).findings == []  # inside one differential pair
     other_layer = BoardBuilder().track("A", [(0, 0), (10, 0)], width=0.1)
     other_layer.track("B", [(0, 0.2), (10, 0.2)], width=0.1, layer="B.Cu")
-    assert _run(other_layer, _c(min_gap_mm=0.15)).findings == []
+    assert _run(other_layer, _c(min_gap="0.15 mm")).findings == []
 
 
 def test_rule_scope_and_errors() -> None:
     b = FIXTURES["tight_parallel"]()
-    scoped = Constraints(data={"spacing": [{"name": "r", "nets": ["C", "D"], "min_gap_mm": 0.15, "source": "s"}]})
+    scoped = constraints_from_data(
+        {"spacing": [{"name": "r", "nets": ["C", "D"], "min_gap": "0.15 mm", "source": SRC}]}
+    )
     assert _run(b, scoped).findings == []
     with pytest.raises(ConstraintsError, match="exactly one"):
-        _run(b, _c())
+        _c()
     with pytest.raises(ConstraintsError, match="source"):
-        _run(b, Constraints(data={"spacing": [{"name": "r", "nets": ["*"], "min_gap_mm": 1}]}))
+        constraints_from_data({"spacing": [{"name": "r", "nets": ["*"], "min_gap": "1 mm"}]})
 
 
 def test_large_board_time() -> None:
@@ -85,7 +88,7 @@ def test_large_board_time() -> None:
     # edge gap 2 - 0.127 = 1.873 mm < 2 mm -> 24 neighbour pairs on each of 4 layers.
     board = large_board(5000).build()
     start = time.perf_counter()
-    result = parallel_spacing(board, _c(min_gap_mm=2.0, min_run_mm=1))
+    result = parallel_spacing(board, _c(min_gap="2.0 mm", min_run="1 mm"))
     elapsed = time.perf_counter() - start
     assert isinstance(result, CheckResult)
     assert elapsed < 2.0

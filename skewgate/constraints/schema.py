@@ -1,0 +1,253 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Typed constraints.yaml schema (D-007: every limit cites its source).
+
+A limit is written as
+    max_skew: {value: 10, unit: ps, source: {document: UG586, revision: v1.9, section: "ch. 1"}}
+or, inheriting the entry's `source`, as a string:
+    max_skew: 10 ps
+Units are converted to the internal ones: mm, ps, ohm, Hz, pct (ratio), x (factor).
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterator
+from typing import Annotated, Any, Literal, cast
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
+
+UNITS: dict[str, tuple[str, float]] = {
+    "mm": ("length", 1.0),
+    "um": ("length", 1e-3),
+    "mil": ("length", 0.0254),
+    "in": ("length", 25.4),
+    "ps": ("delay", 1.0),
+    "ns": ("delay", 1e3),
+    "ohm": ("impedance", 1.0),
+    "hz": ("frequency", 1.0),
+    "khz": ("frequency", 1e3),
+    "mhz": ("frequency", 1e6),
+    "ghz": ("frequency", 1e9),
+    "pct": ("ratio", 1.0),
+    "%": ("ratio", 1.0),
+    "x": ("factor", 1.0),
+}
+INTERNAL = {"length": "mm", "delay": "ps", "impedance": "ohm", "frequency": "Hz", "ratio": "pct", "factor": "x"}
+_TEXT = re.compile(r"^\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*([A-Za-z%]+)\s*$")
+
+
+class _Model(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class Source(_Model):
+    document: str = Field(min_length=1)
+    revision: str = Field(min_length=1)
+    section: str = Field(min_length=1)
+
+    def __str__(self) -> str:
+        return f"{self.document} {self.revision}, {self.section}"
+
+
+class Limit(_Model):
+    """A limit in internal units; `given` keeps the value as written."""
+
+    value: float
+    unit: str
+    dimension: str
+    given: str
+    source: Source
+
+    @model_validator(mode="before")
+    @classmethod
+    def _convert(cls, raw: Any) -> Any:
+        if not isinstance(raw, dict):
+            return raw
+        data = dict(cast(dict[str, Any], raw))
+        if "dimension" in data:
+            return data
+        value, unit = data.get("value"), data.get("unit")
+        if isinstance(value, str):
+            m = _TEXT.match(value)
+            if not m:
+                raise ValueError(f"cannot read {value!r}; write e.g. '10 ps'")
+            value, unit = float(m.group(1)), m.group(2)
+        if unit is None:
+            raise ValueError("a limit needs a unit")
+        key = str(unit).lower()
+        if key not in UNITS:
+            raise ValueError(f"unknown unit {unit!r}; known: {', '.join(sorted(UNITS))}")
+        if not isinstance(value, int | float) or isinstance(value, bool):
+            raise ValueError("limit value must be a number")
+        dim, scale = UNITS[key]
+        data.update(value=float(value) * scale, unit=INTERNAL[dim], dimension=dim, given=f"{value:g} {unit}")
+        return data
+
+    def __str__(self) -> str:
+        return f"{self.value:g} {self.unit}"
+
+
+def _dim(dimension: str) -> AfterValidator:
+    def check(limit: Limit) -> Limit:
+        if limit.dimension != dimension:
+            raise ValueError(f"expected a {dimension} ({INTERNAL[dimension]}), got {limit.given}")
+        return limit
+
+    return AfterValidator(check)
+
+
+Length = Annotated[Limit, _dim("length")]
+Delay = Annotated[Limit, _dim("delay")]
+Impedance = Annotated[Limit, _dim("impedance")]
+Ratio = Annotated[Limit, _dim("ratio")]
+Factor = Annotated[Limit, _dim("factor")]
+
+
+class _Entry(_Model):
+    """An entry whose limits may inherit its `source`."""
+
+    name: str = Field(min_length=1)
+    source: Source | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _inherit(cls, raw: Any) -> Any:
+        if not isinstance(raw, dict):
+            return raw
+        data = dict(cast(dict[str, Any], raw))
+        source = data.get("source")
+        for key in list(data):
+            value = data[key]
+            if key == "source" or value is None or not _is_limit_field(cls, key):
+                continue
+            if isinstance(value, str | int | float) and not isinstance(value, bool):
+                value = {"value": value}  # a bare number fails later with "needs a unit"
+            if isinstance(value, dict) and "source" not in value:
+                if source is None:
+                    raise ValueError(f"{key}: limit has no source and the entry has none (D-007)")
+                value = {**cast(dict[str, Any], value), "source": source}
+            data[key] = value
+        return data
+
+    def limits(self) -> Iterator[tuple[str, Limit]]:
+        for key in type(self).model_fields:
+            value = getattr(self, key)
+            if isinstance(value, Limit):
+                yield key, value
+
+
+def _is_limit_field(cls: type[BaseModel], key: str) -> bool:
+    field = cls.model_fields.get(key)
+    return field is not None and "Limit" in str(field.annotation)
+
+
+Globs = Annotated[tuple[str, ...], Field(min_length=1)]
+
+
+class ImpedanceTarget(_Entry):
+    layers: Globs
+    net_classes: tuple[str, ...] = ()
+    target: Impedance
+    tolerance: Ratio
+    differential: bool = False
+
+
+class NetClassSpec(_Entry):
+    nets: Globs
+    track_width: Length | None = None
+    clearance: Length | None = None
+    via_diameter: Length | None = None
+    via_drill: Length | None = None
+    diff_pair_width: Length | None = None
+    diff_pair_gap: Length | None = None
+
+
+class Group(_Entry):
+    nets: Globs
+    pairs: bool = False
+    relative_to: str | None = None
+    max_skew: Delay | None = None
+    min_delay: Delay | None = None
+    max_delay: Delay | None = None
+    max_pair_skew: Delay | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> Group:
+        if self.relative_to is not None and self.max_skew is None:
+            raise ValueError("relative_to needs max_skew")
+        if self.max_pair_skew is not None and not self.pairs:
+            raise ValueError("max_pair_skew needs pairs: true")
+        if self.min_delay and self.max_delay and self.min_delay.value > self.max_delay.value:
+            raise ValueError("min_delay is larger than max_delay")
+        return self
+
+
+class SpacingRule(_Entry):
+    nets: Globs
+    min_gap: Length | None = None
+    gap_factor: Factor | None = None
+    min_run: Length | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> SpacingRule:
+        if (self.min_gap is None) == (self.gap_factor is None):
+            raise ValueError("give exactly one of min_gap and gap_factor")
+        return self
+
+    @property
+    def min_run_mm(self) -> float:
+        return self.min_run.value if self.min_run else 0.0
+
+    @property
+    def limit(self) -> Limit:
+        found = self.min_gap or self.gap_factor
+        assert found is not None
+        return found
+
+    def required_gap(self, width_a: float, width_b: float) -> float:
+        if self.min_gap is not None:
+            return self.min_gap.value
+        return (self.gap_factor.value if self.gap_factor else 0.0) * max(width_a, width_b)
+
+
+class BoardInfo(_Model):
+    name: str = Field(min_length=1)
+    notes: str | None = None
+
+
+def _unique[T: _Entry](entries: tuple[T, ...], what: str) -> tuple[T, ...]:
+    names = [e.name for e in entries]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise ValueError(f"duplicate {what} name(s): {', '.join(dup)}")
+    return entries
+
+
+class ConstraintSet(_Model):
+    version: Literal[1] = 1
+    board: BoardInfo | None = None
+    includes: tuple[str, ...] = ()
+    impedance: tuple[ImpedanceTarget, ...] = ()
+    net_classes: tuple[NetClassSpec, ...] = ()
+    groups: tuple[Group, ...] = ()
+    spacing: tuple[SpacingRule, ...] = ()
+
+    @model_validator(mode="after")
+    def _names(self) -> ConstraintSet:
+        _unique(self.impedance, "impedance")
+        _unique(self.net_classes, "net class")
+        _unique(self.groups, "group")
+        _unique(self.spacing, "spacing")
+        return self
+
+    def entries(self) -> Iterator[tuple[str, _Entry]]:
+        for section in ("impedance", "net_classes", "groups", "spacing"):
+            for entry in getattr(self, section):
+                yield section, entry
+
+    def limits(self) -> Iterator[tuple[str, Limit]]:
+        """(path, limit) for every limit, e.g. ("groups.DQ.max_skew", Limit)."""
+        for section, entry in self.entries():
+            for key, limit in entry.limits():
+                yield f"{section}.{entry.name}.{key}", limit
