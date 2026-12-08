@@ -63,3 +63,26 @@ uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --
 
 Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that need
 `kicad-cli` or openEMS skip when those are missing, so CI runners without them still work.
+
+### GitHub Action
+
+The repository root holds a composite action (`action.yml`). In a board repository:
+
+```yaml
+name: board-checks
+on: [push, pull_request]
+jobs:
+  skewgate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <owner>/skewgate@<ref>
+        with:
+          board: hw/board.kicad_pcb
+          constraints: hw/constraints.yaml
+          tier: "2"
+          fail-on: errors   # or "never": report only, fail only when skewgate cannot run
+```
+
+The job summary shows the text summary; the artifact `skewgate-report` holds findings.json,
+summary.txt and a self-contained report.html.

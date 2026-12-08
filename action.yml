@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+name: skewgate
+description: Tiered screening checks for FPGA + DDR boards (KiCad or IPC-2581); screening, not sign-off.
+inputs:
+  board:
+    description: Board file (.kicad_pcb or IPC-2581 .xml), relative to the repository root.
+    required: true
+  constraints:
+    description: constraints.yaml for the board.
+    required: false
+    default: ""
+  tier:
+    description: Highest tier to run (1, 2 or 3).
+    required: false
+    default: "1"
+  fail-on:
+    description: '"errors" fails the job on error findings; "never" fails only when skewgate cannot run.'
+    required: false
+    default: errors
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@v5
+    - name: Run skewgate
+      shell: bash
+      env:
+        BOARD: ${{ inputs.board }}
+        CONSTRAINTS: ${{ inputs.constraints }}
+        TIER: ${{ inputs.tier }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON")
+        if [ -n "$CONSTRAINTS" ]; then args+=(--constraints "$CONSTRAINTS"); fi
+        uv run --project "$GITHUB_ACTION_PATH" python -m skewgate.ci "${args[@]}"
+    - name: Upload report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: skewgate-report
+        path: skewgate-out
