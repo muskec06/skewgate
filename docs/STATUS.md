@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/05-fpga-pins-xdc
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-3/06-phase3-gate
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
 **Finished phases:** 0, 1, 2
 
@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
 | [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
 | [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | done | bae921d |
-| [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | pending | |
+| [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | done | 3bbe160 |
 | [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | pending | |
 
 States: pending · partial · done · skipped · deferred
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-fpga-pins-xdc — done (3bbe160)
+- What exists: skewgate/board/xdc.py (`parse_xdc`, `load_xdc`, `XdcPort`), skewgate/checks/t2/fpga_pins.py (`t2.fpga_pins`, `norm`, `net_volts`), schema `IoStandards` + `FpgaSpec` (sections `io_standards`, `fpga`), artix7 pack VCCO table, builder `pad(function=...)`, fixture `fpga_pins` + constraints/fpga.yaml/.xdc
+- Next step will use: scripts/gate_phase2.py as the model for gate_phase3.py (tier-2 findings vs TIER2 for all fixtures), docs/PROJECT.md section 6 for phase-5 step files
+- Run: uv run pytest -q tests/test_fpga_pins.py
+- Decision: D-034 (own XDC reader; pin functions + family regexes)
+- Open/problem: artix7 VCCO table unverified (UG471); differential input standards may legally sit in other banks
 
 ### 04-decoupling-count — done (bae921d)
 - What exists: skewgate/checks/t2/decoupling.py (`capacitors(board, rule, net)`, `t2.decoupling`), schema `DecouplingRule` + `farads()`, `Footprint.value` (reader + builder `.value()`), fixture `decoupling` + constraints/decoupling.yaml
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_crosstalk.py
 - Decision: D-032 (K/(1+(D/H)^2) upper bound, saturation length from rise time)
 - Open/problem: arcs not included; H is center-to-center distance to the nearest copper layer
-
-### 02-via-stub — done (9f47713)
-- What exists: skewgate/checks/t2/via_stub.py (`via_stubs(board, net)`, `t2.via_stub`), `Group.max_stub`, fixture `via_stub` (6 layers) + tests/fixtures/constraints/stub.yaml, TIER1/TIER2 entries
-- Next step will use: `parallel_overlap` and the grid in checks/t1/spacing.py, `StackupDelays` (heights, eps), group fields for rise time / max crosstalk to add to schema
-- Run: uv run pytest -q tests/test_via_stub.py
-- Decision: D-031 (stub definition, backdrill not modelled)
-- Open/problem: gates 0-2 still pass with the new fixture
