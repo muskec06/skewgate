@@ -44,7 +44,7 @@ def main(
 
 @app.command()
 def check(
-    board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")],
+    board: Annotated[Path, typer.Argument(help="Board file: .kicad_pcb or IPC-2581 .xml.")],
     tier: Annotated[int, typer.Option("--tier", min=1, max=3, help="Run tiers 1..N.")] = 1,
     constraints: Annotated[Path | None, typer.Option("--constraints", help="Per-board constraints.yaml.")] = None,
     out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
@@ -61,6 +61,24 @@ def check(
     write_report(report, out)
     typer.echo(summary(report))
     raise typer.Exit(report.exit_code())
+
+
+@app.command("watch")
+def watch_cmd(
+    board: Annotated[Path, typer.Argument(help="Board file: .kicad_pcb or IPC-2581 .xml.")],
+    tier: Annotated[int, typer.Option("--tier", min=1, max=3, help="Run tiers 1..N.")] = 1,
+    constraints: Annotated[Path | None, typer.Option("--constraints", help="Per-board constraints.yaml.")] = None,
+    out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
+    interval: Annotated[float, typer.Option("--interval", min=0.1, help="Poll interval in seconds.")] = 1.0,
+    max_runs: Annotated[int | None, typer.Option("--max-runs", min=1, help="Stop after N runs.")] = None,
+) -> None:
+    """Rerun the checks whenever the board (or constraints) file changes; Ctrl+C stops."""
+    from skewgate.watch import watch
+
+    try:
+        watch(board, tier, constraints, out, interval, max_runs, echo=typer.echo)
+    except KeyboardInterrupt:
+        typer.echo("stopped")
 
 
 @app.command("eval")

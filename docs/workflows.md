@@ -1,0 +1,65 @@
+# Workflows: running skewgate on every board save
+
+skewgate reads a board file and prints one short report. It never edits the board.
+Results are screening against the limits in constraints.yaml, not sign-off.
+
+## What each tier needs
+
+| Tier | Typical time | Needs | Gives |
+| --- | --- | --- | --- |
+| 1 | seconds | board file; `kicad-cli` optional (adds KiCad DRC) | open nets, delay windows, skew, pair skew, parallel spacing |
+| 2 | under 5 min | tier 1 + stackup and plane nets in constraints.yaml | reference planes, layer roles, via stubs, decoupling, crosstalk screen, FPGA pins (with an XDC) |
+| 3 | hours | tier 2 + `openEMS` on PATH | field-solver runs on the worst sections (skipped with a list when openEMS is missing) |
+
+Output of every run: `out/summary.txt` and `out/findings.json` (rule, net or refdes, x/y/layer,
+measured value, limit and its source). Exit code 0: no errors, 1: errors, 2: could not run.
+
+## KiCad (direct)
+
+```bash
+uv run skewgate watch board.kicad_pcb --tier 1 --constraints constraints.yaml
+```
+
+Leave it running next to KiCad: every save of the .kicad_pcb (or of constraints.yaml) reruns
+the checks once the file has stopped changing. Jump to the x/y/layer of a finding, fix, save.
+To let KiCad's own DRC enforce the same limits while routing:
+
+```bash
+uv run skewgate constraints emit-kicad constraints.yaml --out board.kicad_dru
+```
+
+## Altium, Cadence, Xpedition and others (IPC-2581)
+
+1. Add an IPC-2581 output (rev B or C, units mm or inch) to the tool's output job, written
+   into the project folder, for example `export/board.xml`.
+2. Watch that file:
+
+```bash
+uv run skewgate watch export/board.xml --tier 1 --constraints constraints.yaml
+```
+
+Copper layers are renamed by stack order to F.Cu, In1.Cu, ..., B.Cu, so constraints.yaml
+uses those names; the original names are kept as aliases (D-047). Not in IPC-2581: die
+lengths (give `fpga.package_delays`), pin functions and net classes.
+
+For Altium's online DRC, generate rules and import them (PCB Rules and Constraints Editor, right-click, Import Rules):
+
+```bash
+uv run skewgate constraints emit-altium constraints.yaml --out board.RUL --ps-per-mm 6.6
+```
+
+`--ps-per-mm` converts delay limits into the lengths Altium rules take; use the value of
+the board's routing layers (`skewgate lengths` prints delay and length per net). The .RUL
+output is experimental until confirmed by an Altium import (D-048); its header lists the
+limits it cannot express.
+
+## CI
+
+Run tier 1 (and tier 2 when the time allows) on every commit that touches the board:
+
+```bash
+uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --out out
+```
+
+Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that need
+`kicad-cli` or openEMS skip when those are missing, so CI runners without them still work.
