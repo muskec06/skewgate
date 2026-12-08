@@ -48,3 +48,10 @@
 - Run: uv run pytest -q tests/test_fpga_pins.py
 - Decision: D-034 (own XDC reader; pin functions + family regexes)
 - Open/problem: artix7 VCCO table unverified (UG471); differential input standards may legally sit in other banks
+
+### 06-phase3-gate — done (aa6c3ee)
+- What exists: scripts/gate_phase3.py (tiers 1+2 on all fixtures vs TIER2, T2 time on 5,000-segment board; evals/phase3_gate.json), docs/steps/phase-5/*, phase-3 report
+- Next step will use: `skewgate info` / `skewgate lengths`, boards/README.md for the license record
+- Run: uv run python scripts/gate_phase3.py
+- Decision: none new (crosstalk grid cell = reach, same results)
+- Open/problem: phase-4/01 needs the owner's approval of the board license before any board file is added

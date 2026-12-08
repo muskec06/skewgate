@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-4/02b-package-delays (needs the owner: source/licence of the Xilinx package file)
+**Next step:** phase-4/03-seeded-faults (02b partial: waits for the owner's Vivado CSV)
 **Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-3-phase-end.md
 **Finished phases:** 0, 1, 2, 3
@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-choose-reference-board](steps/phase-4/01-choose-reference-board.md) | done | b9a064b |
 | [02-run-and-triage](steps/phase-4/02-run-and-triage.md) | done | 128cd61 |
-| [02b-package-delays](steps/phase-4/02b-package-delays.md) | pending | |
+| [02b-package-delays](steps/phase-4/02b-package-delays.md) | partial | 50c3e0a |
 | [03-seeded-faults](steps/phase-4/03-seeded-faults.md) | pending | |
 | [04-phase4-gate](steps/phase-4/04-phase4-gate.md) | pending | |
 
@@ -38,6 +38,14 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 02b-package-delays — partial (50c3e0a)
+- What exists: skewgate/board/package_delay.py (`parse_package_delays`, `load_package_delays`), `FpgaSpec.package_delays` (xdc now optional), t1.skew `package_delays()`, `Member.package_ps`, `NetLength.ends`
+- Next step will use: boards/artix-dc-scm/constraints.yaml (commented fpga block with the Vivado command)
+- Run: uv run pytest -q tests/test_package_delay.py
+- Decision: D-039 (user-supplied Vivado CSV, never committed)
+- Open/problem: public xc7a100tfgg484pkg.txt has no delays; AMD gives them only via Vivado
+- Left: owner runs `link_design -part xc7a100tfgg484-1; write_csv pkg_delays.csv`; re-triage the 33 undecided rows
 
 ### 02-run-and-triage — done (128cd61)
 - What exists: boards/artix-dc-scm/constraints.yaml (prefixes, endpoints, layer roles, T2 screen group), docs/triage/artix-dc-scm.md (every finding triaged), graph.py copper-overlap rules (`path_gap`, `track_in_pad`, `zones_overlap`), `net_lengths(..., endpoints)`, `ConstraintSet.prefixes/endpoints`
@@ -52,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: bash scripts/fetch_boards.sh && uv run skewgate info boards/artix-dc-scm/artix-dc-scm.kicad_pcb
 - Decision: D-035 (pinned fetch, not committed); owner: Kintex-410T board may be the second board (noted in phase-5/04)
 - Open/problem: 8 layers, KiCad 9 file; info 3.8 s, DDR3 lengths 4.3 s
-
-### 06-phase3-gate — done (aa6c3ee)
-- What exists: scripts/gate_phase3.py (tiers 1+2 on all fixtures vs TIER2, T2 time on 5,000-segment board; evals/phase3_gate.json), docs/steps/phase-5/*, phase-3 report
-- Next step will use: `skewgate info` / `skewgate lengths`, boards/README.md for the license record
-- Run: uv run python scripts/gate_phase3.py
-- Decision: none new (crosstalk grid cell = reach, same results)
-- Open/problem: phase-4/01 needs the owner's approval of the board license before any board file is added
