@@ -1,0 +1,344 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Read a KiCad ``.kicad_pcb`` (and its ``.kicad_pro`` net classes) into a Board."""
+
+from __future__ import annotations
+
+import fnmatch
+import json
+import math
+import re
+from pathlib import Path
+from typing import Any, cast
+
+from skewgate.board.model import (
+    Arc,
+    Board,
+    Footprint,
+    Layer,
+    Net,
+    NetClass,
+    Pad,
+    Point,
+    Segment,
+    Stackup,
+    StackupLayer,
+    Via,
+    Zone,
+)
+from skewgate.board.sexpr import Node, SExprError, atoms, child, children, number, parse, value
+
+# KiCad 8 (20240108) is the oldest layout we read; KiCad 9 and 10 share it (D-017).
+MIN_VERSION = 20240108
+_COPPER_KINDS = {"signal", "power", "mixed", "jumper"}
+_INNER = re.compile(r"^In(\d+)\.Cu$")
+
+
+class BoardFormatError(ValueError):
+    """The file is not a supported KiCad board."""
+
+
+def load_board(path: str | Path) -> Board:
+    """Parse ``path`` into a Board. Net classes come from a sibling ``.kicad_pro``."""
+    path = Path(path)
+    try:
+        root = parse(path.read_text(encoding="utf-8"))
+    except SExprError as exc:
+        raise BoardFormatError(f"{path}: not a valid s-expression file: {exc}") from exc
+    if root[:1] != ["kicad_pcb"]:
+        raise BoardFormatError(f"{path}: not a KiCad board (no 'kicad_pcb' header)")
+    raw_version = value(root, "version")
+    if raw_version is None or not raw_version.isdigit():
+        raise BoardFormatError(f"{path}: missing or invalid file version")
+    version = int(raw_version)
+    if version < MIN_VERSION:
+        raise BoardFormatError(
+            f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 8); open and save the board in KiCad 10"
+        )
+    return _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
+
+
+def _pt(node: list[Node] | None) -> Point:
+    if node is None:
+        raise BoardFormatError("missing coordinate")
+    args = atoms(node)
+    return Point(x=float(args[0]), y=float(args[1]))
+
+
+def _copper_order(name: str) -> int:
+    if name == "F.Cu":
+        return 0
+    if name == "B.Cu":
+        return 10_000
+    m = _INNER.match(name)
+    return int(m.group(1)) if m else 5_000
+
+
+class _Reader:
+    def __init__(self, root: list[Node], version: int, project: dict[str, Any]) -> None:
+        self.root = root
+        self.version = version
+        self.project = project
+        self.codes: dict[str, str] = {}
+        for node in children(root, "net"):
+            args = atoms(node)
+            if len(args) >= 2:
+                self.codes[args[0]] = args[1]
+        self.layers = self._layers()
+        self.copper = tuple(layer.name for layer in self.layers if layer.is_copper)
+
+    # -- helpers -------------------------------------------------------------
+    def net_of(self, node: list[Node]) -> str | None:
+        """Resolve ``(net 3)``, ``(net 3 "name")`` or ``(net "name")`` to a name."""
+        found = child(node, "net")
+        if found is None:
+            return None
+        args = atoms(found)
+        if not args:
+            return None
+        name = args[1] if len(args) >= 2 else self.codes.get(args[0], args[0])
+        return name or None
+
+    def expand(self, names: list[str]) -> tuple[str, ...]:
+        out: list[str] = []
+        for name in names:
+            if name in ("*.Cu", "F&B.Cu"):
+                picked = self.copper if name == "*.Cu" else ("F.Cu", "B.Cu")
+                out.extend(n for n in picked if n not in out)
+            elif name not in out:
+                out.append(name)
+        return tuple(out)
+
+    # -- sections ------------------------------------------------------------
+    def _layers(self) -> tuple[Layer, ...]:
+        table = child(self.root, "layers")
+        result: list[Layer] = []
+        for item in table[1:] if table else []:
+            if not isinstance(item, list):
+                continue
+            args = [a for a in item if isinstance(a, str)]  # (ordinal "name" kind ["user name"])
+            if len(args) < 3:
+                continue
+            name, kind = args[1], args[2]
+            result.append(Layer(name=name, kind=kind, is_copper=kind in _COPPER_KINDS and name.endswith(".Cu")))
+        copper = sorted((la for la in result if la.is_copper), key=lambda la: _copper_order(la.name))
+        return tuple(copper) + tuple(la for la in result if not la.is_copper)
+
+    def _stackup(self) -> Stackup | None:
+        setup = child(self.root, "setup")
+        stack = child(setup, "stackup") if setup else None
+        if stack is None:
+            return None
+        layers: list[StackupLayer] = []
+        for item in children(stack, "layer"):
+            args = atoms(item)
+            layers.append(
+                StackupLayer(
+                    name=args[0] if args else "",
+                    type=value(item, "type") or "",
+                    thickness=number(item, "thickness"),
+                    material=value(item, "material"),
+                    epsilon_r=number(item, "epsilon_r"),
+                    loss_tangent=number(item, "loss_tangent"),
+                )
+            )
+        return Stackup(layers=tuple(layers))
+
+    def _nets(self) -> tuple[Net, ...]:
+        names: list[str] = [n for n in self.codes.values() if n]
+        if not names:  # newer files may only name nets on items
+            seen: set[str] = set()
+            for node in self.root[1:]:
+                if isinstance(node, list):
+                    for item in [node, *children(node, "pad")]:
+                        net = self.net_of(item)
+                        if net and net not in seen:
+                            seen.add(net)
+                            names.append(net)
+        return tuple(Net(name=n, netclass=_assign_class(n, self.project)) for n in names)
+
+    def _footprint(self, node: list[Node]) -> Footprint:
+        args = atoms(node)
+        at = atoms(child(node, "at") or ["at", "0", "0"])
+        ox, oy = float(at[0]), float(at[1])
+        rot = float(at[2]) if len(at) > 2 else 0.0
+        refdes = ""
+        for prop in children(node, "property"):
+            p = atoms(prop)
+            if len(p) >= 2 and p[0] == "Reference":
+                refdes = p[1]
+        for text in children(node, "fp_text"):
+            t = atoms(text)
+            if not refdes and len(t) >= 2 and t[0] == "reference":
+                refdes = t[1]
+        cos, sin = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        pads: list[Pad] = []
+        for pad in children(node, "pad"):
+            pa = atoms(pad)
+            local = atoms(child(pad, "at") or ["at", "0", "0"])
+            lx, ly = float(local[0]), float(local[1])
+            size = atoms(child(pad, "size") or ["size", "0", "0"])
+            drill_node = child(pad, "drill")
+            drill_args = [a for a in atoms(drill_node) if a != "oval"] if drill_node else []
+            pads.append(
+                Pad(
+                    refdes=refdes,
+                    pin=pa[0] if pa else "",
+                    net=self.net_of(pad),
+                    # KiCad: y points down, rotation is counter-clockwise on screen.
+                    position=Point(x=ox + lx * cos + ly * sin, y=oy - lx * sin + ly * cos),
+                    layers=self.expand(atoms(child(pad, "layers") or ["layers"])),
+                    kind=pa[1] if len(pa) > 1 else "",
+                    shape=pa[2] if len(pa) > 2 else "",
+                    size=(float(size[0]), float(size[1] if len(size) > 1 else size[0])),
+                    drill=float(drill_args[0]) if drill_args else None,
+                    pin_function=value(pad, "pinfunction"),
+                    die_length=number(pad, "die_length"),
+                )
+            )
+        return Footprint(
+            refdes=refdes,
+            lib_id=args[0] if args else "",
+            position=Point(x=ox, y=oy),
+            rotation=rot,
+            layer=value(node, "layer") or "F.Cu",
+            pads=tuple(pads),
+        )
+
+    def _via(self, node: list[Node]) -> Via:
+        kinds = [a for a in atoms(node) if a in ("blind", "micro", "buried", "through")]
+        span = atoms(child(node, "layers") or ["layers", "F.Cu", "B.Cu"])
+        span_t = self.expand(span)
+        return Via(
+            position=_pt(child(node, "at")),
+            size=number(node, "size") or 0.0,
+            drill=number(node, "drill") or 0.0,
+            layers=(span_t[0], span_t[-1]),
+            via_type=kinds[0] if kinds else "through",
+            net=self.net_of(node),
+        )
+
+    def _zone(self, node: list[Node]) -> Zone:
+        layer_node = child(node, "layers") or child(node, "layer")
+        polygon = child(node, "polygon")
+        pts = child(polygon, "pts") if polygon else None
+        outline = tuple(_pt(xy) for xy in children(pts, "xy")) if pts else ()
+        return Zone(
+            net=self.net_of(node) or value(node, "net_name") or None,
+            layers=self.expand(atoms(layer_node)) if layer_node else (),
+            outline=outline,
+            name=value(node, "name"),
+        )
+
+    def board(self) -> Board:
+        segments: list[Segment] = []
+        arcs: list[Arc] = []
+        vias: list[Via] = []
+        footprints: list[Footprint] = []
+        zones: list[Zone] = []
+        for node in self.root[1:]:
+            if not isinstance(node, list) or not node:
+                continue
+            key = node[0]
+            if key == "segment":
+                segments.append(
+                    Segment(
+                        start=_pt(child(node, "start")),
+                        end=_pt(child(node, "end")),
+                        width=number(node, "width") or 0.0,
+                        layer=value(node, "layer") or "",
+                        net=self.net_of(node),
+                    )
+                )
+            elif key == "arc":
+                arcs.append(
+                    Arc(
+                        start=_pt(child(node, "start")),
+                        mid=_pt(child(node, "mid")),
+                        end=_pt(child(node, "end")),
+                        width=number(node, "width") or 0.0,
+                        layer=value(node, "layer") or "",
+                        net=self.net_of(node),
+                    )
+                )
+            elif key == "via":
+                vias.append(self._via(node))
+            elif key == "footprint":
+                footprints.append(self._footprint(node))
+            elif key == "zone":
+                zones.append(self._zone(node))
+        general = child(self.root, "general")
+        return Board(
+            version=self.version,
+            generator=value(self.root, "generator"),
+            thickness=number(general, "thickness") if general else None,
+            layers=self.layers,
+            stackup=self._stackup(),
+            nets=self._nets(),
+            net_classes=_net_classes(self.project),
+            footprints=tuple(footprints),
+            segments=tuple(segments),
+            arcs=tuple(arcs),
+            vias=tuple(vias),
+            zones=tuple(zones),
+        )
+
+
+# -- .kicad_pro (JSON) ---------------------------------------------------------
+def _read_project(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise BoardFormatError(f"{path}: unreadable project file: {exc}") from exc
+    return cast(dict[str, Any], data) if isinstance(data, dict) else {}
+
+
+def _settings(project: dict[str, Any]) -> dict[str, Any]:
+    settings = project.get("net_settings")
+    return cast(dict[str, Any], settings) if isinstance(settings, dict) else {}
+
+
+def _opt(entry: dict[str, Any], key: str) -> float | None:
+    raw = entry.get(key)
+    return float(raw) if isinstance(raw, int | float) else None
+
+
+def _net_classes(project: dict[str, Any]) -> tuple[NetClass, ...]:
+    result: list[NetClass] = []
+    for raw in cast(list[Any], _settings(project).get("classes") or []):
+        if not isinstance(raw, dict):
+            continue
+        entry = cast(dict[str, Any], raw)
+        result.append(
+            NetClass(
+                name=str(entry.get("name", "")),
+                clearance=_opt(entry, "clearance"),
+                track_width=_opt(entry, "track_width"),
+                via_diameter=_opt(entry, "via_diameter"),
+                via_drill=_opt(entry, "via_drill"),
+                diff_pair_width=_opt(entry, "diff_pair_width"),
+                diff_pair_gap=_opt(entry, "diff_pair_gap"),
+            )
+        )
+    return tuple(result)
+
+
+def _assign_class(net: str, project: dict[str, Any]) -> str | None:
+    """Explicit assignment first, then the first matching wildcard pattern, then Default."""
+    settings = _settings(project)
+    if not settings:
+        return None
+    assigned = cast(dict[str, Any], settings.get("netclass_assignments") or {})
+    hit = assigned.get(net)
+    if isinstance(hit, str):
+        return hit
+    if isinstance(hit, list) and hit:
+        return str(cast(list[Any], hit)[0])
+    for raw in cast(list[Any], settings.get("netclass_patterns") or []):
+        if isinstance(raw, dict):
+            entry = cast(dict[str, Any], raw)
+            if fnmatch.fnmatchcase(net, str(entry.get("pattern", ""))):
+                return str(entry.get("netclass"))
+    return "Default"

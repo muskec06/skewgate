@@ -21,3 +21,5 @@ A changed decision is not deleted; append "→ replaced by D-MMM".
 | D-014 | 2026-12-08 | planning | No ECAD plugin or panel is built; revisit only when paying users ask | Windows-only, per-version upkeep, no sales channel yet |
 | D-015 | 2026-12-08 | planning | Only skewgate/board/ knows file formats; checks, constraints and reports use the board model alone | Lets phase 6 add readers without touching checks |
 | D-016 | 2026-12-08 | 01-skeleton | ISC-licensed transitive deps (shellingham via typer) are accepted as MIT-equivalent; direct deps stay MIT/BSD/Apache-2.0/PSF | ISC is the simplified MIT text; typer is a mandated tool |
+| D-017 | 2026-12-08 | 02-board-reader | Board reader accepts file version >= 20240108 (KiCad 8, 9, 10 layouts); nets resolved by code or by name; net classes read from the sibling .kicad_pro JSON | Same s-expr layout since KiCad 8; net classes live in the project file since KiCad 7 |
+| D-018 | 2026-12-08 | 02-board-reader | Board model refers to nets by name, never by file net code; copper layers ordered F.Cu, In1..InN, B.Cu by name | Net codes and layer ordinals are file-format details that changed between KiCad versions |
