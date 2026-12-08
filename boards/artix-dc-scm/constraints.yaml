@@ -1,0 +1,25 @@
+# Constraints for antmicro/artix-dc-scm (board files: bash scripts/fetch_boards.sh).
+# Triage notes: docs/triage/artix-dc-scm.md. Values marked "skewgate triage screen" are
+# screening choices for this board, not vendor limits; the owner sets the final ones.
+version: 1
+includes: [ddr3, artix7]
+prefixes: {ddr3: DDR3_}  # ROT_QSPI_DQ* and *_CS_N nets are not DDR3
+# Delay groups are measured FPGA (U14) to DRAM (U7); VTT termination resistors are stubs.
+# DDR3_CS has no FPGA pin (strapped by R184), so it is left out with a note.
+endpoints: {"*": [U14, U7]}
+
+layers:  # stackup read from the board: F / GND / sig / pwr / GND / sig / pwr / B
+  - {name: In1.Cu, role: plane, nets: [GND], source: &stk {document: artix-dc-scm.kicad_pcb, revision: b9856f7, section: "zones per layer"}}
+  - {name: In4.Cu, role: plane, nets: [GND], source: *stk}
+  - {name: In3.Cu, role: plane, nets: [P12V_AUX, VCC1V0, VCC1V35, VCC3V3], source: *stk}
+  - {name: In6.Cu, role: plane, nets: [/DDR3/DDR3_VTT, VCC1V2, VCC1V8, VCC3V3, VCC5V0], source: *stk}
+
+groups:
+  - name: DDR3_T2
+    nets: [DDR3_A*, DDR3_BA*, DDR3_DQ*, DDR3_DM*, DDR3_CLK_*, DDR3_RAS, DDR3_CAS, DDR3_WE, DDR3_CKE, DDR3_ODT]
+    reference: [GND]
+    max_stub: 1 mm
+    # t2.crosstalk left off: with K = 1 (D-032) the screen gives 7-49 % for 0.1 mm gaps on this
+    # stackup, far above field-solver values; it returns when K is calibrated (D-038, phase 5).
+    verified: false
+    source: {document: skewgate triage screen, revision: "1", section: "docs/triage/artix-dc-scm.md"}

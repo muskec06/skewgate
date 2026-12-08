@@ -88,3 +88,30 @@ def test_report_mentions_unverified(tmp_path: Path) -> None:
     assert "constraints: 5 limit(s) not verified against their source" in text
     assert "window skew used" in text
     assert "limit not verified against its source" in report.findings[0].message
+
+
+def test_prefix_filter_and_endpoints() -> None:
+    """D-037: `prefixes` keeps other buses (QSPI DQ) out of DDR lanes; `endpoints`
+    measures FPGA to DRAM and leaves out nets that miss one."""
+    from skewgate.checks.t1.skew import skew
+    from skewgate.constraints import constraints_from_data
+    from skewgate.constraints.packs import resolve
+    from tests.fixtures.builder import BoardBuilder
+
+    b = BoardBuilder()
+    for i, net in enumerate(["DDR3_DQ0", "DDR3_DQS0_P", "DDR3_DQS0_N", "ROT_QSPI_DQ0", "DDR3_CS"]):
+        y = i * 1.0
+        if net != "DDR3_CS":
+            b.pad("U14", str(i), net, (0, y))
+        b.pad("U7", str(i), net, (20, y)).pad("R1", str(i), net, (30, y))
+        b.track(net, [(0, y), (30, y)] if net != "DDR3_CS" else [(20, y), (30, y)])
+    board = b.build()
+    data = {"version": 1, "includes": ["ddr3"], "prefixes": {"ddr3": "DDR3_"}, "endpoints": {"*": ["U14", "U7"]}}
+    spec = resolve(constraints_from_data(data, None), board)[0]
+    lane = next(g for g in spec.spec.groups if g.name == "DQ_lane0")
+    assert lane.nets == ("DDR3_DQ0",) and lane.relative_to == "DDR3_DQS0"
+    res = skew(board, spec)
+    assert not isinstance(res, list)
+    # all lanes 20 mm FPGA-DRAM (the 10 mm tails ignored); ADDR_CMD only held DDR3_CS
+    assert [(f.subject, "matches no routed net" in f.message) for f in res.findings] == [("ADDR_CMD", True)]
+    assert res.note is not None and "DDR3_CS (no pad on U14 or U7)" in res.note

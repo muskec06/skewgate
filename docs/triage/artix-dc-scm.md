@@ -1,0 +1,31 @@
+# Triage — antmicro/artix-dc-scm (b9856f7)
+
+Run: `bash scripts/fetch_boards.sh`, then `uv run skewgate check boards/artix-dc-scm/artix-dc-scm.kicad_pcb --tier 2
+--constraints boards/artix-dc-scm/constraints.yaml`. Board: 8 copper layers, 701 nets, 12,682 segments, 1,558 vias.
+Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). Load is about 3.8 s of each run.
+
+## First run (packs only) → fixed in skewgate (false alarms)
+| Finding | Verdict | Fix |
+| --- | --- | --- |
+| 14 × t1.open_net (VCC3V3 32 islands, JTAG_*, GND, RGMII_TXD1, VCC1V2, ...) | false alarm | Tracks that cross a pad without ending in it, track ends whose copper overlaps, and overlapping same-net zones now connect (D-036; test_connectivity.py). Result: 0 open. |
+| length tool crash on DDR3_DM0 | bug | T-junction split nodes carry the track layer (test_length_delay.py). |
+| t1.skew on ROT_QSPI_DQ0..3 in DQ_lane0 | false alarm | `prefixes: {ddr3: DDR3_}` limits pack derivation (D-037; test_packs.py). |
+| t1.skew on ESPI/QSPI/SPI *_CS_N in ADDR_CMD | false alarm | same prefix filter. |
+| ADDR_CMD had no CK reference | rule gap | ddr3 pack accepts CLK and RAS/CAS/WE/CS without _N; `relative_to` takes alternatives. |
+| ADDR/CLK nets measured as routed totals (VTT termination tails included) | false alarm | `endpoints: {"*": [U14, U7]}` measures FPGA to DRAM (D-037). |
+| DDR3_CS -170 ps | false alarm | DDR3_CS has no FPGA pin (strapped by R184); now left out with a note. |
+
+## Final run: 59 findings
+| Finding | Count | Verdict | Reason |
+| --- | --- | --- | --- |
+| t1.skew DQ/DM vs DQS (lanes 0, 1) | 14 | undecided | Raw lengths differ by up to 10 mm per lane (DQ3 31.8 mm vs 25.7 mm): the design appears to compensate FPGA package flight time, which skewgate does not include yet. Needs package delays (step 02b). |
+| t1.skew ADDR/CMD vs CLK | 18 | undecided | Same cause; all are 27–62 ps shorter than CLK. |
+| t1.pair_skew DDR3_CLK P−N 16 ps (2.4 mm) | 1 | undecided | Also present in routed totals; P/N package delay difference is unknown. |
+| t2.reference_plane on B.Cu (25 DDR3 nets, 37 mm in total) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |
+| t2.layer_role VCC3V3 3.55 mm on In1.Cu (GND plane) | 1 | true | A real track on the plane layer; may be an intended escape (set `max_escape`). |
+
+## Rule gaps for the owner
+- Package delay: Xilinx package files give per-pin delay; using them is a data/licence question (step 02b).
+- t2.crosstalk with K = 1 gave 7–49 % for 0.1 mm gaps, far above typical field-solver values: off for this board
+  until K is calibrated (D-038). This is a screen limit, not a board fault.
+- Screen values in constraints.yaml (`max_stub` 1 mm, reference GND) are triage choices, `verified: false`.

@@ -40,32 +40,45 @@ def _escape(net: str) -> str:
     return re.sub(r"([*?\[])", r"[\1]", net)
 
 
-def derive_groups(pack: PackFile, derive: Derive, nets: list[str]) -> tuple[list[Group], list[str]]:
-    """One group per lane found in the board's net names, from a pack template."""
+def derive_groups(
+    pack: PackFile, derive: Derive, nets: list[str], only_prefix: str | None = None
+) -> tuple[list[Group], list[str]]:
+    """One group per lane found in the board's net names, from a pack template.
+
+    With `only_prefix`, nets whose `prefix` group differs are left out.
+    """
     template = next(t for t in pack.templates if t.name == derive.template)
     lanes: dict[int, set[str]] = defaultdict(set)
-    prefix: dict[int, str] = {}
+    prefixes: dict[int, set[str]] = defaultdict(set)
     for member in derive.members:
         rx = re.compile(member.regex)
         for net in nets:
             m = rx.fullmatch(net)
             if m is None:
                 continue
+            pre = m.groupdict().get("prefix") or ""
+            if only_prefix is not None and pre != only_prefix:
+                continue
             found = m.groupdict().get(member.lane_from) if member.lane_from else None
             lane = int(found) // member.per if found is not None else 0
             lanes[lane].add(net)
-            prefix.setdefault(lane, m.groupdict().get("prefix") or "")
+            prefixes[lane].add(pre)
     groups: list[Group] = []
     notes: list[str] = []
     names = set(nets)
     for lane in sorted(lanes):
-        rel = derive.relative_to.format(lane=lane, prefix=prefix[lane]) if derive.relative_to else None
-        if rel is not None and rel not in names and not {f"{rel}_P", f"{rel}_N"} <= names:
-            notes.append(
-                f"{pack.pack.name}: {derive.name.format(lane=lane)} has no {rel} on the board; window skew used"
-            )
-            rel = None
-        update = {"name": derive.name.format(lane=lane), "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
+        name = derive.name.format(lane=lane)
+        pre = sorted(prefixes[lane])
+        if len(pre) > 1:
+            shown = ", ".join(p or "(none)" for p in pre)
+            notes.append(f"{pack.pack.name}: {name} mixes net prefixes {shown}; set prefixes.{pack.pack.name}")
+        rel = None
+        if derive.relative_to:
+            options = [o.format(lane=lane, prefix=pre[0]) for o in derive.relative_to.split("|")]
+            rel = next((o for o in options if o in names or {f"{o}_P", f"{o}_N"} <= names), None)
+            if rel is None:
+                notes.append(f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; window skew used")
+        update = {"name": name, "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
         groups.append(template.model_copy(update={**update, "relative_to": rel}))
     return groups, notes
 
@@ -85,7 +98,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
             for entry in getattr(pack, section):
                 merged[section][entry.name] = entry
         for derive in pack.derive:
-            groups, derive_notes = derive_groups(pack, derive, nets)
+            groups, derive_notes = derive_groups(pack, derive, nets, spec.prefixes.get(pack.pack.name))
             notes += derive_notes
             for g in groups:
                 merged["groups"][g.name] = g
@@ -98,6 +111,8 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "version": spec.version,
                 "board": spec.board,
                 "includes": spec.includes,
+                "prefixes": spec.prefixes,
+                "endpoints": spec.endpoints,
                 **{section: tuple(merged[section].values()) for section in _SECTIONS},
             }
         )

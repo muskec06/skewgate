@@ -6,7 +6,7 @@ pack:
   name: ddr3
   title: DDR3 SDRAM with 7-series MIG (fly-by topology)
   notes:
-    - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK_P/_N."
+    - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK|CLK_P/_N; set `prefixes: {ddr3: <prefix>}` in the board constraints when other buses share the names (e.g. QSPI DQ)."
     - "Skew checks exclude package (pad-to-die) delay until package data is added (artix7 pack)."
 
 templates:
@@ -36,9 +36,9 @@ derive:
       - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
   - template: addr_cmd
     name: ADDR_CMD
-    relative_to: "{prefix}CK"
+    relative_to: "{prefix}CK|{prefix}CLK"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS_N|CAS_N|WE_N|CS\d*_N|CKE\d*|ODT\d*)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_N)?|CAS(?:_N)?|WE(?:_N)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
   - template: diff_pair
     name: "DQS{lane}_pair"
     members:
@@ -46,7 +46,7 @@ derive:
   - template: diff_pair
     name: CK_pair
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)CK\d*_[PN]', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_[PN]', lane_from: null}
 
 impedance:
   - name: ddr3-single-ended

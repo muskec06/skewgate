@@ -16,6 +16,7 @@ Conventions:
 
 from __future__ import annotations
 
+import fnmatch
 import heapq
 import math
 from collections import defaultdict
@@ -129,7 +130,7 @@ def build_length_graph(
     copper = board.copper_layers
     pads = board.pads
     splits: dict[int, list[tuple[float, Key]]] = defaultdict(list)  # track item -> (t, split node)
-    split_nodes: list[tuple[Key, float]] = []  # split node id -> (joined node, join length)
+    split_nodes: list[tuple[Key, float, float | None]] = []  # split id -> (joined node, length, delay)
 
     def end_key(i: int, end: int) -> Key:
         return ("end", i * 2 + end, next(iter(items[i].layers)))
@@ -144,19 +145,24 @@ def build_length_graph(
         centerline, so overlapping copper cannot shorten a path.
         """
         t = items[i]
+        per_mm = delays.track_ps_per_mm(next(iter(t.layers)), t.width)
+
+        def ps(length: float) -> float | None:  # a join is copper of track i
+            return None if per_mm is None else length * per_mm
+
         for k, e in enumerate(t.ends):
             if math.dist(p, e) <= t.width / 2 + EPS:
-                g.link(end_key(i, k), node, math.dist(p, e), 0.0, "join")
+                g.link(end_key(i, k), node, math.dist(p, e), ps(math.dist(p, e)), "join")
                 return
         if len(t.path) == 2:  # T-junction on a straight segment: split it there
             a, b = t.path
             u = _project(p, a, b)
             foot = (a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))
             splits[i].append((u, ("split", len(split_nodes), next(iter(t.layers)))))
-            split_nodes.append((node, math.dist(p, foot)))
+            split_nodes.append((node, math.dist(p, foot), ps(math.dist(p, foot))))
         else:  # arcs are not split: join the nearer end
             k = 0 if math.dist(p, t.ends[0]) <= math.dist(p, t.ends[1]) else 1
-            g.link(end_key(i, k), node, math.dist(p, t.ends[k]), 0.0, "join")
+            g.link(end_key(i, k), node, math.dist(p, t.ends[k]), ps(math.dist(p, t.ends[k])), "join")
 
     for idx, it in enumerate(items):
         if it.kind == "pad":
@@ -174,12 +180,17 @@ def build_length_graph(
             i, j, a, b = j, i, b, a
         shared = sorted(a.layers & b.layers, key=copper.index)
         if a.kind == "track" and b.kind == "track":
-            for k, e in enumerate(a.ends):
-                if path_dist(e, b.path) <= b.width / 2 + EPS:
-                    track_end_join(j, e, end_key(i, k))
-            for k, e in enumerate(b.ends):
-                if path_dist(e, a.path) <= a.width / 2 + EPS:
-                    track_end_join(i, e, end_key(j, k))
+            # An end on the other track's centerline copper joins there. Only when no end
+            # does (copper merely overlaps, as graph.touches allows) is the nearest end joined.
+            joins = [(j, e, end_key(i, k)) for k, e in enumerate(a.ends) if path_dist(e, b.path) <= b.width / 2 + EPS]
+            joins += [(i, e, end_key(j, k)) for k, e in enumerate(b.ends) if path_dist(e, a.path) <= a.width / 2 + EPS]
+            if not joins:
+                cand = [(path_dist(e, b.path), j, e, end_key(i, k)) for k, e in enumerate(a.ends)]
+                cand += [(path_dist(e, a.path), i, e, end_key(j, k)) for k, e in enumerate(b.ends)]
+                _, t, e, key = min(cand, key=lambda c: c[0])
+                joins = [(t, e, key)]
+            for t, e, key in joins:
+                track_end_join(t, e, key)
         elif a.kind == "track":
             layer = shared[0]
             node: Key = via_key(j, layer) if b.kind == "via" else ("pad", j, "")
@@ -187,9 +198,12 @@ def build_length_graph(
                 assert b.center is not None
                 track_end_join(i, b.center, node)
             else:
-                for k, e in enumerate(a.ends):
-                    if in_pad(e, b):
-                        g.link(end_key(i, k), node, 0.0, 0.0, "join")
+                inside = [k for k, e in enumerate(a.ends) if in_pad(e, b)]
+                for k in inside:
+                    g.link(end_key(i, k), node, 0.0, 0.0, "join")
+                if not inside:  # the track only passes over or beside the pad
+                    assert b.center is not None
+                    track_end_join(i, b.center, node)
         elif a.kind == "via" and b.kind == "via":
             assert a.center is not None and b.center is not None
             for layer in shared:
@@ -211,8 +225,8 @@ def build_length_graph(
             continue
         chain: list[tuple[float, Key]] = [(0.0, end_key(i, 0)), *sorted(splits[i]), (1.0, end_key(i, 1))]
         for _, key in splits[i]:
-            joined, join_len = split_nodes[key[1]]
-            g.link(key, joined, join_len, 0.0, "join")
+            joined, join_len, join_ps = split_nodes[key[1]]
+            g.link(key, joined, join_len, join_ps, "join")
         full = math.dist(*it.path)
         for (t0, k0), (t1, k1) in pairwise(chain):
             length = (t1 - t0) * full
@@ -275,7 +289,25 @@ class NetLength:
     at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
 
 
-def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
+def _endpoint_pads(g: NetLengthGraph, ends: tuple[str, str]) -> tuple[int, int] | None:
+    """First pad (by refdes, pin) on each endpoint refdes glob, or None if one is missing."""
+    found: list[int] = []
+    for pattern in ends:
+        ids = sorted(
+            (i for i, p in g.pads.items() if fnmatch.fnmatchcase(p.refdes, pattern)),
+            key=lambda i: (g.pads[i].refdes, g.pads[i].pin),
+        )
+        if not ids:
+            return None
+        found.append(ids[0])
+    return found[0], found[1]
+
+
+def net_lengths(
+    board: Board, nets: list[str] | None = None, endpoints: tuple[str, str] | None = None
+) -> list[NetLength]:
+    """Per-net lengths. With `endpoints` (refdes globs), each net is measured between a pad on
+    each endpoint; nets lacking one are left out."""
     delays = StackupDelays(board)
     names = nets if nets is not None else sorted({n.name for n in board.nets})
     all_items = net_items(board)
@@ -283,6 +315,11 @@ def net_lengths(board: Board, nets: list[str] | None = None) -> list[NetLength]:
     for net in names:
         g = build_length_graph(board, net, delays, all_items.get(net, []))
         pad_ids = sorted(g.pads)
+        if endpoints is not None:
+            pair = _endpoint_pads(g, endpoints)
+            if pair is None:
+                continue
+            pad_ids = list(pair)
         result = path_between(g, pad_ids[0], pad_ids[1]) if len(pad_ids) == 2 else None
         at = (g.pads[pad_ids[0]].position.x, g.pads[pad_ids[0]].position.y) if pad_ids else None
         if result is not None:

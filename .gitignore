@@ -12,4 +12,6 @@ out/
 *-backups/
 fp-info-cache
 # reference boards are downloaded by scripts/fetch_boards.sh (D-035)
-boards/*/
+boards/*/*
+!boards/*/constraints.yaml
+!boards/*/*.xdc

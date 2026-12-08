@@ -92,3 +92,19 @@ def test_summary_line(tmp_path: Path) -> None:
 
 def test_large_board_is_connected() -> None:
     assert _run(large_board(2000)).note == "connections: 100 complete, 0 open"
+
+
+def test_track_over_pad_and_overlapping_copper() -> None:
+    """Reference-board cases (D-036): a track crossing a pad without ending in it, two
+    track ends whose copper overlaps, and two overlapping same-net zones."""
+    b = BoardBuilder()
+    b.pad("U1", "1", "A", (5, 0), size=(0.3, 0.6)).pad("U2", "1", "A", (12, 0))
+    b.track("A", [(0, 0), (10, 0)], width=0.15)  # passes through U1.1, ends short of U2.1
+    b.track("A", [(10, 0.125), (12, 0.125)], width=0.15)  # ends 0.125 mm apart: copper overlaps
+    b.pad("U1", "2", "P", (0, 5)).pad("U2", "2", "P", (20, 5))
+    b.zone("P", "In2.Cu", [(-1, 4), (10.5, 4), (10.5, 6), (-1, 6)])
+    b.zone("P", "In2.Cu", [(10, 4), (21, 4), (21, 6), (10, 6)])  # overlaps the first
+    b.via("P", (0, 5)).via("P", (20, 5))
+    graphs = {g.net: g for g in connectivity(b.build())}
+    assert len(graphs["A"].islands) == 1
+    assert len(graphs["P"].islands) == 1

@@ -11,6 +11,7 @@ Units are converted to the internal ones: mm, ps, ohm, Hz, pct (ratio), x (facto
 
 from __future__ import annotations
 
+import fnmatch
 import re
 from collections.abc import Iterator
 from typing import Annotated, Any, Literal, cast
@@ -313,6 +314,17 @@ class ConstraintSet(_Model):
     version: Literal[1] = 1
     board: BoardInfo | None = None
     includes: tuple[str, ...] = ()
+    prefixes: dict[str, str] = {}  # pack name -> the only net-name prefix its derivation accepts, e.g. "DDR3_"
+    # group-name glob -> (driver, receiver) refdes globs: delay-group nets are measured pad to pad
+    # between them (other pads, e.g. terminations, are stubs); nets without both are not checked
+    endpoints: dict[str, tuple[str, str]] = {}
+
+    def endpoints_for(self, group: str) -> tuple[str, str] | None:
+        for pattern, ends in self.endpoints.items():
+            if fnmatch.fnmatchcase(group, pattern):
+                return ends
+        return None
+
     layers: tuple[LayerRole, ...] = ()
     impedance: tuple[ImpedanceTarget, ...] = ()
     net_classes: tuple[NetClassSpec, ...] = ()
@@ -375,7 +387,7 @@ class Derive(_Model):
     template: str
     name: str = Field(min_length=1)  # may use {lane}
     members: tuple[DeriveMember, ...] = Field(min_length=1)
-    relative_to: str | None = None  # may use {lane} and {prefix}; dropped when not on the board
+    relative_to: str | None = None  # may use {lane} and {prefix}; "a|b": first on the board; else dropped
 
 
 class PackFile(ConstraintSet):

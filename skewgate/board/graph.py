@@ -73,6 +73,46 @@ def in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
     return (dx <= hx and dy <= hy) or (dx <= hy and dy <= hx)
 
 
+def _cross(a: XY, b: XY, c: XY, d: XY) -> bool:
+    """Proper intersection of segments ab and cd."""
+
+    def orient(p: XY, q: XY, r: XY) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    d1, d2 = orient(c, d, a), orient(c, d, b)
+    d3, d4 = orient(a, b, c), orient(a, b, d)
+    return d1 * d2 < 0 and d3 * d4 < 0
+
+
+def path_gap(a: tuple[XY, ...], b: tuple[XY, ...]) -> float:
+    """Smallest distance between two centerlines (straight parts of each path)."""
+    if len(a) == 2 and len(b) == 2 and _cross(a[0], a[1], b[0], b[1]):
+        return 0.0
+    return min(min(path_dist(p, b) for p in a), min(path_dist(p, a) for p in b))
+
+
+def track_in_pad(path: tuple[XY, ...], width: float, pad: Item) -> bool:
+    """Track copper overlaps the pad rectangle (either orientation, as `in_pad`)."""
+    assert pad.center is not None
+    cx, cy = pad.center
+    for hx, hy in {pad.half, (pad.half[1], pad.half[0])}:
+        if any(_rect_dist(p, cx, cy, hx, hy) <= width / 2 + EPS for p in path):
+            return True
+        corners = ((cx - hx, cy - hy), (cx + hx, cy - hy), (cx + hx, cy + hy), (cx - hx, cy + hy))
+        if any(path_dist(c, path) <= width / 2 + EPS for c in corners):
+            return True
+        edges = list(pairwise((*corners, corners[0])))
+        if any(_cross(a, b, c, d) for a, b in pairwise(path) for c, d in edges):
+            return True
+    return False
+
+
+def _rect_dist(p: XY, cx: float, cy: float, hx: float, hy: float) -> float:
+    dx = max(abs(p[0] - cx) - hx, 0.0)
+    dy = max(abs(p[1] - cy) - hy, 0.0)
+    return math.hypot(dx, dy)
+
+
 def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
     x, y = p
     inside = False
@@ -82,6 +122,15 @@ def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
         if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
             inside = not inside
     return inside
+
+
+def zones_overlap(a: tuple[XY, ...], b: tuple[XY, ...]) -> bool:
+    """Outlines share area: a vertex inside the other, or crossing edges."""
+    if any(in_polygon(p, b) for p in a) or any(in_polygon(p, a) for p in b):
+        return True
+    ea = list(pairwise((*a, a[0])))
+    eb = list(pairwise((*b, b[0])))
+    return any(_cross(p, q, r, t) for p, q in ea for r, t in eb)
 
 
 def _points(item: Item) -> tuple[XY, ...]:
@@ -96,18 +145,18 @@ def touches(a: Item, b: Item) -> bool:
         return False
     if a.kind == "zone" or b.kind == "zone":
         zone, other = (a, b) if a.kind == "zone" else (b, a)
-        return other.kind != "zone" and any(in_polygon(p, zone.outline) for p in _points(other))
+        if other.kind == "zone":  # same-net zones that overlap fill as one area
+            return zones_overlap(zone.outline, other.outline)
+        return any(in_polygon(p, zone.outline) for p in _points(other))
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":
         if b.kind == "track":
-            return any(path_dist(e, b.path) <= b.width / 2 + EPS for e in a.ends) or any(
-                path_dist(e, a.path) <= a.width / 2 + EPS for e in b.ends
-            )
+            return path_gap(a.path, b.path) <= (a.width + b.width) / 2 + EPS
         if b.kind == "via":
             assert b.center is not None
             return path_dist(b.center, a.path) <= a.width / 2 + b.width / 2 + EPS
-        return any(in_pad(e, b) for e in a.ends)  # pad
+        return track_in_pad(a.path, a.width, b)  # pad
     if a.kind == "via" and b.kind == "via":
         assert a.center is not None and b.center is not None
         return math.dist(a.center, b.center) <= (a.width + b.width) / 2 + EPS

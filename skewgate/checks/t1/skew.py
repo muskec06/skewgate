@@ -25,28 +25,44 @@ class Member:
     info: NetLength
 
 
-def _members(board: Board, constraints: Constraints) -> tuple[dict[str, list[Member]], dict[str, float]]:
-    """Members per group name, and delays of the relative_to reference nets."""
-    groups = list(constraints.spec.groups)
+def _members(
+    board: Board, constraints: Constraints, skipped: list[str] | None = None
+) -> tuple[dict[str, list[Member]], dict[str, float]]:
+    """Members per group name, and delays of the relative_to reference nets (per group).
+
+    Nets left out because they lack a pad on a group's endpoints are added to `skipped`."""
+    spec = constraints.spec
+    groups = list(spec.groups)
     if not groups:
         raise SkipCheck("no delay groups in constraints")
     names = sorted(n.name for n in board.nets)
     matched = {g.name: [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)] for g in groups}
-    wanted = sorted({n for nets in matched.values() for n in nets} | _refs(groups, set(names)))
-    lengths = {r.net: r for r in net_lengths(board, wanted)}
+    by_ends: dict[tuple[str, str] | None, dict[str, NetLength]] = {}
+    for ends in {spec.endpoints_for(g.name) for g in groups}:
+        mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
+        wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, set(names)))
+        by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends)}
     out: dict[str, list[Member]] = {}
+    refs: dict[str, float] = {}
     for g in groups:
+        ends = spec.endpoints_for(g.name)
+        lengths = by_ends[ends]
+        for n in _refs([g], set(names)):
+            r = lengths.get(n)
+            if r is not None and r.delay_ps is not None:
+                refs[f"{g.name}\0{n}"] = r.delay_ps
         members: list[Member] = []
         for net in matched[g.name]:
             r = lengths.get(net)
             if r is None:
-                continue  # net without copper or pads
+                if ends is not None and skipped is not None:
+                    skipped.append(f"{net} (no pad on {' or '.join(ends)})")
+                continue  # net without copper or pads, or without both endpoints
             if r.delay_ps is None:
                 raise SkipCheck(f"stackup lacks thickness or epsilon_r for {net}")
             routed = r.length_mm - r.die_mm
             members.append(Member(net, r.delay_ps, r.delay_ps / routed if routed > 0 else None, r))
         out[g.name] = members
-    refs = {n: r.delay_ps for n, r in lengths.items() if r.delay_ps is not None and n in _refs(groups, set(names))}
     return out, refs
 
 
@@ -60,9 +76,10 @@ def _refs(groups: list[Group], names: set[str]) -> set[str]:
 
 def _ref_delay(group: Group, refs: dict[str, float]) -> float:
     assert group.relative_to is not None
-    if group.relative_to in refs:
-        return refs[group.relative_to]
-    p, n = refs.get(f"{group.relative_to}_P"), refs.get(f"{group.relative_to}_N")
+    key = f"{group.name}\0{group.relative_to}"
+    if key in refs:
+        return refs[key]
+    p, n = refs.get(f"{key}_P"), refs.get(f"{key}_N")
     if p is not None and n is not None:
         return (p + n) / 2
     raise ConstraintsError(f"group {group.name}: relative_to {group.relative_to} is not a routed net or pair")
@@ -107,7 +124,8 @@ def _unverified(limit: Limit) -> str:
 
 @check("t1.skew", 1)
 def skew(board: Board, constraints: Constraints) -> CheckResult:
-    members, refs = _members(board, constraints)
+    skipped: list[str] = []
+    members, refs = _members(board, constraints, skipped)
     findings: list[Finding] = []
     for g in constraints.spec.groups:
         ms = members[g.name]
@@ -134,7 +152,10 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         if g.pairs:
             findings.extend(_pair_findings(g, ms))
     groups = len(members)
-    return CheckResult(findings, note=f"delay groups: {groups} checked ({NOTE})")
+    note = f"delay groups: {groups} checked ({NOTE})"
+    if skipped:
+        note += f"; not measured: {', '.join(sorted(set(skipped)))}"
+    return CheckResult(findings, note=note)
 
 
 def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
