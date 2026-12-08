@@ -1,0 +1,64 @@
+# DDR3 rule pack for Xilinx 7-series MIG designs.
+# All values are paraphrased from the cited documents and marked
+# verified: false until the owner has checked each one against the document.
+version: 1
+pack:
+  name: ddr3
+  title: DDR3 SDRAM with 7-series MIG (fly-by topology)
+  notes:
+    - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK_P/_N."
+    - "Skew checks exclude package (pad-to-die) delay until package data is added (artix7 pack)."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 5 ps          # DQ/DM to DQS of the same byte lane, +/-
+    verified: false
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 25 ps         # address/command/control to CK, +/-
+    verified: false
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 2 ps     # P to N within a CK or DQS pair
+    verified: false
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    relative_to: "{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
+  - template: addr_cmd
+    name: ADDR_CMD
+    relative_to: "{prefix}CK"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS_N|CAS_N|WE_N|CS\d*_N|CKE\d*|ODT\d*)', lane_from: null}
+  - template: diff_pair
+    name: "DQS{lane}_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_[PN]'}
+  - template: diff_pair
+    name: CK_pair
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)CK\d*_[PN]', lane_from: null}
+
+impedance:
+  - name: ddr3-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: false
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, impedance"}
+  - name: ddr3-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: false
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, impedance"}

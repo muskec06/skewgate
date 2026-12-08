@@ -141,6 +141,7 @@ def parallel_spacing(board: Board, constraints: Constraints) -> CheckResult:
                 message=(
                     f"rule {c.rule.name}: {c.length:.2f} mm parallel run with edge gap down to "
                     f"{c.worst_gap:.3f} mm (limit {c.required:.3f} mm, min run {c.rule.min_run_mm:g} mm)"
+                    + ("" if c.rule.limit.verified else "; limit not verified against its source")
                 ),
             )
         )

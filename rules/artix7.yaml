@@ -1,0 +1,10 @@
+# Artix-7 device-family pack. Holds no limits yet; its notes record what the
+# phase-3 pin/bank checks and package-delay handling need from vendor files.
+version: 1
+pack:
+  name: artix7
+  title: Xilinx Artix-7 FPGA family
+  notes:
+    - "Package flight time: take per-pin trace delay from the Xilinx package file (UG475, package files) and add it to pad-to-die delay; not applied yet."
+    - "Bank VCCO must match the I/O standard of its pins (DDR3: SSTL15, DDR3L: SSTL135); checked in phase 3 (t2.fpga_pins)."
+    - "Clocks should enter on clock-capable (MRCC/SRCC) pins; pin functions come from the footprint pad names."

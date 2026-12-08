@@ -53,9 +53,11 @@ def _line(node: yaml.Node | None, loc: tuple[int | str, ...]) -> int | None:
     return line
 
 
-def _validate(data: dict[str, Any], where: str, node: yaml.Node | None) -> ConstraintSet:
+def _validate[M: BaseModel](
+    data: dict[str, Any], where: str, node: yaml.Node | None, model: type[M] = ConstraintSet
+) -> M:
     try:
-        return ConstraintSet.model_validate(data)
+        return model.model_validate(data)
     except ValidationError as exc:
         errors: list[str] = []
         for err in exc.errors()[:MAX_ERRORS]:
@@ -73,11 +75,8 @@ def constraints_from_data(data: dict[str, Any], source: str | None = None) -> Co
     return Constraints(source=source, data=data, spec=spec)
 
 
-def load_constraints(path: str | Path | None) -> Constraints:
-    """Load and validate a constraints YAML file; `None` gives empty constraints."""
-    if path is None:
-        return Constraints()
-    path = Path(path)
+def read_yaml(path: Path) -> tuple[bytes, dict[str, Any], yaml.Node | None]:
+    """Raw bytes, mapping and node tree (for line numbers) of a YAML file."""
     try:
         raw = path.read_bytes()
         text = raw.decode("utf-8")
@@ -87,6 +86,19 @@ def load_constraints(path: str | Path | None) -> Constraints:
         raise ConstraintsError(f"{path}: {exc}") from exc
     if not isinstance(data, dict):
         raise ConstraintsError(f"{path}: top level must be a mapping")
-    mapping = cast(dict[str, Any], data)
+    return raw, cast(dict[str, Any], data), node
+
+
+def validate_file[M: BaseModel](path: Path, model: type[M]) -> M:
+    _, data, node = read_yaml(path)
+    return _validate(data, str(path), node, model)
+
+
+def load_constraints(path: str | Path | None) -> Constraints:
+    """Load and validate a constraints YAML file; `None` gives empty constraints."""
+    if path is None:
+        return Constraints()
+    path = Path(path)
+    raw, mapping, node = read_yaml(path)
     spec = _validate(mapping, str(path), node)
     return Constraints(source=str(path), sha256=hashlib.sha256(raw).hexdigest(), data=mapping, spec=spec)

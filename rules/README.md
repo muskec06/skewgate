@@ -3,3 +3,20 @@
 Interface and device-family constraints as data (YAML), one file per pack,
 for example `ddr3.yaml` or `artix7.yaml`. Every value cites its source
 (document name, revision, section). Filled in phase 2.
+
+## Format
+
+A pack is a constraints file (schema v1, skewgate/constraints/schema.py) with
+a `pack` header, optional lane `templates` and `derive` rules that build one
+group per lane from board net names. Use it with `includes: [ddr3, artix7]`
+in a board's constraints.yaml; the board's own entries replace pack entries
+of the same name.
+
+| Pack | Content | State |
+| --- | --- | --- |
+| ddr3.yaml | DQ lanes vs DQS, address/command vs CK, CK/DQS pair skew, impedance targets (UG586) | all values `verified: false` |
+| artix7.yaml | notes on package delay, bank VCCO, clock-capable pins | no limits yet |
+
+A value is set to `verified: true` only after the owner has checked it
+against the cited document revision and section. Reports count unverified
+limits and mark findings that use one.

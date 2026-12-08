@@ -58,6 +58,7 @@ class Limit(_Model):
     dimension: str
     given: str
     source: Source
+    verified: bool = True  # False: value not yet checked against the cited document
 
     @model_validator(mode="before")
     @classmethod
@@ -109,6 +110,7 @@ class _Entry(_Model):
 
     name: str = Field(min_length=1)
     source: Source | None = None
+    verified: bool = True  # inherited by limits that do not set it
 
     @model_validator(mode="before")
     @classmethod
@@ -119,7 +121,7 @@ class _Entry(_Model):
         source = data.get("source")
         for key in list(data):
             value = data[key]
-            if key == "source" or value is None or not _is_limit_field(cls, key):
+            if key in ("source", "verified") or value is None or not _is_limit_field(cls, key):
                 continue
             if isinstance(value, str | int | float) and not isinstance(value, bool):
                 value = {"value": value}  # a bare number fails later with "needs a unit"
@@ -127,6 +129,8 @@ class _Entry(_Model):
                 if source is None:
                     raise ValueError(f"{key}: limit has no source and the entry has none (D-007)")
                 value = {**cast(dict[str, Any], value), "source": source}
+            if isinstance(value, dict) and "verified" not in value and data.get("verified") is False:
+                value = {**cast(dict[str, Any], value), "verified": False}
             data[key] = value
         return data
 
@@ -251,3 +255,42 @@ class ConstraintSet(_Model):
         for section, entry in self.entries():
             for key, limit in entry.limits():
                 yield f"{section}.{entry.name}.{key}", limit
+
+
+class PackInfo(_Model):
+    name: str = Field(min_length=1)
+    title: str = Field(min_length=1)
+    notes: tuple[str, ...] = ()
+
+
+class DeriveMember(_Model):
+    """Net-name regex; the lane is regex group `lane_from` divided by `per`."""
+
+    regex: str = Field(min_length=1)
+    lane_from: str | None = "lane"  # None (or a regex without that group): lane 0
+    per: int = Field(default=1, ge=1)
+
+
+class Derive(_Model):
+    """Make one group per lane from a template group of the pack."""
+
+    template: str
+    name: str = Field(min_length=1)  # may use {lane}
+    members: tuple[DeriveMember, ...] = Field(min_length=1)
+    relative_to: str | None = None  # may use {lane} and {prefix}; dropped when not on the board
+
+
+class PackFile(ConstraintSet):
+    """A rule pack: constraints plus lane templates and derivation rules."""
+
+    pack: PackInfo
+    templates: tuple[Group, ...] = ()
+    derive: tuple[Derive, ...] = ()
+
+    @model_validator(mode="after")
+    def _templates(self) -> PackFile:
+        names = {t.name for t in self.templates}
+        missing = sorted({d.template for d in self.derive} - names)
+        if missing:
+            raise ValueError(f"derive uses unknown template(s): {', '.join(missing)}")
+        return self

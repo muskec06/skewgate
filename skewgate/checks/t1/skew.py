@@ -97,8 +97,12 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
         limit=round(limit.value, 3),
         unit="ps",
         source=str(limit.source),
-        message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {NOTE}",
+        message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {NOTE}{_unverified(limit)}",
     )
+
+
+def _unverified(limit: Limit) -> str:
+    return "" if limit.verified else "; limit not verified against its source"
 
 
 @check("t1.skew", 1)

@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Rule packs: `includes: [ddr3, artix7]` in constraints.yaml.
+
+Packs live in the repository's rules/ folder (or next to the constraints
+file). Entries of later packs replace same-named entries of earlier ones;
+the board's own constraints replace pack entries of the same name. Lane
+groups are derived from net names when the board is known (`resolve`).
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from pathlib import Path
+
+from skewgate.board.model import Board
+from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
+from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
+
+RULES_DIR = Path(__file__).resolve().parents[2] / "rules"
+_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+_SECTIONS = ("impedance", "net_classes", "groups", "spacing")
+
+
+def find_pack(name: str, base: Path | None = None) -> Path:
+    if not _NAME.match(name):
+        raise ConstraintsError(f"include {name!r}: pack names are lower-case words (e.g. ddr3)")
+    for folder in (base, RULES_DIR):
+        if folder is not None and (folder / f"{name}.yaml").is_file():
+            return folder / f"{name}.yaml"
+    raise ConstraintsError(f"include {name!r}: no {name}.yaml next to the constraints or in {RULES_DIR}")
+
+
+def load_pack(path: Path) -> PackFile:
+    return validate_file(path, PackFile)
+
+
+def _escape(net: str) -> str:
+    return re.sub(r"([*?\[])", r"[\1]", net)
+
+
+def derive_groups(pack: PackFile, derive: Derive, nets: list[str]) -> tuple[list[Group], list[str]]:
+    """One group per lane found in the board's net names, from a pack template."""
+    template = next(t for t in pack.templates if t.name == derive.template)
+    lanes: dict[int, set[str]] = defaultdict(set)
+    prefix: dict[int, str] = {}
+    for member in derive.members:
+        rx = re.compile(member.regex)
+        for net in nets:
+            m = rx.fullmatch(net)
+            if m is None:
+                continue
+            found = m.groupdict().get(member.lane_from) if member.lane_from else None
+            lane = int(found) // member.per if found is not None else 0
+            lanes[lane].add(net)
+            prefix.setdefault(lane, m.groupdict().get("prefix") or "")
+    groups: list[Group] = []
+    notes: list[str] = []
+    names = set(nets)
+    for lane in sorted(lanes):
+        rel = derive.relative_to.format(lane=lane, prefix=prefix[lane]) if derive.relative_to else None
+        if rel is not None and rel not in names and not {f"{rel}_P", f"{rel}_N"} <= names:
+            notes.append(
+                f"{pack.pack.name}: {derive.name.format(lane=lane)} has no {rel} on the board; window skew used"
+            )
+            rel = None
+        update = {"name": derive.name.format(lane=lane), "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
+        groups.append(template.model_copy(update={**update, "relative_to": rel}))
+    return groups, notes
+
+
+def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[str]]:
+    """Merge included packs (and their derived lane groups) under the board's constraints."""
+    spec = constraints.spec
+    if not spec.includes:
+        return constraints, []
+    base = Path(constraints.source).parent if constraints.source else None
+    merged: dict[str, dict[str, object]] = {section: {} for section in _SECTIONS}
+    notes: list[str] = []
+    nets = sorted(n.name for n in board.nets)
+    for name in spec.includes:
+        pack = load_pack(find_pack(name, base))
+        for section in _SECTIONS:
+            for entry in getattr(pack, section):
+                merged[section][entry.name] = entry
+        for derive in pack.derive:
+            groups, derive_notes = derive_groups(pack, derive, nets)
+            notes += derive_notes
+            for g in groups:
+                merged["groups"][g.name] = g
+    for section in _SECTIONS:
+        for entry in getattr(spec, section):
+            merged[section][entry.name] = entry
+    try:
+        new = ConstraintSet.model_validate(
+            {
+                "version": spec.version,
+                "board": spec.board,
+                "includes": spec.includes,
+                **{section: tuple(merged[section].values()) for section in _SECTIONS},
+            }
+        )
+    except ValueError as exc:
+        raise ConstraintsError(f"merging packs {', '.join(spec.includes)}: {exc}") from exc
+    return constraints.model_copy(update={"spec": new}), notes
+
+
+def unverified(constraints: Constraints) -> list[str]:
+    """Paths of limits marked verified: false."""
+    return [path for path, lim in constraints.spec.limits() if not lim.verified]

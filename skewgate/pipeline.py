@@ -11,6 +11,7 @@ from skewgate import __version__
 from skewgate.board import load_board
 from skewgate.checks.registry import CheckSpec, load_builtin_checks, run_checks, select
 from skewgate.constraints import load_constraints
+from skewgate.constraints.packs import resolve, unverified
 from skewgate.report.model import Report
 from skewgate.report.write import sort_findings
 
@@ -23,7 +24,10 @@ def run_pipeline(
 ) -> Report:
     """Run checks of tiers 1..tier. Raises BoardFormatError/ConstraintsError/OSError."""
     board = load_board(board_path)
-    constraints = load_constraints(constraints_path)
+    constraints, notes = resolve(load_constraints(constraints_path), board)
+    open_limits = unverified(constraints)
+    if open_limits:
+        notes.append(f"constraints: {len(open_limits)} limit(s) not verified against their source")
     if specs is None:
         load_builtin_checks()
     findings, runs = run_checks(board, constraints, select(tier, specs))
@@ -35,4 +39,5 @@ def run_pipeline(
         tiers=tuple(range(1, tier + 1)),
         checks=tuple(runs),
         findings=sort_findings(findings),
+        notes=tuple(notes),
     )

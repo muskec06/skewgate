@@ -80,6 +80,7 @@ class Report(BaseModel):
     tiers: tuple[int, ...]
     checks: tuple[CheckRun, ...] = ()
     findings: tuple[Finding, ...] = ()
+    notes: tuple[str, ...] = ()
 
     def counts(self) -> dict[Severity, int]:
         out = dict.fromkeys(Severity, 0)

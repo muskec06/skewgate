@@ -62,6 +62,7 @@ def summary(report: Report) -> str:
         f"checks: {ok} run, {len(skipped)} not run",
         "findings: " + ", ".join(f"{counts[s]} {s.value}" for s in Severity),
     ]
+    lines.extend(report.notes)
     lines.extend(f"{r.note}" for r in report.checks if r.note)
     per_rule: dict[str, Counter[Severity]] = {}
     for f in report.findings:
