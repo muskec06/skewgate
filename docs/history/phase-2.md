@@ -40,3 +40,10 @@
 - Run: uv run pytest -q tests/test_packs.py
 - Decision: D-029 (pack format, override order, verified flag)
 - Open/problem: every ddr3 value is verified: false (from memory of UG586, revision unconfirmed) → owner must check each value; package delay still not applied
+
+### 05-phase2-gate — done (1bf03e4)
+- What exists: scripts/gate_phase2.py (validate, tier 1 vs expectations, .kicad_dru, .kicad_pro patch per fixture; pack source check; evals/phase2_gate.json), docs/steps/phase-4/*
+- Next step will use: `constraints.spec` (add `layers` roles and group `reference` to schema.py), `Board.zones` outlines, `StackupDelays` neighbours for the reference layer, tests/fixtures/expected.py (add TIER2)
+- Run: uv run python scripts/gate_phase2.py
+- Decision: none new
+- Open/problem: KiCad acceptance of emitted rules skipped (no kicad-cli); phase-4/01 needs the owner's license approval of a reference board

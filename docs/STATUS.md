@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-3/03-crosstalk-screen
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-3/04-decoupling-count
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-2-phase-end.md
 **Finished phases:** 0, 1, 2
 
@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-layer-role-reference](steps/phase-3/01-layer-role-reference.md) | done | 544f1f5 |
 | [02-via-stub](steps/phase-3/02-via-stub.md) | done | 9f47713 |
-| [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | pending | |
+| [03-crosstalk-screen](steps/phase-3/03-crosstalk-screen.md) | done | 2860ba7 |
 | [04-decoupling-count](steps/phase-3/04-decoupling-count.md) | pending | |
 | [05-fpga-pins-xdc](steps/phase-3/05-fpga-pins-xdc.md) | pending | |
 | [06-phase3-gate](steps/phase-3/06-phase3-gate.md) | pending | |
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 03-crosstalk-screen — done (2860ba7)
+- What exists: skewgate/checks/t2/crosstalk.py (`crosstalk_pairs`, `Coupling.estimate_pct`, `t2.crosstalk`), `Group.rise_time`/`max_crosstalk`, tests/fixtures/constraints/xtalk.yaml
+- Next step will use: `Board.footprints`/`Pad.net`, board reader (add footprint `value`), registry `@check`, `TIER2` for the new `decoupling` fixture
+- Run: uv run pytest -q tests/test_crosstalk.py
+- Decision: D-032 (K/(1+(D/H)^2) upper bound, saturation length from rise time)
+- Open/problem: arcs not included; H is center-to-center distance to the nearest copper layer
 
 ### 02-via-stub — done (9f47713)
 - What exists: skewgate/checks/t2/via_stub.py (`via_stubs(board, net)`, `t2.via_stub`), `Group.max_stub`, fixture `via_stub` (6 layers) + tests/fixtures/constraints/stub.yaml, TIER1/TIER2 entries
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_reference.py
 - Decision: D-030 (adjacent-layer outline reference, 0.1 mm sampling)
 - Open/problem: arcs not sampled; antipads/fills not modelled (stated in the summary note)
-
-### 05-phase2-gate — done (1bf03e4)
-- What exists: scripts/gate_phase2.py (validate, tier 1 vs expectations, .kicad_dru, .kicad_pro patch per fixture; pack source check; evals/phase2_gate.json), docs/steps/phase-4/*
-- Next step will use: `constraints.spec` (add `layers` roles and group `reference` to schema.py), `Board.zones` outlines, `StackupDelays` neighbours for the reference layer, tests/fixtures/expected.py (add TIER2)
-- Run: uv run python scripts/gate_phase2.py
-- Decision: none new
-- Open/problem: KiCad acceptance of emitted rules skipped (no kicad-cli); phase-4/01 needs the owner's license approval of a reference board
