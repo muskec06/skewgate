@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gate 6 PASS; 5 and 4 wait for the owner) | c145c24 |
-| [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | COMMIT |
+| [04a-third-board-add](steps/phase-8/04a-third-board-add.md) | done | 684f2c5 |
 | [04b-third-board-triage](steps/phase-8/04b-third-board-triage.md) | pending | |
 | [05-phase8-gate](steps/phase-8/05-phase8-gate.md) | pending | |
 
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04a-third-board-add — done (COMMIT)
+### 04a-third-board-add — done (684f2c5)
 - What exists: boards/butterstick via scripts/fetch_boards.sh (CERN-OHL-1.2), load.py MIN_VERSION 20211014 (KiCad 6), equivalence test covers it
 - Next step will use: rules/ddr3.yaml derive regexes, boards/artix-dc-scm/constraints.yaml as model, docs/triage/*.yaml format
 - Run: uv run skewgate lengths boards/butterstick/ButterStick.kicad_pcb --net-pattern '/FPGA-DDR3L/DQ*'
