@@ -29,3 +29,10 @@ Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, fin
 - Decision: D-042 (XML + probe files, subprocess only)
 - Open/problem: openEMS not installable here (not in apt); the XML layout follows openEMS docs but has never run
 - Left: run `pytest -m slow tests/test_openems.py` where openEMS is installed; fix XML details if openEMS rejects it
+
+### 03-ddr4-rule-pack — done (3644f7f)
+- What exists: rules/ddr4.yaml (UG583 DDR4, unverified: dq_lane 5 ps, addr_cmd 8 ps, pairs 1 ps, 40/80 ohm), tests/test_packs.py `test_ddr4_derivation`
+- Next step will use: `includes: [ddr4]`, `prefixes: {ddr4: <prefix>}`, `endpoints` as on artix-dc-scm
+- Run: uv run pytest -q tests/test_packs.py
+- Decision: D-044 (one endpoint pair for fly-by; _T/_C not pair-checked; ALERT_N/RESET_N untimed)
+- Open/problem: board candidates checked for 04: data-center-dram-tester (12 Cu, DDR4 RDIMM, Apache-2.0, KiCad 7 file) and kintex-410t-devboard (10 Cu, DDR3L, Apache-2.0, KiCad 9)
