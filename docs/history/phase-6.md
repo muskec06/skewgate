@@ -46,3 +46,10 @@ Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, fin
 - Run: uv run pytest -q tests/test_altium_rul.py
 - Decision: D-048 (.RUL text, experimental; ps converted only with --ps-per-mm)
 - Open/problem: record layout from Altium's text form, not a published spec: needs one Altium import to confirm keys and ';' comment lines
+
+### 04-export-watch-docs — done (b3d35e4)
+- What exists: skewgate/watch.py (`watch(board, tier, constraints, out, interval, max_runs, echo, sleep)`), CLI `skewgate watch`, docs/workflows.md
+- Next step will use: tests/test_ipc2581.py, tests/test_reader_equivalence.py, tests/test_altium_rul.py, scripts/gate_phase5.py as gate model
+- Run: uv run pytest -q tests/test_watch.py
+- Decision: none (polling, settle one interval before reading)
+- Open/problem: none

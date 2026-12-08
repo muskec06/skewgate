@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-7/02-github-action
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-7/03-user-docs
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-6-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
 
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-html-report](steps/phase-7/01-html-report.md) | done | fdb9306 |
-| [02-github-action](steps/phase-7/02-github-action.md) | pending | |
+| [02-github-action](steps/phase-7/02-github-action.md) | done | b6c0497 |
 | [03-user-docs](steps/phase-7/03-user-docs.md) | pending | |
 | [04-packaging](steps/phase-7/04-packaging.md) | pending | |
 | [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | pending | |
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-github-action — done (b6c0497)
+- What exists: action.yml (composite: setup-uv, `python -m skewgate.ci`, upload-artifact), skewgate/ci.py (`run_ci`, `main`), docs/workflows.md example
+- Next step will use: README, docs/workflows.md, CLI help texts, rules/*.yaml, constraints schema for docs/constraints.md and docs/rules.md
+- Run: uv run pytest -q tests/test_ci.py
+- Decision: none (inputs passed through env, not interpolated into the script)
+- Open/problem: action not yet run on GitHub; Marketplace publishing is the owner's call
+
 ### 01-html-report — done (fdb9306)
 - What exists: skewgate/report/html.py (`render_html(report)`), `skewgate check --html <file>`, golden tests/data/golden/bus_skewed.html
 - Next step will use: `skewgate check ... --out out --html out/report.html`, exit codes 0/1/2
@@ -59,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-049 (phase 6 closed with its gate open: no kicad-cli here)
 - Open/problem: FAIL here only on reader equivalence (not run); the other three parts pass
 - Left: run the gate where kicad-cli (KiCad 8+) exists
-
-### 04-export-watch-docs — done (b3d35e4)
-- What exists: skewgate/watch.py (`watch(board, tier, constraints, out, interval, max_runs, echo, sleep)`), CLI `skewgate watch`, docs/workflows.md
-- Next step will use: tests/test_ipc2581.py, tests/test_reader_equivalence.py, tests/test_altium_rul.py, scripts/gate_phase5.py as gate model
-- Run: uv run pytest -q tests/test_watch.py
-- Decision: none (polling, settle one interval before reading)
-- Open/problem: none
