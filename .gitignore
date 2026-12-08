@@ -11,3 +11,5 @@ out/
 *.kicad_pcb-bak
 *-backups/
 fp-info-cache
+# reference boards are downloaded by scripts/fetch_boards.sh (D-035)
+boards/*/

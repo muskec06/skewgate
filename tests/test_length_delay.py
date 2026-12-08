@@ -101,3 +101,14 @@ def test_lengths_command() -> None:
     assert result.exit_code == 0
     assert "U1.A1-J1.1" in result.output and "34.195" in result.output
     assert "GND" not in result.output
+
+
+def test_path_through_two_t_junctions() -> None:
+    """Stubs from both pads meet a long track mid-span: the path uses only split nodes
+    on that track (regression: reference board, D-035)."""
+    b = BoardBuilder()
+    b.pad("U1", "1", "N", (3, -2)).pad("U2", "1", "N", (7, -2))
+    b.track("N", [(0, 0), (10, 0)], layer="F.Cu")
+    b.track("N", [(3, -2), (3, 0)]).track("N", [(7, -2), (7, 0)])
+    (row,) = net_lengths(b.build(), ["N"])
+    assert row.length_mm == pytest.approx(8.0) and row.layers == ("F.Cu",)

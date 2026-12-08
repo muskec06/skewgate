@@ -152,7 +152,7 @@ def build_length_graph(
             a, b = t.path
             u = _project(p, a, b)
             foot = (a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1]))
-            splits[i].append((u, ("split", len(split_nodes), "")))
+            splits[i].append((u, ("split", len(split_nodes), next(iter(t.layers)))))
             split_nodes.append((node, math.dist(p, foot)))
         else:  # arcs are not split: join the nearer end
             k = 0 if math.dist(p, t.ends[0]) <= math.dist(p, t.ends[1]) else 1
