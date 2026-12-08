@@ -1,4 +1,29 @@
-# Phase 6 — handoff notes moved from STATUS
+# Phase 6 — ECAD interop (archived; gate open, D-049)
+
+## Step table
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-ipc2581-reader](../steps/phase-6/01-ipc2581-reader.md) | done | 158e862 |
+| [02-reader-equivalence](../steps/phase-6/02-reader-equivalence.md) | partial | e16ce95 |
+| [03-altium-rules](../steps/phase-6/03-altium-rules.md) | done | 8199d60 |
+| [04-export-watch-docs](../steps/phase-6/04-export-watch-docs.md) | done | b3d35e4 |
+| [05-phase6-gate](../steps/phase-6/05-phase6-gate.md) | partial | 942debf |
+
+Carried over from phase 5 (D-046): where openEMS is installed, finish 01 (`pytest -m slow tests/test_openems.py`)
+and re-run `scripts/gate_phase5.py`.
+Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, finish
+[02b-package-delays](../steps/phase-4/02b-package-delays.md) and re-run `scripts/gate_phase4.py`.
+
+## Handoff notes
+
+### 02-reader-equivalence — partial (e16ce95)
+- What exists: tests/test_reader_equivalence.py (`kicad`: export via kicad-cli, compare pads, vias, routed copper, lengths, T1-2 findings)
+- Next step will use: `run_board`, constraints schema (groups, impedance, spacing, net_classes) for the Altium rule export
+- Run: uv run pytest -q -m kicad tests/test_reader_equivalence.py
+- Decision: none (format limits listed in the step file)
+- Open/problem: never ran: no kicad-cli here; the IPC reader has only seen the hand-written file
+- Left: run with kicad-cli (KiCad 8+), fix reader details it exposes
 
 ### 05-phase5-gate — partial (96038a2)
 - What exists: scripts/gate_phase5.py (openEMS validation, T1-T3 on the DDR4 board, triage, crosstalk vs solved) → evals/phase5_gate.json

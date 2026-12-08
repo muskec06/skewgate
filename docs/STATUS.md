@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-6/05-phase6-gate (02 partial: run where kicad-cli exists)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-08-phase-5-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046)
+**Next step:** phase-7/01-html-report
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-08-phase-6-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate open, D-046), 6 (gate open, D-049)
 
 ## Phases
 
@@ -18,24 +18,24 @@ Rules: CLAUDE.md → "Session routine".
 | 3 | T2 checks | 6 | done |
 | 4 | Reference board | 5 | done (gate open) |
 | 5 | T3 + DDR4 | 5 | done (gate open) |
-| 6 | ECAD interop | 5 | active |
-| 7 | Product | — | pending |
+| 6 | ECAD interop | 5 | done (gate open) |
+| 7 | Product | 6 | active |
 
-## Phase 6 — ECAD interop
+## Phase 7 — Product
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ipc2581-reader](steps/phase-6/01-ipc2581-reader.md) | done | 158e862 |
-| [02-reader-equivalence](steps/phase-6/02-reader-equivalence.md) | partial | e16ce95 |
-| [03-altium-rules](steps/phase-6/03-altium-rules.md) | done | 8199d60 |
-| [04-export-watch-docs](steps/phase-6/04-export-watch-docs.md) | done | b3d35e4 |
-| [05-phase6-gate](steps/phase-6/05-phase6-gate.md) | pending | |
+| [01-html-report](steps/phase-7/01-html-report.md) | pending | |
+| [02-github-action](steps/phase-7/02-github-action.md) | pending | |
+| [03-user-docs](steps/phase-7/03-user-docs.md) | pending | |
+| [04-packaging](steps/phase-7/04-packaging.md) | pending | |
+| [05-licensing-decision](steps/phase-7/05-licensing-decision.md) | pending | |
+| [06-phase7-gate](steps/phase-7/06-phase7-gate.md) | pending | |
 
-Carried over from phase 5 (D-046): where openEMS is installed, finish 01 (`pytest -m slow tests/test_openems.py`)
-and re-run `scripts/gate_phase5.py`.
-Carried over from phase 4 (D-041): when the owner supplies `pkg_delays.csv`, finish
-[02b-package-delays](steps/phase-4/02b-package-delays.md) and re-run `scripts/gate_phase4.py`.
-Owner reminder (asked 2026-12-08): remind the owner about the Vivado `pkg_delays.csv` (done at the phase-5 gate; repeat at the phase-6 gate).
+Carried over (gates open): phase 6 (D-049) reader equivalence needs kicad-cli; phase 5 (D-046) T3
+needs openEMS (also finish phase-5/01 slow validation); phase 4 (D-041) needs the owner's Vivado
+`pkg_delays.csv` for [02b-package-delays](steps/phase-4/02b-package-delays.md).
+Owner reminder (asked 2026-12-08): remind the owner about the Vivado `pkg_delays.csv` at each phase gate.
 
 States: pending · partial · done · skipped · deferred
 
@@ -44,6 +44,14 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 05-phase6-gate — partial (942debf)
+- What exists: scripts/gate_phase6.py (equivalence, IPC reader, Altium golden, watch) → evals/phase6_gate.json; phase-7 step files
+- Next step will use: skewgate/report (`summary`, `write_report`, Report model) for the HTML report
+- Run: uv run python scripts/gate_phase6.py
+- Decision: D-049 (phase 6 closed with its gate open: no kicad-cli here)
+- Open/problem: FAIL here only on reader equivalence (not run); the other three parts pass
+- Left: run the gate where kicad-cli (KiCad 8+) exists
 
 ### 04-export-watch-docs — done (b3d35e4)
 - What exists: skewgate/watch.py (`watch(board, tier, constraints, out, interval, max_runs, echo, sleep)`), CLI `skewgate watch`, docs/workflows.md
@@ -58,11 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_altium_rul.py
 - Decision: D-048 (.RUL text, experimental; ps converted only with --ps-per-mm)
 - Open/problem: record layout from Altium's text form, not a published spec: needs one Altium import to confirm keys and ';' comment lines
-
-### 02-reader-equivalence — partial (e16ce95)
-- What exists: tests/test_reader_equivalence.py (`kicad`: export via kicad-cli, compare pads, vias, routed copper, lengths, T1-2 findings)
-- Next step will use: `run_board`, constraints schema (groups, impedance, spacing, net_classes) for the Altium rule export
-- Run: uv run pytest -q -m kicad tests/test_reader_equivalence.py
-- Decision: none (format limits listed in the step file)
-- Open/problem: never ran: no kicad-cli here; the IPC reader has only seen the hand-written file
-- Left: run with kicad-cli (KiCad 8+), fix reader details it exposes
