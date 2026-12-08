@@ -8,9 +8,9 @@ pricing/licensing decision, which belongs to the owner, so work stops there.
 ## Finished steps (this period)
 | Step | Commit | One sentence |
 | --- | --- | --- |
-| 01-html-report | 5f1ba13 | `check --html`: one file, inline CSS, no scripts or external URLs, deterministic. |
-| 02-github-action | d43f1f3 | action.yml runs `python -m skewgate.ci`, writes the job summary, uploads the report. |
-| 03-user-docs | 6b0eee7 | README, constraints and rules guides; tests check commands and YAML examples. |
+| 01-html-report | fdb9306 | `check --html`: one file, inline CSS, no scripts or external URLs, deterministic. |
+| 02-github-action | b6c0497 | action.yml runs `python -m skewgate.ci`, writes the job summary, uploads the report. |
+| 03-user-docs | 48ba130 | README, constraints and rules guides; tests check commands and YAML examples. |
 | 04-packaging | e486311 | Wheel with rule packs; clean-venv install test; runtime license list. |
 
 ## Measurements
