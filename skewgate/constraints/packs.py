@@ -113,6 +113,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "includes": spec.includes,
                 "prefixes": spec.prefixes,
                 "endpoints": spec.endpoints,
+                "t3": spec.t3,
                 **{section: tuple(merged[section].values()) for section in _SECTIONS},
             }
         )

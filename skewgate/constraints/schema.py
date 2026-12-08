@@ -299,6 +299,14 @@ class FpgaSpec(_Entry):
     net_voltages: dict[str, float] = {}  # VCCO net -> V, when the net name does not say it
 
 
+class T3Budget(_Model):
+    """Tier-3 run budget (D-043): sections solved per run and wall time."""
+
+    max_sections: int = Field(default=5, ge=1)
+    max_minutes: float = Field(default=60.0, gt=0)
+    f_max_ghz: float = Field(default=5.0, gt=0)  # highest solved frequency
+
+
 class BoardInfo(_Model):
     name: str = Field(min_length=1)
     notes: str | None = None
@@ -335,6 +343,7 @@ class ConstraintSet(_Model):
     decoupling: tuple[DecouplingRule, ...] = ()
     io_standards: tuple[IoStandards, ...] = ()
     fpga: tuple[FpgaSpec, ...] = ()
+    t3: T3Budget = T3Budget()
 
     @model_validator(mode="after")
     def _names(self) -> ConstraintSet:

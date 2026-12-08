@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""T3 section selection and t3.field_solve without openEMS (the solver is replaced)."""
+
+from pathlib import Path
+
+import pytest
+
+from skewgate.checks.registry import CheckResult, SkipCheck
+from skewgate.checks.t3 import field_solve as fs
+from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.sim.openems import Microstrip, SimResult
+from skewgate.sim.select import select_sections
+from tests.fixtures.boards import FIXTURES
+from tests.fixtures.builder import BoardBuilder
+from tests.fixtures.expected import STUB, XTALK
+
+SRC = {"document": "test", "revision": "1", "section": "s"}
+
+
+def _board() -> BoardBuilder:
+    b = BoardBuilder()  # F.Cu over 0.5 mm, eps_r 4.3
+    b.track("A", [(0, 0), (10, 0)], width=0.95)  # Z0 close to 50 ohm
+    b.track("B", [(0, 5), (12, 5)], width=0.2)  # Z0 far above 50 ohm
+    return b
+
+
+def _c(budget: int = 5) -> dict[str, object]:
+    return {
+        "version": 1,
+        "groups": [{"name": "G", "nets": ["A", "B"], "source": SRC}],
+        "impedance": [{"name": "se", "layers": ["*.Cu"], "target": "50 ohm", "tolerance": "10 %", "source": SRC}],
+        "t3": {"max_sections": budget},
+    }
+
+
+def test_impedance_ranking() -> None:
+    secs = select_sections(_board().build(), constraints_from_data(_c()))
+    assert [(s.kind, s.net) for s in secs] == [("impedance", "B"), ("impedance", "A")]
+    assert secs[0].score > 0.3 > secs[1].score
+    assert secs[0].microstrip is not None and secs[0].microstrip.length == 12.0
+
+
+def test_other_kinds() -> None:
+    xt = select_sections(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))
+    assert {(s.kind, s.net) for s in xt[:2]} == {("crosstalk", "A"), ("crosstalk", "B")}
+    stub = select_sections(FIXTURES["via_stub"]().build(), load_constraints(STUB))
+    assert [(s.kind, s.net) for s in stub] == [("via_stub", "HS")]
+
+
+def test_skip_without_openems(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(fs, "find_openems", lambda: None)
+    with pytest.raises(SkipCheck, match=r"would solve: impedance B \(F.Cu\)"):
+        fs.field_solve(_board().build(), constraints_from_data(_c(budget=1)))
+
+
+def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_run(ms: Microstrip, f_max: float, load_r: float, work: Path) -> SimResult:
+        freqs = [f_max * k / 20 for k in range(1, 21)]
+        return SimResult(freqs, [complex(ms.z0, 0)] * 20, 0.1)  # the solver agrees with the closed form
+
+    monkeypatch.setattr(fs, "find_openems", lambda: "openEMS")
+    monkeypatch.setattr(fs, "run", fake_run)
+    res = fs.field_solve(_board().build(), constraints_from_data(_c()))
+    assert isinstance(res, CheckResult)
+    assert [f.subject for f in res.findings] == ["B"]  # A is within 10 % of 50 ohm
+    f = res.findings[0]
+    assert f.unit == "ohm" and f.limit == 50.0 and "not sign-off" in f.message
+    assert res.note is not None and "2 section(s) solved" in res.note
