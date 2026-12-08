@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-1/03-length-delay
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-1/04-skew-groups
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-0-phase-end.md
 **Finished phases:** 0
 
@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-kicad-drc](steps/phase-1/01-kicad-drc.md) | done | 8fcef96 |
 | [02-connectivity](steps/phase-1/02-connectivity.md) | done | 46fa5df |
-| [03-length-delay](steps/phase-1/03-length-delay.md) | pending | |
+| [03-length-delay](steps/phase-1/03-length-delay.md) | done | c36bd6e |
 | [04-skew-groups](steps/phase-1/04-skew-groups.md) | pending | |
 | [05-spacing](steps/phase-1/05-spacing.md) | pending | |
 | [06-phase1-gate](steps/phase-1/06-phase1-gate.md) | pending | |
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 03-length-delay — done (c36bd6e)
+- What exists: skewgate/board/delay.py (`StackupDelays.track_ps_per_mm/via_length/via_ps`, `microstrip_eps_eff`, `ps_per_mm`), skewgate/board/length.py (`pad_to_pad(board, net, (ref, pin), (ref, pin)) -> PathResult`, `net_lengths(board, nets) -> list[NetLength]`, `build_length_graph`, `arc_length`), `skewgate lengths`
+- Next step will use: `net_lengths(board, nets)` (`.delay_ps`, `.length_mm`, `.path`), `StackupDelays(board).track_ps_per_mm(layer, width)` to convert ps offsets to mm
+- Run: uv run skewgate lengths tests/data/four_layer.kicad_pcb
+- Decision: D-023 (length/delay conventions; die delay excluded)
+- Open/problem: multi-pad nets report "total" routed length only; 50k segments / 100 nets: 1.7 s
 
 ### 02-connectivity — done (46fa5df)
 - What exists: skewgate/board/graph.py (`connectivity(board) -> list[NetGraph]`, `net_items`, `build_graph`, `touches`, `NetGraph.pad_islands`), skewgate/checks/t1/open_net.py (`t1.open_net`), registry `CheckResult(findings, note)` + `CheckRun.note` shown in summary
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_kicad_drc.py
 - Decision: D-020 (tool + DRC JSON live in board/), D-021 (missing tool = skipped, broken run = failed)
 - Open/problem: DRC JSON sample is hand-written from the KiCad schema; real-tool test is `kicad`-marked and has not run here
-
-### 05-phase0-gate — done (db66c85)
-- What exists: scripts/gate_phase0.py (all fixtures load + run tier 3, writes evals/phase0_gate.json), tests/fixtures/large.py (`large_board(segments)`), tests/conftest.py (skips `kicad` tests without kicad-cli), tests/test_kicad_accepts.py, docs/steps/phase-2/*
-- Next step will use: `SkipCheck` for a missing kicad-cli, `@check("kicad.<type>", 1)` in skewgate/checks/t1/, register by importing in t1/__init__.py
-- Run: uv run python scripts/gate_phase0.py
-- Decision: none new; 5,000-segment board loads in 0.21 s, 16 MB peak
-- Open/problem: kicad-cli absent here, so the acceptance test of written fixtures by KiCad has not run yet

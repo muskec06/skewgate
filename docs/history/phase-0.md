@@ -46,3 +46,10 @@
 - Run: uv run pytest -q tests/test_fixtures.py
 - Decision: fixtures are generated in tests, no fixture .kicad_pcb committed; coordinates rounded to 6 decimals for exact round trip
 - Open/problem: fixtures use rotation 0 footprints only; rotated pads covered by tests/data/four_layer.kicad_pcb
+
+### 05-phase0-gate — done (db66c85)
+- What exists: scripts/gate_phase0.py (all fixtures load + run tier 3, writes evals/phase0_gate.json), tests/fixtures/large.py (`large_board(segments)`), tests/conftest.py (skips `kicad` tests without kicad-cli), tests/test_kicad_accepts.py, docs/steps/phase-2/*
+- Next step will use: `SkipCheck` for a missing kicad-cli, `@check("kicad.<type>", 1)` in skewgate/checks/t1/, register by importing in t1/__init__.py
+- Run: uv run python scripts/gate_phase0.py
+- Decision: none new; 5,000-segment board loads in 0.21 s, 16 MB peak
+- Open/problem: kicad-cli absent here, so the acceptance test of written fixtures by KiCad has not run yet
