@@ -39,3 +39,10 @@
 - Run: uv run skewgate check tests/data/four_layer.kicad_pcb --tier 1 --out out/
 - Decision: D-019 (tier N runs 1..N; skipped vs failed, failed gives exit 2)
 - Open/problem: Constraints holds raw YAML only until phase 2; timings make findings.json differ between runs (findings order is stable)
+
+### 04-fixture-boards — done (2fa64d8)
+- What exists: tests/fixtures/builder.py (`BoardBuilder`: `pad`, `track`, `via`, `zone`, `build() -> Board`, `write(path)`), tests/fixtures/boards.py (`FIXTURES`: bus_matched, bus_skewed, plane_split, open_net, tight_parallel), tests/fixtures/README.md (expected findings), tests/test_fixtures.py
+- Next step will use: `FIXTURES[name]().build()` / `.write(tmp_path / "x.kicad_pcb")` in check tests
+- Run: uv run pytest -q tests/test_fixtures.py
+- Decision: fixtures are generated in tests, no fixture .kicad_pcb committed; coordinates rounded to 6 decimals for exact round trip
+- Open/problem: fixtures use rotation 0 footprints only; rotated pads covered by tests/data/four_layer.kicad_pcb

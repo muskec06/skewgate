@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** phase-1/02-connectivity
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** phase-1/03-length-delay
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-0-phase-end.md
 **Finished phases:** 0
 
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-kicad-drc](steps/phase-1/01-kicad-drc.md) | done | 8fcef96 |
-| [02-connectivity](steps/phase-1/02-connectivity.md) | pending | |
+| [02-connectivity](steps/phase-1/02-connectivity.md) | done | 46fa5df |
 | [03-length-delay](steps/phase-1/03-length-delay.md) | pending | |
 | [04-skew-groups](steps/phase-1/04-skew-groups.md) | pending | |
 | [05-spacing](steps/phase-1/05-spacing.md) | pending | |
@@ -39,6 +39,13 @@ States: pending · partial · done · skipped · deferred
 - none yet
 
 ## Handoff notes (last 3)
+
+### 02-connectivity — done (46fa5df)
+- What exists: skewgate/board/graph.py (`connectivity(board) -> list[NetGraph]`, `net_items`, `build_graph`, `touches`, `NetGraph.pad_islands`), skewgate/checks/t1/open_net.py (`t1.open_net`), registry `CheckResult(findings, note)` + `CheckRun.note` shown in summary
+- Next step will use: `net_items(board)[net]` items (kind/index/layers/ends/path) and `touches()` to walk pad-to-pad paths; arcs are track items with index len(segments)+i
+- Run: uv run pytest -q tests/test_connectivity.py
+- Decision: D-022 (zone outline = filled, pad rectangle either orientation, CheckResult notes)
+- Open/problem: plane_split fixture CTRL now returns to F.Cu by a via; four_layer test board fixed to be fully connected; 50k segments: 0.3 s
 
 ### 01-kicad-drc — done (8fcef96)
 - What exists: skewgate/board/kicad_drc.py (`run_drc`, `parse_drc`, `find_kicad_cli`, `DrcViolation` with parsed limit/measured), skewgate/checks/t1/kicad_drc.py (`@check("kicad.drc", 1)`, `to_findings`), `Board.source`, tests/data/drc_sample.json, tests/test_kicad_drc.py (fake kicad-cli scripts)
@@ -53,10 +60,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase0.py
 - Decision: none new; 5,000-segment board loads in 0.21 s, 16 MB peak
 - Open/problem: kicad-cli absent here, so the acceptance test of written fixtures by KiCad has not run yet
-
-### 04-fixture-boards — done (2fa64d8)
-- What exists: tests/fixtures/builder.py (`BoardBuilder`: `pad`, `track`, `via`, `zone`, `build() -> Board`, `write(path)`), tests/fixtures/boards.py (`FIXTURES`: bus_matched, bus_skewed, plane_split, open_net, tight_parallel), tests/fixtures/README.md (expected findings), tests/test_fixtures.py
-- Next step will use: `FIXTURES[name]().build()` / `.write(tmp_path / "x.kicad_pcb")` in check tests
-- Run: uv run pytest -q tests/test_fixtures.py
-- Decision: fixtures are generated in tests, no fixture .kicad_pcb committed; coordinates rounded to 6 decimals for exact round trip
-- Open/problem: fixtures use rotation 0 footprints only; rotated pads covered by tests/data/four_layer.kicad_pcb
