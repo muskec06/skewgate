@@ -29,8 +29,8 @@ from skewgate.board.model import (
 )
 from skewgate.board.sexpr import Node, SExprError, atoms, child, children, number, parse, value
 
-# KiCad 7 (20221018) is the oldest layout we read; KiCad 8, 9 and 10 share it (D-017, D-045).
-MIN_VERSION = 20221018
+# KiCad 6 (20211014) is the oldest layout we read; KiCad 7-10 share it (D-017, D-045, D-059).
+MIN_VERSION = 20211014
 _COPPER_KINDS = {"signal", "power", "mixed", "jumper"}
 _INNER = re.compile(r"^In(\d+)\.Cu$")
 
@@ -64,7 +64,7 @@ def load_board(path: str | Path) -> Board:
     version = int(raw_version)
     if version < MIN_VERSION:
         raise BoardFormatError(
-            f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 7); open and save the board in KiCad 10"
+            f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 6); open and save the board in KiCad 10"
         )
     board = _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
     return board.model_copy(update={"source": str(path)})

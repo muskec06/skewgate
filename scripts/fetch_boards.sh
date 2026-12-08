@@ -28,3 +28,5 @@ fetch artix-dc-scm https://github.com/antmicro/artix-dc-scm b9856f78179fce0739a4
   artix-dc-scm.kicad_pcb artix-dc-scm.kicad_pro LICENSE README.md
 fetch data-center-dram-tester https://github.com/antmicro/data-center-dram-tester e7c85ebc9eb35645a6c467b0362270a5792d2726 \
   data-center-rdimm-ddr4-tester.kicad_pcb data-center-rdimm-ddr4-tester.kicad_pro LICENSE README.md
+fetch butterstick https://github.com/butterstick-fpga/butterstick-hardware 0694ddfa9824a07f0c6c6981186e45f80187659c \
+  hardware/ButterStick_r1.0/ButterStick.kicad_pcb hardware/ButterStick_r1.0/ButterStick.kicad_pro LICENSE README.md

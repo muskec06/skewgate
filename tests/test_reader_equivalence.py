@@ -4,7 +4,7 @@
 
 The IPC-2581 file is exported with `kicad-cli pcb export ipc2581`, so these tests carry the
 `kicad` marker. Known format limits (not compared): die lengths, pin functions and net classes
-are not in IPC-2581, nor pads without pin number and net; zones arrive as filled contours
+are not in IPC-2581, nor pads without a net; zones arrive as filled contours
 rather than outlines; the copper layer names map back by stack order (D-047). KiCad 9.0.9
 writes the dielectric stack shifted by one (silkscreen as the first dielectric, the last
 prepreg dropped), so via lengths are compared with the KiCad stackup and the exported total is
@@ -30,6 +30,7 @@ BOARDS = [
         ROOT / "boards" / "artix-dc-scm" / "artix-dc-scm.kicad_pcb",
         ROOT / "boards" / "artix-dc-scm" / "constraints.yaml",
     ),
+    (ROOT / "boards" / "butterstick" / "ButterStick.kicad_pcb", None),  # KiCad 6 file (D-059)
 ]
 LENGTH_TOL_MM = 0.01
 
@@ -50,7 +51,8 @@ def _export(board: Path) -> Path:
 
 
 def _named_pads(board: Board) -> list[tuple[str, str, str | None]]:
-    return sorted((p.refdes, p.pin, p.net) for f in board.footprints for p in f.pads if p.pin or p.net)
+    # pads without a net: KiCad 9 drops some and names others PAD<n> in IPC-2581
+    return sorted((p.refdes, p.pin, p.net) for f in board.footprints for p in f.pads if p.net)
 
 
 def _routed(board: Board) -> dict[str, float]:
@@ -73,7 +75,6 @@ def test_readers_agree(board: Path, constraints: Path | None) -> None:
     a = load_board(board)
     b = load_board(_export(board))
     assert [la.name for la in b.layers] == [la.name for la in a.layers if la.is_copper]
-    # pads with neither pin number nor net (fiducials, mounting holes) have no PinRef in IPC-2581
     assert _named_pads(b) == _named_pads(a)
     assert len(b.vias) == len(a.vias)
     if a.stackup is not None:  # exporter stack bug (D-056): measure both with the KiCad stack

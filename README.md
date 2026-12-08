@@ -1,6 +1,6 @@
 # skewgate
 
-Tiered screening checks for FPGA + DDR boards (KiCad 7–10 files or IPC-2581 exports).
+Tiered screening checks for FPGA + DDR boards (KiCad 6–10 files or IPC-2581 exports).
 
 skewgate turns vendor layout guidelines into machine-readable constraints, checks the board in
 three speed tiers and prints one short report: what was measured, against which limit, from
