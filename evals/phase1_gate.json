@@ -1,0 +1,80 @@
+{
+  "fixtures": {
+    "bus_matched": {
+      "extra": [],
+      "failed_checks": [],
+      "missed": [],
+      "skipped_checks": [
+        "kicad.drc",
+        "t1.delay_range"
+      ]
+    },
+    "bus_skewed": {
+      "extra": [],
+      "failed_checks": [],
+      "missed": [],
+      "skipped_checks": [
+        "kicad.drc",
+        "t1.delay_range"
+      ]
+    },
+    "open_net": {
+      "extra": [],
+      "failed_checks": [],
+      "missed": [],
+      "skipped_checks": [
+        "kicad.drc",
+        "t1.delay_range",
+        "t1.skew"
+      ]
+    },
+    "plane_split": {
+      "extra": [],
+      "failed_checks": [],
+      "missed": [],
+      "skipped_checks": [
+        "kicad.drc",
+        "t1.delay_range",
+        "t1.skew"
+      ]
+    },
+    "tight_parallel": {
+      "extra": [],
+      "failed_checks": [],
+      "missed": [],
+      "skipped_checks": [
+        "kicad.drc",
+        "t1.delay_range",
+        "t1.skew"
+      ]
+    }
+  },
+  "gate": "phase1",
+  "pass": true,
+  "t1_large_board": {
+    "checks": {
+      "kicad.drc": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t1.delay_range": {
+        "s": 0.0,
+        "status": "skipped"
+      },
+      "t1.open_net": {
+        "s": 0.05,
+        "status": "ok"
+      },
+      "t1.parallel_spacing": {
+        "s": 0.048,
+        "status": "ok"
+      },
+      "t1.skew": {
+        "s": 0.025,
+        "status": "ok"
+      }
+    },
+    "segments": 5000,
+    "total_s": 0.194
+  }
+}

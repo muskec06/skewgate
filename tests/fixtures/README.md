@@ -15,7 +15,8 @@ finding on it.
 | bus_skewed | as bus_matched, DQ7 has a 10 mm detour (40.7 mm) | one `t1.skew` finding on DQ7 with constraints/bus.yaml | findings on DQ0..DQ6 |
 | plane_split | CLK on F.Cu crosses a 1 mm gap (x 14.5..15.5) between two GND zones on In1.Cu; CTRL stays over solid copper (F.Cu, via to B.Cu, via back to F.Cu) | one reference-plane-gap finding on CLK near (15, 0, F.Cu) | finding on CTRL |
 | open_net | RST joins U1.1, R1.1, C1.1; C1.1 has no track | one `t1.open_net` finding on RST at C1.1 (10, 5), 2 islands | finding on VCC (fully routed); GND has a single pad |
-| tight_parallel | A/B: 10 mm side by side, width 0.1 mm, edge gap 0.1 mm; C/D: edge gap 0.5 mm | one `t1.parallel_spacing` finding for A/B with constraints/bus.yaml (0.15 mm, min run 2 mm) | finding for C/D |
+| tight_parallel | A/B: 10 mm side by side, width 0.1 mm, edge gap 0.1 mm; C/D: edge gap 0.5 mm | one `t1.parallel_spacing` finding for A/B with constraints/base.yaml (0.15 mm, min run 2 mm) | finding for C/D |
 
-Constraint files for fixtures live in `constraints/` (phase-1 minimal group format,
+Constraint files for fixtures live in `constraints/` (bus.yaml for the bus
+fixtures, base.yaml for the rest; mapping and tier-1 expectations in expected.py) (phase-1 minimal group format,
 skewgate/constraints/groups.py).
