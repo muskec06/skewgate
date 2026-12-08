@@ -15,6 +15,7 @@ from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.length import net_lengths
 from skewgate.constraints import ConstraintsError, load_constraints
+from skewgate.constraints.altium_rul import emit_altium_rul
 from skewgate.constraints.kicad_dru import emit_kicad_dru
 from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project
 from skewgate.pipeline import run_pipeline
@@ -162,6 +163,32 @@ def constraints_emit_kicad(
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
     typer.echo(f"wrote {out}: {rules} rules")
+
+
+@constraints_app.command("emit-altium")
+def constraints_emit_altium(
+    path: Annotated[Path, typer.Argument(help="constraints.yaml")],
+    out: Annotated[Path, typer.Option("--out", help="Target .RUL file.")],
+    ps_per_mm: Annotated[
+        float | None, typer.Option("--ps-per-mm", help="Convert delay limits to lengths (Altium rules take lengths).")
+    ] = None,
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+) -> None:
+    """Write Altium Designer rules (.RUL, experimental) derived from constraints."""
+    try:
+        c = load_constraints(path)
+    except ConstraintsError as exc:
+        for line in exc.errors:
+            typer.echo(f"error: {line}", err=True)
+        raise typer.Exit(2) from exc
+    if out.exists() and not force:
+        typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
+        raise typer.Exit(2)
+    text = emit_altium_rul(c, ps_per_mm)
+    out.write_text(text, encoding="utf-8")
+    rules = sum(1 for line in text.splitlines() if "RULEKIND=" in line)
+    skipped = sum(1 for line in text.splitlines() if line.startswith("; not written:"))
+    typer.echo(f"wrote {out}: {rules} rules, {skipped} constraints not expressible (listed in its header)")
 
 
 @constraints_app.command("kicad-pro")
