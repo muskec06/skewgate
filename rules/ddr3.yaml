@@ -14,18 +14,18 @@ templates:
     nets: ["<template>"]
     max_skew: 5 ps          # DQ/DM to DQS of the same byte lane, +/-
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "DDR3 SDRAM, Trace Lengths"}
   - name: addr_cmd
     nets: ["<template>"]
     max_skew: 25 ps         # address/command/control to CK, +/-
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "DDR3 SDRAM, Trace Lengths"}
   - name: diff_pair
     nets: ["<template>"]
     pairs: true
     max_pair_skew: 2 ps     # P to N within a CK or DQS pair
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, trace length requirements"}
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "not found in DDR3 Trace Lengths; see docs/triage/pack-sources.md"}
 
 derive:
   - template: dq_lane

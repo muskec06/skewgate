@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-All planned phases (0–7) done; next phase not chosen yet (see docs/STATUS.md).
+Phase 8 — Field validation.
