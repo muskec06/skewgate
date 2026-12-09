@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-10/01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-10/02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-9-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9
 
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | pending | |
+| [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | HASH |
 | [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | pending | |
 | [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | pending | |
 | [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-differential-impedance-solve — done (HASH)
+- What exists: sim/select.py (differential_candidates, cross_section, target_for(differential=)), t3/field_solve.py `_solve_differential`, coupled.ZDIFF_SOURCE, tests/test_diff_impedance.py
+- Next step will use: sim/coupled.py `_grid` (sep requires top today), select.coupled_line_from_board broadside branch (returns None without `above`)
+- Run: uv run pytest -q tests/test_diff_impedance.py && uv run python scripts/gate_phase5.py
+- Decision: D-069
+- Open/problem: on the DDR4 board the 55 pair sections rank below the 5-section T3 budget (gate 5 unchanged, 11 true / 0 false); worst: DQS17 In7.Cu 2.5 mm breakout run, Zdiff 70 vs 86 ohm
+
 ### 05-phase9-gate — done (fe191d4)
 - What exists: scripts/gate_phase9.py -> evals/phase9_gate.json (calibration, screen vs solve, gates 5/8, HDI deferred), report docs/reports/2026-12-09-phase-9-phase-end.md, docs/steps/phase-10/01-04
 - Next step will use: sim/coupled.py CoupledResult.z_odd, sim/select.py Section/target_for, rules/ddr4.yaml differential targets, t3/field_solve.py
@@ -57,10 +64,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: phase-10/03 synthetic HDI fixture board instead
 - Decision: D-067
 - Open/problem: antmicro lpddr4/ddr5/lpddr5 testbeds (Apache-2.0) use through vias only
-
-### 03-broadside-coupling — done (414c0af)
-- What exists: CoupledLine.sep (sim/coupled.py), Coupling.agg_layer/offset (t2/crosstalk.py), select.coupled_line_from_board broadside branch, gate 5 part 3 also solves top broadside sections
-- Next step will use: scripts/fetch_boards.sh, boards/README.md, skewgate/board/load.py via parsing (via_type), docs/triage/*.yaml format
-- Run: uv run pytest -q tests/test_coupled.py && uv run python scripts/gate_phase5.py
-- Decision: D-066
-- Open/problem: DDR4 board has one broadside section (DQ43 vs 3V3_SYS: screen 0.47 % vs solved 0.05 %); outer-layer broadside not solved

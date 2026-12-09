@@ -21,6 +21,7 @@ from dataclasses import dataclass
 import numpy as np
 
 ETA0 = 376.730313668  # ohm, free-space wave impedance
+ZDIFF_SOURCE = "Cohn, Shielded coupled-strip transmission line, IRE Trans. MTT-3, 1955 (Zdiff = 2 Z0o)"
 NEXT_SOURCE = "Bogatin, Signal and Power Integrity - Simplified, 2nd ed., 2009, ch. 10 (Kb, near-end saturation)"
 
 

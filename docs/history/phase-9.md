@@ -10,6 +10,13 @@
 | 04-hdi-board | deferred (D-067) | fe191d4 |
 | 05-phase9-gate | done (gate PASS) | fe191d4 |
 
+### 03-broadside-coupling — done (414c0af)
+- What exists: CoupledLine.sep (sim/coupled.py), Coupling.agg_layer/offset (t2/crosstalk.py), select.coupled_line_from_board broadside branch, gate 5 part 3 also solves top broadside sections
+- Next step will use: scripts/fetch_boards.sh, boards/README.md, skewgate/board/load.py via parsing (via_type), docs/triage/*.yaml format
+- Run: uv run pytest -q tests/test_coupled.py && uv run python scripts/gate_phase5.py
+- Decision: D-066
+- Open/problem: DDR4 board has one broadside section (DQ43 vs 3V3_SYS: screen 0.47 % vs solved 0.05 %); outer-layer broadside not solved
+
 ### 02-segment-impedance-targets — done (49d1870)
 - What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md
 - Next step will use: sim/coupled.py `_grid`/`_solve` (two strips, one height today), select.coupled_line_from_board (dz > 0 returns None)

@@ -5,6 +5,8 @@
 Impedance sections on outer layers (openEMS): the section's cross-section (microstrip over its
 plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
 target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
+Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the pair's
+cross-section at its longest side-by-side run against the differential target (phase-10/01).
 Crosstalk sections, same-layer and inner-layer broadside (own 2D electrostatic solve, no openEMS
 needed): measured = 100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060, D-066).
 Via-stub sections are listed in the note; their solver comes later.
@@ -21,7 +23,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
-from skewgate.sim.coupled import NEXT_SOURCE, SolveError, solve_extrapolated
+from skewgate.sim.coupled import NEXT_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
 
@@ -84,10 +86,38 @@ def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | No
     )
 
 
+def _solve_differential(section: Section) -> Finding | None:
+    cl, target = section.coupled, section.target
+    assert cl is not None and target is not None
+    zd = 2 * solve_extrapolated(cl).z_odd
+    dev = abs(zd - target.target.value) / target.target.value
+    if dev * 100 <= target.tolerance.value + 1e-9:
+        return None
+    kind = "edge-coupled stripline" if cl.top is not None else "edge-coupled microstrip"
+    return Finding(
+        rule_id="t3.field_solve",
+        tier=3,
+        severity=Severity.WARNING,
+        subject=f"{section.net[:-2]} pair",
+        x=round(section.x, 3),
+        y=round(section.y, 3),
+        layer=section.layer,
+        measured=round(zd, 2),
+        limit=target.target.value,
+        unit="ohm",
+        source=str(target.source),
+        message=(
+            f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm): "
+            f"Zdiff {zd:.1f} ohm, target {target.target.given} +/- {target.tolerance.given}; "
+            f"{section.detail}; reference {ZDIFF_SOURCE}; section solve, not sign-off"
+        ),
+    )
+
+
 def _solvable(s: Section, has_openems: bool) -> bool:
     if s.kind == "impedance":
         return has_openems
-    return s.kind == "crosstalk" and s.coupled is not None
+    return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
 
 
 @check("t3.field_solve", 3)
@@ -118,6 +148,8 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
             try:
                 if s.kind == "crosstalk":
                     f = _solve_crosstalk(s, constraints)
+                elif s.kind == "diff_impedance":
+                    f = _solve_differential(s)
                 else:
                     f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
             except (OpenEmsError, SolveError) as exc:

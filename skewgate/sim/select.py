@@ -5,6 +5,8 @@
 Candidates, each with a score (higher = more worth solving):
 - impedance: outer-layer segments of delay-group nets whose closed-form Z0
   deviates from the impedance target (score = relative deviation);
+- diff_impedance: the longest side-by-side run per differential pair, layer, width and target,
+  scored by a coarse (3-cell, extrapolated) 2D solve of Zdiff = 2 Zodd against the differential target;
 - crosstalk: victim/aggressor pairs of the t2 screen (score = estimate %/100);
 - via_stub: stubs over the group limit (score = stub / limit - 1).
 Order is deterministic: score descending, then kind, net, location.
@@ -19,11 +21,12 @@ from dataclasses import dataclass
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
+from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import ImpedanceTarget
-from skewgate.sim.coupled import CoupledLine
+from skewgate.sim.coupled import CoupledLine, SolveError, solve_extrapolated
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
@@ -31,7 +34,7 @@ SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
 
 @dataclass(frozen=True)
 class Section:
-    kind: str  # impedance | crosstalk | via_stub
+    kind: str  # impedance | diff_impedance | crosstalk | via_stub
     net: str
     score: float
     x: float
@@ -40,7 +43,7 @@ class Section:
     detail: str
     microstrip: Microstrip | None = None  # set for impedance sections
     target: ImpedanceTarget | None = None
-    coupled: CoupledLine | None = None  # set for same-layer crosstalk sections with stackup data
+    coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
     factor: float = 1.0  # crosstalk: min(1, coupled length / Lsat)
 
@@ -51,12 +54,14 @@ def _group_nets(board: Board, constraints: Constraints) -> list[str]:
     return [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in pats)]
 
 
-def target_for(constraints: Constraints, layer: str, net: str = "", near: float = math.inf) -> ImpedanceTarget | None:
-    """Most specific single-ended target for a trace on `layer` of `net` whose middle lies `near`
-    mm from the closest endpoint pad; file order breaks ties (phase-9/02)."""
+def target_for(
+    constraints: Constraints, layer: str, net: str = "", near: float = math.inf, differential: bool = False
+) -> ImpedanceTarget | None:
+    """Most specific single-ended (or differential) target for a trace on `layer` of `net` whose
+    middle lies `near` mm from the closest endpoint pad; file order breaks ties (phase-9/02)."""
     best: ImpedanceTarget | None = None
     for t in constraints.spec.impedance:
-        if t.differential or not any(fnmatch.fnmatchcase(layer, p) for p in t.layers):
+        if t.differential != differential or not any(fnmatch.fnmatchcase(layer, p) for p in t.layers):
             continue
         if t.nets and not any(fnmatch.fnmatchcase(net, p) for p in t.nets):
             continue
@@ -132,17 +137,107 @@ def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) ->
         parts = (below, sep, above)
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
         return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=above[0], sep=sep[0])
-    gap = c.d_min - c.width
-    if gap <= 0:
+    return cross_section(board, delays, layer, c.width, c.d_min - c.width)
+
+
+def cross_section(board: Board, delays: StackupDelays, layer: str, width: float, gap: float) -> CoupledLine | None:
+    """Two equal strips on one layer; None for touching edges or no dielectric data."""
+    if gap <= 0 or width <= 0:
         return None
+    cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
+    copper = cu.get(layer) or 0.035
     below, above = delays.dielectric_sides(layer)
     if below and above:
         er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
-        return CoupledLine(c.width, gap, below[0], er, copper, top=above[0])
+        return CoupledLine(width, gap, below[0], er, copper, top=above[0])
     side = below or above
     if side is None:
         return None
-    return CoupledLine(c.width, gap, side[0], side[1], copper)
+    return CoupledLine(width, gap, side[0], side[1], copper)
+
+
+def _pair_nets(board: Board, constraints: Constraints) -> list[tuple[str, str]]:
+    """(P, N) net names of the routed pairs in groups with `pairs: true`."""
+    names = {n.name for n in board.nets}
+    pats = [p for g in constraints.spec.groups if g.pairs for p in g.nets]
+    members = {n for n in names if any(fnmatch.fnmatchcase(n, p) for p in pats)}
+    return [(n, n[:-2] + "_N") for n in sorted(members) if n.endswith("_P") and n[:-2] + "_N" in members]
+
+
+PAIR_GAP_MAX_H = 4.0  # side-by-side runs farther apart than 4 dielectric heights are not treated as a pair
+PAIR_RUN_MIN_MM = 1.0  # shorter side-by-side runs (about 6 ps) are splits around vias and pads, not routing
+
+
+def differential_candidates(board: Board, constraints: Constraints) -> list[Section]:
+    if not any(t.differential for t in constraints.spec.impedance):
+        return []
+    pairs = _pair_nets(board, constraints)
+    if not pairs:
+        return []
+    pads = _endpoint_pads(board, constraints) if any(t.breakout for t in constraints.spec.impedance) else []
+    by_net: dict[tuple[str, str], list[int]] = {}
+    for i, s in enumerate(board.segments):
+        if s.net:
+            by_net.setdefault((s.net, s.layer), []).append(i)
+    delays = StackupDelays(board)
+    # per (pair, layer, width, target, gap): total side-by-side length and the longest piece
+    runs: dict[tuple[str, str, float, str, float], tuple[float, float, float, float, ImpedanceTarget]] = {}
+    probe = {la: cross_section(board, delays, la, 1.0, 1.0) for la in board.copper_layers}
+    for p, n in pairs:
+        for layer in board.copper_layers:
+            cl0 = probe[layer]
+            if cl0 is None:
+                continue
+            for i in by_net.get((p, layer), []):
+                a = board.segments[i]
+                for j in by_net.get((n, layer), []):
+                    b = board.segments[j]
+                    if abs(a.width - b.width) > 1e-6:
+                        continue
+                    ov = parallel_overlap(a, b)
+                    if ov is None:
+                        continue
+                    length, dist, (mx, my) = ov
+                    gap = dist - a.width
+                    if gap <= 0 or gap > PAIR_GAP_MAX_H * cl0.height:
+                        continue
+                    near = _nearest(pads, mx, my)
+                    target = target_for(constraints, layer, p, near, differential=True)
+                    if target is None:
+                        continue
+                    key = (p, layer, round(a.width, 4), target.name, round(gap, 2))
+                    total, piece, x, y, _ = runs.get(key, (0.0, 0.0, mx, my, target))
+                    if length > piece:
+                        piece, x, y = length, mx, my
+                    runs[key] = (total + length, piece, x, y, target)
+    # the dominant gap per pair, layer, width and target: a short split around a via or pad does
+    # not stand for the pair's routing
+    best: dict[tuple[str, str, float, str], tuple[float, float, float, float, ImpedanceTarget]] = {}
+    for (p, layer, width, name, gap), (total, _, x, y, target) in sorted(runs.items()):
+        if total < PAIR_RUN_MIN_MM:
+            continue
+        key = (p, layer, width, name)
+        if key not in best or total > best[key][0]:
+            best[key] = (total, gap, x, y, target)
+    out: list[Section] = []
+    zdiff: dict[CoupledLine, float] = {}  # pairs share a few cross-sections: solve each once
+    for (p, layer, width, _), (total, gap, mx, my, target) in sorted(best.items()):
+        cl = cross_section(board, delays, layer, width, gap)
+        if cl is None:
+            continue
+        if cl not in zdiff:
+            try:
+                zdiff[cl] = 2 * solve_extrapolated(cl, cells=3).z_odd  # ranking only, within ~7 %
+            except SolveError:
+                continue
+        zd = zdiff[cl]
+        dev = abs(zd - target.target.value) / target.target.value
+        detail = (
+            f"coarse Zdiff {zd:.1f} ohm vs target {target.target.given} "
+            f"(w {width:g} gap {gap:.2f} mm, {total:.1f} mm side by side)"
+        )
+        out.append(Section("diff_impedance", p, dev, mx, my, layer, detail, target=target, coupled=cl))
+    return out
 
 
 def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section]:
@@ -198,6 +293,7 @@ def select_sections(board: Board, constraints: Constraints) -> list[Section]:
     """All candidates in solve order; the caller applies the budget."""
     found = (
         impedance_candidates(board, constraints)
+        + differential_candidates(board, constraints)
         + crosstalk_candidates(board, constraints)
         + via_stub_candidates(board, constraints)
     )
