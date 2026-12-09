@@ -124,8 +124,16 @@ class BoardBuilder:
         return self
 
     def via(
-        self, net: str, at: XY, span: tuple[str, str] = ("F.Cu", "B.Cu"), size: float = 0.45, drill: float = 0.2
+        self,
+        net: str,
+        at: XY,
+        span: tuple[str, str] = ("F.Cu", "B.Cu"),
+        size: float = 0.45,
+        drill: float = 0.2,
+        kind: str | None = None,
     ) -> BoardBuilder:
+        """A via; `kind` (through, blind, buried, micro) defaults to through for F.Cu-B.Cu,
+        else blind."""
         self.net(net)
         full = span == ("F.Cu", "B.Cu")
         self.vias.append(
@@ -134,7 +142,7 @@ class BoardBuilder:
                 size=_r(size),
                 drill=_r(drill),
                 layers=span,
-                via_type="through" if full else "blind",
+                via_type=kind or ("through" if full else "blind"),
                 net=net,
             )
         )

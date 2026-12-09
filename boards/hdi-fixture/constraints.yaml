@@ -1,0 +1,35 @@
+# Constraints for the synthetic HDI fixture (scripts/make_hdi_fixture.py; D-067, phase-10/03).
+# Every value here is a fixture target chosen to exercise the checks, not a vendor limit.
+# Triage: docs/triage/hdi-fixture.yaml (three seeded faults, everything else must be clean).
+version: 1
+endpoints: {"*": [U1, U2]}
+
+layers:
+  - {name: In1.Cu, role: plane, nets: [GND], source: &stk {document: scripts/make_hdi_fixture.py, revision: "1", section: stackup}}
+  - {name: In3.Cu, role: plane, nets: [GND], source: *stk}
+  - {name: In4.Cu, role: plane, nets: [VDD], source: *stk}
+  - {name: In6.Cu, role: plane, nets: [GND], source: *stk}
+
+groups:
+  - name: LANE0
+    nets: ["DQ[0-7]"]
+    relative_to: DQS0
+    max_skew: 10 ps
+    reference: [GND]
+    max_stub: 0.25 mm
+    source: &fx {document: skewgate HDI fixture targets, revision: "1", section: "docs/triage/hdi-fixture.md"}
+  - name: DQS0_pair
+    nets: ["DQS0_[PN]"]
+    pairs: true
+    max_pair_skew: 2 ps
+    reference: [GND]
+    max_stub: 0.25 mm
+    source: *fx
+
+impedance:
+  - name: hdi-differential
+    layers: ["In2.Cu"]
+    differential: true
+    target: 81 ohm   # 2 Zodd of the fixture's own cross-section (w 0.1, gap 0.3, 0.1 mm dielectrics, eps_r 4.3)
+    tolerance: 10 %
+    source: *fx

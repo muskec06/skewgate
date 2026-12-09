@@ -9,6 +9,7 @@ license for each board in the table below.
 | artix-dc-scm | https://github.com/antmicro/artix-dc-scm (Antmicro, Artix DC-SCM rev 1.1.3) | b9856f78179fce0739a4955dd4ed5f912619efe6 | Apache-2.0 (LICENSE copied with the files) | phase 4 reference board: XC7A100T + DDR3 (AS4C256M16D3), 8 copper layers, KiCad 9 (file version 20241229) |
 | data-center-dram-tester | https://github.com/antmicro/data-center-dram-tester (Antmicro, Data Center RDIMM DDR4 Tester) | e7c85ebc9eb35645a6c467b0362270a5792d2726 | Apache-2.0 (LICENSE copied with the files) | phase 5 DDR4 board: XC7K160T-FFG676 + DDR4 RDIMM slot, 12 copper layers, KiCad 7 (file version 20221018); approved by the owner on 2026-12-08 |
 | butterstick | https://github.com/butterstick-fpga/butterstick-hardware (Greg Davill, ButterStick r1.0) | 0694ddfa9824a07f0c6c6981186e45f80187659c | CERN-OHL-1.2 (LICENSE copied with the files; notice kept, files unmodified) | phase 8 third board: Lattice ECP5UM5G-85F (caBGA381) + 2x DDR3L MT41K64M16 (shared DQ, two ranks), 8 copper layers, KiCad 6 (file version 20211014); approved by the owner on 2026-12-08 (D-055) |
+| hdi-fixture | own work: `scripts/make_hdi_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 10 synthetic HDI board: 8 copper layers, blind/buried/micro vias, DDR-style byte lane with three seeded faults (D-067); committed, 12 kB |
 
 Board files are not committed (45 MB); `bash scripts/fetch_boards.sh` downloads
 them at the pinned commit into boards/<name>/ together with their LICENSE and

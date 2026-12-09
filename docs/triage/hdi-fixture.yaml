@@ -1,0 +1,16 @@
+# Machine-readable triage for phase-10/03; human notes in hdi-fixture.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: hdi-fixture
+findings:
+- rule: t1.skew
+  subject: DQ3
+  verdict: 'true'
+  reason: seeded fault 2, a 3 mm meander on In2.Cu (about 20 ps) against the 10 ps fixture limit to DQS0
+- rule: t2.via_stub
+  subject: DQ7
+  verdict: 'true'
+  reason: seeded fault 1, through vias F.Cu-B.Cu with the net using F.Cu and In2.Cu only; In2.Cu-B.Cu stub 0.675 mm (center to center) against 0.25 mm
+- rule: t2.reference_plane
+  subject: DQ5
+  verdict: 'true'
+  reason: seeded fault 3, In6.Cu GND slot at x 14-16 mm under DQ5 on In5.Cu; the other neighbour In4.Cu is VDD, not a reference net; 2 mm without GND reference

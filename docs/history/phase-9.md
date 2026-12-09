@@ -10,6 +10,13 @@
 | 04-hdi-board | deferred (D-067) | fe191d4 |
 | 05-phase9-gate | done (gate PASS) | fe191d4 |
 
+### 05-phase9-gate — done (fe191d4)
+- What exists: scripts/gate_phase9.py -> evals/phase9_gate.json (calibration, screen vs solve, gates 5/8, HDI deferred), report docs/reports/2026-12-09-phase-9-phase-end.md, docs/steps/phase-10/01-04
+- Next step will use: sim/coupled.py CoupledResult.z_odd, sim/select.py Section/target_for, rules/ddr4.yaml differential targets, t3/field_solve.py
+- Run: uv run python scripts/gate_phase9.py (after gate_phase5.py and gate_phase8.py)
+- Decision: D-068 (phase 10 = Coverage)
+- Open/problem: screen/solve ratio 3.1-8.9x (one constant over all w/h); Vivado pkg_delays.csv still missing (D-062)
+
 ### 04-hdi-board — deferred (fe191d4)
 - What exists: nothing new; via_type blind/micro/buried already parsed (board/load.py, board/ipc2581.py) and tested
 - Next step will use: phase-10/03 synthetic HDI fixture board instead
