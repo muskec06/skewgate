@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | HASH |
+| [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | d2ec492 |
 | [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | pending | |
 | [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | pending | |
 | [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
@@ -46,7 +46,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-t3-budget-per-kind — done (HASH)
+### 01-t3-budget-per-kind — done (d2ec492)
 - What exists: t3/field_solve.py `choose(sections, n, solvable)`, per-kind note "(diff_impedance 1/20, impedance 4/144); no solver here: via_stub (2)", tests/test_t3_select.py test_budget_per_kind
 - Next step will use: t3/field_solve.py `_solvable` + dispatch, sim/select.py via_stub_candidates (Section.detail "stub X mm"), board/delay.StackupDelays (via_length, dielectric_sides), T3Budget.f_max_ghz
 - Run: uv run python scripts/gate_phase5.py
