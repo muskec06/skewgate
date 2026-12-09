@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-11/04-phase11-gate](steps/phase-11/04-phase11-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-09-phase-10-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10
+**Next step:** [phase-12/01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-09-phase-11-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11
 
 ## Phases
 
@@ -23,16 +23,17 @@ Rules: CLAUDE.md → "Session routine".
 | 8 | Field validation | 7 | done (gate PASS) |
 | 9 | Accuracy | 5 | done (gate PASS; HDI deferred, D-067) |
 | 10 | Coverage | 4 | done (gate PASS) |
-| 11 | Solver reach | 4 | active |
+| 11 | Solver reach | 4 | done (gate PASS) |
+| 12 | Hardening | 4 | active |
 
-## Phase 11 — Solver reach
+## Phase 12 — Hardening
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | d2ec492 |
-| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | done | 832c403 |
-| [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | done | dd3539e |
-| [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
+| [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | pending | |
+| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | pending | |
+| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | pending | |
+| [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
 
 ## Open items
 
@@ -45,6 +46,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase11-gate — done (HASH)
+- What exists: scripts/gate_phase11.py -> evals/phase11_gate.json (DDR4 budget takes diff_impedance, impedance, via_stub; stub hand value 0 %; kicad.drc ok on HDI fixture; gates 5/8/9/10), report docs/reports/2026-12-09-phase-11-phase-end.md, docs/steps/phase-12/01-04
+- Next step will use: skewgate/board/load.py `_via` (line ~226), skewgate/board/ipc2581.py via kind (line ~491), tests/test_hdi_fixture.py test_via_kinds, the reader equivalence test of phase 6
+- Run: uv run python scripts/gate_phase11.py (after gates 5, 8, 9, 10)
+- Decision: D-076 (phase 12 = Hardening)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062)
 
 ### 03-kicad-loadable-fixtures — done (dd3539e)
 - What exists: BoardBuilder (buried written as blind, `edge`, zone `priority`), boards/hdi-fixture/hdi-fixture.kicad_pro (HDI rules), tests/test_hdi_fixture.py test_kicad_drc_loads_fixture (kicad marker), triage notes for 4 kicad.* artefacts
@@ -59,10 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_stub_resonance.py
 - Decision: D-074
 - Open/problem: no stub finding on any board (DDR4 CKE0/ODT0 25.6 GHz, HDI DQ7 53.5 GHz vs 10 GHz); gate 5 PASS 11 true / 0 false (stub slot replaces one impedance slot)
-
-### 01-t3-budget-per-kind — done (d2ec492)
-- What exists: t3/field_solve.py `choose(sections, n, solvable)`, per-kind note "(diff_impedance 1/20, impedance 4/144); no solver here: via_stub (2)", tests/test_t3_select.py test_budget_per_kind
-- Next step will use: t3/field_solve.py `_solvable` + dispatch, sim/select.py via_stub_candidates (Section.detail "stub X mm"), board/delay.StackupDelays (via_length, dielectric_sides), T3Budget.f_max_ghz
-- Run: uv run python scripts/gate_phase5.py
-- Decision: D-073
-- Open/problem: DDR4 T3 now 4 impedance + 1 pair finding (DQS17 pair 70 vs 86 ohm breakout, true); gate 5 PASS 13 true / 0 false

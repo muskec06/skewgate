@@ -81,6 +81,7 @@ step files of the next phase from this list.
 | 9 | Accuracy | crosstalk screen calibration; segment impedance targets; broadside coupling solve; HDI board; gate |
 | 10 | Coverage | differential impedance solve; outer-layer broadside solve; synthetic HDI fixture board; gate |
 | 11 | Solver reach | T3 budget per section kind; via-stub resonance solve; KiCad-loadable fixture output; gate |
+| 12 | Hardening | via kind from span in the KiCad reader; crosstalk screen calibration per w/h band; tier run-time record; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
