@@ -9,7 +9,9 @@ Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the
 cross-section at its longest side-by-side run against the differential target (phase-10/01).
 Crosstalk sections, same-layer and broadside (own 2D electrostatic solve, no openEMS
 needed): measured = 100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060, D-066).
-Via-stub sections are listed in the note; their solver comes later.
+Via-stub sections are counted in the note; their solver comes later. The budget
+(`t3.max_sections`) first takes the best section of each kind with a solver, then the rest by
+score (phase-11/01).
 Each result is a section solve against the T2 limit, not sign-off.
 """
 
@@ -17,6 +19,8 @@ from __future__ import annotations
 
 import tempfile
 import time
+from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 
 from skewgate.board.model import Board
@@ -121,28 +125,39 @@ def _solvable(s: Section, has_openems: bool) -> bool:
     return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
 
 
+def choose(sections: list[Section], n: int, solvable: Callable[[Section], bool]) -> list[Section]:
+    """Up to `n` solvable sections: first the best of each kind (kinds in the order of their best
+    score), then the rest by score; returned in the candidates' order (phase-11/01)."""
+    ok = [i for i, s in enumerate(sections) if solvable(s)]
+    kinds: set[str] = set()
+    picked: list[int] = []
+    for i in ok:
+        if sections[i].kind not in kinds:
+            kinds.add(sections[i].kind)
+            picked.append(i)
+    picked = picked[:n]
+    picked += [i for i in ok if i not in picked][: n - len(picked)]
+    return [sections[i] for i in sorted(picked)]
+
+
 @check("t3.field_solve", 3)
 def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     sections = select_sections(board, constraints)
     if not sections:
         raise SkipCheck("no section selected (no impedance target, crosstalk group or stub limit applies)")
     budget = constraints.spec.t3
-    chosen = sections[: budget.max_sections]
-    listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in chosen)
     has_openems = find_openems() is not None
-    if not any(_solvable(s, has_openems) for s in chosen):
+    chosen = choose(sections, budget.max_sections, lambda s: _solvable(s, has_openems))
+    if not chosen:
+        listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in sections[: budget.max_sections])
         reason = "openEMS not found" if not has_openems else "no selected section has a solver yet"
         raise SkipCheck(f"{reason}; would solve: {listing}")
     deadline = time.perf_counter() + budget.max_minutes * 60
     findings: list[Finding] = []
-    solved = 0
-    unsupported: list[str] = []
+    solved: Counter[str] = Counter()
     left: list[str] = []
     with tempfile.TemporaryDirectory(prefix="skewgate-t3-") as tmp:
         for k, s in enumerate(chosen):
-            if not _solvable(s, has_openems):
-                unsupported.append(f"{s.kind} {s.net}")
-                continue
             if time.perf_counter() > deadline:
                 left.append(s.net)
                 continue
@@ -155,12 +170,16 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                     f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
             except (OpenEmsError, SolveError) as exc:
                 raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
-            solved += 1
+            solved[s.kind] += 1
             if f is not None:
                 findings.append(f)
-    note = f"field solve: {solved} section(s) solved of {len(sections)} candidates"
+    total = Counter(s.kind for s in sections)
+    can = Counter(s.kind for s in sections if _solvable(s, has_openems))
+    per_kind = ", ".join(f"{kind} {solved[kind]}/{total[kind]}" for kind in sorted(can))
+    note = f"field solve: {sum(solved.values())} section(s) solved of {len(sections)} candidates ({per_kind})"
+    unsupported = sorted(kind for kind in total if kind not in can)
     if unsupported:
-        note += f"; selected but not solved here: {', '.join(unsupported)}"
+        note += "; no solver here: " + ", ".join(f"{kind} ({total[kind]})" for kind in unsupported)
     if left:
         note += f"; time budget reached before: {', '.join(left)}"
     return CheckResult(findings, note=note)

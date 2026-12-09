@@ -84,3 +84,24 @@ def test_most_specific_target() -> None:
     assert (t := target_for(c, "F.Cu", "A")) is not None and t.name == "addr"
     assert (t := target_for(c, "F.Cu", "A", near=0.5)) is not None and t.name == "bo"
     assert (t := target_for(c, "F.Cu", "A", near=2.0)) is not None and t.name == "addr"
+
+
+def test_budget_per_kind() -> None:
+    """phase-11/01: the best section of each solvable kind comes before high scores of one kind."""
+    from skewgate.sim.select import Section
+
+    def sec(kind: str, net: str, score: float) -> Section:
+        return Section(kind, net, score, 0.0, 0.0, "F.Cu", "")
+
+    secs = [
+        sec("crosstalk", "A", 0.9),
+        sec("crosstalk", "B", 0.8),
+        sec("via_stub", "S", 0.7),
+        sec("crosstalk", "C", 0.6),
+        sec("diff_impedance", "P", 0.1),
+    ]
+    picked = fs.choose(secs, 2, lambda s: s.kind != "via_stub")
+    assert [s.net for s in picked] == ["A", "P"]
+    picked = fs.choose(secs, 3, lambda s: s.kind != "via_stub")
+    assert [s.net for s in picked] == ["A", "B", "P"]
+    assert fs.choose(secs, 3, lambda s: False) == []

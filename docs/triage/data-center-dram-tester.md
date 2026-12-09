@@ -21,6 +21,7 @@ consistent with the routing. A Vivado package delay file would replace the assum
 | t2.layer_role 3V3_SYS | 1 | true | 21.9 mm of 3V3_SYS track on In3.Cu, a GND plane layer by its zones |
 | t1.open_net 1V0_SYS | 1 | false | fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |
 | t3.field_solve CB3, CB7, CK0_N, CK0_P, CK1_N | 5 | true | 0.1 mm F.Cu breakout sections (CB under U15, CK in the U14 DIMM socket field): solved Z0 about 56 ohm vs the 50 ohm breakout target since phase-9/02 (was 40 ohm); about 4 ps |
+| t3.field_solve DQS17 pair | 1 | true | In7.Cu 2.5 mm run in the U14 pin field at the main-route geometry (w 0.166, gap 0.22): solved Zdiff 70 ohm vs the 86 ohm breakout target; meets 76 ohm +/-10 % of the main route. Since phase-11/01 the T3 budget takes one pair section, so CK1_N is no longer solved |
 
 Notes
 - DDR4 names use KiCad overbars and alternate names (`~{CS0}`, `A10\AP`, `CKE1\NC`); rules/ddr4.yaml accepts them.
