@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | d2ec492 |
 | [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | done | 832c403 |
-| [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | done | HASH |
+| [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | done | dd3539e |
 | [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
 
 ## Open items
@@ -46,7 +46,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-kicad-loadable-fixtures — done (HASH)
+### 03-kicad-loadable-fixtures — done (dd3539e)
 - What exists: BoardBuilder (buried written as blind, `edge`, zone `priority`), boards/hdi-fixture/hdi-fixture.kicad_pro (HDI rules), tests/test_hdi_fixture.py test_kicad_drc_loads_fixture (kicad marker), triage notes for 4 kicad.* artefacts
 - Next step will use: scripts/gate_phase10.py pattern, run_pipeline(..., 1, ...) report.checks (rule_id, status), evals/phase{5,8,9,10}_gate.json
 - Run: uv run pytest -q -m kicad tests/test_hdi_fixture.py
