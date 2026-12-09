@@ -18,8 +18,9 @@ from skewgate.checks.registry import CheckResult
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import load_constraints
 from skewgate.sim.coupled import CoupledLine, CoupledResult, solve_coupled, solve_extrapolated
-from skewgate.sim.select import select_sections
+from skewgate.sim.select import crosstalk_candidates, select_sections
 from tests.fixtures.boards import FIXTURES
+from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import XTALK
 
 
@@ -85,3 +86,39 @@ def test_broadside_wide_plate_limit() -> None:
     off = solve_extrapolated(CoupledLine(0.1, 0.4, h, 4.0, 0.035, top=h, sep=sep), cells=4)
     stacked = solve_extrapolated(CoupledLine(0.1, -0.1, h, 4.0, 0.035, top=h, sep=sep), cells=4)
     assert stacked.kb > off.kb > 0
+
+
+def test_outer_broadside_limits() -> None:
+    """phase-10/02: strip 2 on the outer layer (air above). Wide stacked strips still give the
+    plate value for strip 1 (strip 2 at 0 V shields the air), and Kb falls as `sep` grows."""
+    h, sep = 0.1, 0.1
+    r = solve_extrapolated(CoupledLine(4.0, -4.0, h, 4.0, 0.0, sep=sep), cells=4)
+    assert r.kb == pytest.approx(h / (2 * (h + sep)), rel=0.03)
+    near = solve_extrapolated(CoupledLine(0.1, -0.1, h, 4.0, 0.035, sep=0.1), cells=4)
+    far = solve_extrapolated(CoupledLine(0.1, -0.1, h, 4.0, 0.035, sep=1.0), cells=4)
+    assert near.kb > 5 * far.kb > 0
+    assert abs(near.kf_ratio) > 1e-4  # air above: inhomogeneous, far-end coupling appears
+
+
+_BROADSIDE = """version: 1
+groups:
+  - name: BUS
+    nets: [V, A]
+    rise_time: 100 ps
+    max_crosstalk: 1 pct
+    source: {document: skewgate fixture targets, revision: "1", section: crosstalk}
+"""
+
+
+@pytest.mark.parametrize(("victim", "aggressor"), [("In1.Cu", "F.Cu"), ("B.Cu", "In4.Cu")])
+def test_outer_broadside_section(tmp_path: Path, victim: str, aggressor: str) -> None:
+    b = BoardBuilder(copper=6, dielectric=0.1, planes=("In2.Cu", "In3.Cu"))
+    b.track("V", [(0, 0), (20, 0)], layer=victim, width=0.1)
+    b.track("A", [(0, 0.05), (20, 0.05)], layer=aggressor, width=0.1)
+    path = tmp_path / "c.yaml"
+    path.write_text(_BROADSIDE)
+    secs = [s for s in crosstalk_candidates(b.build(), load_constraints(path)) if s.coupled is not None]
+    assert secs
+    cl = secs[0].coupled
+    assert cl is not None and cl.sep == pytest.approx(0.1) and cl.top is None
+    assert cl.height == pytest.approx(0.1) and cl.gap == pytest.approx(-0.05)

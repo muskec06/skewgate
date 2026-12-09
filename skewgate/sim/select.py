@@ -118,10 +118,11 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
 
 
 def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) -> CoupledLine | None:
-    """Cross-section of a pair at its closest point; None for touching edges, outer-layer
-    broadside pairs or a stackup without dielectric data. An inner layer becomes a stripline with
+    """Cross-section of a pair at its closest point; None for touching edges, a two-layer
+    broadside pair or a stackup without dielectric data. An inner layer becomes a stripline with
     the thickness-weighted eps_r of the dielectrics involved; an adjacent-layer pair becomes a
-    broadside stripline (strip 1 on the lower layer)."""
+    broadside stripline (strip 1 on the lower layer) or, with one strip on an outer layer, a
+    broadside microstrip (strip 1 on the inner layer)."""
     layer = c.at[2]
     if c.width <= 0:
         return None
@@ -132,11 +133,21 @@ def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) ->
         upper, lower = sorted((layer, c.agg_layer), key=order.index)
         below, sep = delays.dielectric_sides(lower)
         _, above = delays.dielectric_sides(upper)
-        if below is None or sep is None or above is None:
+        if sep is None:
             return None
-        parts = (below, sep, above)
+        if below is not None and above is not None:
+            parts = (below, sep, above)
+            top: float | None = above[0]
+        elif below is not None or above is not None:
+            # outer-layer pair: strip 1 is the inner one over its plane (the stackup is mirrored
+            # for a B.Cu strip), strip 2 sits on `sep` with air above (phase-10/02)
+            inner = below if below is not None else above
+            assert inner is not None
+            below, parts, top = inner, (inner, sep), None
+        else:
+            return None
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
-        return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=above[0], sep=sep[0])
+        return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=top, sep=sep[0])
     return cross_section(board, delays, layer, c.width, c.d_min - c.width)
 
 

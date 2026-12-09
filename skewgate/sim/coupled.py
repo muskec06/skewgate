@@ -95,8 +95,6 @@ class _Grid:
 
 
 def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
-    if cl.sep is not None and cl.top is None:
-        raise SolveError("a broadside pair needs planes on both sides (top)")
     sizes = [cl.width, cl.height, cl.top or cl.height]
     if cl.sep is None or cl.gap > 0:
         sizes.append(abs(cl.gap))
@@ -117,9 +115,10 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     x0 = -(nx // 2) * d
     eps: list[float] = []
     er = 1.0 if air else cl.eps_r
+    surface = cl.height if cl.sep is None else z2  # microstrip: top of the dielectric
     for k in range(nz - 1):
         zc = (k + 0.5) * d
-        e = er if (cl.top is not None or zc < cl.height) else 1.0
+        e = er if (cl.top is not None or zc < surface) else 1.0
         eps.extend([e] * (nx - 1))
     fixed = [-1] * (nx * nz)
     for i in range(nx):

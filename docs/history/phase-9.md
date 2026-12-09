@@ -10,6 +10,12 @@
 | 04-hdi-board | deferred (D-067) | fe191d4 |
 | 05-phase9-gate | done (gate PASS) | fe191d4 |
 
+### 04-hdi-board — deferred (fe191d4)
+- What exists: nothing new; via_type blind/micro/buried already parsed (board/load.py, board/ipc2581.py) and tested
+- Next step will use: phase-10/03 synthetic HDI fixture board instead
+- Decision: D-067
+- Open/problem: antmicro lpddr4/ddr5/lpddr5 testbeds (Apache-2.0) use through vias only
+
 ### 03-broadside-coupling — done (414c0af)
 - What exists: CoupledLine.sep (sim/coupled.py), Coupling.agg_layer/offset (t2/crosstalk.py), select.coupled_line_from_board broadside branch, gate 5 part 3 also solves top broadside sections
 - Next step will use: scripts/fetch_boards.sh, boards/README.md, skewgate/board/load.py via parsing (via_type), docs/triage/*.yaml format

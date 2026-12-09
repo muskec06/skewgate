@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-10/02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-10/03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-9-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9
 
@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | fb59ca9 |
-| [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | pending | |
+| [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | done | HASH |
 | [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | pending | |
 | [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
 
@@ -45,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-outer-broadside-solve — done (HASH)
+- What exists: sim/coupled.py `_grid` (sep without top: dielectric up to strip 2, air above), select.coupled_line_from_board outer branch (inner strip = strip 1, B.Cu mirrored), field_solve kind "broadside microstrip"
+- Next step will use: tests/fixtures/builder.py BoardBuilder (via span=, planes=, write()), checks/t2/via_stub.via_stubs, docs/triage/*.yaml format, scripts/gate_phase5.py triage loop
+- Run: uv run pytest -q tests/test_coupled.py
+- Decision: D-070 (D-066 outer-layer part replaced)
+- Open/problem: DDR4 board has no outer broadside pair (In1/In10 are GND planes); gate 5 unchanged (11 true / 0 false)
+
 ### 01-differential-impedance-solve — done (fb59ca9)
 - What exists: sim/select.py (differential_candidates, cross_section, target_for(differential=)), t3/field_solve.py `_solve_differential`, coupled.ZDIFF_SOURCE, tests/test_diff_impedance.py
 - Next step will use: sim/coupled.py `_grid` (sep requires top today), select.coupled_line_from_board broadside branch (returns None without `above`)
@@ -58,9 +65,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase9.py (after gate_phase5.py and gate_phase8.py)
 - Decision: D-068 (phase 10 = Coverage)
 - Open/problem: screen/solve ratio 3.1-8.9x (one constant over all w/h); Vivado pkg_delays.csv still missing (D-062)
-
-### 04-hdi-board — deferred (fe191d4)
-- What exists: nothing new; via_type blind/micro/buried already parsed (board/load.py, board/ipc2581.py) and tested
-- Next step will use: phase-10/03 synthetic HDI fixture board instead
-- Decision: D-067
-- Open/problem: antmicro lpddr4/ddr5/lpddr5 testbeds (Apache-2.0) use through vias only
