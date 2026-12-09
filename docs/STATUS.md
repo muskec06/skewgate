@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-11/02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-11/03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-10-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10
 
@@ -30,7 +30,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | d2ec492 |
-| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | pending | |
+| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | done | HASH |
 | [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | pending | |
 | [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
 
@@ -46,6 +46,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-via-stub-resonance — done (HASH)
+- What exists: sim/stub.py (stub_resonance_hz, STUB_MARGIN 2, STUB_SOURCE), Section.stub/.eps_r, StackupDelays.dielectric_between, field_solve `_solve_stub`, tests/test_stub_resonance.py
+- Next step will use: tests/fixtures/builder.py BoardBuilder.text() (VERSION 20241229), kicad-cli pcb drc, skewgate/board/kicad_drc.py, scripts/make_hdi_fixture.py --check
+- Run: uv run pytest -q tests/test_stub_resonance.py
+- Decision: D-074
+- Open/problem: no stub finding on any board (DDR4 CKE0/ODT0 25.6 GHz, HDI DQ7 53.5 GHz vs 10 GHz); gate 5 PASS 11 true / 0 false (stub slot replaces one impedance slot)
+
 ### 01-t3-budget-per-kind — done (d2ec492)
 - What exists: t3/field_solve.py `choose(sections, n, solvable)`, per-kind note "(diff_impedance 1/20, impedance 4/144); no solver here: via_stub (2)", tests/test_t3_select.py test_budget_per_kind
 - Next step will use: t3/field_solve.py `_solvable` + dispatch, sim/select.py via_stub_candidates (Section.detail "stub X mm"), board/delay.StackupDelays (via_length, dielectric_sides), T3Budget.f_max_ghz
@@ -59,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase10.py (after gates 5, 8, 9)
 - Decision: D-072 (phase 11 = Solver reach)
 - Open/problem: Vivado pkg_delays.csv still missing (D-062); kicad.drc cannot load fixtures
-
-### 03-hdi-fixture-board — done (94f8109)
-- What exists: scripts/make_hdi_fixture.py (build(), --check) -> boards/hdi-fixture/{hdi-fixture.kicad_pcb, constraints.yaml}, docs/triage/hdi-fixture.{md,yaml}, BoardBuilder.via(kind=), tests/test_hdi_fixture.py
-- Next step will use: run_pipeline(BOARD, 3, CONSTRAINTS) + triage loop as in scripts/gate_phase8.py third_board(); evals/phase{5,8,9}_gate.json
-- Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml
-- Decision: D-071
-- Open/problem: kicad-cli 9 cannot load BoardBuilder output ("Failed to load board"), so kicad.drc does not run on the fixture; via_stub sections still have no T3 solver

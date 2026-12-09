@@ -9,7 +9,8 @@ Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the
 cross-section at its longest side-by-side run against the differential target (phase-10/01).
 Crosstalk sections, same-layer and broadside (own 2D electrostatic solve, no openEMS
 needed): measured = 100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060, D-066).
-Via-stub sections are counted in the note; their solver comes later. The budget
+Via-stub sections (closed form): measured = quarter-wave resonance of the longest stub against
+2 x f_max (STUB_MARGIN, D-074). The budget
 (`t3.max_sections`) first takes the best section of each kind with a solver, then the rest by
 score (phase-11/01).
 Each result is a section solve against the T2 limit, not sign-off.
@@ -30,6 +31,7 @@ from skewgate.report.model import Finding, Severity
 from skewgate.sim.coupled import NEXT_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
+from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
 
 
 def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
@@ -119,7 +121,34 @@ def _solve_differential(section: Section) -> Finding | None:
     )
 
 
+def _solve_stub(section: Section, f_max: float) -> Finding | None:
+    f_res = stub_resonance_hz(section.stub, section.eps_r)
+    limit = STUB_MARGIN * f_max
+    if f_res >= limit:
+        return None
+    return Finding(
+        rule_id="t3.field_solve",
+        tier=3,
+        severity=Severity.WARNING,
+        subject=section.net,
+        x=round(section.x, 3),
+        y=round(section.y, 3),
+        layer=section.layer,
+        measured=round(f_res, -6),
+        limit=limit,
+        unit="Hz",
+        source=f"{STUB_SOURCE}; margin {STUB_MARGIN:g} x T3 f_max (skewgate screening value, D-074)",
+        message=(
+            f"via stub quarter-wave resonance {f_res / 1e9:.1f} GHz ({section.detail}, eps_r {section.eps_r:.2f}) "
+            f"below {STUB_MARGIN:g} x f_max = {limit / 1e9:.1f} GHz; pad capacitance ignored (real resonance "
+            "lower); section solve, not sign-off"
+        ),
+    )
+
+
 def _solvable(s: Section, has_openems: bool) -> bool:
+    if s.kind == "via_stub":
+        return s.stub > 0 and s.eps_r > 0
     if s.kind == "impedance":
         return has_openems
     return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
@@ -166,6 +195,8 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                     f = _solve_crosstalk(s, constraints)
                 elif s.kind == "diff_impedance":
                     f = _solve_differential(s)
+                elif s.kind == "via_stub":
+                    f = _solve_stub(s, budget.f_max_ghz * 1e9)
                 else:
                     f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
             except (OpenEmsError, SolveError) as exc:

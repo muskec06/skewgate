@@ -14,7 +14,8 @@ Result (2026-12-09): exactly the three seeded faults, 0 false, 0 untriaged.
 - Clean as designed: blind and buried vias give no stub; micro GND vias do not count as stubs;
   DQ4-DQ6 on In5.Cu keep In6.Cu GND outside the slot; DQS0 pair skew 0 ps.
 - t3.field_solve: DQS0 pair on In2.Cu solved, Zdiff within 81 ohm +/- 10 % (no finding);
-  via_stub DQ7 selected but has no T3 solver yet.
+  via_stub DQ7 solved since phase-11/02: quarter-wave resonance 53.5 GHz (0.68 mm, eps_r 4.3)
+  above 2 x f_max = 10 GHz (no finding).
 
 Not run: kicad.drc. kicad-cli 9 fails to load the file ("Failed to load board"): the test
 builder writes a minimal subset of the format that our reader accepts and KiCad does not. The

@@ -123,6 +123,11 @@ class StackupDelays:
         lo, hi = sorted((ia, ib))
         return list(self._stack()[lo + 1 : hi])
 
+    def dielectric_between(self, a: str, b: str) -> tuple[float, float] | None:
+        """(thickness mm, thickness-weighted eps_r) of the dielectric between copper layers a and b."""
+        between = self._between(a, b)
+        return _weighted(between) if between else None
+
     def via_length(self, a: str, b: str) -> float | None:
         """Vertical distance between the centers of copper layers a and b (mm)."""
         between = self._between(a, b)

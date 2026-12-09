@@ -46,6 +46,8 @@ class Section:
     coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
     factor: float = 1.0  # crosstalk: min(1, coupled length / Lsat)
+    stub: float = 0.0  # via_stub: longest stub, mm
+    eps_r: float = 0.0  # via_stub: dielectric the stub passes (0: unknown)
 
 
 def _group_nets(board: Board, constraints: Constraints) -> list[str]:
@@ -278,14 +280,19 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
 
 
 def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]:
+    delays = StackupDelays(board)
     out: list[Section] = []
     for g in constraints.spec.groups:
         if g.max_stub is None:
             continue
         for net in sorted(n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)):
-            for vi, _, _, stub in via_stubs(board, net):
+            for vi, (top, bottom), used, stub in via_stubs(board, net):
                 if stub > g.max_stub.value:
                     v = board.vias[vi]
+                    hi, lo = used[0], used[-1]
+                    up, down = delays.via_length(top, hi) or 0.0, delays.via_length(lo, bottom) or 0.0
+                    span = (top, hi) if up >= down else (lo, bottom)
+                    diel = delays.dielectric_between(*span)
                     out.append(
                         Section(
                             "via_stub",
@@ -294,7 +301,9 @@ def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]
                             v.position.x,
                             v.position.y,
                             v.layers[0],
-                            f"stub {stub:.2f} mm",
+                            f"stub {stub:.2f} mm ({span[0]}-{span[1]})",
+                            stub=stub,
+                            eps_r=diel[1] if diel else 0.0,
                         )
                     )
     return out
