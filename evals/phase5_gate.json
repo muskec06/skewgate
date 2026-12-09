@@ -5,7 +5,7 @@
     "pass": true,
     "sections": [
       {
-        "cross_section": "w 0.090 gap 0.099 h 0.106 top 0.13 er 4.45",
+        "cross_section": "w 0.090 gap 0.099 h 0.106 top 0.13 sep None er 4.45",
         "detail": "aggressor DQS6_P, screen 26.7 %",
         "factor": 1.0,
         "kb": 0.087,
@@ -17,7 +17,7 @@
         "victim": "DQ54"
       },
       {
-        "cross_section": "w 0.090 gap 0.112 h 0.106 top 0.13 er 4.45",
+        "cross_section": "w 0.090 gap 0.112 h 0.106 top 0.13 sep None er 4.45",
         "detail": "aggressor DQS1_P, screen 24.0 %",
         "factor": 0.976,
         "kb": 0.0696,
@@ -29,7 +29,7 @@
         "victim": "DQ14"
       },
       {
-        "cross_section": "w 0.100 gap 0.124 h 0.126 top 0.112 er 3.90",
+        "cross_section": "w 0.100 gap 0.124 h 0.126 top 0.112 sep None er 3.90",
         "detail": "aggressor DQ42, screen 23.3 %",
         "factor": 1.0,
         "kb": 0.0666,
@@ -39,6 +39,18 @@
         "seconds": 0.6,
         "solved_pct": 6.656,
         "victim": "DQ47"
+      },
+      {
+        "cross_section": "w 0.100 gap 0.469 h 0.126 top 0.112 sep 0.126 er 3.90",
+        "detail": "aggressor 3V3_SYS, screen 0.5 %",
+        "factor": 0.08,
+        "kb": 0.0066,
+        "layer": "In2.Cu",
+        "pass": true,
+        "screen_pct": 0.47,
+        "seconds": 1.2,
+        "solved_pct": 0.053,
+        "victim": "DQ43"
       }
     ],
     "status": "ran"
@@ -63,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 25.63,
-    "2": 24.39,
-    "3": 197.49
+    "1": 24.33,
+    "2": 23.84,
+    "3": 195.56
   },
-  "total_s": 253.41,
+  "total_s": 249.91,
   "triage_problems": []
 }

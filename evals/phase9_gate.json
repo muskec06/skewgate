@@ -1,0 +1,27 @@
+{
+  "calibration": {
+    "kb_max": 0.4,
+    "max_c": 0.3398,
+    "pass": true,
+    "points": 200
+  },
+  "gate": "phase9",
+  "gates": {
+    "gates": {
+      "phase5": true,
+      "phase8": true
+    },
+    "pass": true
+  },
+  "hdi_board": {
+    "pass": true,
+    "status": "deferred (D-067)"
+  },
+  "pass": true,
+  "screen_vs_solve": {
+    "max_ratio": 8.87,
+    "min_ratio": 3.07,
+    "pass": true,
+    "sections": 4
+  }
+}

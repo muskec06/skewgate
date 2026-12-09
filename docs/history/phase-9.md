@@ -1,5 +1,23 @@
 # Phase 9 history
 
+## Phase 9 table (archived at phase end)
+
+| Step | State | Commit |
+| --- | --- | --- |
+| 01-crosstalk-screen-calibration | done | 670b26f |
+| 02-segment-impedance-targets | done | 49d1870 |
+| 03-broadside-coupling | done | 414c0af |
+| 04-hdi-board | deferred (D-067) | HASH |
+| 05-phase9-gate | done (gate PASS) | HASH |
+
+### 02-segment-impedance-targets — done (49d1870)
+- What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md
+- Next step will use: sim/coupled.py `_grid`/`_solve` (two strips, one height today), select.coupled_line_from_board (dz > 0 returns None)
+- Run: uv run python scripts/gate_phase5.py
+- Decision: D-065
+- Open/problem: differential targets still not solved (pair members are judged single-ended); DDR4 T3 now 3 true findings vs 50 ohm breakout
+
+
 ### 01-crosstalk-screen-calibration — done (670b26f)
 - What exists: scripts/calibrate_crosstalk.py → evals/crosstalk_calibration.json (200 sections, max c 0.340), crosstalk.py KB_MAX 0.40 / Coupling.calibrated, numpy red-black SOR in sim/coupled.py (20x faster)
 - Next step will use: skewgate/constraints/schema.py ImpedanceTarget, rules/ddr4.yaml impedance, sim/select.py `_target`
