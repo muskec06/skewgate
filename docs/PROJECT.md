@@ -77,6 +77,8 @@ step files of the next phase from this list.
 | 5 | T3 + DDR4 | openEMS wrapper; net selection; DDR4 rule pack; 10–12 layer board; gate |
 | 6 | ECAD interop | IPC-2581 reader into the same board model; equivalence test against the KiCad reader; Altium rule-file emitter from constraints.yaml; export/watch workflow docs; gate |
 | 7 | Product | HTML report, GitHub Action, docs, packaging, pricing/licensing decision |
+| 8 | Field validation | pack source check; tool environment; close open gates (+ coupled-line solver); third board; gate |
+| 9 | Accuracy | crosstalk screen calibration; segment impedance targets; broadside coupling solve; HDI board; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
