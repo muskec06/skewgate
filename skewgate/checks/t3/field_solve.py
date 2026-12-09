@@ -5,9 +5,9 @@
 Impedance sections on outer layers (openEMS): the section's cross-section (microstrip over its
 plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
 target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
-Same-layer crosstalk sections (own 2D electrostatic solve, no openEMS needed): measured =
-100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060). Broadside crosstalk and
-via-stub sections are listed in the note; their solvers come later.
+Crosstalk sections, same-layer and inner-layer broadside (own 2D electrostatic solve, no openEMS
+needed): measured = 100 * Kb * min(1, L / Lsat) against the group's max_crosstalk (D-060, D-066).
+Via-stub sections are listed in the note; their solver comes later.
 Each result is a section solve against the T2 limit, not sign-off.
 """
 
@@ -63,7 +63,7 @@ def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | No
     pct = 100 * res.kb * section.factor
     if pct <= g.max_crosstalk.value + 1e-9:
         return None
-    kind = "stripline" if cl.top is not None else "microstrip"
+    kind = "broadside stripline" if cl.sep is not None else "stripline" if cl.top is not None else "microstrip"
     return Finding(
         rule_id="t3.field_solve",
         tier=3,

@@ -31,14 +31,17 @@ class SolveError(RuntimeError):
 @dataclass(frozen=True)
 class CoupledLine:
     """Two parallel equal strips; lengths in mm. `top` set: stripline with a plane that far
-    above the strip top (same eps_r), else microstrip."""
+    above the (upper) strip top (same eps_r), else microstrip. `sep` set: broadside pair, strip 2
+    on the layer above strip 1 with `sep` of dielectric between them (stripline only); `gap` is
+    then the horizontal edge gap and may be negative (overlap, -width = stacked)."""
 
     width: float
     gap: float  # edge to edge
-    height: float  # dielectric between the strips and the plane below
+    height: float  # dielectric between strip 1 and the plane below
     eps_r: float
     copper: float = 0.035
     top: float | None = None
+    sep: float | None = None
 
     @property
     def pitch(self) -> float:
@@ -91,7 +94,14 @@ class _Grid:
 
 
 def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
-    base = min(cl.width, cl.gap, cl.height, cl.top or cl.height)
+    if cl.sep is not None and cl.top is None:
+        raise SolveError("a broadside pair needs planes on both sides (top)")
+    sizes = [cl.width, cl.height, cl.top or cl.height]
+    if cl.sep is None or cl.gap > 0:
+        sizes.append(abs(cl.gap))
+    if cl.sep is not None:
+        sizes.append(cl.sep)
+    base = min(sizes)
     if cl.copper > 0:
         base = min(base, 5 * cl.copper)  # the copper spans >= 2 cells at the coarse level
     d = base / cells
@@ -100,7 +110,9 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     half = cl.pitch / 2 + cl.width / 2 + side
     nx = 2 * round(half / d) + 1
     zt = cl.height + cl.copper
-    nz = round((zt + above) / d) + 1
+    z2 = zt + cl.sep if cl.sep is not None else cl.height  # bottom of strip 2
+    stack = zt if cl.sep is None else z2 + cl.copper
+    nz = round((stack + above) / d) + 1
     x0 = -(nx // 2) * d
     eps: list[float] = []
     er = 1.0 if air else cl.eps_r
@@ -115,10 +127,10 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     for k in range(nz):
         fixed[k * nx] = 0
         fixed[k * nx + nx - 1] = 0
-    kz0 = round(cl.height / d)
-    kz1 = max(kz0, round(zt / d))
     p2, w2 = cl.pitch / 2, cl.width / 2
-    for strip, yc in ((1, -p2), (2, p2)):
+    for strip, yc, zb in ((1, -p2, cl.height), (2, p2, z2)):
+        kz0 = round(zb / d)
+        kz1 = max(kz0, round((zb + cl.copper) / d))
         i0 = round((yc - w2 - x0) / d)
         i1 = round((yc + w2 - x0) / d)
         for k in range(kz0, kz1 + 1):

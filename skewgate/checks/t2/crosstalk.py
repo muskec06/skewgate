@@ -52,6 +52,8 @@ class Coupling:
     lsat: float = math.inf
     width: float = 0.0  # victim width at the closest point
     dz: float = 0.0  # vertical offset at the closest point (0: same layer)
+    agg_layer: str = ""  # aggressor layer at the closest point
+    offset: float = 0.0  # horizontal center distance at the closest point
 
     @property
     def calibrated(self) -> bool:
@@ -153,7 +155,7 @@ def _add(
         c.lsat = min(c.lsat, g.rise_time.value / per_mm / 2)
     if d < c.d_min:
         c.d_min, c.h, c.at = d, h, (mx, my, victim.layer)
-        c.width, c.dz = victim.width, dz
+        c.width, c.dz, c.agg_layer, c.offset = victim.width, dz, aggressor.layer, dist
 
 
 @check("t2.crosstalk", 2)

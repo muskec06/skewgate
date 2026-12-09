@@ -113,16 +113,29 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
 
 
 def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) -> CoupledLine | None:
-    """Cross-section of a same-layer pair at its closest point; None for broadside pairs, touching
-    edges or a stackup without dielectric data. An inner layer becomes a stripline with the
-    thickness-weighted eps_r of both sides."""
-    gap = c.d_min - c.width
+    """Cross-section of a pair at its closest point; None for touching edges, outer-layer
+    broadside pairs or a stackup without dielectric data. An inner layer becomes a stripline with
+    the thickness-weighted eps_r of the dielectrics involved; an adjacent-layer pair becomes a
+    broadside stripline (strip 1 on the lower layer)."""
     layer = c.at[2]
-    if c.dz > 0 or gap <= 0 or c.width <= 0:
+    if c.width <= 0:
+        return None
+    cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
+    copper = cu.get(layer) or 0.035
+    if c.dz > 0 and c.agg_layer:
+        order = list(board.copper_layers)
+        upper, lower = sorted((layer, c.agg_layer), key=order.index)
+        below, sep = delays.dielectric_sides(lower)
+        _, above = delays.dielectric_sides(upper)
+        if below is None or sep is None or above is None:
+            return None
+        parts = (below, sep, above)
+        er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
+        return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=above[0], sep=sep[0])
+    gap = c.d_min - c.width
+    if gap <= 0:
         return None
     below, above = delays.dielectric_sides(layer)
-    cu = next((la.thickness for la in (board.stackup.layers if board.stackup else ()) if la.name == layer), None)
-    copper = cu or 0.035
     if below and above:
         er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
         return CoupledLine(c.width, gap, below[0], er, copper, top=above[0])

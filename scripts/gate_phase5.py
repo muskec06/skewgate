@@ -14,8 +14,8 @@ Parts (all must pass):
 3. T2 crosstalk screen >= solved coupling on the top crosstalk sections (the screen is an
    upper bound). The board's constraints set no crosstalk limit, so the gate adds a
    calibration group over the DQ nets (rise time 300 ps, limit 5 %: gate values, not board
-   limits), takes the 3 highest-ranked same-layer sections and solves them with the 2D
-   coupled-line solver (D-060).
+   limits), takes the 3 highest-ranked same-layer and the 3 highest-ranked broadside sections
+   and solves them with the 2D coupled-line solver (D-060, D-066).
 Writes evals/phase5_gate.json; exit 0 on pass. Needs `bash scripts/fetch_boards.sh`.
 """
 
@@ -82,9 +82,11 @@ CAL_GROUP = {
 def crosstalk_vs_solved(n: int = 3) -> dict[str, object]:
     data = yaml.safe_load(CONSTRAINTS.read_text())
     data["groups"] = [CAL_GROUP, *data["groups"]]
-    sections = [s for s in crosstalk_candidates(load_board(BOARD), constraints_from_data(data)) if s.coupled]
+    found = [s for s in crosstalk_candidates(load_board(BOARD), constraints_from_data(data)) if s.coupled]
+    same = [s for s in found if s.coupled and s.coupled.sep is None][:n]
+    broadside = [s for s in found if s.coupled and s.coupled.sep is not None][:n]
     rows: list[dict[str, object]] = []
-    for s in sections[:n]:
+    for s in same + broadside:
         assert s.coupled is not None
         res = solve_extrapolated(s.coupled)
         solved = 100 * res.kb * s.factor
@@ -94,7 +96,7 @@ def crosstalk_vs_solved(n: int = 3) -> dict[str, object]:
                 "detail": s.detail,
                 "layer": s.layer,
                 "cross_section": f"w {s.coupled.width:.3f} gap {s.coupled.gap:.3f} h {s.coupled.height:.3f} "
-                f"top {s.coupled.top} er {s.coupled.eps_r:.2f}",
+                f"top {s.coupled.top} sep {s.coupled.sep} er {s.coupled.eps_r:.2f}",
                 "screen_pct": round(100 * s.score, 2),
                 "solved_pct": round(solved, 3),
                 "kb": round(res.kb, 4),

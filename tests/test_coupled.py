@@ -75,3 +75,13 @@ def test_crosstalk_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
     assert res.findings and all(f.unit == "pct" for f in res.findings)
     f = res.findings[0]
     assert f.rule_id == "t3.field_solve" and "<-" in f.subject and "not sign-off" in f.message
+
+
+def test_broadside_wide_plate_limit() -> None:
+    """D-066: stacked wide strips approach the parallel-plate Kb = h / (2 (h + sep))."""
+    h, sep = 0.1, 0.1
+    r = solve_extrapolated(CoupledLine(4.0, -4.0, h, 4.0, 0.0, top=h, sep=sep), cells=4)
+    assert r.kb == pytest.approx(h / (2 * (h + sep)), rel=0.03)
+    off = solve_extrapolated(CoupledLine(0.1, 0.4, h, 4.0, 0.035, top=h, sep=sep), cells=4)
+    stacked = solve_extrapolated(CoupledLine(0.1, -0.1, h, 4.0, 0.035, top=h, sep=sep), cells=4)
+    assert stacked.kb > off.kb > 0

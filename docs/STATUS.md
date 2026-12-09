@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-9/03-broadside-coupling](steps/phase-9/03-broadside-coupling.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-9/04-hdi-board](steps/phase-9/04-hdi-board.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-8-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8
 
@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | 670b26f |
 | [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | done | 49d1870 |
-| [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | pending | |
+| [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | done | HASH |
 | [04-hdi-board](steps/phase-9/04-hdi-board.md) | pending | |
 | [05-phase9-gate](steps/phase-9/05-phase9-gate.md) | pending | |
 
@@ -45,16 +45,16 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-broadside-coupling — done (HASH)
+- What exists: CoupledLine.sep (sim/coupled.py), Coupling.agg_layer/offset (t2/crosstalk.py), select.coupled_line_from_board broadside branch, gate 5 part 3 also solves top broadside sections
+- Next step will use: scripts/fetch_boards.sh, boards/README.md, skewgate/board/load.py via parsing (via_type), docs/triage/*.yaml format
+- Run: uv run pytest -q tests/test_coupled.py && uv run python scripts/gate_phase5.py
+- Decision: D-066
+- Open/problem: DDR4 board has one broadside section (DQ43 vs 3V3_SYS: screen 0.47 % vs solved 0.05 %); outer-layer broadside not solved
+
 ### 02-segment-impedance-targets — done (49d1870)
 - What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md
 - Next step will use: sim/coupled.py `_grid`/`_solve` (two strips, one height today), select.coupled_line_from_board (dz > 0 returns None)
 - Run: uv run python scripts/gate_phase5.py
 - Decision: D-065
 - Open/problem: differential targets still not solved (pair members are judged single-ended); DDR4 T3 now 3 true findings vs 50 ohm breakout
-
-### 01-crosstalk-screen-calibration — done (670b26f)
-- What exists: scripts/calibrate_crosstalk.py → evals/crosstalk_calibration.json (200 sections, max c 0.340), crosstalk.py KB_MAX 0.40 / Coupling.calibrated, numpy red-black SOR in sim/coupled.py (20x faster)
-- Next step will use: skewgate/constraints/schema.py ImpedanceTarget, rules/ddr4.yaml impedance, sim/select.py `_target`
-- Run: uv run pytest -q tests/test_crosstalk.py tests/test_coupled.py
-- Decision: D-064
-- Open/problem: screen still 2.7-3.5x above the solve on DDR4 DQ (one constant for all w/h, t/h); no board enables t2.crosstalk yet
