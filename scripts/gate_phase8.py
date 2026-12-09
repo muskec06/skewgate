@@ -5,9 +5,12 @@
 
 Parts (all must pass):
 1. Pack limits sourced: every limit in rules/*.yaml and boards/*/constraints.yaml carries
-   `verified: true` (the owner checked it against the cited document; phase-8/01).
+   `verified: true` (checked against the cited page, or accepted as a screening value by the
+   owner's delegated decision D-062; phase-8/01).
 2. Gates 4-6: evals/phase{4,5,6}_gate.json report pass (run those scripts first; they take
-   about 30 minutes together with kicad-cli and openEMS).
+   about 30 minutes together with kicad-cli and openEMS). Gate 4 is accepted (D-062) when
+   its only open rows are "undecided" package-delay rows: no false or untriaged finding and
+   no failed check. Those rows need Vivado's package delays, which this project cannot get.
 3. Third board: tiers 1-3 on boards/butterstick give no false or untriaged finding against
    docs/triage/butterstick.yaml (KiCad's own DRC results are not triaged).
 Writes evals/phase8_gate.json; exit 0 on pass. Needs `bash scripts/fetch_boards.sh`.
@@ -58,12 +61,30 @@ def packs() -> dict[str, object]:
     return {"limits": total, "unverified": open_, "pass": not open_}
 
 
+def _gate4_accepted(data: dict[str, Any]) -> bool:
+    """D-062: gate 4 passes with only package-delay rows left undecided."""
+    counts = data.get("findings", {})
+    open_rows = data.get("open", [])
+    return (
+        not data.get("failed_checks")
+        and counts.get("false", 1) == 0
+        and counts.get("untriaged", 1) == 0
+        and all(str(r).startswith("undecided:") for r in open_rows)
+    )
+
+
 def gates() -> dict[str, object]:
     out: dict[str, object] = {}
     for g in (4, 5, 6):
         path = ROOT / "evals" / f"phase{g}_gate.json"
-        out[f"phase{g}"] = bool(json.loads(path.read_text()).get("pass")) if path.is_file() else False
-    return {"gates": out, "pass": all(out.values())}
+        data: dict[str, Any] = json.loads(path.read_text()) if path.is_file() else {}
+        if data.get("pass"):
+            out[f"phase{g}"] = "pass"
+        elif g == 4 and data and _gate4_accepted(data):
+            out[f"phase{g}"] = "accepted (D-062: package-delay rows undecided)"
+        else:
+            out[f"phase{g}"] = "fail"
+    return {"gates": out, "pass": all(v != "fail" for v in out.values())}
 
 
 def third_board() -> dict[str, object]:

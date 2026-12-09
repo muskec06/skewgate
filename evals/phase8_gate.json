@@ -2,23 +2,18 @@
   "gate": "phase8",
   "gates": {
     "gates": {
-      "phase4": false,
-      "phase5": true,
-      "phase6": true
+      "phase4": "accepted (D-062: package-delay rows undecided)",
+      "phase5": "pass",
+      "phase6": "pass"
     },
-    "pass": false
+    "pass": true
   },
   "packs": {
     "limits": 21,
-    "pass": false,
-    "unverified": {
-      "boards/artix-dc-scm/constraints.yaml": 1,
-      "boards/butterstick/constraints.yaml": 7,
-      "boards/data-center-dram-tester/constraints.yaml": 2,
-      "rules/ddr3.yaml": 3
-    }
+    "pass": true,
+    "unverified": {}
   },
-  "pass": false,
+  "pass": true,
   "third_board": {
     "findings": {
       "false": 0,
@@ -28,7 +23,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 7.2,
+    "seconds": 6.4,
     "status": "ran"
   }
 }

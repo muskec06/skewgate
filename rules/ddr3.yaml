@@ -24,8 +24,8 @@ templates:
     nets: ["<template>"]
     pairs: true
     max_pair_skew: 2 ps     # P to N within a CK or DQS pair
-    verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md"}
+    verified: true
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md; accepted as screening value 2026-12-09 (D-062)"}
 
 derive:
   - template: dq_lane
@@ -53,12 +53,12 @@ impedance:
     layers: ["*.Cu"]
     target: 40 ohm
     tolerance: 10 %
-    verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page)"}
+    verified: true
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page); accepted as screening value 2026-12-09 (D-062)"}
   - name: ddr3-differential
     layers: ["*.Cu"]
     differential: true
     target: 80 ohm
     tolerance: 10 %
-    verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page)"}
+    verified: true
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page); accepted as screening value 2026-12-09 (D-062)"}

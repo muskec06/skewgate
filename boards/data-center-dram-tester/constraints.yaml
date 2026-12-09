@@ -21,8 +21,8 @@ groups:
     nets: ["DQ[0-9]*", "CB*", "DQS*", "CK0_*", "CK1_*", "A[0-9]*", "BA*", "BG*", "~{ACT}", "~{CS*", "~{RAS}*", "~{CAS}*", "~{WE}*", "PARITY", "CKE*", "ODT*"]
     reference: [GND]
     max_stub: 1 mm
-    verified: false
-    source: {document: skewgate triage screen, revision: "1", section: "docs/triage/data-center-dram-tester.md"}
+    verified: true
+    source: {document: skewgate triage screen, revision: "1, accepted 2026-12-09 (D-062)", section: "docs/triage/data-center-dram-tester.md"}
 
 # FPGA package delay from the pad die lengths stored in the board file (459 of 676 U15 pads;
 # all DDR4 pins). 6.5 ps/mm assumes a package substrate with er about 3.8 (3.336 ps/mm x sqrt(3.8));
@@ -32,5 +32,5 @@ fpga:
     refdes: U15
     family: kintex7
     die_length_ps_per_mm: 6.5
-    verified: false
-    source: {document: skewgate triage screen, revision: "1", section: "package substrate er 3.8 assumed; docs/triage/data-center-dram-tester.md"}
+    verified: true
+    source: {document: skewgate triage screen, revision: "1, accepted 2026-12-09 (D-062)", section: "package substrate er 3.8 assumed; docs/triage/data-center-dram-tester.md"}

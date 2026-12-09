@@ -15,39 +15,39 @@ groups:
     nets: ["/FPGA-DDR3L/DQ[0-7]", /FPGA-DDR3L/LDM]
     relative_to: /FPGA-DDR3L/LDQS
     max_skew: 8.3 ps  # +/-50 mil
-    verified: false
-    source: &tn {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.2"}
+    verified: true
+    source: &tn {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.2 (mil value verbatim; ps at 6.5 ps/mm, file header)"}
   - name: DQ_lane1
     nets: ["/FPGA-DDR3L/DQ[8-9]", "/FPGA-DDR3L/DQ1[0-5]", /FPGA-DDR3L/UDM]
     relative_to: /FPGA-DDR3L/UDQS
     max_skew: 8.3 ps  # +/-50 mil
-    verified: false
+    verified: true
     source: *tn
   - name: DQS_lanes
     nets: [/FPGA-DDR3L/LDQS_P, /FPGA-DDR3L/UDQS_P]
     max_skew: 16.5 ps  # +/-100 mil, LDQS vs UDQS
-    verified: false
-    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.9"}
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.9 (mil value verbatim; ps at 6.5 ps/mm, file header)"}
   - name: DQS_pairs
     nets: ["/FPGA-DDR3L/?DQS_[PN]"]
     pairs: true
     max_pair_skew: 1.65 ps  # +/-10 mil
-    verified: false
-    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.7"}
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.7 (mil value verbatim; ps at 6.5 ps/mm, file header)"}
   - name: ADDR_CMD
     nets: ["/FPGA-DDR3L/A[0-9]", "/FPGA-DDR3L/A1[0-5]", "/FPGA-DDR3L/BA[0-2]", /FPGA-DDR3L/RAS, /FPGA-DDR3L/CAS, /FPGA-DDR3L/WE, /FPGA-DDR3L/CS0, /FPGA-DDR3L/CKE0, /FPGA-DDR3L/ODT0]
     relative_to: /FPGA-DDR3L/CK0
     max_skew: 16.5 ps  # +/-100 mil
-    verified: false
-    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.10"}
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.10 (mil value verbatim; ps at 6.5 ps/mm, file header)"}
   - name: CK_pairs
     nets: ["/FPGA-DDR3L/CK[01]_[PN]"]
     pairs: true
     max_pair_skew: 1.65 ps  # +/-10 mil
-    verified: false
-    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1, item 9.11"}
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.11 (mil value verbatim; ps at 6.5 ps/mm, file header)"}
   - name: DDR3_T2
     nets: ["/FPGA-DDR3L/*"]
     reference: [GND]
-    verified: false
-    source: {document: skewgate triage screen, revision: "1", section: "docs/triage/butterstick.md"}
+    verified: true
+    source: {document: skewgate triage screen, revision: "1, accepted 2026-12-09 (D-062)", section: "docs/triage/butterstick.md"}
