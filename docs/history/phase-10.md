@@ -7,7 +7,7 @@
 | 01-differential-impedance-solve | done | fb59ca9 |
 | 02-outer-broadside-solve | done | ca42b59 |
 | 03-hdi-fixture-board | done | 94f8109 |
-| 04-phase10-gate | done (gate PASS) | HASH |
+| 04-phase10-gate | done (gate PASS) | 681f84a |
 
 ### 01-differential-impedance-solve — done (fb59ca9)
 - What exists: sim/select.py (differential_candidates, cross_section, target_for(differential=)), t3/field_solve.py `_solve_differential`, coupled.ZDIFF_SOURCE, tests/test_diff_impedance.py

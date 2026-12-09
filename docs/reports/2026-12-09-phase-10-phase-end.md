@@ -14,7 +14,7 @@ DDR4 board the new pair sections rank below the 5-section T3 budget, so none is 
 | 01-differential-impedance-solve | fb59ca9 | Pair runs solved by the 2D solver against differential targets |
 | 02-outer-broadside-solve | ca42b59 | Outer-layer broadside pairs solved (air above, B.Cu mirrored) |
 | 03-hdi-fixture-board | 94f8109 | Generated HDI board; 3 seeded faults found, 0 false |
-| 04-phase10-gate | see STATUS | Gate 10 PASS; phase 11 defined |
+| 04-phase10-gate | 681f84a | Gate 10 PASS; phase 11 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
