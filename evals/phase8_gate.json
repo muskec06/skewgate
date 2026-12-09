@@ -15,9 +15,7 @@
       "boards/artix-dc-scm/constraints.yaml": 1,
       "boards/butterstick/constraints.yaml": 7,
       "boards/data-center-dram-tester/constraints.yaml": 2,
-      "rules/artix7.yaml": 1,
-      "rules/ddr3.yaml": 5,
-      "rules/ddr4.yaml": 5
+      "rules/ddr3.yaml": 3
     }
   },
   "pass": false,
@@ -30,7 +28,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 6.8,
+    "seconds": 7.2,
     "status": "ran"
   }
 }
