@@ -30,7 +30,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | fb59ca9 |
 | [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | done | ca42b59 |
-| [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | done | HASH |
+| [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | done | 94f8109 |
 | [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
 
 ## Open items
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-hdi-fixture-board — done (HASH)
+### 03-hdi-fixture-board — done (94f8109)
 - What exists: scripts/make_hdi_fixture.py (build(), --check) -> boards/hdi-fixture/{hdi-fixture.kicad_pcb, constraints.yaml}, docs/triage/hdi-fixture.{md,yaml}, BoardBuilder.via(kind=), tests/test_hdi_fixture.py
 - Next step will use: run_pipeline(BOARD, 3, CONSTRAINTS) + triage loop as in scripts/gate_phase8.py third_board(); evals/phase{5,8,9}_gate.json
 - Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml
