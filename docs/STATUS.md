@@ -27,7 +27,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | HASH |
+| [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | 670b26f |
 | [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | pending | |
 | [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | pending | |
 | [04-hdi-board](steps/phase-9/04-hdi-board.md) | pending | |
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-crosstalk-screen-calibration — done (HASH)
+### 01-crosstalk-screen-calibration — done (670b26f)
 - What exists: scripts/calibrate_crosstalk.py → evals/crosstalk_calibration.json (200 sections, max c 0.340), crosstalk.py KB_MAX 0.40 / Coupling.calibrated, numpy red-black SOR in sim/coupled.py (20x faster)
 - Next step will use: skewgate/constraints/schema.py ImpedanceTarget, rules/ddr4.yaml impedance, sim/select.py `_target`
 - Run: uv run pytest -q tests/test_crosstalk.py tests/test_coupled.py
