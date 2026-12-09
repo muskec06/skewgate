@@ -30,7 +30,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | HASH |
+| [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
 | [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | pending | |
 | [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | pending | |
 | [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
@@ -47,7 +47,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-via-kind-from-span — done (HASH)
+### 01-via-kind-from-span — done (91ad7ae)
 - What exists: board/load.py `_via_kind(keyword, span)`, tests (test_via_kind_from_span, kind equality in test_ipc2581), four_layer.kicad_pcb via keyword fixed
 - Next step will use: scripts/calibrate_crosstalk.py, evals/crosstalk_calibration.json, t2/crosstalk.py KB_MAX / Coupling.calibrated, scripts/gate_phase5.py part 3, gate_phase9.py calibration()
 - Run: uv run pytest -q tests/test_board_load.py tests/test_ipc2581.py
