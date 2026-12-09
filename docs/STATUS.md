@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-10/04-phase10-gate](steps/phase-10/04-phase10-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-09-phase-9-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9
+**Next step:** [phase-11/01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-09-phase-10-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10
 
 ## Phases
 
@@ -22,16 +22,17 @@ Rules: CLAUDE.md → "Session routine".
 | 7 | Product | 6 | done |
 | 8 | Field validation | 7 | done (gate PASS) |
 | 9 | Accuracy | 5 | done (gate PASS; HDI deferred, D-067) |
-| 10 | Coverage | 4 | active |
+| 10 | Coverage | 4 | done (gate PASS) |
+| 11 | Solver reach | 4 | active |
 
-## Phase 10 — Coverage
+## Phase 11 — Solver reach
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | fb59ca9 |
-| [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | done | ca42b59 |
-| [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | done | 94f8109 |
-| [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
+| [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | pending | |
+| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | pending | |
+| [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | pending | |
+| [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
 
 ## Open items
 
@@ -44,6 +45,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase10-gate — done (HASH)
+- What exists: scripts/gate_phase10.py -> evals/phase10_gate.json (Cohn Zdiff 0.01 %, outer broadside plate 1.2 %, HDI fixture 4 true / 0 false, gates 5/8/9), report docs/reports/2026-12-09-phase-10-phase-end.md, docs/steps/phase-11/01-04
+- Next step will use: sim/select.py select_sections (unique per kind and net, sorted by score), t3/field_solve.py `_solvable`, T3Budget.max_sections
+- Run: uv run python scripts/gate_phase10.py (after gates 5, 8, 9)
+- Decision: D-072 (phase 11 = Solver reach)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062); kicad.drc cannot load fixtures
 
 ### 03-hdi-fixture-board — done (94f8109)
 - What exists: scripts/make_hdi_fixture.py (build(), --check) -> boards/hdi-fixture/{hdi-fixture.kicad_pcb, constraints.yaml}, docs/triage/hdi-fixture.{md,yaml}, BoardBuilder.via(kind=), tests/test_hdi_fixture.py
@@ -58,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_coupled.py
 - Decision: D-070 (D-066 outer-layer part replaced)
 - Open/problem: DDR4 board has no outer broadside pair (In1/In10 are GND planes); gate 5 unchanged (11 true / 0 false)
-
-### 01-differential-impedance-solve — done (fb59ca9)
-- What exists: sim/select.py (differential_candidates, cross_section, target_for(differential=)), t3/field_solve.py `_solve_differential`, coupled.ZDIFF_SOURCE, tests/test_diff_impedance.py
-- Next step will use: sim/coupled.py `_grid` (sep requires top today), select.coupled_line_from_board broadside branch (returns None without `above`)
-- Run: uv run pytest -q tests/test_diff_impedance.py && uv run python scripts/gate_phase5.py
-- Decision: D-069
-- Open/problem: on the DDR4 board the 55 pair sections rank below the 5-section T3 budget (gate 5 unchanged, 11 true / 0 false); worst: DQS17 In7.Cu 2.5 mm breakout run, Zdiff 70 vs 86 ohm

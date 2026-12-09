@@ -1,0 +1,36 @@
+{
+  "differential": {
+    "pass": true,
+    "reference": 89.96,
+    "rel_error": 0.0001,
+    "zdiff": 89.97
+  },
+  "gate": "phase10",
+  "gates": {
+    "gates": {
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true
+  },
+  "hdi_fixture": {
+    "findings": {
+      "false": 0,
+      "true": 4,
+      "undecided": 0,
+      "untriaged": 0
+    },
+    "missed_seeded": [],
+    "pass": true,
+    "problems": [],
+    "seconds": 0.7
+  },
+  "outer_broadside": {
+    "kb": 0.2469,
+    "pass": true,
+    "reference": 0.25,
+    "rel_error": 0.0123
+  },
+  "pass": true
+}
