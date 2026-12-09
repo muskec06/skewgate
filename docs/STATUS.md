@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial (packs verified from PDFs; board limits wait for the owner) | HASH01 |
+| [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial (packs verified from PDFs; board limits wait for the owner) | b06ec1e |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gates 5, 6 PASS; 4 waits for the owner) | c145c24 |
 | [03b-coupled-line-solver](steps/phase-8/03b-coupled-line-solver.md) | done | b3031f2 |
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-pack-source-check — partial (HASH01)
+### 01-pack-source-check — partial (b06ec1e)
 - What exists: docs/triage/pack-sources.md (verbatim reads of UG586 v4.2, UG583 v1.29, UG471 v1.10), rules/{ddr3,ddr4,artix7}.yaml verified/corrected
 - Next step will use: owner answers for board limits; `python3 scripts/gate_phase8.py`
 - Run: uv run pytest -q tests/test_packs.py
