@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | 670b26f |
-| [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | done | HASH |
+| [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | done | 49d1870 |
 | [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | pending | |
 | [04-hdi-board](steps/phase-9/04-hdi-board.md) | pending | |
 | [05-phase9-gate](steps/phase-9/05-phase9-gate.md) | pending | |
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-segment-impedance-targets — done (HASH)
+### 02-segment-impedance-targets — done (49d1870)
 - What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md
 - Next step will use: sim/coupled.py `_grid`/`_solve` (two strips, one height today), select.coupled_line_from_board (dz > 0 returns None)
 - Run: uv run python scripts/gate_phase5.py
