@@ -7,8 +7,8 @@
 | 01-crosstalk-screen-calibration | done | 670b26f |
 | 02-segment-impedance-targets | done | 49d1870 |
 | 03-broadside-coupling | done | 414c0af |
-| 04-hdi-board | deferred (D-067) | HASH |
-| 05-phase9-gate | done (gate PASS) | HASH |
+| 04-hdi-board | deferred (D-067) | fe191d4 |
+| 05-phase9-gate | done (gate PASS) | fe191d4 |
 
 ### 02-segment-impedance-targets — done (49d1870)
 - What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md

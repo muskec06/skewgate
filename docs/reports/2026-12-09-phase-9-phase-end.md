@@ -15,7 +15,7 @@ solved. The HDI board step was deferred (D-067): no open KiCad HDI board with DD
 | 02-segment-impedance-targets | 49d1870 | `nets`/`breakout` targets, most specific wins; UG583 L0/L1/L2 values |
 | 03-broadside-coupling | 414c0af | 2D solve of adjacent-layer strips, checked against the plate limit |
 | 04-hdi-board | deferred | Antmicro testbeds use through vias only; reader already handles HDI vias |
-| 05-phase9-gate | see STATUS | Gate 9 PASS; phase 10 defined |
+| 05-phase9-gate | fe191d4 | Gate 9 PASS; phase 10 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
