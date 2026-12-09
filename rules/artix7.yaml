@@ -12,8 +12,8 @@ io_standards:
   - name: artix7
     # Artix-7 has HR banks only. Output/bidirectional VCCO per standard; differential
     # inputs (LVDS_25 etc.) may sit in other banks: findings on input-only ports are a screen.
-    verified: false
-    source: {document: "Xilinx UG471 7 Series FPGAs SelectIO Resources", revision: "v1.10 (unverified)", section: "ch. 1, supported I/O standards and VCCO"}
+    verified: true
+    source: {document: "Xilinx UG471 7 Series FPGAs SelectIO Resources", revision: "v1.10 (2018-05-08)", section: "Ch. 1, Table 1-55 VCCO and VREF Requirements for Each Supported I/O Standard, Output column, pp. 98-100"}
     vcco:
       LVCMOS33: 3.3
       LVTTL: 3.3

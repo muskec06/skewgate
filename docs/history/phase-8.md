@@ -29,3 +29,10 @@
 - Run: uv run skewgate lengths boards/butterstick/ButterStick.kicad_pcb --net-pattern '/FPGA-DDR3L/DQ*'
 - Decision: D-059 (KiCad 6 accepted)
 - Open/problem: net names /FPGA-DDR3L/LDQS_P etc. do not match the ddr3 pack derive; Lattice limits not sourced yet
+
+### 04b-third-board-triage — done (a68e796)
+- What exists: boards/butterstick/constraints.yaml (Lattice FPGA-TN-02038 limits, mil→ps at 6.5 ps/mm), docs/triage/butterstick.{md,yaml} (40 true / 0 false), graph via-pad overlap (inscribed circle)
+- Next step will use: scripts/gate_phase7.py as model, evals/*.json, docs/triage/*.yaml
+- Run: uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --constraints boards/butterstick/constraints.yaml
+- Decision: D-058 extended (via ring overlapping a pad joins it)
+- Open/problem: second rank (U12) not measured; no Lattice impedance target, so T3 skips

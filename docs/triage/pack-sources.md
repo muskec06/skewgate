@@ -1,27 +1,30 @@
 # Rule-pack sources (phase-8/01)
 
-Status of every limit in rules/*.yaml against its cited document. "seen (summary)" means the
-value matches an automated read of AMD's web edition whose page body came back only as a
-machine summary, not verbatim text: corroborated, not verified. `verified: true` is set only
-after the owner (or a verbatim read) confirms the number on the page.
+Status of every limit in rules/*.yaml against its cited document. On 2026-12-09 the PDFs were
+downloaded from docs.amd.com (the portal's book attachment and document content API) and the
+pages read verbatim with pdftotext (D-061): UG586 v4.2 (2024-11-13), UG583 v1.29 (2025-12-23),
+UG471 v1.10 (2018-05-08). `verified: true` = the number is on the cited page.
 
-AMD docs portal (docs.amd.com) renders pages with scripts; plain downloads return no content,
-so the owner's PDF copy is the practical way to verify.
-
-| Pack | Limit | Value | Cited page (revision) | Status |
+| Pack | Limit | Value | Page read | Status |
 | --- | --- | --- | --- | --- |
-| ddr3 | DQ/DM to DQS, per lane | +/-5 ps | UG586 v4.2 (2024-11-13), DDR3 SDRAM, Trace Lengths | seen (summary) |
-| ddr3 | address/command/control to CK | +/-25 ps | same page (8 ps noted as optimal target) | seen (summary) |
-| ddr3 | CK and DQS P-N pair skew | 2 ps | not on Trace Lengths or PCB Information pages | open: find the source or drop the limit |
-| ddr3 | single-ended / differential impedance | 40 / 80 ohm +/-10 % | not on the pages read | open |
-| ddr4 | DQ to DQS / addr-cmd to CK / pairs | 5 / 8 / 1 ps | UG583 v1.26, DDR4 SDRAM | not read |
-| ddr4 | impedance | 40 / 80 ohm +/-10 % | UG583 v1.26 | not read |
-| artix7 | VCCO per IOSTANDARD | table | UG471 v1.10, ch. 1 | not read |
+| ddr3 | DQ/DM to DQS, per lane | +/-5 ps | UG586 Ch. 1 DDR3 SDRAM, Trace Lengths, p. 178: "must be ≤ ±5 ps" | verified |
+| ddr3 | address/control to CK | +/-25 ps | same page: "≤ ±25 ps, with 8 ps being the optimal target" | verified |
+| ddr3 | CK and DQS P-N pair skew | 2 ps | not in UG586 (Ch. 1 DDR3 PCB guidelines searched) | open: owner keeps (screening value) or drops |
+| ddr3 | single-ended / differential impedance | 40 / 80 ohm +/-10 % | UG586 Termination, p. 175: 40 ohm / 80 ohm "required for operation at 1,333 Mb/s and higher" (50 / 100 ohm acceptable below) | target on page; 10 % tolerance not on page |
+| ddr4 | data group to DQS | +/-10 ps (was 5) | UG583 Ch. 2 Table 26, pp. 53-54 ("Data to DQS ±10") | verified, corrected |
+| ddr4 | address/command/control to CK | +/-8 ps | UG583 Table 27, p. 54 | verified |
+| ddr4 | dqs_p/dqs_n and ck_p/ck_n | 2 ps (was 1) | UG583 Tables 26 and 27 | verified, corrected |
+| ddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 % (was 40 / 80) | UG583 Table 24, p. 53 (data L1); address L1 36 ohm and breakouts 50 / 86 ohm not modelled | verified, corrected |
+| artix7 | VCCO per IOSTANDARD | 28 standards | UG471 Table 1-55, Output column, pp. 98-100 (compared by script, all match; all HR or Both) | verified |
 
-Also on the UG586 DDR3 Trace Lengths page (summary), not checked by skewgate today:
-CK to DQS delay window 0 to 1600 ps (recommended 150-1600 ps for components/UDIMMs,
-450-750 ps for RDIMMs); package delay to be added to trace length (Vivado `write_csv`);
-relaxed DQ-DQS / CK-address limits at lower data rates (tables in the page).
+Notes:
+- UG583 covers UltraScale-class devices; the DDR4 board uses a Kintex-7, for which MIG has no
+  DDR4 support. The pack is the closest vendor guidance, recorded in its header.
+- UG583 Table 10 (p. 26) shows "DQ to DQS ±5" only as an example of the constraint format; the
+  DDR4 limit is Table 26.
+- Also on UG586 Trace Lengths (not checked by skewgate today): CK to DQS window 0 to 1,600 ps
+  (150-1,600 ps components/UDIMMs, 450-750 ps RDIMMs); relaxed DQ-DQS limits at lower rates
+  (Table 68); package delay via Vivado `write_csv`.
 
-Owner action: open UG586 (DDR3 Trace Lengths, PCB guidelines), UG583 (DDR4) and UG471
-(VCCO table) and confirm or correct each row; then set `verified: true` in the packs.
+Owner action left: board-level limits in boards/*/constraints.yaml (10, "skewgate triage screen"
+and Lattice values) and the DDR3 pair-skew / impedance-tolerance rows above.

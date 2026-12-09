@@ -1,7 +1,7 @@
 # DDR4 rule pack for FPGA memory interfaces (fly-by topology).
 # 7-series MIG does not support DDR4; values follow the UltraScale PCB design guide.
-# All values are paraphrased from the cited document and marked verified: false
-# until the owner has checked each one against it.
+# Values read verbatim from UG583 v1.29 (PDF from docs.amd.com, phase-8/01, D-061); the
+# section names the table and page.
 version: 1
 pack:
   name: ddr4
@@ -17,20 +17,20 @@ pack:
 templates:
   - name: dq_lane
     nets: ["<template>"]
-    max_skew: 5 ps          # DQ/DM/DBI to DQS of the same byte lane, +/-
-    verified: false
-    source: &ug583 {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, skew constraints"}
+    max_skew: 10 ps         # data group (DQ, DM_n/DBI_n) to DQS of the same byte lane, +/-
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS), Table 26 DDR4 SDRAM Data Group Skew Constraints, pp. 53-54"}
   - name: addr_cmd
     nets: ["<template>"]
     max_skew: 8 ps          # address/command/control to CK, +/-
-    verified: false
-    source: *ug583
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS), Table 27 DDR4 SDRAM Address, Command, and Control Skew Constraints, p. 54"}
   - name: diff_pair
     nets: ["<template>"]
     pairs: true
-    max_pair_skew: 1 ps     # P to N within a CK or DQS pair
-    verified: false
-    source: *ug583
+    max_pair_skew: 2 ps     # dqs_p to dqs_n and ck_p to ck_n
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS), Tables 26 and 27 (dqs_p and dqs_n, ck_p and ck_n), pp. 53-54"}
 
 derive:
   - template: dq_lane
@@ -62,14 +62,14 @@ derive:
 impedance:
   - name: ddr4-single-ended
     layers: ["*.Cu"]
-    target: 40 ohm
+    target: 39 ohm          # main PCB (L1) data; address L1 is 36 ohm, breakouts 50 ohm (not modelled)
     tolerance: 10 %
-    verified: false
-    source: {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, impedance"}
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24 DDR4 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 53"}
   - name: ddr4-differential
     layers: ["*.Cu"]
     differential: true
-    target: 80 ohm
+    target: 76 ohm          # main PCB (L1) dqs; breakouts 86 ohm (not modelled)
     tolerance: 10 %
-    verified: false
-    source: {document: Xilinx UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.26 (unverified)", section: "Ch. 2, DDR4 SDRAM, impedance"}
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24 DDR4 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 53"}

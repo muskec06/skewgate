@@ -56,7 +56,7 @@ def test_derivation_with_prefix_and_pairs() -> None:
     assert groups["DQ_lane1"].relative_to == "DDR3_DQS1" and "DDR3_DM1" in groups["DQ_lane1"].nets
     assert groups["ADDR_CMD"].nets == ("DDR3_A0", "DDR3_BA0") and groups["ADDR_CMD"].relative_to == "DDR3_CK"
     assert groups["CK_pair"].pairs and notes == []
-    assert len(unverified(packed)) == 6 + 4  # six group limits + two impedance targets with tolerance
+    assert len(unverified(packed)) == 3 + 4  # three pair limits + two impedance targets with tolerance (D-061)
 
 
 def test_board_entries_override_pack() -> None:
@@ -82,10 +82,12 @@ def test_include_errors(tmp_path: Path) -> None:
 def test_report_mentions_unverified(tmp_path: Path) -> None:
     path = FIXTURES["bus_skewed"]().write(tmp_path / "bus_skewed.kicad_pcb")
     c = tmp_path / "c.yaml"
-    c.write_text("version: 1\nincludes: [ddr3]\n")
+    src = "{document: t, revision: '1', section: s}"
+    lane = f"{{name: DQ_lane0, nets: ['DQ*'], max_skew: 5 ps, verified: false, source: {src}}}"
+    c.write_text(f"version: 1\nincludes: [ddr3]\ngroups: [{lane}]\n")
     report = run_pipeline(path, 1, c, specs=[CheckSpec("t1.skew", 1, skew)])
     text = summary(report)
-    assert "constraints: 5 limit(s) not verified against their source" in text
+    assert "constraints: 5 limit(s) not verified against their source" in text  # own lane + pack pair/impedance limits
     assert "window skew used" in text
     assert "limit not verified against its source" in report.findings[0].message
 

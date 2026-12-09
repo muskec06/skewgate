@@ -27,3 +27,8 @@ Notes
 - x4 RDIMM: lanes are checked against DQS<n> only; DQS<n+9> (upper nibble strobe) only gets its pair check (D-044).
 - The RDIMM register re-drives address/command, so ADDR_CMD is measured FPGA to slot only.
 - Lanes 4-7 pass: there DQS and DQ match in total length.
+
+## Pack correction (2026-12-09, D-061)
+The ddr4 pack now follows UG583 v1.29 verbatim: data to DQS +/-10 ps (was 5), pairs 2 ps (was 1),
+impedance 39 / 76 ohm (was 40 / 80). The 39 DQ/CB lane findings measured between 5 and 10 ps are
+no longer raised; their entries stay in the yaml as history. No new finding appeared (T1+T2).

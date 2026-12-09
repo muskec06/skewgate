@@ -1,6 +1,6 @@
 # DDR3 rule pack for Xilinx 7-series MIG designs.
-# All values are paraphrased from the cited documents and marked
-# verified: false until the owner has checked each one against the document.
+# Values read verbatim from UG586 v4.2 (PDF from docs.amd.com, phase-8/01, D-061) are
+# verified: true; the rest stay false with the gap named in the section.
 version: 1
 pack:
   name: ddr3
@@ -13,19 +13,19 @@ templates:
   - name: dq_lane
     nets: ["<template>"]
     max_skew: 5 ps          # DQ/DM to DQS of the same byte lane, +/-
-    verified: false
-    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "DDR3 SDRAM, Trace Lengths"}
+    verified: true
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178"}
   - name: addr_cmd
     nets: ["<template>"]
     max_skew: 25 ps         # address/command/control to CK, +/-
-    verified: false
-    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "DDR3 SDRAM, Trace Lengths"}
+    verified: true
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178"}
   - name: diff_pair
     nets: ["<template>"]
     pairs: true
     max_pair_skew: 2 ps     # P to N within a CK or DQS pair
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "not found in DDR3 Trace Lengths; see docs/triage/pack-sources.md"}
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md"}
 
 derive:
   - template: dq_lane
@@ -54,11 +54,11 @@ impedance:
     target: 40 ohm
     tolerance: 10 %
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, impedance"}
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page)"}
   - name: ddr3-differential
     layers: ["*.Cu"]
     differential: true
     target: 80 ohm
     tolerance: 10 %
     verified: false
-    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (unverified)", section: "Ch. 1, PCB guidelines for DDR3, impedance"}
+    source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Termination, p. 175 (target; the 10 % tolerance is not on the page)"}

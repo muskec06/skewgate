@@ -3,7 +3,7 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** waiting for the owner — 01 (confirm 21 pack/board limits, set verified), 03 (Vivado pkg_delays.csv for gate 4), then rerun 05
+**Next step:** waiting for the owner — 01 (board-level limits and the DDR3 pair-skew / impedance-tolerance rows; packs now read verbatim, D-061), 03 (Vivado pkg_delays.csv for gate 4), then rerun 05
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-08-phase-8-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate open, D-041), 5 (gate PASS 2026-12-08), 6 (gate open, D-049), 7
@@ -26,7 +26,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial | a1783c4 |
+| [01-pack-source-check](steps/phase-8/01-pack-source-check.md) | partial (packs verified from PDFs; board limits wait for the owner) | HASH01 |
 | [02-tool-environment](steps/phase-8/02-tool-environment.md) | done | 2cd59e8 |
 | [03-close-open-gates](steps/phase-8/03-close-open-gates.md) | partial (gates 5, 6 PASS; 4 waits for the owner) | c145c24 |
 | [03b-coupled-line-solver](steps/phase-8/03b-coupled-line-solver.md) | done | b3031f2 |
@@ -48,6 +48,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-pack-source-check — partial (HASH01)
+- What exists: docs/triage/pack-sources.md (verbatim reads of UG586 v4.2, UG583 v1.29, UG471 v1.10), rules/{ddr3,ddr4,artix7}.yaml verified/corrected
+- Next step will use: owner answers for board limits; `python3 scripts/gate_phase8.py`
+- Run: uv run pytest -q tests/test_packs.py
+- Decision: D-061 (verbatim PDF read verifies; ddr4 corrected to 10 ps / 2 ps / 39-76 ohm)
+- Open/problem: DDR3 2 ps pair limit not in UG586; DDR3 impedance tolerance not on page; 39 DDR4 lane findings (5-10 ps) dropped
+- Left: owner: 10 board-level limits, DDR3 pair/tolerance rows
+
 ### 03b-coupled-line-solver — done (b3031f2)
 - What exists: skewgate/sim/coupled.py (CoupledLine, solve_coupled, solve_extrapolated → CoupledResult.kb/z_even/z_odd), select.coupled_line_from_board, t3.field_solve crosstalk findings, gate 5 part 3
 - Next step will use: `solve_extrapolated(CoupledLine(w, gap, h, er, copper, top))`; Section.coupled/factor/group
@@ -62,10 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: none
 - Open/problem: board-level "skewgate triage screen" limits can only be accepted by the owner, not verified from a document
 - Left: owner verifies pack limits (01); Vivado CSV → phase-4/02b; gate 5 part 3 needs a coupled-line solver (new check) or owner acceptance; phase report and phase 9 proposal after the gate
-
-### 04b-third-board-triage — done (a68e796)
-- What exists: boards/butterstick/constraints.yaml (Lattice FPGA-TN-02038 limits, mil→ps at 6.5 ps/mm), docs/triage/butterstick.{md,yaml} (40 true / 0 false), graph via-pad overlap (inscribed circle)
-- Next step will use: scripts/gate_phase7.py as model, evals/*.json, docs/triage/*.yaml
-- Run: uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --constraints boards/butterstick/constraints.yaml
-- Decision: D-058 extended (via ring overlapping a pad joins it)
-- Open/problem: second rank (U12) not measured; no Lattice impedance target, so T3 skips
