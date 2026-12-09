@@ -16,3 +16,4 @@ boards/*/*
 !boards/*/constraints.yaml
 !boards/*/*.xdc
 !boards/hdi-fixture/hdi-fixture.kicad_pcb
+!boards/hdi-fixture/hdi-fixture.kicad_pro

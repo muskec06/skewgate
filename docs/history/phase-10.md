@@ -9,6 +9,13 @@
 | 03-hdi-fixture-board | done | 94f8109 |
 | 04-phase10-gate | done (gate PASS) | 681f84a |
 
+### 04-phase10-gate — done (681f84a)
+- What exists: scripts/gate_phase10.py -> evals/phase10_gate.json (Cohn Zdiff 0.01 %, outer broadside plate 1.2 %, HDI fixture 4 true / 0 false, gates 5/8/9), report docs/reports/2026-12-09-phase-10-phase-end.md, docs/steps/phase-11/01-04
+- Next step will use: sim/select.py select_sections (unique per kind and net, sorted by score), t3/field_solve.py `_solvable`, T3Budget.max_sections
+- Run: uv run python scripts/gate_phase10.py (after gates 5, 8, 9)
+- Decision: D-072 (phase 11 = Solver reach)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062); kicad.drc cannot load fixtures
+
 ### 03-hdi-fixture-board — done (94f8109)
 - What exists: scripts/make_hdi_fixture.py (build(), --check) -> boards/hdi-fixture/{hdi-fixture.kicad_pcb, constraints.yaml}, docs/triage/hdi-fixture.{md,yaml}, BoardBuilder.via(kind=), tests/test_hdi_fixture.py
 - Next step will use: run_pipeline(BOARD, 3, CONSTRAINTS) + triage loop as in scripts/gate_phase8.py third_board(); evals/phase{5,8,9}_gate.json

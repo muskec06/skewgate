@@ -17,6 +17,12 @@ Result (2026-12-09): exactly the three seeded faults, 0 false, 0 untriaged.
   via_stub DQ7 solved since phase-11/02: quarter-wave resonance 53.5 GHz (0.68 mm, eps_r 4.3)
   above 2 x f_max = 10 GHz (no finding).
 
-Not run: kicad.drc. kicad-cli 9 fails to load the file ("Failed to load board"): the test
-builder writes a minimal subset of the format that our reader accepts and KiCad does not. The
-own checks are unaffected; making the builder output KiCad-loadable is left open.
+kicad.drc (since phase-11/03; kicad-cli 9.0.9, rules from boards/hdi-fixture/hdi-fixture.kicad_pro:
+min hole 0.1, via 0.25, annular 0.05, track and clearance 0.075 mm): four fixture artefacts, no
+board fault.
+- kicad.lib_footprint_issues U1, U2 (warning): the "fixture" footprint library is not installed.
+- kicad.unconnected_items GND and kicad.via_dangling GND (two micro vias): the file carries zone
+  outlines without fill (BoardBuilder writes no filled_polygon) and kicad-cli 9 has no refill
+  option, so the In1.Cu GND plane is empty for KiCad; our reader treats outlines as filled (D-022).
+Fixed for KiCad: buried vias are written with the "blind" keyword of file version 20241229
+(kicad-cli 9 rejects "buried"), an Edge.Cuts rectangle and priorities on the touching In6.Cu zones.

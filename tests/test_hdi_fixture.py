@@ -9,6 +9,7 @@ import collections
 import importlib.util
 from pathlib import Path
 
+import pytest
 import yaml
 
 from skewgate.board import load_board
@@ -30,7 +31,8 @@ def test_generator_matches_committed_board() -> None:
 
 def test_via_kinds() -> None:
     kinds = collections.Counter(v.via_type for v in load_board(BOARD).vias)
-    assert kinds == {"blind": 18, "buried": 6, "micro": 2, "through": 2}
+    # file version 20241229 (KiCad 9) writes buried vias with the blind keyword (phase-11/03)
+    assert kinds == {"blind": 24, "micro": 2, "through": 2}
 
 
 def test_seeded_faults_only() -> None:
@@ -39,3 +41,19 @@ def test_seeded_faults_only() -> None:
     triage = yaml.safe_load(TRIAGE.read_text())["findings"]
     assert found == sorted((r["rule"], r["subject"]) for r in triage)
     assert all(r["verdict"] == "true" for r in triage)
+
+
+KICAD_EXPECTED = {
+    ("kicad.lib_footprint_issues", "Footprint U1"),
+    ("kicad.lib_footprint_issues", "Footprint U2"),
+    ("kicad.unconnected_items", "GND"),
+    ("kicad.via_dangling", "GND"),
+}
+
+
+@pytest.mark.kicad
+def test_kicad_drc_loads_fixture() -> None:
+    """kicad-cli loads the fixture; only fixture artefacts remain (docs/triage/hdi-fixture.md)."""
+    report = run_pipeline(BOARD, 1, CONSTRAINTS)
+    assert [r.status for r in report.checks if r.rule_id == "kicad.drc"] == ["ok"]
+    assert {(f.rule_id, f.subject) for f in report.findings if f.rule_id.startswith("kicad.")} == KICAD_EXPECTED

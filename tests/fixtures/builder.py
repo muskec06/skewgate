@@ -76,6 +76,8 @@ class BoardBuilder:
     zones: list[Zone] = field(default_factory=list[Zone])
     footprints: dict[str, list[_Pad]] = field(default_factory=dict[str, list[_Pad]])
     values: dict[str, str] = field(default_factory=dict[str, str])
+    edge: tuple[float, float, float, float] | None = None  # Edge.Cuts rectangle x0, y0, x1, y1 (file only)
+    priorities: dict[int, int] = field(default_factory=dict[int, int])  # zone index -> priority (file only)
 
     # -- layers ----------------------------------------------------------------
     @property
@@ -175,8 +177,13 @@ class BoardBuilder:
         self.values[refdes] = text
         return self
 
-    def zone(self, net: str, layer: str, outline: Sequence[XY], name: str | None = None) -> BoardBuilder:
+    def zone(
+        self, net: str, layer: str, outline: Sequence[XY], name: str | None = None, priority: int | None = None
+    ) -> BoardBuilder:
+        """A zone outline; `priority` lets touching zones of one layer pass KiCad's DRC."""
         self.net(net)
+        if priority is not None:
+            self.priorities[len(self.zones)] = priority
         self.zones.append(Zone(net=net, layers=(layer,), outline=tuple(_p(p) for p in outline), name=name))
         return self
 
@@ -286,17 +293,27 @@ class BoardBuilder:
                 f"(width {_f(s.width)}) (layer {_q(s.layer)}) {net(s.net)})"
             )
         for v in self.vias:
-            kind = "" if v.via_type == "through" else f" {v.via_type}"
+            # file version 20241229 (KiCad 9) has one keyword for blind and buried vias;
+            # kicad-cli 9 does not load "buried" (phase-11/03)
+            kind = "" if v.via_type == "through" else " blind" if v.via_type == "buried" else f" {v.via_type}"
             out.append(
                 f"\t(via{kind} (at {_f(v.position.x)} {_f(v.position.y)}) (size {_f(v.size)}) "
                 f"(drill {_f(v.drill)}) (layers {_q(v.layers[0])} {_q(v.layers[1])}) {net(v.net)})"
             )
-        for z in self.zones:
+        for zi, z in enumerate(self.zones):
             pts = " ".join(f"(xy {_f(p.x)} {_f(p.y)})" for p in z.outline)
             name = f" (name {_q(z.name)})" if z.name else ""
+            if zi in self.priorities:
+                name += f" (priority {self.priorities[zi]})"
             out.append(
                 f"\t(zone {net(z.net)} (net_name {_q(z.net or '')}) (layer {_q(z.layers[0])}){name} "
                 f"(polygon (pts {pts})))"
+            )
+        if self.edge is not None:
+            x0, y0, x1, y1 = self.edge
+            out.append(
+                f"\t(gr_rect (start {_f(x0)} {_f(y0)}) (end {_f(x1)} {_f(y1)}) "
+                '(stroke (width 0.05) (type default)) (fill none) (layer "Edge.Cuts"))'
             )
         out.append(")")
         return "\n".join(out) + "\n"

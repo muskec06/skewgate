@@ -58,7 +58,7 @@ def build() -> BoardBuilder:
         b.pad(ref, "99", "GND", (x, -PITCH), size=(0.3, 0.3))
         vx = x + 0.5 if x == X1 else x - 0.5
         b.track("GND", [(x, -PITCH), (vx, -PITCH)], width=W)
-        b.via("GND", (vx, -PITCH), span=("F.Cu", "In1.Cu"), size=0.25, drill=0.1, kind="micro")
+        b.via("GND", (vx, -PITCH), span=("F.Cu", "In1.Cu"), size=0.3, drill=0.1, kind="micro")
 
     a, z = X1 + 0.5, X2 - 0.5
     for i, net in enumerate(LANE[:8]):
@@ -88,14 +88,19 @@ def build() -> BoardBuilder:
         b.track(net, [(a, y), (a + 0.4, yr), (z - 0.4, yr), (z, y)], layer="In2.Cu", width=W)
 
     outline = (-2.0, 32.0, -2.0, 9.5)
+    b.edge = (outline[0], outline[2], outline[1], outline[3])
     for layer in ("In1.Cu", "In3.Cu"):
         b.zone("GND", layer, _rect(*outline))
     b.zone("VDD", "In4.Cu", _rect(*outline))
     x0, x1, y0, y1 = SLOT  # seeded fault 3: In6.Cu GND plane slot under DQ5
-    for r in ((outline[0], x0, outline[2], outline[3]), (x1, outline[1], outline[2], outline[3])):
-        b.zone("GND", "In6.Cu", _rect(*r))
-    for r in ((x0, x1, outline[2], y0), (x0, x1, y1, outline[3])):
-        b.zone("GND", "In6.Cu", _rect(*r))
+    parts = [
+        (outline[0], x0, outline[2], outline[3]),
+        (x1, outline[1], outline[2], outline[3]),
+        (x0, x1, outline[2], y0),
+        (x0, x1, y1, outline[3]),
+    ]
+    for k, r in enumerate(parts):  # touching outlines: distinct priorities for KiCad's DRC
+        b.zone("GND", "In6.Cu", _rect(*r), priority=k)
     return b
 
 
