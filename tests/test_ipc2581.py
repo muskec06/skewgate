@@ -42,6 +42,8 @@ def test_same_model_as_kicad() -> None:
     vias = sorted((v.position.x, v.position.y, v.size, v.drill, v.layers, v.net) for v in b.vias)
     assert vias == sorted((v.position.x, v.position.y, v.size, v.drill, v.layers, v.net) for v in a.vias)
     assert [v.via_type for v in sorted(b.vias, key=lambda v: v.position.x)] == ["through", "blind", "blind"]
+    kinds = sorted((v.position.x, v.position.y, v.via_type) for v in a.vias)
+    assert kinds == sorted((v.position.x, v.position.y, v.via_type) for v in b.vias)  # phase-12/01
     (zone,) = b.zones
     assert zone.net == "GND" and zone.layers == ("In1.Cu",) and len(zone.outline) == 4
     assert b.stackup is not None and b.thickness == 1.6

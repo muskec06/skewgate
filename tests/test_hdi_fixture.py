@@ -31,8 +31,8 @@ def test_generator_matches_committed_board() -> None:
 
 def test_via_kinds() -> None:
     kinds = collections.Counter(v.via_type for v in load_board(BOARD).vias)
-    # file version 20241229 (KiCad 9) writes buried vias with the blind keyword (phase-11/03)
-    assert kinds == {"blind": 24, "micro": 2, "through": 2}
+    # written with the blind keyword (KiCad 9), read back as buried from the span (phase-12/01)
+    assert kinds == {"blind": 18, "buried": 6, "micro": 2, "through": 2}
 
 
 def test_seeded_faults_only() -> None:

@@ -51,7 +51,7 @@
 	(segment (start 22 22) (end 30 22) (width 0.127) (layer "In2.Cu") (net 2) (uuid "00000000-0000-0000-0000-000000000012"))
 	(segment (start 30 22) (end 40 20) (width 0.127) (layer "B.Cu") (net 2) (uuid "00000000-0000-0000-0000-000000000013"))
 	(segment (start 10 21) (end 9 20) (width 0.2) (layer "F.Cu") (net 1) (uuid "00000000-0000-0000-0000-000000000014"))
-	(via (at 22 22) (size 0.45) (drill 0.2) (layers "F.Cu" "In2.Cu") (net 2) (uuid "00000000-0000-0000-0000-000000000020"))
+	(via blind (at 22 22) (size 0.45) (drill 0.2) (layers "F.Cu" "In2.Cu") (net 2) (uuid "00000000-0000-0000-0000-000000000020"))
 	(via blind (at 30 22) (size 0.45) (drill 0.2) (layers "In2.Cu" "B.Cu") (net 2) (uuid "00000000-0000-0000-0000-000000000021"))
 	(via (at 9 20) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1) (uuid "00000000-0000-0000-0000-000000000022"))
 	(zone (net 1) (net_name "GND") (layer "In1.Cu") (uuid "00000000-0000-0000-0000-000000000030") (name "GND plane")

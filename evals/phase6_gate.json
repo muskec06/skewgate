@@ -1,24 +1,24 @@
 {
   "altium_golden": {
     "pass": true,
-    "result": "6 passed in 0.18s",
+    "result": "6 passed in 0.19s",
     "status": "ran"
   },
   "gate": "phase6",
   "ipc2581_reader": {
     "pass": true,
-    "result": "9 passed in 0.54s",
+    "result": "9 passed in 0.88s",
     "status": "ran"
   },
   "pass": true,
   "reader_equivalence": {
     "pass": true,
-    "result": "2 passed in 192.42s (0:03:12)",
+    "result": "3 passed in 390.67s (0:06:30)",
     "status": "ran"
   },
   "watch_smoke": {
     "pass": true,
-    "result": "3 passed in 2.26s",
+    "result": "3 passed in 2.44s",
     "status": "ran"
   }
 }

@@ -46,7 +46,7 @@ def test_tracks_vias_zones(board: Board) -> None:
     assert board.arcs[0].mid.x == pytest.approx(21.4142)
     blind = board.vias[1]
     assert blind.via_type == "blind" and blind.layers == ("In2.Cu", "B.Cu") and blind.drill == 0.2
-    assert board.vias[0].via_type == "through"
+    assert board.vias[0].via_type == "blind" and board.vias[2].via_type == "through"
     zone = board.zones[0]
     assert zone.net == "GND" and zone.layers == ("In1.Cu",) and len(zone.outline) == 4
 
@@ -98,3 +98,21 @@ def test_info_command() -> None:
     assert "layers: 4 copper" in result.output
     assert "pads: 6 on 2 footprints" in result.output
     assert "zones: 1" in result.output
+
+
+@pytest.mark.parametrize(
+    ("keyword", "span", "kind"),
+    [
+        ("blind", ("F.Cu", "In2.Cu"), "blind"),
+        ("blind", ("In2.Cu", "B.Cu"), "blind"),
+        ("blind", ("In1.Cu", "In4.Cu"), "buried"),  # KiCad 9 writes buried vias as blind
+        ("buried", ("In1.Cu", "In4.Cu"), "buried"),
+        ("micro", ("F.Cu", "In1.Cu"), "micro"),
+        ("through", ("F.Cu", "B.Cu"), "through"),
+        ("blind", ("F.Cu", "B.Cu"), "through"),  # one such via on artix-dc-scm
+    ],
+)
+def test_via_kind_from_span(keyword: str, span: tuple[str, str], kind: str) -> None:
+    from skewgate.board.load import _via_kind  # pyright: ignore[reportPrivateUsage]
+
+    assert _via_kind(keyword, span) == kind

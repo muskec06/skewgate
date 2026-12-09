@@ -35,6 +35,17 @@ _COPPER_KINDS = {"signal", "power", "mixed", "jumper"}
 _INNER = re.compile(r"^In(\d+)\.Cu$")
 
 
+def _via_kind(keyword: str, span: tuple[str, str]) -> str:
+    """Via kind from the file keyword and the span (phase-12/01). No keyword is a through via
+    (KiCad drills it through the board); files up to version 20241229 (KiCad 9) write blind and
+    buried vias with one keyword, so a "blind" via with no outer end is buried and one from F.Cu to
+    B.Cu is through, as the IPC-2581 reader derives them; micro stays micro."""
+    if keyword in ("through", "micro", "buried"):
+        return keyword
+    outer = {"F.Cu", "B.Cu"} & set(span)
+    return "through" if len(outer) == 2 else "blind" if outer else "buried"
+
+
 class BoardFormatError(ValueError):
     """The file is not a supported KiCad board."""
 
@@ -231,7 +242,7 @@ class _Reader:
             size=number(node, "size") or 0.0,
             drill=number(node, "drill") or 0.0,
             layers=(span_t[0], span_t[-1]),
-            via_type=kinds[0] if kinds else "through",
+            via_type=_via_kind(kinds[0] if kinds else "through", (span_t[0], span_t[-1])),
             net=self.net_of(node),
         )
 
