@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | fb59ca9 |
-| [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | done | HASH |
+| [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | done | ca42b59 |
 | [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | pending | |
 | [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
 
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-outer-broadside-solve — done (HASH)
+### 02-outer-broadside-solve — done (ca42b59)
 - What exists: sim/coupled.py `_grid` (sep without top: dielectric up to strip 2, air above), select.coupled_line_from_board outer branch (inner strip = strip 1, B.Cu mirrored), field_solve kind "broadside microstrip"
 - Next step will use: tests/fixtures/builder.py BoardBuilder (via span=, planes=, write()), checks/t2/via_stub.via_stubs, docs/triage/*.yaml format, scripts/gate_phase5.py triage loop
 - Run: uv run pytest -q tests/test_coupled.py
