@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | HASH |
+| [01-differential-impedance-solve](steps/phase-10/01-differential-impedance-solve.md) | done | fb59ca9 |
 | [02-outer-broadside-solve](steps/phase-10/02-outer-broadside-solve.md) | pending | |
 | [03-hdi-fixture-board](steps/phase-10/03-hdi-fixture-board.md) | pending | |
 | [04-phase10-gate](steps/phase-10/04-phase10-gate.md) | pending | |
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-differential-impedance-solve — done (HASH)
+### 01-differential-impedance-solve — done (fb59ca9)
 - What exists: sim/select.py (differential_candidates, cross_section, target_for(differential=)), t3/field_solve.py `_solve_differential`, coupled.ZDIFF_SOURCE, tests/test_diff_impedance.py
 - Next step will use: sim/coupled.py `_grid` (sep requires top today), select.coupled_line_from_board broadside branch (returns None without `above`)
 - Run: uv run pytest -q tests/test_diff_impedance.py && uv run python scripts/gate_phase5.py
