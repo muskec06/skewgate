@@ -30,7 +30,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-t3-budget-per-kind](steps/phase-11/01-t3-budget-per-kind.md) | done | d2ec492 |
-| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | done | HASH |
+| [02-via-stub-resonance](steps/phase-11/02-via-stub-resonance.md) | done | 832c403 |
 | [03-kicad-loadable-fixtures](steps/phase-11/03-kicad-loadable-fixtures.md) | pending | |
 | [04-phase11-gate](steps/phase-11/04-phase11-gate.md) | pending | |
 
@@ -46,7 +46,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-via-stub-resonance — done (HASH)
+### 02-via-stub-resonance — done (832c403)
 - What exists: sim/stub.py (stub_resonance_hz, STUB_MARGIN 2, STUB_SOURCE), Section.stub/.eps_r, StackupDelays.dielectric_between, field_solve `_solve_stub`, tests/test_stub_resonance.py
 - Next step will use: tests/fixtures/builder.py BoardBuilder.text() (VERSION 20241229), kicad-cli pcb drc, skewgate/board/kicad_drc.py, scripts/make_hdi_fixture.py --check
 - Run: uv run pytest -q tests/test_stub_resonance.py
