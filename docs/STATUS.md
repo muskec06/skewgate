@@ -29,7 +29,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | 670b26f |
 | [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | done | 49d1870 |
-| [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | done | HASH |
+| [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | done | 414c0af |
 | [04-hdi-board](steps/phase-9/04-hdi-board.md) | pending | |
 | [05-phase9-gate](steps/phase-9/05-phase9-gate.md) | pending | |
 
@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-broadside-coupling — done (HASH)
+### 03-broadside-coupling — done (414c0af)
 - What exists: CoupledLine.sep (sim/coupled.py), Coupling.agg_layer/offset (t2/crosstalk.py), select.coupled_line_from_board broadside branch, gate 5 part 3 also solves top broadside sections
 - Next step will use: scripts/fetch_boards.sh, boards/README.md, skewgate/board/load.py via parsing (via_type), docs/triage/*.yaml format
 - Run: uv run pytest -q tests/test_coupled.py && uv run python scripts/gate_phase5.py
