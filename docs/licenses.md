@@ -10,6 +10,7 @@ metadata of `uv export --no-dev` (versions from uv.lock).
 | pydantic | 2.14.4 | MIT | skewgate |
 | pydantic-core | 2.50.5 | MIT | pydantic |
 | pyyaml | 6.0.4 | MIT | skewgate |
+| numpy | 2.5.5 | BSD-3-Clause (bundled parts: 0BSD, MIT, Zlib, CC0-1.0; permissive, accepted D-064) | skewgate (2D coupled-line solve) |
 | annotated-types | 0.8.0 | MIT | pydantic |
 | typing-inspection | 0.4.5 | MIT | pydantic |
 | typing-extensions | 4.16.0 | PSF-2.0 | pydantic |
