@@ -7,7 +7,7 @@
 | 01-t3-budget-per-kind | done | d2ec492 |
 | 02-via-stub-resonance | done | 832c403 |
 | 03-kicad-loadable-fixtures | done | dd3539e |
-| 04-phase11-gate | done (gate PASS) | HASH |
+| 04-phase11-gate | done (gate PASS) | 0ee2a50 |
 
 ### 01-t3-budget-per-kind — done (d2ec492)
 - What exists: t3/field_solve.py `choose(sections, n, solvable)`, per-kind note "(diff_impedance 1/20, impedance 4/144); no solver here: via_stub (2)", tests/test_t3_select.py test_budget_per_kind

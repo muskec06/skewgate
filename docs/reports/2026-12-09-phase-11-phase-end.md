@@ -14,7 +14,7 @@ now loads the generated HDI fixture, so KiCad's DRC runs on it.
 | 01-t3-budget-per-kind | d2ec492 | Best section of each solvable kind first, rest by score |
 | 02-via-stub-resonance | 832c403 | Stub f = c / (4 L sqrt(eps_r)) against 2 x f_max |
 | 03-kicad-loadable-fixtures | dd3539e | Buried vias written as blind (KiCad 9), outline, zone priorities, HDI rules |
-| 04-phase11-gate | see STATUS | Gate 11 PASS; phase 12 defined |
+| 04-phase11-gate | 0ee2a50 | Gate 11 PASS; phase 12 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
