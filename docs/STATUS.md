@@ -45,7 +45,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase8-gate — done (HASH)
+### 05-phase8-gate — done (f0b7831)
 - What exists: scripts/gate_phase8.py (gate 4 acceptance rule) → evals/phase8_gate.json PASS; all 21 limits verified/accepted; phase 9 step files; report docs/reports/2026-12-09-phase-8-phase-end.md
 - Next step will use: skewgate/sim/coupled.py `solve_extrapolated`, skewgate/checks/t2/crosstalk.py `Coupling.estimate_pct`, scripts/gate_phase5.py part 3
 - Run: uv run python scripts/gate_phase8.py
