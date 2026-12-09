@@ -74,3 +74,7 @@
 - Decision: none
 - Open/problem: board-level "skewgate triage screen" limits can only be accepted by the owner, not verified from a document
 - Left: owner verifies pack limits (01); Vivado CSV → phase-4/02b; gate 5 part 3 needs a coupled-line solver (new check) or owner acceptance; phase report and phase 9 proposal after the gate
+
+### 03b-coupled-line-solver — done (b3031f2)
+- What exists: skewgate/sim/coupled.py (CoupledLine, solve_extrapolated → kb), select.coupled_line_from_board, t3.field_solve crosstalk findings
+- Decision: D-060

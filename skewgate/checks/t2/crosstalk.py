@@ -2,16 +2,16 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Check t2.crosstalk: closed-form upper-bound screen of coupled noise.
 
-estimate = K / (1 + (D/H)^2), with
-- D: center-to-center distance of the two traces (same layer: in-plane gap;
-  adjacent layers: combined with the vertical distance between the layers),
-- H: height of the victim trace above its nearest copper layer,
-- K = min(1, coupled length / saturation length) as an upper bound (K < 1 in
-  the source; 1 is the worst case), saturation length = rise_time * v / 2.
-Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall,
-1993, ch. 5 (crosstalk in solid ground planes, K/(1+(D/H)^2)); E. Bogatin,
-"Signal and Power Integrity - Simplified", 2nd ed., 2009, ch. 10 (near-end
-saturation length). This is a screen, not a simulation.
+Same-layer pairs (calibrated, D-064): estimate = K * KB_MAX / (1 + (S/H)^2), with
+- S: edge gap of the two traces, H: height of the victim above its nearest copper layer,
+- KB_MAX: the largest Kb * (1 + (S/H)^2) of the 2D coupled-line solve (D-060) over the
+  calibration grid in evals/crosstalk_calibration.json, plus margin;
+- K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2.
+Adjacent-layer pairs and pairs outside the calibrated range keep the uncalibrated bound
+K / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
+Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall, 1993, ch. 5
+(K/(1+(D/H)^2)); E. Bogatin, "Signal and Power Integrity - Simplified", 2nd ed., 2009,
+ch. 10 (Kb, near-end saturation length). This is a screen, not a simulation.
 """
 
 from __future__ import annotations
@@ -29,7 +29,13 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group
 from skewgate.report.model import Finding, Severity
 
-SOURCE = "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10"
+SOURCE = (
+    "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10; "
+    "same-layer bound calibrated on the 2D solve (D-064, evals/crosstalk_calibration.json)"
+)
+KB_MAX = 0.40  # evals/crosstalk_calibration.json max c 0.340 (200 sections) + 15 % margin (D-064)
+S_OVER_H_RANGE = (0.25, 4.0)  # calibrated edge gap range; S/H above it uses the bound at its end
+W_OVER_H_RANGE = (0.5, 3.0)  # calibrated trace width range
 D_OVER_H_MAX = 10.0  # beyond this the estimate is under 1 %
 CELL_MM = 2.0
 
@@ -48,9 +54,23 @@ class Coupling:
     dz: float = 0.0  # vertical offset at the closest point (0: same layer)
 
     @property
+    def calibrated(self) -> bool:
+        """Same-layer pair inside the calibration grid (D-064)."""
+        if self.dz > 0 or self.h <= 0 or self.width <= 0:
+            return False
+        s_h = (self.d_min - self.width) / self.h
+        w_h = self.width / self.h
+        return s_h >= S_OVER_H_RANGE[0] and W_OVER_H_RANGE[0] <= w_h <= W_OVER_H_RANGE[1]
+
+    @property
     def estimate_pct(self) -> float:
         k = min(1.0, self.length / self.lsat) if self.lsat > 0 else 1.0
-        return 100.0 * k / (1.0 + (self.d_min / self.h) ** 2) if self.h > 0 else 100.0 * k
+        if self.h <= 0:
+            return 100.0 * k
+        if self.calibrated:
+            s_h = min((self.d_min - self.width) / self.h, S_OVER_H_RANGE[1])
+            return 100.0 * k * KB_MAX / (1.0 + s_h**2)
+        return 100.0 * k / (1.0 + (self.d_min / self.h) ** 2)
 
 
 def _height(board: Board, delays: StackupDelays, layer: str) -> float | None:

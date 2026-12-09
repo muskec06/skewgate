@@ -51,3 +51,25 @@ def test_broadside_adjacent_layer() -> None:
     pairs = crosstalk_pairs(board, load_constraints(XTALK))
     ab = next(p for p in pairs if (p.victim, p.aggressor) == ("A", "B"))
     assert ab.d_min == pytest.approx(0.535) and ab.length == pytest.approx(10.0)
+
+
+def test_calibrated_bound_covers_the_grid() -> None:
+    """D-064: KB_MAX stays above every solved Kb * (1 + (S/H)^2) of the calibration grid."""
+    import json
+    from pathlib import Path
+
+    from skewgate.checks.t2.crosstalk import KB_MAX
+
+    data = json.loads((Path(__file__).parent.parent / "evals" / "crosstalk_calibration.json").read_text())
+    assert data["points"] >= 200
+    assert max(data["max_c"].values()) * 1.1 <= KB_MAX
+
+
+def test_calibrated_pair_estimate() -> None:
+    from skewgate.checks.t2.crosstalk import KB_MAX, Coupling
+
+    c = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1)
+    assert c.calibrated
+    assert c.estimate_pct == pytest.approx(100 * KB_MAX / 2)  # S/H = 1
+    broadside = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1, dz=0.1)
+    assert not broadside.calibrated and broadside.estimate_pct == pytest.approx(100 / 5)

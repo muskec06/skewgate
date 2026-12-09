@@ -18,6 +18,8 @@ import math
 import time
 from dataclasses import dataclass
 
+import numpy as np
+
 ETA0 = 376.730313668  # ohm, free-space wave impedance
 NEXT_SOURCE = "Bogatin, Signal and Power Integrity - Simplified, 2nd ed., 2009, ch. 10 (Kb, near-end saturation)"
 
@@ -125,64 +127,55 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     return _Grid(nx, nz, d, eps, fixed)
 
 
-def _edges(g: _Grid) -> list[tuple[int, int, float]]:
-    """(node a, node b, edge permittivity) for every grid edge; an edge's permittivity is the
-    mean of the (one or two) cells it borders."""
-    nx, nz, eps = g.nx, g.nz, g.eps
-    out: list[tuple[int, int, float]] = []
-
-    def cell(i: int, k: int) -> float | None:
-        if 0 <= i < nx - 1 and 0 <= k < nz - 1:
-            return eps[k * (nx - 1) + i]
-        return None
-
-    for k in range(nz):
-        for i in range(nx):
-            n = k * nx + i
-            if i + 1 < nx:
-                cs = [c for c in (cell(i, k - 1), cell(i, k)) if c is not None]
-                out.append((n, n + 1, sum(cs) / len(cs)))
-            if k + 1 < nz:
-                cs = [c for c in (cell(i - 1, k), cell(i, k)) if c is not None]
-                out.append((n, n + nx, sum(cs) / len(cs)))
-    return out
-
-
 def _solve(g: _Grid, tol: float, max_iter: int) -> tuple[float, float]:
-    """Laplace with strip 1 at 1 V, strip 2 and planes at 0 V; returns (Q1, Q2) / eps0."""
-    n_nodes = g.nx * g.nz
-    phi = [1.0 if f == 1 else 0.0 for f in g.fixed]
-    edges = _edges(g)
-    nbr: list[list[tuple[int, float]]] = [[] for _ in range(n_nodes)]
-    for a, b, e in edges:
-        nbr[a].append((b, e))
-        nbr[b].append((a, e))
-    free = [n for n in range(n_nodes) if g.fixed[n] < 0]
-    red = [n for n in free if ((n % g.nx) + (n // g.nx)) % 2 == 0]
-    black = [n for n in free if ((n % g.nx) + (n // g.nx)) % 2 == 1]
-    weights = [(n, nbr[n], sum(e for _, e in nbr[n])) for n in range(n_nodes)]
-    sweep = [[weights[n] for n in red], [weights[n] for n in black]]
-    omega = 2 / (1 + math.sin(math.pi / max(g.nx, g.nz)))
+    """Laplace with strip 1 at 1 V, strip 2 and planes at 0 V by red-black SOR (numpy);
+    returns (Q1, Q2) / eps0 from the discrete flux on the edges leaving each strip. An edge's
+    permittivity is the mean of the (one or two) cells it borders."""
+    nx, nz = g.nx, g.nz
+    eps = np.asarray(g.eps, dtype=np.float64).reshape(nz - 1, nx - 1)
+    fixed = np.asarray(g.fixed, dtype=np.int8).reshape(nz, nx)
+    pad = np.pad(eps, 1, mode="edge")  # cells outside the domain mirror the edge cells
+    ex = (pad[:-1, 1:-1] + pad[1:, 1:-1]) / 2  # horizontal edges (nz, nx-1): cells below/above
+    ez = (pad[1:-1, :-1] + pad[1:-1, 1:]) / 2  # vertical edges (nz-1, nx): cells left/right
+    phi = np.where(fixed == 1, 1.0, 0.0)
+    w_l = np.zeros((nz, nx))
+    w_r = np.zeros((nz, nx))
+    w_d = np.zeros((nz, nx))
+    w_u = np.zeros((nz, nx))
+    w_l[:, 1:] = ex
+    w_r[:, :-1] = ex
+    w_d[1:, :] = ez
+    w_u[:-1, :] = ez
+    total = w_l + w_r + w_d + w_u
+    free = fixed < 0
+    parity = np.add.outer(np.arange(nz), np.arange(nx)) % 2
+    masks = [free & (parity == 0), free & (parity == 1)]
+    omega = 2 / (1 + math.sin(math.pi / max(nx, nz)))
     for _ in range(max_iter):
         change = 0.0
-        for colour in sweep:
-            for n, nb, total in colour:
-                new = sum(phi[m] * e for m, e in nb) / total
-                delta = omega * (new - phi[n])
-                phi[n] += delta
-                if abs(delta) > change:
-                    change = abs(delta)
+        for m in masks:
+            acc = np.zeros((nz, nx))
+            acc[:, 1:] += w_l[:, 1:] * phi[:, :-1]
+            acc[:, :-1] += w_r[:, :-1] * phi[:, 1:]
+            acc[1:, :] += w_d[1:, :] * phi[:-1, :]
+            acc[:-1, :] += w_u[:-1, :] * phi[1:, :]
+            delta = np.where(m, omega * (acc / np.where(total > 0, total, 1.0) - phi), 0.0)
+            phi += delta
+            change = max(change, float(np.abs(delta).max()))
         if change < tol:
             break
     else:
         raise SolveError(f"Laplace solve did not converge in {max_iter} sweeps")
     q = [0.0, 0.0, 0.0]
-    for a, b, e in edges:
-        fa, fb = g.fixed[a], g.fixed[b]
-        if fa > 0 and fb != fa:
-            q[fa] += e * (phi[a] - phi[b])
-        if fb > 0 and fa != fb:
-            q[fb] += e * (phi[b] - phi[a])
+    for strip in (1, 2):
+        on = fixed == strip
+        # horizontal edges (k, i)-(k, i+1) and vertical edges (k, i)-(k+1, i) leaving the strip
+        a, b = on[:, :-1], on[:, 1:]
+        dh = phi[:, :-1] - phi[:, 1:]
+        q[strip] += float((ex * dh)[a & ~b].sum() - (ex * dh)[b & ~a].sum())
+        a, b = on[:-1, :], on[1:, :]
+        dv = phi[:-1, :] - phi[1:, :]
+        q[strip] += float((ez * dv)[a & ~b].sum() - (ez * dv)[b & ~a].sum())
     return q[1], q[2]
 
 
