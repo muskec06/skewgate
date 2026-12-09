@@ -151,11 +151,20 @@ Globs = Annotated[tuple[str, ...], Field(min_length=1)]
 
 
 class ImpedanceTarget(_Entry):
+    """Impedance target. The most specific target applies to a trace (phase-9/02):
+    `breakout` (within that distance of a pad of an `endpoints` device) counts 2, `nets` 1."""
+
     layers: Globs
     net_classes: tuple[str, ...] = ()
+    nets: tuple[str, ...] = ()  # net-name globs; empty: every net
+    breakout: Length | None = None  # only traces whose middle lies this close to an endpoint pad
     target: Impedance
     tolerance: Ratio
     differential: bool = False
+
+    @property
+    def specificity(self) -> int:
+        return 2 * (self.breakout is not None) + bool(self.nets)
 
 
 class NetClassSpec(_Entry):

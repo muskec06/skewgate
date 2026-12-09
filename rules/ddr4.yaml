@@ -60,16 +60,39 @@ derive:
       - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_(?:[PN]|T|C)', lane_from: null}
 
 impedance:
+  # Most specific target wins (phase-9/02): breakout (near an `endpoints` device pad) > nets > all.
   - name: ddr4-single-ended
     layers: ["*.Cu"]
-    target: 39 ohm          # main PCB (L1) data; address L1 is 36 ohm, breakouts 50 ohm (not modelled)
+    target: 39 ohm          # main PCB (L1) data; the general fallback
     tolerance: 10 %
     verified: true
-    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24 DDR4 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 53"}
+    source: &t24 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24 DDR4 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 53"}
+  - name: ddr4-addr-cmd
+    layers: ["*.Cu"]
+    nets: ["*A[0-9]*", "*BA[0-9]*", "*BG[0-9]*", "*ACT*", "*CS*", "*ODT*", "*CKE*", "*PARITY*", "*RAS*", "*CAS*", "*WE*"]
+    target: 36 ohm          # address/command/control L1 (main PCB)
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 20 DDR4 SDRAM Fly-by Impedance, Length, and Spacing Guidelines for Address, Command, and Control Signals, L1 (Main PCB), p. 48"}
+  - name: ddr4-breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm          # traces in the device pin field (L0 device breakout, L2 DRAM breakout)
+    target: 50 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Tables 20 and 24, L0 (Device Breakout) and L2 (DRAM Breakout), pp. 48 and 53; 'breakout' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}
   - name: ddr4-differential
     layers: ["*.Cu"]
     differential: true
-    target: 76 ohm          # main PCB (L1) dqs; breakouts 86 ohm (not modelled)
+    target: 76 ohm          # main PCB (L1) dqs; breakouts 86 ohm
     tolerance: 10 %
     verified: true
-    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24 DDR4 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 53"}
+    source: *t24
+  - name: ddr4-differential-breakout
+    layers: ["*.Cu"]
+    differential: true
+    breakout: 1 mm
+    target: 86 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 24, L0 and L2 dqs differential impedance, p. 53; breakout as above (D-065)"}

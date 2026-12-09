@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-9/02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-9/03-broadside-coupling](steps/phase-9/03-broadside-coupling.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-8-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8
 
@@ -28,7 +28,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-crosstalk-screen-calibration](steps/phase-9/01-crosstalk-screen-calibration.md) | done | 670b26f |
-| [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | pending | |
+| [02-segment-impedance-targets](steps/phase-9/02-segment-impedance-targets.md) | done | HASH |
 | [03-broadside-coupling](steps/phase-9/03-broadside-coupling.md) | pending | |
 | [04-hdi-board](steps/phase-9/04-hdi-board.md) | pending | |
 | [05-phase9-gate](steps/phase-9/05-phase9-gate.md) | pending | |
@@ -45,20 +45,16 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-segment-impedance-targets — done (HASH)
+- What exists: ImpedanceTarget.nets/.breakout/.specificity (schema.py), select.target_for + pad-edge distance, ddr4 pack L0/L1/L2 targets, docs/constraints.md
+- Next step will use: sim/coupled.py `_grid`/`_solve` (two strips, one height today), select.coupled_line_from_board (dz > 0 returns None)
+- Run: uv run python scripts/gate_phase5.py
+- Decision: D-065
+- Open/problem: differential targets still not solved (pair members are judged single-ended); DDR4 T3 now 3 true findings vs 50 ohm breakout
+
 ### 01-crosstalk-screen-calibration — done (670b26f)
 - What exists: scripts/calibrate_crosstalk.py → evals/crosstalk_calibration.json (200 sections, max c 0.340), crosstalk.py KB_MAX 0.40 / Coupling.calibrated, numpy red-black SOR in sim/coupled.py (20x faster)
 - Next step will use: skewgate/constraints/schema.py ImpedanceTarget, rules/ddr4.yaml impedance, sim/select.py `_target`
 - Run: uv run pytest -q tests/test_crosstalk.py tests/test_coupled.py
 - Decision: D-064
 - Open/problem: screen still 2.7-3.5x above the solve on DDR4 DQ (one constant for all w/h, t/h); no board enables t2.crosstalk yet
-
-### 05-phase8-gate — done (f0b7831)
-- What exists: scripts/gate_phase8.py (gate 4 acceptance rule) → evals/phase8_gate.json PASS; all 21 limits verified/accepted; phase 9 step files; report docs/reports/2026-12-09-phase-8-phase-end.md
-- Next step will use: skewgate/sim/coupled.py `solve_extrapolated`, skewgate/checks/t2/crosstalk.py `Coupling.estimate_pct`, scripts/gate_phase5.py part 3
-- Run: uv run python scripts/gate_phase8.py
-- Decision: D-062 (owner-delegated acceptance), D-063 (phase 9 = Accuracy)
-- Open/problem: 33 package-delay rows undecided on artix-dc-scm
-
-### 01-pack-source-check — done (b06ec1e)
-- What exists: docs/triage/pack-sources.md, rules/{ddr3,ddr4,artix7}.yaml verified/corrected from vendor PDFs
-- Decision: D-061

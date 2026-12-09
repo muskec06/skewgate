@@ -67,3 +67,20 @@ def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
     f = res.findings[0]
     assert f.unit == "ohm" and f.limit == 50.0 and "not sign-off" in f.message
     assert res.note is not None and "2 section(s) solved" in res.note
+
+
+def test_most_specific_target() -> None:
+    """phase-9/02: breakout beats nets beats the general target; file order breaks ties."""
+    from skewgate.sim.select import target_for
+
+    data = _c()
+    data["impedance"] = [
+        {"name": "all", "layers": ["*.Cu"], "target": "39 ohm", "tolerance": "10 %", "source": SRC},
+        {"name": "addr", "layers": ["*.Cu"], "nets": ["A*"], "target": "36 ohm", "tolerance": "10 %", "source": SRC},
+        {"name": "bo", "layers": ["*.Cu"], "breakout": "1 mm", "target": "50 ohm", "tolerance": "10 %", "source": SRC},
+    ]
+    c = constraints_from_data(data)
+    assert (t := target_for(c, "F.Cu", "B")) is not None and t.name == "all"
+    assert (t := target_for(c, "F.Cu", "A")) is not None and t.name == "addr"
+    assert (t := target_for(c, "F.Cu", "A", near=0.5)) is not None and t.name == "bo"
+    assert (t := target_for(c, "F.Cu", "A", near=2.0)) is not None and t.name == "addr"

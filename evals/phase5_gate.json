@@ -6,37 +6,37 @@
     "sections": [
       {
         "cross_section": "w 0.090 gap 0.099 h 0.106 top 0.13 er 4.45",
-        "detail": "aggressor DQS6_P, screen 35.6 %",
+        "detail": "aggressor DQS6_P, screen 26.7 %",
         "factor": 1.0,
         "kb": 0.087,
         "layer": "In5.Cu",
         "pass": true,
-        "screen_pct": 35.63,
-        "seconds": 13.2,
+        "screen_pct": 26.7,
+        "seconds": 0.6,
         "solved_pct": 8.701,
         "victim": "DQ54"
       },
       {
         "cross_section": "w 0.090 gap 0.112 h 0.106 top 0.13 er 4.45",
-        "detail": "aggressor DQS1_P, screen 32.0 %",
+        "detail": "aggressor DQS1_P, screen 24.0 %",
         "factor": 0.976,
         "kb": 0.0696,
         "layer": "In5.Cu",
         "pass": true,
-        "screen_pct": 32.05,
-        "seconds": 14.7,
+        "screen_pct": 23.99,
+        "seconds": 0.6,
         "solved_pct": 6.798,
         "victim": "DQ14"
       },
       {
         "cross_section": "w 0.100 gap 0.124 h 0.126 top 0.112 er 3.90",
-        "detail": "aggressor DQ42, screen 30.1 %",
+        "detail": "aggressor DQ42, screen 23.3 %",
         "factor": 1.0,
         "kb": 0.0666,
         "layer": "In2.Cu",
         "pass": true,
-        "screen_pct": 30.05,
-        "seconds": 16.6,
+        "screen_pct": 23.33,
+        "seconds": 0.6,
         "solved_pct": 6.656,
         "victim": "DQ47"
       }
@@ -45,7 +45,7 @@
   },
   "findings": {
     "false": 0,
-    "true": 13,
+    "true": 11,
     "undecided": 0,
     "untriaged": 0
   },
@@ -63,10 +63,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 25.29,
-    "2": 26.38,
-    "3": 315.88
+    "1": 25.63,
+    "2": 24.39,
+    "3": 197.49
   },
-  "total_s": 373.84,
+  "total_s": 253.41,
   "triage_problems": []
 }

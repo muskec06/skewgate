@@ -51,25 +51,56 @@ def _group_nets(board: Board, constraints: Constraints) -> list[str]:
     return [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in pats)]
 
 
-def _target(constraints: Constraints, layer: str) -> ImpedanceTarget | None:
+def target_for(constraints: Constraints, layer: str, net: str = "", near: float = math.inf) -> ImpedanceTarget | None:
+    """Most specific single-ended target for a trace on `layer` of `net` whose middle lies `near`
+    mm from the closest endpoint pad; file order breaks ties (phase-9/02)."""
+    best: ImpedanceTarget | None = None
     for t in constraints.spec.impedance:
-        if not t.differential and any(fnmatch.fnmatchcase(layer, p) for p in t.layers):
-            return t
-    return None
+        if t.differential or not any(fnmatch.fnmatchcase(layer, p) for p in t.layers):
+            continue
+        if t.nets and not any(fnmatch.fnmatchcase(net, p) for p in t.nets):
+            continue
+        if t.breakout is not None and near > t.breakout.value:
+            continue
+        if best is None or t.specificity > best.specificity:
+            best = t
+    return best
+
+
+def _endpoint_pads(board: Board, constraints: Constraints) -> list[tuple[float, float, float]]:
+    """(x, y, half the pad's larger side) of every pad of an `endpoints` device."""
+    refs = {r for ends in constraints.spec.endpoints.values() for r in ends}
+    return [
+        (p.position.x, p.position.y, max(p.size) / 2)
+        for p in board.pads
+        if any(fnmatch.fnmatchcase(p.refdes, r) for r in refs)
+    ]
+
+
+def _nearest(pads: list[tuple[float, float, float]], x: float, y: float) -> float:
+    """Distance to the nearest pad edge, taking each pad as a circle over its larger side
+    (rotation-free and on the near side: a trace in the pin field counts as breakout)."""
+    return min((max(0.0, math.hypot(x - px, y - py) - r) for px, py, r in pads), default=math.inf)
 
 
 def impedance_candidates(board: Board, constraints: Constraints) -> list[Section]:
     nets = set(_group_nets(board, constraints))
-    best: dict[tuple[str, str, float], tuple[float, int]] = {}
+    pads = _endpoint_pads(board, constraints) if any(t.breakout for t in constraints.spec.impedance) else []
+    best: dict[tuple[str, str, float, str], tuple[float, int]] = {}
+    chosen: dict[tuple[str, str, float, str], ImpedanceTarget | None] = {}
     for i, s in enumerate(board.segments):
         if s.net in nets:
             ln = math.hypot(s.end.x - s.start.x, s.end.y - s.start.y)
-            key = (s.net, s.layer, round(s.width, 4))
+            near = _nearest(pads, (s.start.x + s.end.x) / 2, (s.start.y + s.end.y) / 2)
+            target = target_for(constraints, s.layer, s.net, near)
+            key = (s.net, s.layer, round(s.width, 4), target.name if target else "")
+            chosen[key] = target
             if key not in best or ln > best[key][0]:
                 best[key] = (ln, i)
     out: list[Section] = []
-    for (net, layer, width), (ln, i) in sorted(best.items()):
-        target = _target(constraints, layer)
+    for key, (ln, i) in sorted(best.items()):
+        net, layer, width, _ = key
+        target = chosen[key]
         ms = microstrip_from_board(board, layer, width, min(ln, SECTION_MAX_MM))
         if target is None or ms is None or ln <= 0:
             continue

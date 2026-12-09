@@ -20,7 +20,7 @@ consistent with the routing. A Vivado package delay file would replace the assum
 | t2.via_stub CKE0, ODT0 | 2 | true | F.Cu-B.Cu through via used to In2.Cu: 1.43 mm stub against the 1 mm triage screen (not a vendor limit; no backdrill data) |
 | t2.layer_role 3V3_SYS | 1 | true | 21.9 mm of 3V3_SYS track on In3.Cu, a GND plane layer by its zones |
 | t1.open_net 1V0_SYS | 1 | false | fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |
-| t3.field_solve CB3, CB7, CK0_N, CK0_P, CK1_N | 5 | true | 0.1 mm F.Cu breakout sections: solved Z0 about 55 ohm vs 40 ohm target (Wheeler-corrected closed form about 56 ohm); BGA neck-down, about 4 ps |
+| t3.field_solve CB3, CB7, CK0_N, CK0_P, CK1_N | 5 | true | 0.1 mm F.Cu breakout sections (CB under U15, CK in the U14 DIMM socket field): solved Z0 about 56 ohm vs the 50 ohm breakout target since phase-9/02 (was 40 ohm); about 4 ps |
 
 Notes
 - DDR4 names use KiCad overbars and alternate names (`~{CS0}`, `A10\AP`, `CKE1\NC`); rules/ddr4.yaml accepts them.

@@ -40,7 +40,16 @@ impedance:
     target: 40 ohm
     tolerance: 10 %
     source: {document: stackup note, revision: A, section: "2"}
+  - name: breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm   # traces whose middle lies within 1 mm of an `endpoints` device pad
+    nets: ["DQ*"]    # optional net globs
+    target: 50 ohm
+    tolerance: 10 %
+    source: {document: stackup note, revision: A, section: "3"}
 ```
+
+The most specific target applies to a trace: `breakout` counts 2, `nets` 1, then file order.
 
 ## net_classes
 
