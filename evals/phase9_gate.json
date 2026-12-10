@@ -1,9 +1,9 @@
 {
   "calibration": {
-    "kb_max": 0.4,
-    "max_c": 0.3398,
+    "kb_max": 0.436,
+    "max_c": 0.3788,
     "pass": true,
-    "points": 200
+    "points": 672
   },
   "gate": "phase9",
   "gates": {
@@ -20,7 +20,7 @@
   "pass": true,
   "screen_vs_solve": {
     "max_ratio": 8.87,
-    "min_ratio": 3.07,
+    "min_ratio": 3.42,
     "pass": true,
     "sections": 4
   }

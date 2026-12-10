@@ -9,6 +9,13 @@
 | 03-kicad-loadable-fixtures | done | dd3539e |
 | 04-phase11-gate | done (gate PASS) | 0ee2a50 |
 
+### 03-kicad-loadable-fixtures — done (dd3539e)
+- What exists: BoardBuilder (buried written as blind, `edge`, zone `priority`), boards/hdi-fixture/hdi-fixture.kicad_pro (HDI rules), tests/test_hdi_fixture.py test_kicad_drc_loads_fixture (kicad marker), triage notes for 4 kicad.* artefacts
+- Next step will use: scripts/gate_phase10.py pattern, run_pipeline(..., 1, ...) report.checks (rule_id, status), evals/phase{5,8,9,10}_gate.json
+- Run: uv run pytest -q -m kicad tests/test_hdi_fixture.py
+- Decision: D-075
+- Open/problem: KiCad reader reads a "blind" via with two inner ends as blind, IPC-2581 reader says buried; kicad-cli 9 has no zone refill, so GND micro vias show as dangling
+
 ### 02-via-stub-resonance — done (832c403)
 - What exists: sim/stub.py (stub_resonance_hz, STUB_MARGIN 2, STUB_SOURCE), Section.stub/.eps_r, StackupDelays.dielectric_between, field_solve `_solve_stub`, tests/test_stub_resonance.py
 - Next step will use: tests/fixtures/builder.py BoardBuilder.text() (VERSION 20241229), kicad-cli pcb drc, skewgate/board/kicad_drc.py, scripts/make_hdi_fixture.py --check

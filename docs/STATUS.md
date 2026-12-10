@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-12/02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-12/03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-11-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11
 
@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
-| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | pending | |
+| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | HASH |
 | [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | pending | |
 | [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
 
@@ -47,6 +47,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-screen-calibration-bands — done (HASH)
+- What exists: scripts/calibrate_crosstalk.py (672-point grid in screen ratios, 4 processes, --check), skewgate/checks/t2/crosstalk_table.py (generated KB_TABLE), crosstalk.kb_bound / Coupling.outer, evals/crosstalk_calibration.json (table + rows)
+- Next step will use: skewgate.pipeline.run_pipeline (report.checks with seconds?), scripts/gate_phase5.py tier timing, boards/* paths, kicad-cli presence
+- Run: uv run python scripts/calibrate_crosstalk.py --check
+- Decision: D-078
+- Open/problem: DDR4 DQ screen/solve ratio 3.4x (was 3.1-3.5x): their cell stays at 0.39; wide traces gain 30-40 %; code went through wip/12-02-screen-calibration-bands (remote branch left, delete needs the owner)
+
 ### 01-via-kind-from-span — done (91ad7ae)
 - What exists: board/load.py `_via_kind(keyword, span)`, tests (test_via_kind_from_span, kind equality in test_ipc2581), four_layer.kicad_pcb via keyword fixed
 - Next step will use: scripts/calibrate_crosstalk.py, evals/crosstalk_calibration.json, t2/crosstalk.py KB_MAX / Coupling.calibrated, scripts/gate_phase5.py part 3, gate_phase9.py calibration()
@@ -60,10 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase11.py (after gates 5, 8, 9, 10)
 - Decision: D-076 (phase 12 = Hardening)
 - Open/problem: Vivado pkg_delays.csv still missing (D-062)
-
-### 03-kicad-loadable-fixtures — done (dd3539e)
-- What exists: BoardBuilder (buried written as blind, `edge`, zone `priority`), boards/hdi-fixture/hdi-fixture.kicad_pro (HDI rules), tests/test_hdi_fixture.py test_kicad_drc_loads_fixture (kicad marker), triage notes for 4 kicad.* artefacts
-- Next step will use: scripts/gate_phase10.py pattern, run_pipeline(..., 1, ...) report.checks (rule_id, status), evals/phase{5,8,9,10}_gate.json
-- Run: uv run pytest -q -m kicad tests/test_hdi_fixture.py
-- Decision: D-075
-- Open/problem: KiCad reader reads a "blind" via with two inner ends as blind, IPC-2581 reader says buried; kicad-cli 9 has no zone refill, so GND micro vias show as dangling
