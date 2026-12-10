@@ -2,10 +2,11 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Check t2.crosstalk: closed-form upper-bound screen of coupled noise.
 
-Same-layer pairs (calibrated, D-064): estimate = K * KB_MAX / (1 + (S/H)^2), with
+Same-layer pairs (calibrated, D-064, per cell D-078): estimate = K * KB / (1 + (S/H)^2), with
 - S: edge gap of the two traces, H: height of the victim above its nearest copper layer,
-- KB_MAX: the largest Kb * (1 + (S/H)^2) of the 2D coupled-line solve (D-060) over the
-  calibration grid in evals/crosstalk_calibration.json, plus margin;
+- KB: from KB_TABLE (crosstalk_table.py) for the victim's kind (outer layer: microstrip, else
+  stripline) and the grid cell of w/H and S/H: the largest Kb * (1 + (S/H)^2) of the 2D
+  coupled-line solve (D-060) on the cell's corners + 15 % (evals/crosstalk_calibration.json);
 - K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2.
 Adjacent-layer pairs and pairs outside the calibrated range keep the uncalibrated bound
 K / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
@@ -25,6 +26,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap, same_diff_pair
+from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group
 from skewgate.report.model import Finding, Severity
@@ -33,9 +35,9 @@ SOURCE = (
     "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10; "
     "same-layer bound calibrated on the 2D solve (D-064, evals/crosstalk_calibration.json)"
 )
-KB_MAX = 0.40  # evals/crosstalk_calibration.json max c 0.340 (200 sections) + 15 % margin (D-064)
-S_OVER_H_RANGE = (0.25, 4.0)  # calibrated edge gap range; S/H above it uses the bound at its end
-W_OVER_H_RANGE = (0.5, 3.0)  # calibrated trace width range
+KB_MAX = max(v for rows in KB_TABLE.values() for row in rows for v in row)  # largest cell value
+S_OVER_H_RANGE = (S_H[0], S_H[-1])  # calibrated edge gap range; S/H above it uses the bound at its end
+W_OVER_H_RANGE = (W_H[0], W_H[-1])  # calibrated trace width range
 D_OVER_H_MAX = 10.0  # beyond this the estimate is under 1 %
 CELL_MM = 2.0
 
@@ -54,6 +56,7 @@ class Coupling:
     dz: float = 0.0  # vertical offset at the closest point (0: same layer)
     agg_layer: str = ""  # aggressor layer at the closest point
     offset: float = 0.0  # horizontal center distance at the closest point
+    outer: bool = False  # victim on an outer layer (microstrip table)
 
     @property
     def calibrated(self) -> bool:
@@ -71,8 +74,20 @@ class Coupling:
             return 100.0 * k
         if self.calibrated:
             s_h = min((self.d_min - self.width) / self.h, S_OVER_H_RANGE[1])
-            return 100.0 * k * KB_MAX / (1.0 + s_h**2)
+            return 100.0 * k * kb_bound(self.outer, self.width / self.h, s_h) / (1.0 + s_h**2)
         return 100.0 * k / (1.0 + (self.d_min / self.h) ** 2)
+
+
+def _cell(grid: tuple[float, ...], x: float) -> int:
+    for i in range(len(grid) - 2):
+        if x <= grid[i + 1]:
+            return i
+    return len(grid) - 2
+
+
+def kb_bound(outer: bool, w_h: float, s_h: float) -> float:
+    """Calibrated Kb * (1 + (S/H)^2) bound for a same-layer pair inside the grid (D-078)."""
+    return KB_TABLE["microstrip" if outer else "stripline"][_cell(W_H, w_h)][_cell(S_H, s_h)]
 
 
 def _height(board: Board, delays: StackupDelays, layer: str) -> float | None:
@@ -156,6 +171,7 @@ def _add(
     if d < c.d_min:
         c.d_min, c.h, c.at = d, h, (mx, my, victim.layer)
         c.width, c.dz, c.agg_layer, c.offset = victim.width, dz, aggressor.layer, dist
+        c.outer = delays.is_outer(victim.layer)
 
 
 @check("t2.crosstalk", 2)

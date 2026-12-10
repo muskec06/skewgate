@@ -53,23 +53,33 @@ def test_broadside_adjacent_layer() -> None:
     assert ab.d_min == pytest.approx(0.535) and ab.length == pytest.approx(10.0)
 
 
-def test_calibrated_bound_covers_the_grid() -> None:
-    """D-064: KB_MAX stays above every solved Kb * (1 + (S/H)^2) of the calibration grid."""
+def test_calibrated_table_covers_the_grid() -> None:
+    """D-064/D-078: every table cell is at least 1.1 x each solved c on its corners, and the
+    generated table equals the one recorded with the grid."""
     import json
     from pathlib import Path
 
-    from skewgate.checks.t2.crosstalk import KB_MAX
+    from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 
     data = json.loads((Path(__file__).parent.parent / "evals" / "crosstalk_calibration.json").read_text())
-    assert data["points"] >= 200
-    assert max(data["max_c"].values()) * 1.1 <= KB_MAX
+    assert data["points"] >= 600
+    assert {k: [list(r) for r in v] for k, v in KB_TABLE.items()} == data["table"]
+    for row in data["rows"]:
+        i0, j0 = W_H.index(row["w_h"]), S_H.index(row["s_h"])
+        for i in (i0 - 1, i0):
+            for j in (j0 - 1, j0):
+                if 0 <= i < len(W_H) - 1 and 0 <= j < len(S_H) - 1:
+                    assert row["c"] * 1.1 <= KB_TABLE[row["kind"]][i][j]
 
 
 def test_calibrated_pair_estimate() -> None:
-    from skewgate.checks.t2.crosstalk import KB_MAX, Coupling
+    from skewgate.checks.t2.crosstalk import Coupling, kb_bound
+    from skewgate.checks.t2.crosstalk_table import KB_TABLE
 
     c = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1)
     assert c.calibrated
-    assert c.estimate_pct == pytest.approx(100 * KB_MAX / 2)  # S/H = 1
+    assert c.estimate_pct == pytest.approx(100 * KB_TABLE["stripline"][1][2] / 2)  # w/H 1 (0.75-1), S/H 1
+    assert kb_bound(True, 1.0, 1.0) == KB_TABLE["microstrip"][1][2]
+    assert kb_bound(False, 3.0, 4.0) == KB_TABLE["stripline"][-1][-1]
     broadside = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1, dz=0.1)
     assert not broadside.calibrated and broadside.estimate_pct == pytest.approx(100 / 5)
