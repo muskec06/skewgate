@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
-| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | HASH |
+| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | 25a42f0 |
 | [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | pending | |
 | [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
 
@@ -47,7 +47,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-screen-calibration-bands — done (HASH)
+### 02-screen-calibration-bands — done (25a42f0)
 - What exists: scripts/calibrate_crosstalk.py (672-point grid in screen ratios, 4 processes, --check), skewgate/checks/t2/crosstalk_table.py (generated KB_TABLE), crosstalk.kb_bound / Coupling.outer, evals/crosstalk_calibration.json (table + rows)
 - Next step will use: skewgate.pipeline.run_pipeline (report.checks with seconds?), scripts/gate_phase5.py tier timing, boards/* paths, kicad-cli presence
 - Run: uv run python scripts/calibrate_crosstalk.py --check
