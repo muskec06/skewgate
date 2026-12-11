@@ -34,7 +34,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | f75adc1 |
-| [02-triage-init](steps/phase-15/02-triage-init.md) | done | HASH |
+| [02-triage-init](steps/phase-15/02-triage-init.md) | done | cb690e6 |
 | [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | pending | |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
 
@@ -51,7 +51,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-triage-init — done (HASH)
+### 02-triage-init — done (cb690e6)
 - What exists: skewgate/report/baseline.py (run_keys, init_triage, update_triage, dump_triage, HEADER), CLI sub-app `skewgate triage init|update` (skewgate/cli.py _run_keys reads findings.json via Report), tests/test_triage_init.py, docs/workflows.md
 - Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
 - Run: uv run pytest -q tests/test_triage_init.py
