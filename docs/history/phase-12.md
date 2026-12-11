@@ -22,3 +22,10 @@
 - Run: uv run python scripts/calibrate_crosstalk.py --check
 - Decision: D-078
 - Open/problem: DDR4 DQ screen/solve ratio 3.4x (was 3.1-3.5x): their cell stays at 0.39; wide traces gain 30-40 %; code went through wip/12-02-screen-calibration-bands (remote branch left, delete needs the owner)
+
+### 03-tier-runtime-record — done (1d0a308)
+- What exists: scripts/runtimes.py -> evals/runtimes.json (per board: load, kicad.drc, T1/T2/T3 with and without kicad-cli, slowest checks)
+- Next step will use: evals/runtimes.json reference_within_budget, evals/phase{5,8,9,10,11}_gate.json, out/ipc-cache exports for the via-kind comparison, crosstalk calibration --check
+- Run: uv run python scripts/runtimes.py (about 9 min)
+- Decision: D-079
+- Open/problem: artix T1 6.1 s own + 15.2 s kicad-cli DRC; DDR4 T2 via_stub 25.7 s (slowest own T2 check); T3 artix 249 s field solve

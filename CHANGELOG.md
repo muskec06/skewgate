@@ -1,0 +1,36 @@
+# Changelog
+
+Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
+Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
+
+## 0.1.0 — 2026-12-11
+
+First versioned release (not published to a package index).
+
+- Phase 0, foundation: package skeleton, own KiCad board reader, findings model and report
+  (summary.txt, findings.json), fixture boards (D-001..D-019).
+- Phase 1, T1 fast checks: KiCad DRC through `kicad-cli`, open nets, length/delay windows,
+  skew groups, pair skew, parallel spacing (D-020..D-025).
+- Phase 2, constraint compiler: constraints.yaml schema with a source on every limit,
+  KiCad .kicad_dru output, net classes and tuning, rule packs ddr3/ddr4/artix7 (D-026..D-029).
+- Phase 3, T2 checks: layer roles and reference planes, via stubs, crosstalk screen,
+  decoupling count, FPGA pins/banks/clocks from an XDC (D-030..D-034).
+- Phase 4, reference board: artix-dc-scm run and triaged, seeded faults (D-035..D-041).
+- Phase 5, T3 + DDR4: openEMS wrapper (subprocess), section selection, DDR4 pack and board
+  (D-042..D-046).
+- Phase 6, ECAD interop: IPC-2581 reader equal to the KiCad reader on the committed boards,
+  Altium rule import, export and watch docs (D-047..D-049).
+- Phase 7, product: HTML report, GitHub Action, user docs, wheel with rule packs inside,
+  licensing (AGPL-3.0-only + commercial) (D-050..D-052).
+- Phase 8, field validation: pack values checked against the vendor PDFs, own 2D coupled-line
+  solver for crosstalk, KiCad 6 boards, ButterStick as third board (D-053..D-063).
+- Phase 9, accuracy: crosstalk screen calibrated from the 2D solve, segment and breakout
+  impedance targets, broadside coupling between planes (D-064..D-068).
+- Phase 10, coverage: differential impedance solve (Zdiff = 2 Zodd), outer-layer broadside,
+  synthetic HDI fixture board with blind/buried/micro vias (D-069..D-072).
+- Phase 11, solver reach: T3 budget shared per section kind, via-stub quarter-wave
+  resonance, fixtures that kicad-cli loads (D-073..D-076).
+- Phase 12, hardening: via kind from its span in the KiCad reader, crosstalk screen table per
+  w/H and S/H cell, run-time record per board (D-077..D-080).
+- Phase 13, release readiness: docs/t3.md, version 0.1.0, this changelog, wheel install test
+  that runs all three tiers on the HDI fixture outside the repo.

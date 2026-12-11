@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-13/02-version-and-wheel](steps/phase-13/02-version-and-wheel.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-13/03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-12-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12
 
@@ -32,7 +32,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-user-docs](steps/phase-13/01-user-docs.md) | done | fac3d2e |
-| [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | pending | |
+| [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | done | HASH |
 | [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
 
@@ -48,6 +48,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-version-and-wheel — done (HASH)
+- What exists: pyproject version 0.1.0, CHANGELOG.md (phases 0-13 with decision ranges, also in the sdist), tests/test_package.py (markers package + slow: wheel with rule packs and crosstalk_table.py, fresh venv, `--version`, tiers 1-3 on a copied HDI fixture, seeded-fault rules present), golden files at 0.1.0
+- Next step will use: .github/workflows, action.yml, docs/triage/hdi-fixture.yaml, scripts/triage tooling used by the gates
+- Run: uv run pytest -q -m package
+- Decision: D-081
+
 ### 01-user-docs — done (fac3d2e)
 - What exists: docs/t3.md (T3 kinds with measured value, limit, reference, not modelled; budget per kind; calibrated screen and --check; evals/runtimes.json fields), README tier table and docs/workflows.md tier 3 row updated, links to docs/t3.md
 - Next step will use: pyproject.toml version, skewgate/__init__ version, CHANGELOG.md from docs/history/phase-*.md
@@ -60,10 +66,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase12.py (after gates 5, 8-11 and scripts/runtimes.py)
 - Decision: D-080 (phase 13 = Release readiness)
 - Open/problem: Vivado pkg_delays.csv still missing (D-062); remote branch wip/12-02-screen-calibration-bands can be deleted by the owner
-
-### 03-tier-runtime-record — done (1d0a308)
-- What exists: scripts/runtimes.py -> evals/runtimes.json (per board: load, kicad.drc, T1/T2/T3 with and without kicad-cli, slowest checks)
-- Next step will use: evals/runtimes.json reference_within_budget, evals/phase{5,8,9,10,11}_gate.json, out/ipc-cache exports for the via-kind comparison, crosstalk calibration --check
-- Run: uv run python scripts/runtimes.py (about 9 min)
-- Decision: D-079
-- Open/problem: artix T1 6.1 s own + 15.2 s kicad-cli DRC; DDR4 T2 via_stub 25.7 s (slowest own T2 check); T3 artix 249 s field solve

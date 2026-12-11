@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mustafa Keceli
 [project]
 name = "skewgate"
-version = "0.0.1"
+version = "0.1.0"
 description = "Tiered screening checks for FPGA + DDR boards (KiCad files and IPC-2581 exports)"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -47,7 +47,7 @@ packages = ["skewgate"]
 "rules" = "skewgate/rules"  # rule packs ship inside the package (D-051)
 
 [tool.hatch.build.targets.sdist]
-include = ["skewgate", "rules", "tests", "docs/*.md", "README.md", "LICENSE", "LICENSE-COMMERCIAL.md", "action.yml"]
+include = ["skewgate", "rules", "tests", "docs/*.md", "README.md", "CHANGELOG.md", "LICENSE", "LICENSE-COMMERCIAL.md", "action.yml"]
 
 [tool.ruff]
 line-length = 120
