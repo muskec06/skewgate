@@ -38,6 +38,6 @@ def test_fail_on(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_action_file() -> None:
     action = yaml.safe_load((ROOT / "action.yml").read_text())
-    assert set(action["inputs"]) == {"board", "constraints", "tier", "fail-on"}
+    assert set(action["inputs"]) == {"board", "constraints", "tier", "fail-on", "baseline"}
     run = next(s for s in action["runs"]["steps"] if s.get("name") == "Run skewgate")["run"]
     assert "python -m skewgate.ci" in run and "${{" not in run  # inputs go through env, not the script

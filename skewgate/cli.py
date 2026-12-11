@@ -49,14 +49,21 @@ def check(
     constraints: Annotated[Path | None, typer.Option("--constraints", help="Per-board constraints.yaml.")] = None,
     out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
     html: Annotated[Path | None, typer.Option("--html", help="Also write a self-contained HTML report.")] = None,
+    baseline: Annotated[
+        Path | None, typer.Option("--baseline", help="Triage file to compare with (rule, subject, verdict).")
+    ] = None,
 ) -> None:
     """Run the checks of tiers 1..N; write findings.json and summary.txt.
 
-    Exit code: 0 no errors, 1 errors found, 2 could not run.
+    Exit code: 0 no errors, 1 errors found, 2 could not run. With --baseline: 0 when every
+    finding is triaged true or undecided and no true row is missed, 1 otherwise (D-086).
     """
+    from skewgate.report.baseline import BaselineError, compare, load_triage
+
     try:
+        triage = load_triage(baseline) if baseline is not None else None
         report = run_pipeline(board, tier, constraints)
-    except (BoardFormatError, ConstraintsError, OSError) as exc:
+    except (BoardFormatError, ConstraintsError, BaselineError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
     write_report(report, out)
@@ -66,7 +73,11 @@ def check(
         html.parent.mkdir(parents=True, exist_ok=True)
         html.write_text(render_html(report), encoding="utf-8")
     typer.echo(summary(report))
-    raise typer.Exit(report.exit_code())
+    if triage is None:
+        raise typer.Exit(report.exit_code())
+    result = compare(((f.rule_id, f.subject) for f in report.findings), triage)
+    typer.echo(result.text())
+    raise typer.Exit(0 if result.ok else 1)
 
 
 @app.command("watch")

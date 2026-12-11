@@ -14,6 +14,10 @@ inputs:
     description: Highest tier to run (1, 2 or 3).
     required: false
     default: "1"
+  baseline:
+    description: Triage file (rule, subject, verdict per finding); the job fails on a false, untriaged or missed finding.
+    required: false
+    default: ""
   fail-on:
     description: '"errors" fails the job on error findings; "never" fails only when skewgate cannot run.'
     required: false
@@ -29,9 +33,11 @@ runs:
         CONSTRAINTS: ${{ inputs.constraints }}
         TIER: ${{ inputs.tier }}
         FAIL_ON: ${{ inputs.fail-on }}
+        BASELINE: ${{ inputs.baseline }}
       run: |
         args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON")
         if [ -n "$CONSTRAINTS" ]; then args+=(--constraints "$CONSTRAINTS"); fi
+        if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
         uv run --project "$GITHUB_ACTION_PATH" python -m skewgate.ci "${args[@]}"
     - name: Upload report
       if: always()

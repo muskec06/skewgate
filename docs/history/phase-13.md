@@ -28,3 +28,10 @@
 - Next step will use: evals/phase{5,8,9,10,11,12}_gate.json, scripts/runtimes.py, tests/test_package.py (-m package), scripts/compare_triage.py
 - Run: uv run python scripts/compare_triage.py out/hdi/findings.json docs/triage/hdi-fixture.yaml
 - Open/problem: workflow checked as YAML only (no actionlint here); first GitHub run shows the result
+
+### 04-phase13-gate — done (af8cd32)
+- What exists: scripts/gate_phase13.py -> evals/phase13_gate.json (docs name all T3 kinds, version 0.1.0 + CHANGELOG + CLI, wheel test, CI comparison on the HDI fixture, gates 5/8-12 reused per D-082), report docs/reports/2026-12-11-phase-13-phase-end.md, docs/steps/phase-14/01-04
+- Next step will use: skewgate/sim/coupled.py (CoupledLine, solve_extrapolated), skewgate/sim/select.py (impedance sections, microstrip_from_board), skewgate/checks/t3/field_solve.py (_solvable, _solve)
+- Run: uv run python scripts/gate_phase13.py
+- Decision: D-082 (reuse earlier gate results only with unchanged code), D-083 (phase 14 = Coverage II)
+- Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)

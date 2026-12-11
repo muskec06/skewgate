@@ -64,10 +64,14 @@ uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --
 Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that need
 `kicad-cli` or openEMS skip when those are missing, so CI runners without them still work.
 
-With a triage file (rule, subject, verdict per finding, as in docs/triage/hdi-fixture.yaml),
-`python3 scripts/compare_triage.py out/findings.json triage.yaml` fails on a finding triaged
-false, an untriaged finding or a missing true one (kicad.* skipped). skewgate's own CI runs
-tiers 1-3 on the committed HDI fixture this way (.github/workflows/ci.yml).
+Once the findings of a board are reviewed, keep the review in a triage file (a `findings` list
+of rule, subject, verdict true/false/undecided and reason, as in docs/triage/hdi-fixture.yaml)
+and run with `--baseline triage.yaml`. The summary then ends with verdict counts and problems;
+the exit code is 1 on a finding triaged false, an untriaged (new) finding or a true row the run
+no longer reports, 0 otherwise, 2 when the board, constraints or triage file cannot be read.
+KiCad DRC findings (kicad.*) are skipped (D-086). skewgate's own CI runs tiers 1-3 on the
+committed HDI fixture this way (.github/workflows/ci.yml); for a saved findings.json,
+`python3 scripts/compare_triage.py out/findings.json triage.yaml` does the same comparison.
 
 ### GitHub Action
 
@@ -87,6 +91,7 @@ jobs:
           constraints: hw/constraints.yaml
           tier: "2"
           fail-on: errors   # or "never": report only, fail only when skewgate cannot run
+          baseline: hw/triage.yaml   # optional: fail on false, untriaged or missed findings
 ```
 
 The job summary shows the text summary; the artifact `skewgate-report` holds findings.json,

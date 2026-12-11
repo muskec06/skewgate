@@ -8,6 +8,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - T3 solves single-ended impedance on inner layers with the own 2D solver (D-084).
 - Crosstalk (T2 screen and T3 solve) is summed over the victim's two largest same-layer and
   largest adjacent-layer aggressors (D-085).
+- `skewgate check --baseline triage.yaml` and the Action input `baseline` compare a run with a
+  triage file (D-086).
 
 ## 0.1.0 — 2026-12-11
 

@@ -13,9 +13,9 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pyright
       - run: uv run pytest -q -m "not slow and not kicad and not package"
-      # tiers 1-3 on the committed HDI fixture (no download, no openEMS or kicad-cli needed);
-      # exit 1 from check means error findings, which the triage comparison judges (phase-13/03)
+      # tiers 1-3 on the committed HDI fixture (no download, no openEMS or kicad-cli needed),
+      # compared with its triage: fails on a false, untriaged or missed finding (D-086)
       - run: >
           uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3
-          --constraints boards/hdi-fixture/constraints.yaml --out out/hdi || test $? -eq 1
-      - run: uv run python scripts/compare_triage.py out/hdi/findings.json docs/triage/hdi-fixture.yaml
+          --constraints boards/hdi-fixture/constraints.yaml --out out/hdi
+          --baseline docs/triage/hdi-fixture.yaml
