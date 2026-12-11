@@ -34,7 +34,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-inner-impedance-solve](steps/phase-14/01-inner-impedance-solve.md) | done | 4c16ccc |
 | [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | done | 6d0374f |
-| [03-baseline-option](steps/phase-14/03-baseline-option.md) | done | HASH |
+| [03-baseline-option](steps/phase-14/03-baseline-option.md) | done | d7fc173 |
 | [04-phase14-gate](steps/phase-14/04-phase14-gate.md) | pending | |
 
 ## Open items
@@ -50,7 +50,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-baseline-option — done (HASH)
+### 03-baseline-option — done (d7fc173)
 - What exists: skewgate/report/baseline.py (load_triage, compare, BaselineResult, BaselineError), `skewgate check --baseline`, skewgate/ci.py `--baseline` (empty Action inputs now mean none), action.yml input `baseline`, CI uses `--baseline`, scripts/compare_triage.py delegates, tests/test_baseline.py
 - Next step will use: scripts/gate_phase13.py as template, tests/test_stripline_impedance.py, tests/test_crosstalk_sum.py, gates 5 and 8-13 scripts (rerun: package code changed)
 - Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml --baseline docs/triage/hdi-fixture.yaml
