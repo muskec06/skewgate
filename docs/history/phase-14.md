@@ -7,7 +7,7 @@
 | 01-inner-impedance-solve | done | 4c16ccc |
 | 02-multi-aggressor-crosstalk | done | 6d0374f |
 | 03-baseline-option | done | d7fc173 |
-| 04-phase14-gate | done (gate PASS) | HASH |
+| 04-phase14-gate | done (gate PASS) | 9962b2d |
 
 ## Handoff notes
 

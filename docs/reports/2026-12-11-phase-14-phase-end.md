@@ -16,7 +16,7 @@ were rerun on the current code.
 | 01-inner-impedance-solve | 4c16ccc | Inner-layer Z0 by the own 2D solve; outer keeps openEMS |
 | 02-multi-aggressor-crosstalk | 6d0374f | Sum of two same-layer + one adjacent-layer aggressor per victim |
 | 03-baseline-option | d7fc173 | `check --baseline`, Action input `baseline`, CI uses it |
-| 04-phase14-gate | see STATUS | Gate 14 PASS; gates rerun with code hashes; phase 15 defined |
+| 04-phase14-gate | 9962b2d | Gate 14 PASS; gates rerun with code hashes; phase 15 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
