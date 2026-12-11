@@ -15,7 +15,7 @@ model described here, not sign-off.
 | t2.layer_role | 2 | track length of other nets on a plane layer | 0 (or `max_escape`) | layer roles come from constraints |
 | t2.reference_plane | 2 | track length without the reference net's zone above/below | 0 | zone outlines treated as filled; antipads not modelled |
 | t2.via_stub | 2 | unused via barrel below the last used layer | `max_stub` | backdrill not modelled |
-| t2.crosstalk | 2 | coupled-length screen K/(1+(D/H)^2) | `max_crosstalk` | upper-bound screen; K = 1 until calibrated (D-032, D-038) |
+| t2.crosstalk | 2 | coupled-length screen K/(1+(D/H)^2) | `max_crosstalk` | upper-bound screen; K = 1 until calibrated (D-032, D-038); per-cell calibration (D-078); summed over up to three aggressors per victim (D-085) |
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |
 | t2.fpga_pins | 2 | XDC pin/IOSTANDARD against bank VCCO and clock-capable pins | io_standards table | needs an XDC and pin functions in the board |
 | t3.field_solve | 3 | openEMS input impedance of selected sections | impedance target | outer-layer microstrips only; skipped without openEMS |

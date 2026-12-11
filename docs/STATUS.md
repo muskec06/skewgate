@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-14/02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-14/03-baseline-option](steps/phase-14/03-baseline-option.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-13-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12, 13
 
@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-inner-impedance-solve](steps/phase-14/01-inner-impedance-solve.md) | done | 4c16ccc |
-| [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | pending | |
+| [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | done | HASH |
 | [03-baseline-option](steps/phase-14/03-baseline-option.md) | pending | |
 | [04-phase14-gate](steps/phase-14/04-phase14-gate.md) | pending | |
 
@@ -50,6 +50,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-multi-aggressor-crosstalk — done (HASH)
+- What exists: skewgate/checks/t2/crosstalk.py (sum_parts, SUM_SAME_LAYER 2, SUM_BROADSIDE 1; sum finding `victim <- a + b (+ c)`), select.Section.others, field_solve (_kb lru_cache, _solve_crosstalk sums parts), tests/test_crosstalk_sum.py
+- Next step will use: scripts/compare_triage.py (compare), skewgate/cli.py check command, skewgate/report/, action.yml, .github/workflows/ci.yml
+- Run: uv run pytest -q tests/test_crosstalk_sum.py
+- Decision: D-085
+- Open/problem: gates 5 (11 true / 0 false) and 8 (40 true / 0 false) pass; no committed board sets a crosstalk limit, so sum findings show only on the fixtures
+
 ### 01-inner-impedance-solve — done (4c16ccc)
 - What exists: skewgate/sim/coupled.py (single_line, ISOLATED_GAP, Z0_STRIPLINE_SOURCE), select.py (_stripline; inner impedance sections carry `coupled`, no `microstrip`), field_solve.py (_solve_stripline), tests/test_stripline_impedance.py (Cohn 1954 within 0.03 %)
 - Next step will use: skewgate/checks/t2/crosstalk.py (Coupling, crosstalk_pairs, estimate_pct), select.crosstalk_candidates, field_solve._solve_crosstalk
@@ -63,9 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase13.py
 - Decision: D-082 (reuse earlier gate results only with unchanged code), D-083 (phase 14 = Coverage II)
 - Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)
-
-### 03-ci-end-to-end — done (602fb23)
-- What exists: scripts/compare_triage.py (compare(findings, rows) -> counts, problems; exit 1 on false/untriaged/missed, 2 on unreadable input), .github/workflows/ci.yml tier-3 run on the HDI fixture + comparison (1.6 s locally), tests/test_compare_triage.py, docs/workflows.md CI paragraph
-- Next step will use: evals/phase{5,8,9,10,11,12}_gate.json, scripts/runtimes.py, tests/test_package.py (-m package), scripts/compare_triage.py
-- Run: uv run python scripts/compare_triage.py out/hdi/findings.json docs/triage/hdi-fixture.yaml
-- Open/problem: workflow checked as YAML only (no actionlint here); first GitHub run shows the result

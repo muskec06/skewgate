@@ -22,7 +22,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
 from skewgate.checks.t1.spacing import parallel_overlap
-from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs
+from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs, sum_parts
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import ImpedanceTarget
@@ -48,6 +48,8 @@ class Section:
     factor: float = 1.0  # crosstalk: min(1, coupled length / Lsat)
     stub: float = 0.0  # via_stub: longest stub, mm
     eps_r: float = 0.0  # via_stub: dielectric the stub passes (0: unknown)
+    # crosstalk: the victim's other summed aggressors (D-085): (name, cross-section, factor, screen %)
+    others: tuple[tuple[str, CoupledLine | None, float, float], ...] = ()
 
 
 def _group_nets(board: Board, constraints: Constraints) -> list[str]:
@@ -285,9 +287,19 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
     except SkipCheck:
         return []
     delays = StackupDelays(board)
+    parts = sum_parts(pairs)
+
+    def factor_of(c: Coupling) -> float:
+        return min(1.0, c.length / c.lsat) if c.lsat > 0 else 1.0
+
     out: list[Section] = []
     for c in pairs:
-        factor = min(1.0, c.length / c.lsat) if c.lsat > 0 else 1.0
+        factor = factor_of(c)
+        others = tuple(
+            (o.aggressor, coupled_line_from_board(board, delays, o), factor_of(o), o.estimate_pct)
+            for o in parts.get(c.victim, [])
+            if o is not c
+        )
         out.append(
             Section(
                 "crosstalk",
@@ -300,6 +312,7 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
                 coupled=coupled_line_from_board(board, delays, c),
                 group=c.group,
                 factor=factor,
+                others=others,
             )
         )
     return out

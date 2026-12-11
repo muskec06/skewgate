@@ -22,13 +22,21 @@ import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
-from skewgate.sim.coupled import NEXT_SOURCE, Z0_STRIPLINE_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
+from skewgate.sim.coupled import (
+    NEXT_SOURCE,
+    Z0_STRIPLINE_SOURCE,
+    ZDIFF_SOURCE,
+    CoupledLine,
+    SolveError,
+    solve_extrapolated,
+)
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
@@ -89,22 +97,38 @@ def _solve_stripline(section: Section) -> Finding | None:
     )
 
 
+@lru_cache(maxsize=256)
+def _kb(cl: CoupledLine) -> float:
+    """Kb of a cross-section; summed victims share aggressor cross-sections (D-085)."""
+    return solve_extrapolated(cl).kb
+
+
 def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | None:
     cl = section.coupled
     assert cl is not None
     g = next(g for g in constraints.spec.groups if g.name == section.group)
     assert g.max_crosstalk is not None
-    res = solve_extrapolated(cl)
-    pct = 100 * res.kb * section.factor
+    kb = _kb(cl)
+    main = section.detail.split(",")[0].removeprefix("aggressor ")
+    parts = [(main, 100 * kb * section.factor, "solved")]
+    for name, other, factor, screen in section.others:  # other summed aggressors (D-085)
+        if other is None:
+            parts.append((name, screen, "screen"))  # no cross-section: the T2 bound stands in
+        else:
+            parts.append((name, 100 * _kb(other) * factor, "solved"))
+    pct = sum(p for _, p, _ in parts)
     if pct <= g.max_crosstalk.value + 1e-9:
         return None
     planar = "stripline" if cl.top is not None else "microstrip"
     kind = f"broadside {planar}" if cl.sep is not None else planar
+    listing = ""
+    if len(parts) > 1:
+        listing = "; sum over aggressors (D-085): " + ", ".join(f"{n} {p:.2f} % {how}" for n, p, how in parts)
     return Finding(
         rule_id="t3.field_solve",
         tier=3,
         severity=Severity.WARNING,
-        subject=f"{section.net} <- {section.detail.split(',')[0].removeprefix('aggressor ')}",
+        subject=f"{section.net} <- " + " + ".join(n for n, _, _ in parts),
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -114,8 +138,8 @@ def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | No
         source=str(g.max_crosstalk.source),
         message=(
             f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm): "
-            f"Kb {res.kb:.4f} x length factor {section.factor:.2f} = {pct:.1f} % of the aggressor swing; "
-            f"{section.detail}; reference {NEXT_SOURCE}; section solve, not sign-off"
+            f"Kb {kb:.4f} x length factor {section.factor:.2f} = {parts[0][1]:.1f} % of the aggressor swing"
+            f"{listing}; {section.detail}; reference {NEXT_SOURCE}; section solve, not sign-off"
         ),
     )
 

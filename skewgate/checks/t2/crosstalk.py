@@ -10,6 +10,11 @@ Same-layer pairs (calibrated, D-064, per cell D-078): estimate = K * KB / (1 + (
 - K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2.
 Adjacent-layer pairs and pairs outside the calibrated range keep the uncalibrated bound
 K / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
+Several aggressors (phase-14/02, D-085): per victim the two largest same-layer estimates (on
+either side; a near and a far neighbour on one side also count) plus the largest adjacent-layer
+one are summed; a victim whose sum is over the limit while no single pair is gets one finding
+`victim <- a + b (+ c)`. The parts may lie at different places along the route, so the sum is a
+conservative screening value.
 Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall, 1993, ch. 5
 (K/(1+(D/H)^2)); E. Bogatin, "Signal and Power Integrity - Simplified", 2nd ed., 2009,
 ch. 10 (Kb, near-end saturation length). This is a screen, not a simulation.
@@ -174,17 +179,40 @@ def _add(
         c.outer = delays.is_outer(victim.layer)
 
 
+SUM_SAME_LAYER = 2  # aggressors on the victim's layer that count (the side is not checked: conservative)
+SUM_BROADSIDE = 1  # adjacent-layer aggressors that count
+
+
+def sum_parts(pairs: list[Coupling]) -> dict[str, list[Coupling]]:
+    """Per victim the couplings whose estimates are summed (D-085), largest first; `pairs` in
+    crosstalk_pairs order."""
+    out: dict[str, list[Coupling]] = defaultdict(list)
+    same: dict[str, int] = defaultdict(int)
+    side: dict[str, int] = defaultdict(int)
+    for c in pairs:
+        if c.dz > 0:
+            if side[c.victim] < SUM_BROADSIDE:
+                side[c.victim] += 1
+                out[c.victim].append(c)
+        elif same[c.victim] < SUM_SAME_LAYER:
+            same[c.victim] += 1
+            out[c.victim].append(c)
+    return {v: sorted(ps, key=lambda c: (-c.estimate_pct, c.aggressor)) for v, ps in sorted(out.items())}
+
+
 @check("t2.crosstalk", 2)
 def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
     pairs = crosstalk_pairs(board, constraints)
     limits = {g.name: g for g in constraints.spec.groups}
     findings: list[Finding] = []
+    flagged: set[str] = set()  # victims with a single pair over the limit
     for c in pairs:
         g = limits[c.group]
         assert g.max_crosstalk is not None and g.rise_time is not None
         est = c.estimate_pct
         if est <= g.max_crosstalk.value + 1e-9:
             continue
+        flagged.add(c.victim)
         findings.append(
             Finding(
                 rule_id="t2.crosstalk",
@@ -201,6 +229,35 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
                 message=(
                     f"group {g.name}: upper-bound screen {est:.1f} % (D {c.d_min:.3f} mm, H {c.h:.3f} mm, "
                     f"coupled {c.length:.2f} mm, Lsat {c.lsat:.2f} mm at {g.rise_time.given}); not a simulation"
+                ),
+            )
+        )
+    for victim, parts in sum_parts(pairs).items():
+        if len(parts) < 2 or victim in flagged:
+            continue
+        g = limits[parts[0].group]
+        assert g.max_crosstalk is not None
+        total = sum(c.estimate_pct for c in parts)
+        if total <= g.max_crosstalk.value + 1e-9:
+            continue
+        c0 = parts[0]
+        listing = ", ".join(f"{c.aggressor} {c.estimate_pct:.1f} % ({c.at[2]})" for c in parts)
+        findings.append(
+            Finding(
+                rule_id="t2.crosstalk",
+                tier=2,
+                severity=Severity.WARNING,
+                subject=f"{victim} <- " + " + ".join(c.aggressor for c in parts),
+                x=round(c0.at[0], 3),
+                y=round(c0.at[1], 3),
+                layer=c0.at[2],
+                measured=round(total, 2),
+                limit=g.max_crosstalk.value,
+                unit="pct",
+                source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
+                message=(
+                    f"group {g.name}: sum of the upper-bound screens of {len(parts)} aggressors {total:.1f} % "
+                    f"({listing}); parts may lie at different places along the route (D-085); not a simulation"
                 ),
             )
         )
