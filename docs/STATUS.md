@@ -32,7 +32,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-user-docs](steps/phase-13/01-user-docs.md) | done | fac3d2e |
-| [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | done | HASH |
+| [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | done | 448c1ac |
 | [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
 
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-version-and-wheel — done (HASH)
+### 02-version-and-wheel — done (448c1ac)
 - What exists: pyproject version 0.1.0, CHANGELOG.md (phases 0-13 with decision ranges, also in the sdist), tests/test_package.py (markers package + slow: wheel with rule packs and crosstalk_table.py, fresh venv, `--version`, tiers 1-3 on a copied HDI fixture, seeded-fault rules present), golden files at 0.1.0
 - Next step will use: .github/workflows, action.yml, docs/triage/hdi-fixture.yaml, scripts/triage tooling used by the gates
 - Run: uv run pytest -q -m package
