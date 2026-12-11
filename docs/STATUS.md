@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-12/03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-12/04-phase12-gate](steps/phase-12/04-phase12-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-09-phase-11-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11
 
@@ -32,7 +32,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
 | [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | 25a42f0 |
-| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | pending | |
+| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | done | HASH |
 | [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
 
 ## Open items
@@ -47,6 +47,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-tier-runtime-record — done (HASH)
+- What exists: scripts/runtimes.py -> evals/runtimes.json (per board: load, kicad.drc, T1/T2/T3 with and without kicad-cli, slowest checks)
+- Next step will use: evals/runtimes.json reference_within_budget, evals/phase{5,8,9,10,11}_gate.json, out/ipc-cache exports for the via-kind comparison, crosstalk calibration --check
+- Run: uv run python scripts/runtimes.py (about 9 min)
+- Decision: D-079
+- Open/problem: artix T1 6.1 s own + 15.2 s kicad-cli DRC; DDR4 T2 via_stub 25.7 s (slowest own T2 check); T3 artix 249 s field solve
+
 ### 02-screen-calibration-bands — done (25a42f0)
 - What exists: scripts/calibrate_crosstalk.py (672-point grid in screen ratios, 4 processes, --check), skewgate/checks/t2/crosstalk_table.py (generated KB_TABLE), crosstalk.kb_bound / Coupling.outer, evals/crosstalk_calibration.json (table + rows)
 - Next step will use: skewgate.pipeline.run_pipeline (report.checks with seconds?), scripts/gate_phase5.py tier timing, boards/* paths, kicad-cli presence
@@ -60,10 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_board_load.py tests/test_ipc2581.py
 - Decision: D-077
 - Open/problem: readers equal on via kinds for four_layer, ButterStick, artix-dc-scm (out/ipc-cache exports; IPC has no micro kind)
-
-### 04-phase11-gate — done (0ee2a50)
-- What exists: scripts/gate_phase11.py -> evals/phase11_gate.json (DDR4 budget takes diff_impedance, impedance, via_stub; stub hand value 0 %; kicad.drc ok on HDI fixture; gates 5/8/9/10), report docs/reports/2026-12-09-phase-11-phase-end.md, docs/steps/phase-12/01-04
-- Next step will use: skewgate/board/load.py `_via` (line ~226), skewgate/board/ipc2581.py via kind (line ~491), tests/test_hdi_fixture.py test_via_kinds, the reader equivalence test of phase 6
-- Run: uv run python scripts/gate_phase11.py (after gates 5, 8, 9, 10)
-- Decision: D-076 (phase 12 = Hardening)
-- Open/problem: Vivado pkg_delays.csv still missing (D-062)

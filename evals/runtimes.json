@@ -1,0 +1,83 @@
+{
+  "boards": {
+    "artix-dc-scm": {
+      "kicad_drc_s": 15.2,
+      "load_s": 4.8,
+      "slowest": [
+        "t3.field_solve 249.1 s (ok)",
+        "kicad.drc 15.2 s (ok)",
+        "t2.via_stub 4.4 s (ok)"
+      ],
+      "status": "ran",
+      "tiers_s": {
+        "t1": 21.3,
+        "t1_without_kicad": 6.1,
+        "t2": 25.8,
+        "t2_without_kicad": 10.7,
+        "t3": 274.9,
+        "t3_without_kicad": 259.8
+      }
+    },
+    "butterstick": {
+      "kicad_drc_s": 3.8,
+      "load_s": 1.1,
+      "slowest": [
+        "kicad.drc 3.8 s (ok)",
+        "t1.skew 1.5 s (ok)",
+        "t1.open_net 0.6 s (ok)"
+      ],
+      "status": "ran",
+      "tiers_s": {
+        "t1": 7.0,
+        "t1_without_kicad": 3.2,
+        "t2": 7.1,
+        "t2_without_kicad": 3.3,
+        "t3": 7.1,
+        "t3_without_kicad": 3.3
+      }
+    },
+    "data-center-dram-tester": {
+      "kicad_drc_s": 25.1,
+      "load_s": 7.0,
+      "slowest": [
+        "t3.field_solve 148.6 s (ok)",
+        "t2.via_stub 25.7 s (ok)",
+        "kicad.drc 25.1 s (ok)"
+      ],
+      "status": "ran",
+      "tiers_s": {
+        "t1": 33.1,
+        "t1_without_kicad": 8.0,
+        "t2": 58.9,
+        "t2_without_kicad": 33.9,
+        "t3": 207.6,
+        "t3_without_kicad": 182.5
+      }
+    },
+    "hdi-fixture": {
+      "kicad_drc_s": 0.5,
+      "load_s": 0.0,
+      "slowest": [
+        "kicad.drc 0.5 s (ok)",
+        "t3.field_solve 0.4 s (ok)",
+        "t1.skew 0.0 s (ok)"
+      ],
+      "status": "ran",
+      "tiers_s": {
+        "t1": 0.5,
+        "t1_without_kicad": 0.0,
+        "t2": 0.5,
+        "t2_without_kicad": 0.0,
+        "t3": 1.0,
+        "t3_without_kicad": 0.5
+      }
+    }
+  },
+  "budgets_s": {
+    "reference": "artix-dc-scm",
+    "t1": 10.0,
+    "t2": 300.0
+  },
+  "kicad_cli": true,
+  "reference_within_budget": true
+}

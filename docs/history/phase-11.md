@@ -9,6 +9,13 @@
 | 03-kicad-loadable-fixtures | done | dd3539e |
 | 04-phase11-gate | done (gate PASS) | 0ee2a50 |
 
+### 04-phase11-gate — done (0ee2a50)
+- What exists: scripts/gate_phase11.py -> evals/phase11_gate.json (DDR4 budget takes diff_impedance, impedance, via_stub; stub hand value 0 %; kicad.drc ok on HDI fixture; gates 5/8/9/10), report docs/reports/2026-12-09-phase-11-phase-end.md, docs/steps/phase-12/01-04
+- Next step will use: skewgate/board/load.py `_via` (line ~226), skewgate/board/ipc2581.py via kind (line ~491), tests/test_hdi_fixture.py test_via_kinds, the reader equivalence test of phase 6
+- Run: uv run python scripts/gate_phase11.py (after gates 5, 8, 9, 10)
+- Decision: D-076 (phase 12 = Hardening)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062)
+
 ### 03-kicad-loadable-fixtures — done (dd3539e)
 - What exists: BoardBuilder (buried written as blind, `edge`, zone `priority`), boards/hdi-fixture/hdi-fixture.kicad_pro (HDI rules), tests/test_hdi_fixture.py test_kicad_drc_loads_fixture (kicad marker), triage notes for 4 kicad.* artefacts
 - Next step will use: scripts/gate_phase10.py pattern, run_pipeline(..., 1, ...) report.checks (rule_id, status), evals/phase{5,8,9,10}_gate.json
