@@ -32,7 +32,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
 | [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | 25a42f0 |
-| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | done | HASH |
+| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | done | 1d0a308 |
 | [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
 
 ## Open items
@@ -47,7 +47,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-tier-runtime-record — done (HASH)
+### 03-tier-runtime-record — done (1d0a308)
 - What exists: scripts/runtimes.py -> evals/runtimes.json (per board: load, kicad.drc, T1/T2/T3 with and without kicad-cli, slowest checks)
 - Next step will use: evals/runtimes.json reference_within_budget, evals/phase{5,8,9,10,11}_gate.json, out/ipc-cache exports for the via-kind comparison, crosstalk calibration --check
 - Run: uv run python scripts/runtimes.py (about 9 min)
