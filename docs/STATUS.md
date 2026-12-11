@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-inner-impedance-solve](steps/phase-14/01-inner-impedance-solve.md) | done | 4c16ccc |
-| [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | done | HASH |
+| [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | done | 6d0374f |
 | [03-baseline-option](steps/phase-14/03-baseline-option.md) | pending | |
 | [04-phase14-gate](steps/phase-14/04-phase14-gate.md) | pending | |
 
@@ -50,7 +50,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-multi-aggressor-crosstalk — done (HASH)
+### 02-multi-aggressor-crosstalk — done (6d0374f)
 - What exists: skewgate/checks/t2/crosstalk.py (sum_parts, SUM_SAME_LAYER 2, SUM_BROADSIDE 1; sum finding `victim <- a + b (+ c)`), select.Section.others, field_solve (_kb lru_cache, _solve_crosstalk sums parts), tests/test_crosstalk_sum.py
 - Next step will use: scripts/compare_triage.py (compare), skewgate/cli.py check command, skewgate/report/, action.yml, .github/workflows/ci.yml
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
