@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-user-docs](steps/phase-13/01-user-docs.md) | done | HASH |
+| [01-user-docs](steps/phase-13/01-user-docs.md) | done | fac3d2e |
 | [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | pending | |
 | [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-user-docs — done (HASH)
+### 01-user-docs — done (fac3d2e)
 - What exists: docs/t3.md (T3 kinds with measured value, limit, reference, not modelled; budget per kind; calibrated screen and --check; evals/runtimes.json fields), README tier table and docs/workflows.md tier 3 row updated, links to docs/t3.md
 - Next step will use: pyproject.toml version, skewgate/__init__ version, CHANGELOG.md from docs/history/phase-*.md
 - Run: bash scripts/check.sh
