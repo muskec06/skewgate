@@ -35,7 +35,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | f75adc1 |
 | [02-triage-init](steps/phase-15/02-triage-init.md) | done | cb690e6 |
-| [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | done | HASH |
+| [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | done | 8a479b9 |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
 
 ## Open items
@@ -51,7 +51,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-parallel-t3 — done (HASH)
+### 03-parallel-t3 — done (8a479b9)
 - What exists: field_solve.py (_own_solver, _solve_own, _pool fork ProcessPool; ThreadPool for openEMS when t3.workers set), T3Budget.workers, tests/test_parallel_t3.py (1 vs 2 workers equal, openEMS threads), docs/t3.md budget paragraph, evals/runtimes.json rerun
 - Next step will use: scripts/gate_phase14.py as template, scripts/run_gates.py, tests/test_return_via.py, tests/test_triage_init.py, tests/test_parallel_t3.py
 - Run: uv run pytest -q tests/test_parallel_t3.py
