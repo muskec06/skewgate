@@ -143,5 +143,5 @@ Budget of the field-solver tier.
 
 ```yaml
 version: 1
-t3: {max_sections: 5, max_minutes: 60, f_max_ghz: 5}
+t3: {max_sections: 5, max_minutes: 60, f_max_ghz: 5}   # optional workers: N (D-091)
 ```

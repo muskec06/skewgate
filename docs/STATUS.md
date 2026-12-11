@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-15/03-parallel-t3](steps/phase-15/03-parallel-t3.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-15/04-phase15-gate](steps/phase-15/04-phase15-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-14-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 
@@ -35,7 +35,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | f75adc1 |
 | [02-triage-init](steps/phase-15/02-triage-init.md) | done | cb690e6 |
-| [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | pending | |
+| [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | done | HASH |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
 
 ## Open items
@@ -51,6 +51,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-parallel-t3 — done (HASH)
+- What exists: field_solve.py (_own_solver, _solve_own, _pool fork ProcessPool; ThreadPool for openEMS when t3.workers set), T3Budget.workers, tests/test_parallel_t3.py (1 vs 2 workers equal, openEMS threads), docs/t3.md budget paragraph, evals/runtimes.json rerun
+- Next step will use: scripts/gate_phase14.py as template, scripts/run_gates.py, tests/test_return_via.py, tests/test_triage_init.py, tests/test_parallel_t3.py
+- Run: uv run pytest -q tests/test_parallel_t3.py
+- Decision: D-091
+- Open/problem: default runtimes.json T3 unchanged on the reference board (its T3 is 4 openEMS runs, sequential by default); workers 4: 245 -> 163 s, same findings; gates 5 and 11 pass
+
 ### 02-triage-init — done (cb690e6)
 - What exists: skewgate/report/baseline.py (run_keys, init_triage, update_triage, dump_triage, HEADER), CLI sub-app `skewgate triage init|update` (skewgate/cli.py _run_keys reads findings.json via Report), tests/test_triage_init.py, docs/workflows.md
 - Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
@@ -63,10 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_return_via.py tests/test_hdi_fixture.py
 - Decision: D-089
 - Open/problem: no rule pack sets max_return_via (no vendor distance recorded); gates 5 and 8 unchanged (11 / 40 true, 0 false)
-
-### 04-phase14-gate — done (9962b2d)
-- What exists: scripts/gate_phase14.py -> evals/phase14_gate.json, scripts/run_gates.py (code_hash, evals/gate_runs.json), gate_phase13.fresh by code hash (D-087), report docs/reports/2026-12-11-phase-14-phase-end.md, docs/steps/phase-15/01-04
-- Next step will use: skewgate/checks/t2/reference.py (reference nets per layer), skewgate/board/model.py (Via), constraints schema Group, tests/fixtures/builder.py
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 (about 10 min)
-- Decision: D-087 (replaces D-082), D-088 (phase 15 = Workflow)
-- Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)

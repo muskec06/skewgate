@@ -30,3 +30,10 @@
 - Next step will use: scripts/gate_phase13.py as template, tests/test_stripline_impedance.py, tests/test_crosstalk_sum.py, gates 5 and 8-13 scripts (rerun: package code changed)
 - Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml --baseline docs/triage/hdi-fixture.yaml
 - Decision: D-086
+
+### 04-phase14-gate — done (9962b2d)
+- What exists: scripts/gate_phase14.py -> evals/phase14_gate.json, scripts/run_gates.py (code_hash, evals/gate_runs.json), gate_phase13.fresh by code hash (D-087), report docs/reports/2026-12-11-phase-14-phase-end.md, docs/steps/phase-15/01-04
+- Next step will use: skewgate/checks/t2/reference.py (reference nets per layer), skewgate/board/model.py (Via), constraints schema Group, tests/fixtures/builder.py
+- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 (about 10 min)
+- Decision: D-087 (replaces D-082), D-088 (phase 15 = Workflow)
+- Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)

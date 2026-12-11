@@ -71,6 +71,7 @@ def test_crosstalk_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> N
 
     monkeypatch.setattr(fs, "find_openems", lambda: None)
     monkeypatch.setattr(fs, "solve_extrapolated", fake)
+    monkeypatch.setattr(fs.os, "cpu_count", lambda: 1)  # in-process: `calls` sees the solves (D-091)
     res = fs.field_solve(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))
     assert isinstance(res, CheckResult) and calls
     assert res.findings and all(f.unit == "pct" for f in res.findings)

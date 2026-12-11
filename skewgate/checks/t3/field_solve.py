@@ -18,10 +18,14 @@ Each result is a section solve against the T2 limit, not sign-off.
 
 from __future__ import annotations
 
+import multiprocessing
+import os
 import tempfile
 import time
 from collections import Counter
 from collections.abc import Callable
+from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from functools import lru_cache
 from pathlib import Path
 
@@ -220,6 +224,28 @@ def choose(sections: list[Section], n: int, solvable: Callable[[Section], bool])
     return [sections[i] for i in sorted(picked)]
 
 
+def _own_solver(s: Section) -> bool:
+    """Solved in-process by skewgate's own code (2D solve or closed form), not by openEMS."""
+    return s.kind != "impedance" or s.coupled is not None
+
+
+def _solve_own(s: Section, constraints: Constraints, f_max: float) -> Finding | None:
+    if s.kind == "crosstalk":
+        return _solve_crosstalk(s, constraints)
+    if s.kind == "diff_impedance":
+        return _solve_differential(s)
+    if s.kind == "via_stub":
+        return _solve_stub(s, f_max)
+    return _solve_stripline(s)
+
+
+def _pool(workers: int) -> ProcessPoolExecutor:
+    # fork where the platform has it: workers start fast and share the parent's loaded modules
+    methods = multiprocessing.get_all_start_methods()
+    ctx = multiprocessing.get_context("fork" if "fork" in methods else None)
+    return ProcessPoolExecutor(max_workers=workers, mp_context=ctx)
+
+
 @check("t3.field_solve", 3)
 def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     sections = select_sections(board, constraints)
@@ -232,35 +258,59 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
         listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in sections[: budget.max_sections])
         reason = "openEMS not found" if not has_openems else "no selected section has a solver yet"
         raise SkipCheck(f"{reason}; would solve: {listing}")
+    f_max = budget.f_max_ghz * 1e9
     deadline = time.perf_counter() + budget.max_minutes * 60
     findings: list[Finding] = []
     solved: Counter[str] = Counter()
     left: list[str] = []
-    with tempfile.TemporaryDirectory(prefix="skewgate-t3-") as tmp:
-        for k, s in enumerate(chosen):
-            if time.perf_counter() > deadline:
-                left.append(s.net)
-                continue
-            try:
-                if s.kind == "crosstalk":
-                    f = _solve_crosstalk(s, constraints)
-                elif s.kind == "diff_impedance":
-                    f = _solve_differential(s)
-                elif s.kind == "via_stub":
-                    f = _solve_stub(s, budget.f_max_ghz * 1e9)
-                elif s.coupled is not None:
-                    f = _solve_stripline(s)
-                else:
-                    f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
-            except (OpenEmsError, SolveError) as exc:
-                raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
-            solved[s.kind] += 1
-            if f is not None:
-                findings.append(f)
+    own = [k for k, s in enumerate(chosen) if _own_solver(s)]
+    ems = [k for k in range(len(chosen)) if k not in own]
+    workers = min(budget.workers or os.cpu_count() or 1, len(own))
+    ems_workers = min(budget.workers or 1, len(ems))  # openEMS runs share the machine: opt-in only
+    pool = _pool(workers) if workers > 1 else None  # own-solver sections in parallel (D-091)
+    threads = ThreadPoolExecutor(max_workers=ems_workers) if ems_workers > 1 else None
+    futures: dict[int, Future[Finding | None]] = {}
+    try:
+        if pool is not None:
+            futures = {k: pool.submit(_solve_own, chosen[k], constraints, f_max) for k in own}
+        with tempfile.TemporaryDirectory(prefix="skewgate-t3-") as tmp:
+            if threads is not None:  # each openEMS run is its own subprocess and work directory
+                futures |= {k: threads.submit(_solve, chosen[k], f_max, Path(tmp) / f"s{k}") for k in ems}
+            for k, s in enumerate(chosen):  # results gathered in the chosen order: deterministic output
+                remaining = deadline - time.perf_counter()
+                try:
+                    if k in futures:
+                        f = futures[k].result(timeout=max(0.0, remaining))
+                    elif remaining <= 0:
+                        left.append(s.net)
+                        continue
+                    elif _own_solver(s):
+                        f = _solve_own(s, constraints, f_max)
+                    else:
+                        f = _solve(s, f_max, Path(tmp) / f"s{k}")  # openEMS, one run at a time
+                except FutureTimeout:
+                    left.append(s.net)
+                    continue
+                except (OpenEmsError, SolveError) as exc:
+                    raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
+                solved[s.kind] += 1
+                if f is not None:
+                    findings.append(f)
+            if threads is not None:  # openEMS runs end before their work directory goes
+                threads.shutdown(wait=True, cancel_futures=True)
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=False, cancel_futures=True)
+        if threads is not None:
+            threads.shutdown(wait=True, cancel_futures=True)  # running openEMS runs finish first
     total = Counter(s.kind for s in sections)
     can = Counter(s.kind for s in sections if _solvable(s, has_openems))
     per_kind = ", ".join(f"{kind} {solved[kind]}/{total[kind]}" for kind in sorted(can))
     note = f"field solve: {sum(solved.values())} section(s) solved of {len(sections)} candidates ({per_kind})"
+    if workers > 1:
+        note += f"; {workers} worker processes"
+    if ems_workers > 1:
+        note += f"; {ems_workers} openEMS runs at a time"
     unsupported = sorted(kind for kind in total if kind not in can)
     if unsupported:
         note += "; no solver here: " + ", ".join(f"{kind} ({total[kind]})" for kind in unsupported)

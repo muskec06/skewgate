@@ -14,6 +14,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - New T2 check `t2.return_via`: a return via of a shared reference net within `max_return_via`
   where a group net changes its reference plane layer (D-089); HDI fixture seeded fault 4.
 - `skewgate triage init/update` starts and updates a triage file from a run's findings.json (D-090).
+- T3 solves own-solver sections in parallel processes; `t3.workers` also runs openEMS in parallel (D-091).
 
 ## 0.1.0 — 2026-12-11
 
