@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-15/01-return-path-vias](steps/phase-15/01-return-path-vias.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-15/02-triage-init](steps/phase-15/02-triage-init.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-14-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 
@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | pending | |
+| [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | HASH |
 | [02-triage-init](steps/phase-15/02-triage-init.md) | pending | |
 | [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | pending | |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
@@ -51,6 +51,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-return-path-vias — done (HASH)
+- What exists: skewgate/checks/t2/return_via.py (return_via, _refs, _spans), Group.max_return_via (needs reference), docs/rules.md + constraints.md rows, tests/test_return_via.py; HDI fixture: 4 buried GND return vias, limit 1 mm, seeded fault 4 (DQ5, 1.24 mm)
+- Next step will use: skewgate/report/baseline.py (load_triage, compare), skewgate/cli.py (typer app; add a `triage` sub-app), docs/triage/hdi-fixture.yaml format
+- Run: uv run pytest -q tests/test_return_via.py tests/test_hdi_fixture.py
+- Decision: D-089
+- Open/problem: no rule pack sets max_return_via (no vendor distance recorded); gates 5 and 8 unchanged (11 / 40 true, 0 false)
+
 ### 04-phase14-gate — done (9962b2d)
 - What exists: scripts/gate_phase14.py -> evals/phase14_gate.json, scripts/run_gates.py (code_hash, evals/gate_runs.json), gate_phase13.fresh by code hash (D-087), report docs/reports/2026-12-11-phase-14-phase-end.md, docs/steps/phase-15/01-04
 - Next step will use: skewgate/checks/t2/reference.py (reference nets per layer), skewgate/board/model.py (Via), constraints schema Group, tests/fixtures/builder.py
@@ -63,10 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase13.py as template, tests/test_stripline_impedance.py, tests/test_crosstalk_sum.py, gates 5 and 8-13 scripts (rerun: package code changed)
 - Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml --baseline docs/triage/hdi-fixture.yaml
 - Decision: D-086
-
-### 02-multi-aggressor-crosstalk — done (6d0374f)
-- What exists: skewgate/checks/t2/crosstalk.py (sum_parts, SUM_SAME_LAYER 2, SUM_BROADSIDE 1; sum finding `victim <- a + b (+ c)`), select.Section.others, field_solve (_kb lru_cache, _solve_crosstalk sums parts), tests/test_crosstalk_sum.py
-- Next step will use: scripts/compare_triage.py (compare), skewgate/cli.py check command, skewgate/report/, action.yml, .github/workflows/ci.yml
-- Run: uv run pytest -q tests/test_crosstalk_sum.py
-- Decision: D-085
-- Open/problem: gates 5 (11 true / 0 false) and 8 (40 true / 0 false) pass; no committed board sets a crosstalk limit, so sum findings show only on the fixtures

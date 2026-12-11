@@ -1,0 +1,118 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Check t2.return_via: a return-path via where a group net changes its reference plane (D-089).
+
+For each via of a group with `reference` and `max_return_via`, the first and last copper layer
+the net uses at the via (as t2.via_stub) are its start and end layers. The reference planes of a
+layer are the adjacent copper layers with a zone of a `reference` net whose outline covers the
+via. When start and end share a reference layer, the return current stays on it: no via needed.
+Otherwise a via of a net that both sides share, spanning one reference layer of each side, must
+lie within `max_return_via` (centre to centre). Transitions whose sides have no common net
+(e.g. GND to VDD) need a stitching capacitor, which is not checked here; they are counted in the
+note, as are vias with a side over no reference zone (t2.reference_plane reports those).
+Zones are taken as filled (D-022). Every finding cites the group's `max_return_via` source.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import math
+
+from skewgate.board.graph import in_polygon
+from skewgate.board.model import Board, Via
+from skewgate.checks.registry import CheckResult, SkipCheck, check
+from skewgate.checks.t2.via_stub import via_stubs
+from skewgate.constraints.model import Constraints
+from skewgate.report.model import Finding, Severity
+
+NOTE = "zone outlines treated as filled; stitching capacitors between plane nets not checked"
+
+
+def _refs(board: Board, layer: str, at: tuple[float, float], nets: tuple[str, ...]) -> dict[str, set[str]]:
+    """Reference layer -> nets of the zones covering `at` on the copper layers next to `layer`."""
+    copper = list(board.copper_layers)
+    i = copper.index(layer)
+    out: dict[str, set[str]] = {}
+    for j in (i - 1, i + 1):
+        if 0 <= j < len(copper):
+            for z in board.zones:
+                if (
+                    z.net in nets
+                    and copper[j] in z.layers
+                    and len(z.outline) >= 3
+                    and in_polygon(at, tuple((p.x, p.y) for p in z.outline))
+                ):
+                    out.setdefault(copper[j], set()).add(z.net)
+    return out
+
+
+def _spans(board: Board, via: Via, a: str, b: str) -> bool:
+    copper = list(board.copper_layers)
+    lo, hi = sorted((copper.index(via.layers[0]), copper.index(via.layers[1])))
+    return all(lo <= copper.index(x) <= hi for x in (a, b))
+
+
+@check("t2.return_via", 2)
+def return_via(board: Board, constraints: Constraints) -> CheckResult:
+    groups = [g for g in constraints.spec.groups if g.max_return_via is not None]
+    if not groups:
+        raise SkipCheck("no group has max_return_via")
+    findings: list[Finding] = []
+    other_net = no_plane = checked = 0
+    names = sorted(n.name for n in board.nets)
+    for g in groups:
+        assert g.max_return_via is not None
+        limit = g.max_return_via.value
+        for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
+            for vi, _, used, _ in via_stubs(board, net):
+                if len(used) < 2:
+                    continue
+                via = board.vias[vi]
+                at = (via.position.x, via.position.y)
+                start, end = _refs(board, used[0], at, g.reference), _refs(board, used[-1], at, g.reference)
+                if not start or not end:
+                    no_plane += 1
+                    continue
+                if set(start) & set(end):
+                    continue  # one reference layer serves both sides
+                shared = {n for ns in start.values() for n in ns} & {n for ns in end.values() for n in ns}
+                if not shared:
+                    other_net += 1
+                    continue
+                checked += 1
+                best = math.inf
+                for v in board.vias:
+                    if v.net in shared and any(
+                        _spans(board, v, a, b) for a in start for b in end if v.net in start[a] & end[b]
+                    ):
+                        best = min(best, math.dist(at, (v.position.x, v.position.y)))
+                if best <= limit + 1e-9:
+                    continue
+                measured = round(best, 3) if math.isfinite(best) else None
+                findings.append(
+                    Finding(
+                        rule_id="t2.return_via",
+                        tier=2,
+                        severity=Severity.WARNING,
+                        subject=net,
+                        x=round(at[0], 3),
+                        y=round(at[1], 3),
+                        layer=used[0],
+                        measured=measured,
+                        limit=limit,
+                        unit="mm",
+                        source=str(g.max_return_via.source),
+                        message=(
+                            f"group {g.name}: via from {used[0]} to {used[-1]} changes reference from "
+                            f"{'/'.join(sorted(start))} to {'/'.join(sorted(end))}; nearest "
+                            f"{'/'.join(sorted(shared))} via spanning both "
+                            + (f"{best:.2f} mm away" if math.isfinite(best) else "not found")
+                        ),
+                    )
+                )
+    note = f"return vias: {checked} reference changes checked"
+    if other_net:
+        note += f", {other_net} between different plane nets (stitching capacitor, not checked)"
+    if no_plane:
+        note += f", {no_plane} with a side over no reference zone"
+    return CheckResult(findings, note=f"{note}; {NOTE}")

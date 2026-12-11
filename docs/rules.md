@@ -14,6 +14,7 @@ model described here, not sign-off.
 | t1.parallel_spacing | 1 | gap of parallel runs longer than `min_run` | `min_gap` or `gap_factor` x width | straight segments; arcs are not screened |
 | t2.layer_role | 2 | track length of other nets on a plane layer | 0 (or `max_escape`) | layer roles come from constraints |
 | t2.reference_plane | 2 | track length without the reference net's zone above/below | 0 | zone outlines treated as filled; antipads not modelled |
+| t2.return_via | 2 | centre distance from a via that changes the reference plane layer to the nearest via of a shared reference net spanning both planes | `max_return_via` | zones treated as filled; transitions between different plane nets (stitching capacitor) counted, not checked (D-089) |
 | t2.via_stub | 2 | unused via barrel below the last used layer | `max_stub` | backdrill not modelled |
 | t2.crosstalk | 2 | coupled-length screen K/(1+(D/H)^2) | `max_crosstalk` | upper-bound screen; K = 1 until calibrated (D-032, D-038); per-cell calibration (D-078); summed over up to three aggressors per victim (D-085) |
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |

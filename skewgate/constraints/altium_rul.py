@@ -124,7 +124,7 @@ class _Writer:
             else:
                 fields = [f"TOLERANCE={_mm(tol)}", "CHECKNETS=FALSE", "CHECKFROMTOS=FALSE", "CHECKDIFFPAIRS=TRUE"]
                 self.rule("MatchedLengths", f"{g.name} pair skew", scope(g.nets), fields, [g.max_pair_skew])
-        for what, lim in (("via stub", g.max_stub), ("crosstalk", g.max_crosstalk)):
+        for what, lim in (("via stub", g.max_stub), ("crosstalk", g.max_crosstalk), ("return via", g.max_return_via)):
             if lim is not None:
                 self.unsupported.append(f"group {g.name}: {what} {lim.given} (skewgate T2)")
 

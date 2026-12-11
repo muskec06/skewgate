@@ -69,7 +69,7 @@ net_classes:
 ## groups
 
 Delay groups: skew within the group or against `relative_to`, delay windows, P/N pair skew,
-via stubs, reference planes and the crosstalk screen.
+via stubs, reference planes, return vias at reference-plane changes and the crosstalk screen.
 
 ```yaml
 version: 1
@@ -80,6 +80,7 @@ groups:
     max_skew: 5 ps
     max_stub: 1 mm
     reference: [GND]
+    max_return_via: 1 mm   # needs reference; GND via within 1 mm where the reference layer changes
     source: {document: layout guide, revision: "1.0", section: "4.2"}
   - name: CK
     nets: ["DDR_CK_*"]

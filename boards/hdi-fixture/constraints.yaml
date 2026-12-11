@@ -17,6 +17,7 @@ groups:
     max_skew: 10 ps
     reference: [GND]
     max_stub: 0.25 mm
+    max_return_via: 1 mm
     source: &fx {document: skewgate HDI fixture targets, revision: "1", section: "docs/triage/hdi-fixture.md"}
   - name: DQS0_pair
     nets: ["DQS0_[PN]"]
@@ -24,6 +25,7 @@ groups:
     max_pair_skew: 2 ps
     reference: [GND]
     max_stub: 0.25 mm
+    max_return_via: 1 mm
     source: *fx
 
 impedance:

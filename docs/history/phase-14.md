@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_stripline_impedance.py
 - Decision: D-084
 - Open/problem: DDR4 T3 now solves A0/A1 on In9.Cu (48.3 vs 36 ohm, triaged true); the budget's impedance slots go to inner sections before the openEMS breakout ones (D-073 score order); gate 5 PASS 11 true / 0 false
+
+### 02-multi-aggressor-crosstalk — done (6d0374f)
+- What exists: skewgate/checks/t2/crosstalk.py (sum_parts, SUM_SAME_LAYER 2, SUM_BROADSIDE 1; sum finding `victim <- a + b (+ c)`), select.Section.others, field_solve (_kb lru_cache, _solve_crosstalk sums parts), tests/test_crosstalk_sum.py
+- Next step will use: scripts/compare_triage.py (compare), skewgate/cli.py check command, skewgate/report/, action.yml, .github/workflows/ci.yml
+- Run: uv run pytest -q tests/test_crosstalk_sum.py
+- Decision: D-085
+- Open/problem: gates 5 (11 true / 0 false) and 8 (40 true / 0 false) pass; no committed board sets a crosstalk limit, so sum findings show only on the fixtures

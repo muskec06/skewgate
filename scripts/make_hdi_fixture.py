@@ -7,14 +7,17 @@ Own work, generated here; not a real design. One DDR-style byte lane (DQ0-7, DQS
 from U1 (x = 0) to U2 (x = 30):
 - DQ0-DQ3 and the DQS0 pair on In2.Cu through blind laser vias F.Cu-In2.Cu;
 - DQ4-DQ6 on In5.Cu through blind F.Cu-In2.Cu plus buried In2.Cu-In5.Cu vias;
-- GND pins tie to the In1.Cu plane with micro vias F.Cu-In1.Cu.
+- GND pins tie to the In1.Cu plane with micro vias F.Cu-In1.Cu;
+- buried GND vias In1.Cu-In6.Cu 0.5 mm from the DQ4 and DQ6 buried vias carry the return
+  current from In1/In3 to In6 (phase-15/01).
 Stackup: F sig / In1 GND / In2 sig / In3 GND / In4 VDD / In5 sig / In6 GND / B sig, 0.1 mm
 dielectrics (eps_r 4.3), 35 um copper.
 
 Seeded faults (everything else is meant to be clean):
 1. DQ7 uses through vias: stub from In2.Cu to B.Cu (t2.via_stub);
 2. DQ3 carries a 3 mm meander: skew to DQS0 above 10 ps (t1.skew);
-3. the In6.Cu GND plane has a slot under DQ5 at x 14-16 mm (t2.reference_plane).
+3. the In6.Cu GND plane has a slot under DQ5 at x 14-16 mm (t2.reference_plane);
+4. DQ5's buried vias have no GND return via within 1 mm (t2.return_via; the nearest is 1.24 mm).
 
 Usage: python3 scripts/make_hdi_fixture.py [--check]   (--check: exit 1 if the file differs)
 """
@@ -78,6 +81,9 @@ def build() -> BoardBuilder:
             b.track(net, [(z - 0.5, y), (z, y)], layer="In2.Cu", width=W)
             for vx in (a + 0.5, z - 0.5):
                 b.via(net, (vx, y), span=("In2.Cu", "In5.Cu"), size=0.3, drill=0.15, kind="buried")
+                if i != 5:  # seeded fault 4: no return via next to DQ5's buried vias
+                    gx, gy = vx + (0.3 if vx < X2 / 2 else -0.3), y - 0.4 if i == 4 else y + 0.4
+                    b.via("GND", (gx, gy), span=("In1.Cu", "In6.Cu"), size=0.3, drill=0.15, kind="buried")
             b.track(net, [(a + 0.5, y), (z - 0.5, y)], layer="In5.Cu", width=W)
 
     yp, yn = PITCH * 8, PITCH * 9  # DQS0 pair: pads 0.8 mm apart, 0.3 mm edge gap on In2.Cu

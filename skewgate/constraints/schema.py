@@ -195,6 +195,7 @@ class Group(_Entry):
     max_delay: Delay | None = None
     max_pair_skew: Delay | None = None
     max_stub: Length | None = None  # via stub length (t2.via_stub)
+    max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)
     rise_time: Delay | None = None  # aggressor edge rate for the crosstalk screen
     max_crosstalk: Ratio | None = None  # t2.crosstalk, percent of the aggressor swing
 
@@ -208,6 +209,8 @@ class Group(_Entry):
             raise ValueError("min_delay is larger than max_delay")
         if (self.rise_time is None) != (self.max_crosstalk is None):
             raise ValueError("rise_time and max_crosstalk go together")
+        if self.max_return_via is not None and not self.reference:
+            raise ValueError("max_return_via needs reference")
         return self
 
 

@@ -11,6 +11,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - `skewgate check --baseline triage.yaml` and the Action input `baseline` compare a run with a
   triage file (D-086).
 - Gate results count only while fresh for the current code (D-087).
+- New T2 check `t2.return_via`: a return via of a shared reference net within `max_return_via`
+  where a group net changes its reference plane layer (D-089); HDI fixture seeded fault 4.
 
 ## 0.1.0 — 2026-12-11
 

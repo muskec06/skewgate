@@ -14,3 +14,7 @@ findings:
   subject: DQ5
   verdict: 'true'
   reason: seeded fault 3, In6.Cu GND slot at x 14-16 mm under DQ5 on In5.Cu; the other neighbour In4.Cu is VDD, not a reference net; 2 mm without GND reference
+- rule: t2.return_via
+  subject: DQ5
+  verdict: 'true'
+  reason: seeded fault 4, DQ5 changes from In2.Cu (In1/In3 GND reference) to In5.Cu (In6 GND) through buried vias with no In1-In6 GND via within 1 mm; nearest are DQ4's and DQ6's return vias 1.24 mm away

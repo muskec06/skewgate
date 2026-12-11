@@ -24,7 +24,7 @@
         "layer": "In2.Cu",
         "pass": true,
         "screen_pct": 22.75,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "solved_pct": 6.656,
         "victim": "DQ47"
       },
@@ -75,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 24.86,
-    "2": 23.5,
-    "3": 29.41
+    "1": 27.96,
+    "2": 24.87,
+    "3": 27.18
   },
-  "total_s": 83.61,
+  "total_s": 86.33,
   "triage_problems": []
 }
