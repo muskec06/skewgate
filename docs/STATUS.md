@@ -32,7 +32,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-inner-impedance-solve](steps/phase-14/01-inner-impedance-solve.md) | done | HASH |
+| [01-inner-impedance-solve](steps/phase-14/01-inner-impedance-solve.md) | done | 4c16ccc |
 | [02-multi-aggressor-crosstalk](steps/phase-14/02-multi-aggressor-crosstalk.md) | pending | |
 | [03-baseline-option](steps/phase-14/03-baseline-option.md) | pending | |
 | [04-phase14-gate](steps/phase-14/04-phase14-gate.md) | pending | |
@@ -50,7 +50,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-inner-impedance-solve — done (HASH)
+### 01-inner-impedance-solve — done (4c16ccc)
 - What exists: skewgate/sim/coupled.py (single_line, ISOLATED_GAP, Z0_STRIPLINE_SOURCE), select.py (_stripline; inner impedance sections carry `coupled`, no `microstrip`), field_solve.py (_solve_stripline), tests/test_stripline_impedance.py (Cohn 1954 within 0.03 %)
 - Next step will use: skewgate/checks/t2/crosstalk.py (Coupling, crosstalk_pairs, estimate_pct), select.crosstalk_candidates, field_solve._solve_crosstalk
 - Run: uv run pytest -q tests/test_stripline_impedance.py
