@@ -9,8 +9,8 @@ Parts (all must pass):
 2. Version: pyproject version 0.1.0, CHANGELOG.md has a 0.1.0 entry, `skewgate --version` agrees.
 3. Wheel: tests/test_package.py (-m package) passes: fresh venv, tiers 1-3 on the HDI fixture.
 4. CI comparison: tier 3 on the committed HDI fixture, scripts/compare_triage.py exit 0.
-5. Gates 5 and 8-12 still pass: their evals/phase{N}_gate.json pass and skewgate/, rules/ and
-   boards/ are unchanged since the phase 12 gate commit (else rerun those gates first; D-082).
+5. Gates 5 and 8-12 still pass: each evals/phase{N}_gate.json passes and is fresh, i.e.
+   scripts/run_gates.py ran it on the current skewgate/, rules/ and boards/ (D-087).
 Writes evals/phase13_gate.json; exit 0 on pass.
 """
 
@@ -26,7 +26,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = ("impedance", "diff_impedance", "crosstalk", "via_stub")
-PHASE12_GATE_COMMIT = "a9e71a3"
 BANNED = re.compile(r"ddr works|signal integrity ok", re.IGNORECASE)
 
 
@@ -80,13 +79,19 @@ def ci_compare() -> dict[str, object]:
     return {"check_exit": code, "compare": last, "pass": code in (0, 1) and cmp_code == 0}
 
 
-def gates() -> dict[str, object]:
-    out = {f"phase{g}": bool(_load(f"phase{g}_gate.json").get("pass")) for g in (5, 8, 9, 10, 11, 12)}
-    diff = subprocess.run(
-        ["git", "diff", "--quiet", PHASE12_GATE_COMMIT, "--", "skewgate", "rules", "boards"], cwd=ROOT
-    )
-    unchanged = diff.returncode == 0
-    return {"gates": out, "code_unchanged_since_phase12_gate": unchanged, "pass": all(out.values()) and unchanged}
+def fresh(name: str) -> bool:
+    """A gate result stands for the current code (D-087): scripts/run_gates.py ran that gate on the
+    current code hash (skewgate/, rules/, boards/) and it passed."""
+    from run_gates import code_hash, load_runs
+
+    run = load_runs().get(name.removesuffix("_gate.json"), {})
+    return run.get("exit") == 0 and run.get("code") == code_hash()
+
+
+def gates(numbers: tuple[int, ...] = (5, 8, 9, 10, 11, 12)) -> dict[str, object]:
+    out = {f"phase{g}": bool(_load(f"phase{g}_gate.json").get("pass")) for g in numbers}
+    stale = [f"phase{g}" for g in numbers if not fresh(f"phase{g}_gate.json")]
+    return {"gates": out, "stale": stale, "pass": all(out.values()) and not stale}
 
 
 def main() -> int:

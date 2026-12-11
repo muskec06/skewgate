@@ -12,7 +12,6 @@
   },
   "gate": "phase13",
   "gates": {
-    "code_unchanged_since_phase12_gate": true,
     "gates": {
       "phase10": true,
       "phase11": true,
@@ -21,7 +20,8 @@
       "phase8": true,
       "phase9": true
     },
-    "pass": true
+    "pass": true,
+    "stale": []
   },
   "pass": true,
   "version": {
@@ -32,6 +32,6 @@
   },
   "wheel": {
     "pass": true,
-    "pytest": "1 passed in 3.39s"
+    "pytest": "1 passed in 3.61s"
   }
 }

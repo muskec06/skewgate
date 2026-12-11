@@ -1,57 +1,57 @@
 {
   "boards": {
     "artix-dc-scm": {
-      "kicad_drc_s": 15.2,
-      "load_s": 4.8,
+      "kicad_drc_s": 8.9,
+      "load_s": 4.0,
       "slowest": [
-        "t3.field_solve 249.1 s (ok)",
-        "kicad.drc 15.2 s (ok)",
-        "t2.via_stub 4.4 s (ok)"
+        "t3.field_solve 265.8 s (ok)",
+        "kicad.drc 8.9 s (ok)",
+        "t2.via_stub 5.4 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 21.3,
-        "t1_without_kicad": 6.1,
-        "t2": 25.8,
-        "t2_without_kicad": 10.7,
-        "t3": 274.9,
-        "t3_without_kicad": 259.8
+        "t1": 14.2,
+        "t1_without_kicad": 5.4,
+        "t2": 19.7,
+        "t2_without_kicad": 10.8,
+        "t3": 285.5,
+        "t3_without_kicad": 276.6
       }
     },
     "butterstick": {
-      "kicad_drc_s": 3.8,
-      "load_s": 1.1,
+      "kicad_drc_s": 3.7,
+      "load_s": 0.8,
       "slowest": [
-        "kicad.drc 3.8 s (ok)",
-        "t1.skew 1.5 s (ok)",
-        "t1.open_net 0.6 s (ok)"
+        "kicad.drc 3.7 s (ok)",
+        "t1.skew 1.6 s (ok)",
+        "t1.open_net 0.8 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 7.0,
+        "t1": 6.9,
         "t1_without_kicad": 3.2,
-        "t2": 7.1,
+        "t2": 7.0,
         "t2_without_kicad": 3.3,
-        "t3": 7.1,
+        "t3": 7.0,
         "t3_without_kicad": 3.3
       }
     },
     "data-center-dram-tester": {
-      "kicad_drc_s": 25.1,
-      "load_s": 7.0,
+      "kicad_drc_s": 25.2,
+      "load_s": 6.2,
       "slowest": [
-        "t3.field_solve 148.6 s (ok)",
-        "t2.via_stub 25.7 s (ok)",
-        "kicad.drc 25.1 s (ok)"
+        "t3.field_solve 29.0 s (ok)",
+        "kicad.drc 25.2 s (ok)",
+        "t2.via_stub 25.2 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 33.1,
-        "t1_without_kicad": 8.0,
-        "t2": 58.9,
-        "t2_without_kicad": 33.9,
-        "t3": 207.6,
-        "t3_without_kicad": 182.5
+        "t1": 32.4,
+        "t1_without_kicad": 7.3,
+        "t2": 57.8,
+        "t2_without_kicad": 32.7,
+        "t3": 86.8,
+        "t3_without_kicad": 61.7
       }
     },
     "hdi-fixture": {
@@ -60,7 +60,7 @@
       "slowest": [
         "kicad.drc 0.5 s (ok)",
         "t3.field_solve 0.4 s (ok)",
-        "t1.skew 0.0 s (ok)"
+        "t2.via_stub 0.0 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {

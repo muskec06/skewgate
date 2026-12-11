@@ -14,12 +14,12 @@
   "runtimes": {
     "pass": true,
     "reference": {
-      "t1": 21.3,
-      "t1_without_kicad": 6.1,
-      "t2": 25.8,
-      "t2_without_kicad": 10.7,
-      "t3": 274.9,
-      "t3_without_kicad": 259.8
+      "t1": 14.2,
+      "t1_without_kicad": 5.4,
+      "t2": 19.7,
+      "t2_without_kicad": 10.8,
+      "t3": 285.5,
+      "t3_without_kicad": 276.6
     }
   },
   "screen": {
@@ -31,6 +31,6 @@
   },
   "via_kinds": {
     "pass": true,
-    "pytest": "3 passed in 403.29s (0:06:43)"
+    "pytest": "3 passed in 398.56s (0:06:38)"
   }
 }

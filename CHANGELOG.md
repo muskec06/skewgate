@@ -10,6 +10,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   largest adjacent-layer aggressors (D-085).
 - `skewgate check --baseline triage.yaml` and the Action input `baseline` compare a run with a
   triage file (D-086).
+- Gate results count only while fresh for the current code (D-087).
 
 ## 0.1.0 — 2026-12-11
 

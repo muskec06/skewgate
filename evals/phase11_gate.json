@@ -4,8 +4,8 @@
     "chosen": [
       "via_stub CKE0",
       "via_stub ODT0",
-      "impedance CB3",
-      "impedance CB7",
+      "impedance A0",
+      "impedance A1",
       "diff_impedance DQS17_P"
     ],
     "pass": true,
