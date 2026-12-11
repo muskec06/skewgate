@@ -7,7 +7,7 @@
 | 01-user-docs | done | fac3d2e |
 | 02-version-and-wheel | done | 448c1ac |
 | 03-ci-end-to-end | done | 602fb23 |
-| 04-phase13-gate | done (gate PASS) | HASH |
+| 04-phase13-gate | done (gate PASS) | af8cd32 |
 
 ## Handoff notes
 

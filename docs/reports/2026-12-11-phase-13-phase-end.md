@@ -15,7 +15,7 @@ a false, untriaged or missed finding. Nothing was published to a package index.
 | 01-user-docs | fac3d2e | docs/t3.md: kinds, budget, calibrated screen, run-time record |
 | 02-version-and-wheel | 448c1ac | 0.1.0, CHANGELOG, wheel test with tiers 1-3 on the HDI fixture |
 | 03-ci-end-to-end | 602fb23 | scripts/compare_triage.py; CI tier-3 run on the fixture (1.6 s) |
-| 04-phase13-gate | see STATUS | Gate 13 PASS; phase 14 defined |
+| 04-phase13-gate | af8cd32 | Gate 13 PASS; phase 14 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |

@@ -50,7 +50,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase13-gate — done (HASH)
+### 04-phase13-gate — done (af8cd32)
 - What exists: scripts/gate_phase13.py -> evals/phase13_gate.json (docs name all T3 kinds, version 0.1.0 + CHANGELOG + CLI, wheel test, CI comparison on the HDI fixture, gates 5/8-12 reused per D-082), report docs/reports/2026-12-11-phase-13-phase-end.md, docs/steps/phase-14/01-04
 - Next step will use: skewgate/sim/coupled.py (CoupledLine, solve_extrapolated), skewgate/sim/select.py (impedance sections, microstrip_from_board), skewgate/checks/t3/field_solve.py (_solvable, _solve)
 - Run: uv run python scripts/gate_phase13.py
