@@ -7,7 +7,7 @@
 | 01-via-kind-from-span | done | 91ad7ae |
 | 02-screen-calibration-bands | done | 25a42f0 |
 | 03-tier-runtime-record | done | 1d0a308 |
-| 04-phase12-gate | done (gate PASS) | HASH |
+| 04-phase12-gate | done (gate PASS) | a9e71a3 |
 
 ### 01-via-kind-from-span — done (91ad7ae)
 - What exists: board/load.py `_via_kind(keyword, span)`, tests (test_via_kind_from_span, kind equality in test_ipc2581), four_layer.kicad_pcb via keyword fixed

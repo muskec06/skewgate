@@ -15,7 +15,7 @@ skewgate's own T1 on the reference board is 6.1 s, KiCad's DRC adds 15.2 s on to
 | 01-via-kind-from-span | 91ad7ae | KiCad reader derives blind/buried/through from keyword and span |
 | 02-screen-calibration-bands | 25a42f0 | 672 solved sections; per-kind, per-cell KB table + 15 % |
 | 03-tier-runtime-record | 1d0a308 | evals/runtimes.json for four boards; T1 budget on own checks |
-| 04-phase12-gate | see STATUS | Gate 12 PASS; phase 13 defined |
+| 04-phase12-gate | a9e71a3 | Gate 12 PASS; phase 13 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
