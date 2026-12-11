@@ -69,8 +69,10 @@ def ci_compare() -> dict[str, object]:
     out = ROOT / "out" / "gate13-hdi"
     hdi = ROOT / "boards" / "hdi-fixture"
     code, _ = _run(
-        ["uv", "run", "skewgate", "check", str(hdi / "hdi-fixture.kicad_pcb"), "--tier", "3"]
-        + ["--constraints", str(hdi / "constraints.yaml"), "--out", str(out)]
+        [
+            *("uv", "run", "skewgate", "check", str(hdi / "hdi-fixture.kicad_pcb"), "--tier", "3"),
+            *("--constraints", str(hdi / "constraints.yaml"), "--out", str(out)),
+        ]
     )
     cmp_code, last = _run(
         [sys.executable, "scripts/compare_triage.py", str(out / "findings.json"), "docs/triage/hdi-fixture.yaml"]

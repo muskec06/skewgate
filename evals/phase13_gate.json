@@ -32,6 +32,6 @@
   },
   "wheel": {
     "pass": true,
-    "pytest": "1 passed in 3.52s"
+    "pytest": "1 passed in 3.39s"
   }
 }
