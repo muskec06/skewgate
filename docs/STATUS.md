@@ -41,8 +41,8 @@ Rules: CLAUDE.md → "Session routine".
 
 ## Open items
 
-- Phase 4: 33 artix-dc-scm rows stay "undecided" until Vivado package delays exist (`pkg_delays.csv`, needs an AMD account; D-062). Remind the owner at each phase gate.
-- Owner decisions: publishing to a package index (D-080, D-083, D-088, D-092); whether kicad-cli's DRC counts in the T1 10 s budget (D-079).
+- Phase 4: 33 artix-dc-scm rows stay "undecided" until someone supplies Vivado `pkg_delays.csv` (D-062, D-095).
+- Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094).
 
 States: pending · partial · done · skipped · deferred
 
@@ -57,7 +57,7 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: skewgate/checks/registry.py (run_checks), skewgate/checks/t1/ kicad drc check (kicad-cli subprocess), skewgate/report/model.py (Report, CheckRun), scripts/runtimes.py
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 (about 12 min)
 - Decision: D-092 (phase 16 = Review speed)
-- Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)
+- Open/problem: none for the owner (D-093, D-094, D-095)
 
 ### 03-parallel-t3 — done (8a479b9)
 - What exists: field_solve.py (_own_solver, _solve_own, _pool fork ProcessPool; ThreadPool for openEMS when t3.workers set), T3Budget.workers, tests/test_parallel_t3.py (1 vs 2 workers equal, openEMS threads), docs/t3.md budget paragraph, evals/runtimes.json rerun
