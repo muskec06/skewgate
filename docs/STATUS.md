@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-13/01-user-docs](steps/phase-13/01-user-docs.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-13/02-version-and-wheel](steps/phase-13/02-version-and-wheel.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-12-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12
 
@@ -31,7 +31,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-user-docs](steps/phase-13/01-user-docs.md) | pending | |
+| [01-user-docs](steps/phase-13/01-user-docs.md) | done | HASH |
 | [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | pending | |
 | [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
@@ -48,6 +48,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-user-docs — done (HASH)
+- What exists: docs/t3.md (T3 kinds with measured value, limit, reference, not modelled; budget per kind; calibrated screen and --check; evals/runtimes.json fields), README tier table and docs/workflows.md tier 3 row updated, links to docs/t3.md
+- Next step will use: pyproject.toml version, skewgate/__init__ version, CHANGELOG.md from docs/history/phase-*.md
+- Run: bash scripts/check.sh
+- Open/problem: owner answer on D-079 (kicad-cli DRC inside the T1 budget or moved to T2) still open
+
 ### 04-phase12-gate — done (a9e71a3)
 - What exists: scripts/gate_phase12.py -> evals/phase12_gate.json (via kinds equal on 3 boards, table interior check 0.84, screen/solve 3.4-8.9x, artix T1 own 6.1 s, gates 5/8-11), tests/test_reader_equivalence.py via-kind check, report docs/reports/2026-12-11-phase-12-phase-end.md, docs/steps/phase-13/01-04
 - Next step will use: docs/workflows.md, README.md, decisions D-057..D-079, skewgate/checks/t3/field_solve.py docstring, evals/runtimes.json
@@ -61,10 +67,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/runtimes.py (about 9 min)
 - Decision: D-079
 - Open/problem: artix T1 6.1 s own + 15.2 s kicad-cli DRC; DDR4 T2 via_stub 25.7 s (slowest own T2 check); T3 artix 249 s field solve
-
-### 02-screen-calibration-bands — done (25a42f0)
-- What exists: scripts/calibrate_crosstalk.py (672-point grid in screen ratios, 4 processes, --check), skewgate/checks/t2/crosstalk_table.py (generated KB_TABLE), crosstalk.kb_bound / Coupling.outer, evals/crosstalk_calibration.json (table + rows)
-- Next step will use: skewgate.pipeline.run_pipeline (report.checks with seconds?), scripts/gate_phase5.py tier timing, boards/* paths, kicad-cli presence
-- Run: uv run python scripts/calibrate_crosstalk.py --check
-- Decision: D-078
-- Open/problem: DDR4 DQ screen/solve ratio 3.4x (was 3.1-3.5x): their cell stays at 0.39; wide traces gain 30-40 %; code went through wip/12-02-screen-calibration-bands (remote branch left, delete needs the owner)

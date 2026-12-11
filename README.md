@@ -11,7 +11,7 @@ edits a board.
 | --- | --- | --- |
 | T1 | seconds | KiCad DRC (optional), open nets, delay windows, skew groups, pair skew, parallel spacing |
 | T2 | minutes | layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
-| T3 | hours | openEMS field solver on the worst sections (skipped with a list when openEMS is missing) |
+| T3 | minutes to hours | section solves of the worst sections: impedance (openEMS, skipped when missing), differential impedance and crosstalk (own 2D solver), via-stub resonance |
 
 ## Install
 
@@ -39,6 +39,7 @@ uv run skewgate constraints validate boards/artix-dc-scm/constraints.yaml
 - [docs/constraints.md](docs/constraints.md): writing constraints.yaml, rule packs, sources
 - [docs/rules.md](docs/rules.md): every rule id, what it measures and its known limits
 - [docs/workflows.md](docs/workflows.md): watch mode, IPC-2581 from other ECAD tools, CI and the GitHub Action
+- [docs/t3.md](docs/t3.md): tier-3 section kinds and their limits, the calibrated crosstalk screen, run times
 
 ## Development
 
