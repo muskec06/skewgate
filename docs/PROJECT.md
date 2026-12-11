@@ -85,6 +85,7 @@ step files of the next phase from this list.
 | 13 | Release readiness | user docs for T3 kinds, calibration and run times; version 0.1.0 + CHANGELOG + wheel install test; CI end-to-end on the HDI fixture; gate |
 | 14 | Coverage II | single-ended impedance on inner layers (own 2D solver); crosstalk summed over aggressors; `check --baseline` triage comparison; gate |
 | 15 | Workflow | return-path via check at reference-plane changes (T2); `triage init/update`; parallel T3 sections; gate |
+| 16 | Review speed | kicad-cli DRC concurrent with own T1 checks; `skewgate diff`; HTML report with verdicts and new marks; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

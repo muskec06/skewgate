@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 15 — Workflow.
+Phase 16 — Review speed.

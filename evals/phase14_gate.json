@@ -2,7 +2,7 @@
   "baseline": {
     "exit": 0,
     "lines": [
-      "baseline: true 4",
+      "baseline: true 6",
       "baseline: OK"
     ],
     "pass": true
@@ -23,12 +23,12 @@
   },
   "inner_impedance": {
     "pass": true,
-    "pytest": "4 passed in 4.88s",
+    "pytest": "4 passed in 3.56s",
     "worst_dev_pct": 0.03
   },
   "multi_aggressor": {
     "pass": true,
-    "pytest": "3 passed in 0.18s"
+    "pytest": "3 passed in 0.24s"
   },
   "pass": true
 }

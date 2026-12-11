@@ -1,0 +1,35 @@
+{
+  "gate": "phase15",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "parallel_t3": {
+    "pass": true,
+    "pytest": "2 passed in 1.18s",
+    "reference_t3_s": 280.8
+  },
+  "pass": true,
+  "return_vias": {
+    "nets": [
+      "DQ5"
+    ],
+    "pass": true
+  },
+  "triage_round_trip": {
+    "baseline_exit": 0,
+    "pass": true,
+    "rows": 4,
+    "same_keys": true
+  }
+}

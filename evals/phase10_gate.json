@@ -17,7 +17,7 @@
   "hdi_fixture": {
     "findings": {
       "false": 0,
-      "true": 4,
+      "true": 6,
       "undecided": 0,
       "untriaged": 0
     },
