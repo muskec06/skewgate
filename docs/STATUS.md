@@ -52,7 +52,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase15-gate — done (HASH)
+### 04-phase15-gate — done (d6f4fb6)
 - What exists: scripts/gate_phase15.py -> evals/phase15_gate.json (return vias DQ5 only, triage round trip, parallel T3, gates 5/8-14 fresh), report docs/reports/2026-12-11-phase-15-phase-end.md, docs/steps/phase-16/01-04
 - Next step will use: skewgate/checks/registry.py (run_checks), skewgate/checks/t1/ kicad drc check (kicad-cli subprocess), skewgate/report/model.py (Report, CheckRun), scripts/runtimes.py
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 (about 12 min)

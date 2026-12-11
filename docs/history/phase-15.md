@@ -7,7 +7,7 @@
 | 01-return-path-vias | done | f75adc1 |
 | 02-triage-init | done | cb690e6 |
 | 03-parallel-t3 | done | 8a479b9 |
-| 04-phase15-gate | done (gate PASS) | HASH |
+| 04-phase15-gate | done (gate PASS) | d6f4fb6 |
 
 ## Handoff notes
 

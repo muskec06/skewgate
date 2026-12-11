@@ -15,7 +15,7 @@ own-solver sections in parallel processes; openEMS runs go in parallel only with
 | 01-return-path-vias | f75adc1 | t2.return_via + `max_return_via`; HDI fixture fault 4 |
 | 02-triage-init | cb690e6 | `triage init/update`; HDI round trip gives the hand-triage keys |
 | 03-parallel-t3 | 8a479b9 | Process pool for own-solver sections; `t3.workers` for openEMS |
-| 04-phase15-gate | see STATUS | Gate 15 PASS; gates 5, 8-14 rerun on the current code; phase 16 defined |
+| 04-phase15-gate | d6f4fb6 | Gate 15 PASS; gates 5, 8-14 rerun on the current code; phase 16 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
