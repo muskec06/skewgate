@@ -24,6 +24,8 @@ from skewgate.report import summary, write_report
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
 constraints_app = typer.Typer(no_args_is_help=True, help="Work with constraints.yaml files.")
 app.add_typer(constraints_app, name="constraints")
+triage_app = typer.Typer(no_args_is_help=True, help="Start or update a triage file for --baseline.")
+app.add_typer(triage_app, name="triage")
 
 
 def _version_callback(value: bool) -> None:
@@ -259,4 +261,53 @@ def constraints_kicad_pro(
         _, diff = patch_project(json.loads(project.read_text(encoding="utf-8")), patch)
         typer.echo(f"dry run on {project.name}; use --apply to write")
     for line in diff or ["no changes"]:
+        typer.echo(line)
+
+
+def _run_keys(findings_json: Path) -> tuple[str, list[tuple[str, str]]]:
+    from skewgate.report.model import Report
+
+    try:
+        report = Report.model_validate_json(findings_json.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        typer.echo(f"error: {findings_json}: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    return Path(report.board).stem, [(f.rule_id, f.subject) for f in report.findings]
+
+
+@triage_app.command("init")
+def triage_init(
+    findings: Annotated[Path, typer.Argument(help="findings.json of a run.")],
+    out: Annotated[Path, typer.Option("--out", help="Triage file to write.")] = Path("triage.yaml"),
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+) -> None:
+    """Write a triage file with every finding as an undecided row (kicad.* left out)."""
+    from skewgate.report.baseline import init_triage
+
+    if out.exists() and not force:
+        typer.echo(f"error: {out} exists (use --force)", err=True)
+        raise typer.Exit(2)
+    board, keys = _run_keys(findings)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(init_triage(board, keys), encoding="utf-8")
+    typer.echo(f"{out}: {sum(1 for r, _ in keys if not r.startswith('kicad.'))} finding(s) as undecided rows")
+
+
+@triage_app.command("update")
+def triage_update(
+    findings: Annotated[Path, typer.Argument(help="findings.json of a run.")],
+    triage: Annotated[Path, typer.Argument(help="Triage file to update in place.")],
+) -> None:
+    """Add new findings as undecided rows; keep verdicts; list rows the run no longer reports."""
+    from skewgate.report.baseline import BaselineError, update_triage
+
+    _, keys = _run_keys(findings)
+    try:
+        text, added, gone = update_triage(triage, keys)
+    except BaselineError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    triage.write_text(text, encoding="utf-8")
+    typer.echo(f"{triage}: {len(added)} new undecided row(s), {len(gone)} row(s) not reported by this run")
+    for line in [*(f"  new: {a}" for a in added), *(f"  not reported: {g}" for g in gone)]:
         typer.echo(line)

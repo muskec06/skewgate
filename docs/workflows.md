@@ -66,7 +66,10 @@ Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that
 
 Once the findings of a board are reviewed, keep the review in a triage file (a `findings` list
 of rule, subject, verdict true/false/undecided and reason, as in docs/triage/hdi-fixture.yaml)
-and run with `--baseline triage.yaml`. The summary then ends with verdict counts and problems;
+and run with `--baseline triage.yaml`. `skewgate triage init out/findings.json --out triage.yaml`
+starts the file with every finding as an `undecided` row (kicad.* left out); after a board change
+`skewgate triage update out/findings.json triage.yaml` appends new findings as `undecided`, keeps
+every verdict and lists rows the run no longer reports (D-090). The summary then ends with verdict counts and problems;
 the exit code is 1 on a finding triaged false, an untriaged (new) finding or a true row the run
 no longer reports, 0 otherwise, 2 when the board, constraints or triage file cannot be read.
 KiCad DRC findings (kicad.*) are skipped (D-086). skewgate's own CI runs tiers 1-3 on the

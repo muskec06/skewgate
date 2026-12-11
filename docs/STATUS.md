@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-15/02-triage-init](steps/phase-15/02-triage-init.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-15/03-parallel-t3](steps/phase-15/03-parallel-t3.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-14-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
 
@@ -34,7 +34,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | f75adc1 |
-| [02-triage-init](steps/phase-15/02-triage-init.md) | pending | |
+| [02-triage-init](steps/phase-15/02-triage-init.md) | done | HASH |
 | [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | pending | |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
 
@@ -51,6 +51,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-triage-init — done (HASH)
+- What exists: skewgate/report/baseline.py (run_keys, init_triage, update_triage, dump_triage, HEADER), CLI sub-app `skewgate triage init|update` (skewgate/cli.py _run_keys reads findings.json via Report), tests/test_triage_init.py, docs/workflows.md
+- Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
+- Run: uv run pytest -q tests/test_triage_init.py
+- Decision: D-090
+
 ### 01-return-path-vias — done (f75adc1)
 - What exists: skewgate/checks/t2/return_via.py (return_via, _refs, _spans), Group.max_return_via (needs reference), docs/rules.md + constraints.md rows, tests/test_return_via.py; HDI fixture: 4 buried GND return vias, limit 1 mm, seeded fault 4 (DQ5, 1.24 mm)
 - Next step will use: skewgate/report/baseline.py (load_triage, compare), skewgate/cli.py (typer app; add a `triage` sub-app), docs/triage/hdi-fixture.yaml format
@@ -64,9 +70,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 (about 10 min)
 - Decision: D-087 (replaces D-082), D-088 (phase 15 = Workflow)
 - Open/problem: owner decisions on publishing and D-079; Vivado pkg_delays.csv (D-062)
-
-### 03-baseline-option — done (d7fc173)
-- What exists: skewgate/report/baseline.py (load_triage, compare, BaselineResult, BaselineError), `skewgate check --baseline`, skewgate/ci.py `--baseline` (empty Action inputs now mean none), action.yml input `baseline`, CI uses `--baseline`, scripts/compare_triage.py delegates, tests/test_baseline.py
-- Next step will use: scripts/gate_phase13.py as template, tests/test_stripline_impedance.py, tests/test_crosstalk_sum.py, gates 5 and 8-13 scripts (rerun: package code changed)
-- Run: uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --constraints boards/hdi-fixture/constraints.yaml --baseline docs/triage/hdi-fixture.yaml
-- Decision: D-086
