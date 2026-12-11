@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-user-docs](steps/phase-13/01-user-docs.md) | done | fac3d2e |
 | [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | done | 448c1ac |
-| [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | done | HASH |
+| [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | done | 602fb23 |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
 
 ## Open items
@@ -48,7 +48,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-ci-end-to-end — done (HASH)
+### 03-ci-end-to-end — done (602fb23)
 - What exists: scripts/compare_triage.py (compare(findings, rows) -> counts, problems; exit 1 on false/untriaged/missed, 2 on unreadable input), .github/workflows/ci.yml tier-3 run on the HDI fixture + comparison (1.6 s locally), tests/test_compare_triage.py, docs/workflows.md CI paragraph
 - Next step will use: evals/phase{5,8,9,10,11,12}_gate.json, scripts/runtimes.py, tests/test_package.py (-m package), scripts/compare_triage.py
 - Run: uv run python scripts/compare_triage.py out/hdi/findings.json docs/triage/hdi-fixture.yaml
