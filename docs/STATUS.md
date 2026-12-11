@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-12/04-phase12-gate](steps/phase-12/04-phase12-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-09-phase-11-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11
+**Next step:** [phase-13/01-user-docs](steps/phase-13/01-user-docs.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-11-phase-12-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12
 
 ## Phases
 
@@ -24,16 +24,17 @@ Rules: CLAUDE.md → "Session routine".
 | 9 | Accuracy | 5 | done (gate PASS; HDI deferred, D-067) |
 | 10 | Coverage | 4 | done (gate PASS) |
 | 11 | Solver reach | 4 | done (gate PASS) |
-| 12 | Hardening | 4 | active |
+| 12 | Hardening | 4 | done (gate PASS) |
+| 13 | Release readiness | 4 | active |
 
-## Phase 12 — Hardening
+## Phase 13 — Release readiness
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-via-kind-from-span](steps/phase-12/01-via-kind-from-span.md) | done | 91ad7ae |
-| [02-screen-calibration-bands](steps/phase-12/02-screen-calibration-bands.md) | done | 25a42f0 |
-| [03-tier-runtime-record](steps/phase-12/03-tier-runtime-record.md) | done | 1d0a308 |
-| [04-phase12-gate](steps/phase-12/04-phase12-gate.md) | pending | |
+| [01-user-docs](steps/phase-13/01-user-docs.md) | pending | |
+| [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | pending | |
+| [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
+| [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
 
 ## Open items
 
@@ -46,6 +47,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase12-gate — done (HASH)
+- What exists: scripts/gate_phase12.py -> evals/phase12_gate.json (via kinds equal on 3 boards, table interior check 0.84, screen/solve 3.4-8.9x, artix T1 own 6.1 s, gates 5/8-11), tests/test_reader_equivalence.py via-kind check, report docs/reports/2026-12-11-phase-12-phase-end.md, docs/steps/phase-13/01-04
+- Next step will use: docs/workflows.md, README.md, decisions D-057..D-079, skewgate/checks/t3/field_solve.py docstring, evals/runtimes.json
+- Run: uv run python scripts/gate_phase12.py (after gates 5, 8-11 and scripts/runtimes.py)
+- Decision: D-080 (phase 13 = Release readiness)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062); remote branch wip/12-02-screen-calibration-bands can be deleted by the owner
 
 ### 03-tier-runtime-record — done (1d0a308)
 - What exists: scripts/runtimes.py -> evals/runtimes.json (per board: load, kicad.drc, T1/T2/T3 with and without kicad-cli, slowest checks)
@@ -60,10 +68,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/calibrate_crosstalk.py --check
 - Decision: D-078
 - Open/problem: DDR4 DQ screen/solve ratio 3.4x (was 3.1-3.5x): their cell stays at 0.39; wide traces gain 30-40 %; code went through wip/12-02-screen-calibration-bands (remote branch left, delete needs the owner)
-
-### 01-via-kind-from-span — done (91ad7ae)
-- What exists: board/load.py `_via_kind(keyword, span)`, tests (test_via_kind_from_span, kind equality in test_ipc2581), four_layer.kicad_pcb via keyword fixed
-- Next step will use: scripts/calibrate_crosstalk.py, evals/crosstalk_calibration.json, t2/crosstalk.py KB_MAX / Coupling.calibrated, scripts/gate_phase5.py part 3, gate_phase9.py calibration()
-- Run: uv run pytest -q tests/test_board_load.py tests/test_ipc2581.py
-- Decision: D-077
-- Open/problem: readers equal on via kinds for four_layer, ButterStick, artix-dc-scm (out/ipc-cache exports; IPC has no micro kind)

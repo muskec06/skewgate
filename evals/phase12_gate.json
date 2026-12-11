@@ -1,0 +1,36 @@
+{
+  "gate": "phase12",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true
+  },
+  "pass": true,
+  "runtimes": {
+    "pass": true,
+    "reference": {
+      "t1": 21.3,
+      "t1_without_kicad": 6.1,
+      "t2": 25.8,
+      "t2_without_kicad": 10.7,
+      "t3": 274.9,
+      "t3_without_kicad": 259.8
+    }
+  },
+  "screen": {
+    "interior_check": "check: 60 interior points, worst c / table 0.841",
+    "max_ratio": 8.87,
+    "min_ratio": 3.42,
+    "pass": true,
+    "sections": 4
+  },
+  "via_kinds": {
+    "pass": true,
+    "pytest": "3 passed in 403.29s (0:06:43)"
+  }
+}

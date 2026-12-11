@@ -55,6 +55,14 @@ def _named_pads(board: Board) -> list[tuple[str, str, str | None]]:
     return sorted((p.refdes, p.pin, p.net) for f in board.footprints for p in f.pads if p.net)
 
 
+def _via_kinds(board: Board) -> list[tuple[float, float, str]]:
+    # IPC-2581 has no micro via: a micro via is blind there
+    kind = {"micro": "blind"}
+    return sorted(
+        (round(v.position.x, 3), round(v.position.y, 3), kind.get(v.via_type, v.via_type)) for v in board.vias
+    )
+
+
 def _routed(board: Board) -> dict[str, float]:
     out: dict[str, float] = {}
     for s in board.segments:
@@ -77,6 +85,7 @@ def test_readers_agree(board: Path, constraints: Path | None) -> None:
     assert [la.name for la in b.layers] == [la.name for la in a.layers if la.is_copper]
     assert _named_pads(b) == _named_pads(a)
     assert len(b.vias) == len(a.vias)
+    assert _via_kinds(b) == _via_kinds(a)  # phase-12/01, D-077
     if a.stackup is not None:  # exporter stack bug (D-056): measure both with the KiCad stack
         b = b.model_copy(update={"stackup": a.stackup})
     ra, rb = _routed(a), _routed(b)
