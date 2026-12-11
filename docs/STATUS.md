@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-13/03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-13/04-phase13-gate](steps/phase-13/04-phase13-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-12-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12
 
@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-user-docs](steps/phase-13/01-user-docs.md) | done | fac3d2e |
 | [02-version-and-wheel](steps/phase-13/02-version-and-wheel.md) | done | 448c1ac |
-| [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | pending | |
+| [03-ci-end-to-end](steps/phase-13/03-ci-end-to-end.md) | done | HASH |
 | [04-phase13-gate](steps/phase-13/04-phase13-gate.md) | pending | |
 
 ## Open items
@@ -48,6 +48,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-ci-end-to-end — done (HASH)
+- What exists: scripts/compare_triage.py (compare(findings, rows) -> counts, problems; exit 1 on false/untriaged/missed, 2 on unreadable input), .github/workflows/ci.yml tier-3 run on the HDI fixture + comparison (1.6 s locally), tests/test_compare_triage.py, docs/workflows.md CI paragraph
+- Next step will use: evals/phase{5,8,9,10,11,12}_gate.json, scripts/runtimes.py, tests/test_package.py (-m package), scripts/compare_triage.py
+- Run: uv run python scripts/compare_triage.py out/hdi/findings.json docs/triage/hdi-fixture.yaml
+- Open/problem: workflow checked as YAML only (no actionlint here); first GitHub run shows the result
+
 ### 02-version-and-wheel — done (448c1ac)
 - What exists: pyproject version 0.1.0, CHANGELOG.md (phases 0-13 with decision ranges, also in the sdist), tests/test_package.py (markers package + slow: wheel with rule packs and crosstalk_table.py, fresh venv, `--version`, tiers 1-3 on a copied HDI fixture, seeded-fault rules present), golden files at 0.1.0
 - Next step will use: .github/workflows, action.yml, docs/triage/hdi-fixture.yaml, scripts/triage tooling used by the gates
@@ -59,10 +65,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: pyproject.toml version, skewgate/__init__ version, CHANGELOG.md from docs/history/phase-*.md
 - Run: bash scripts/check.sh
 - Open/problem: owner answer on D-079 (kicad-cli DRC inside the T1 budget or moved to T2) still open
-
-### 04-phase12-gate — done (a9e71a3)
-- What exists: scripts/gate_phase12.py -> evals/phase12_gate.json (via kinds equal on 3 boards, table interior check 0.84, screen/solve 3.4-8.9x, artix T1 own 6.1 s, gates 5/8-11), tests/test_reader_equivalence.py via-kind check, report docs/reports/2026-12-11-phase-12-phase-end.md, docs/steps/phase-13/01-04
-- Next step will use: docs/workflows.md, README.md, decisions D-057..D-079, skewgate/checks/t3/field_solve.py docstring, evals/runtimes.json
-- Run: uv run python scripts/gate_phase12.py (after gates 5, 8-11 and scripts/runtimes.py)
-- Decision: D-080 (phase 13 = Release readiness)
-- Open/problem: Vivado pkg_delays.csv still missing (D-062); remote branch wip/12-02-screen-calibration-bands can be deleted by the owner

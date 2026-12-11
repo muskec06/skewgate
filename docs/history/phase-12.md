@@ -29,3 +29,10 @@
 - Run: uv run python scripts/runtimes.py (about 9 min)
 - Decision: D-079
 - Open/problem: artix T1 6.1 s own + 15.2 s kicad-cli DRC; DDR4 T2 via_stub 25.7 s (slowest own T2 check); T3 artix 249 s field solve
+
+### 04-phase12-gate — done (a9e71a3)
+- What exists: scripts/gate_phase12.py -> evals/phase12_gate.json (via kinds equal on 3 boards, table interior check 0.84, screen/solve 3.4-8.9x, artix T1 own 6.1 s, gates 5/8-11), tests/test_reader_equivalence.py via-kind check, report docs/reports/2026-12-11-phase-12-phase-end.md, docs/steps/phase-13/01-04
+- Next step will use: docs/workflows.md, README.md, decisions D-057..D-079, skewgate/checks/t3/field_solve.py docstring, evals/runtimes.json
+- Run: uv run python scripts/gate_phase12.py (after gates 5, 8-11 and scripts/runtimes.py)
+- Decision: D-080 (phase 13 = Release readiness)
+- Open/problem: Vivado pkg_delays.csv still missing (D-062); remote branch wip/12-02-screen-calibration-bands can be deleted by the owner

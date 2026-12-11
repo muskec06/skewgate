@@ -64,6 +64,11 @@ uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --
 Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that need
 `kicad-cli` or openEMS skip when those are missing, so CI runners without them still work.
 
+With a triage file (rule, subject, verdict per finding, as in docs/triage/hdi-fixture.yaml),
+`python3 scripts/compare_triage.py out/findings.json triage.yaml` fails on a finding triaged
+false, an untriaged finding or a missing true one (kicad.* skipped). skewgate's own CI runs
+tiers 1-3 on the committed HDI fixture this way (.github/workflows/ci.yml).
+
 ### GitHub Action
 
 The repository root holds a composite action (`action.yml`). In a board repository:
