@@ -33,7 +33,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | HASH |
+| [01-return-path-vias](steps/phase-15/01-return-path-vias.md) | done | f75adc1 |
 | [02-triage-init](steps/phase-15/02-triage-init.md) | pending | |
 | [03-parallel-t3](steps/phase-15/03-parallel-t3.md) | pending | |
 | [04-phase15-gate](steps/phase-15/04-phase15-gate.md) | pending | |
@@ -51,7 +51,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-return-path-vias — done (HASH)
+### 01-return-path-vias — done (f75adc1)
 - What exists: skewgate/checks/t2/return_via.py (return_via, _refs, _spans), Group.max_return_via (needs reference), docs/rules.md + constraints.md rows, tests/test_return_via.py; HDI fixture: 4 buried GND return vias, limit 1 mm, seeded fault 4 (DQ5, 1.24 mm)
 - Next step will use: skewgate/report/baseline.py (load_triage, compare), skewgate/cli.py (typer app; add a `triage` sub-app), docs/triage/hdi-fixture.yaml format
 - Run: uv run pytest -q tests/test_return_via.py tests/test_hdi_fixture.py
