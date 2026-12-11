@@ -28,7 +28,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
-from skewgate.sim.coupled import NEXT_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
+from skewgate.sim.coupled import NEXT_SOURCE, Z0_STRIPLINE_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import Section, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
@@ -58,6 +58,33 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
             f"openEMS section solve: line Z0 {z0:.1f} ohm (cross-section of a {ms.length:.2f} mm section), "
             f"target {target.target.given} +/- {target.tolerance.given}; "
             f"{section.detail}; reference {Z0_SOURCE}; section solve, not sign-off"
+        ),
+    )
+
+
+def _solve_stripline(section: Section) -> Finding | None:
+    cl, target = section.coupled, section.target
+    assert cl is not None and target is not None
+    z0 = solve_extrapolated(cl).z0  # cl is a single_line cross-section (select._stripline)
+    dev = abs(z0 - target.target.value) / target.target.value
+    if dev * 100 <= target.tolerance.value + 1e-9:
+        return None
+    return Finding(
+        rule_id="t3.field_solve",
+        tier=3,
+        severity=Severity.WARNING,
+        subject=section.net,
+        x=round(section.x, 3),
+        y=round(section.y, 3),
+        layer=section.layer,
+        measured=round(z0, 2),
+        limit=target.target.value,
+        unit="ohm",
+        source=str(target.source),
+        message=(
+            f"2D cross-section solve (stripline w {cl.width:.3f} h {cl.height:.3f} / {cl.top or 0:.3f} mm, "
+            f"eps_r {cl.eps_r:.2f}): Z0 {z0:.1f} ohm, target {target.target.given} +/- {target.tolerance.given}; "
+            f"{section.detail}; reference {Z0_STRIPLINE_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -150,7 +177,7 @@ def _solvable(s: Section, has_openems: bool) -> bool:
     if s.kind == "via_stub":
         return s.stub > 0 and s.eps_r > 0
     if s.kind == "impedance":
-        return has_openems
+        return s.coupled is not None or has_openems
     return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
 
 
@@ -197,6 +224,8 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                     f = _solve_differential(s)
                 elif s.kind == "via_stub":
                     f = _solve_stub(s, budget.f_max_ghz * 1e9)
+                elif s.coupled is not None:
+                    f = _solve_stripline(s)
                 else:
                     f = _solve(s, budget.f_max_ghz * 1e9, Path(tmp) / f"s{k}")
             except (OpenEmsError, SolveError) as exc:

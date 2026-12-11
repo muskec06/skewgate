@@ -16,3 +16,9 @@
 - Next step will use: pyproject.toml version, skewgate/__init__ version, CHANGELOG.md from docs/history/phase-*.md
 - Run: bash scripts/check.sh
 - Open/problem: owner answer on D-079 (kicad-cli DRC inside the T1 budget or moved to T2) still open
+
+### 02-version-and-wheel — done (448c1ac)
+- What exists: pyproject version 0.1.0, CHANGELOG.md (phases 0-13 with decision ranges, also in the sdist), tests/test_package.py (markers package + slow: wheel with rule packs and crosstalk_table.py, fresh venv, `--version`, tiers 1-3 on a copied HDI fixture, seeded-fault rules present), golden files at 0.1.0
+- Next step will use: .github/workflows, action.yml, docs/triage/hdi-fixture.yaml, scripts/triage tooling used by the gates
+- Run: uv run pytest -q -m package
+- Decision: D-081

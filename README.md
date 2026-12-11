@@ -11,7 +11,7 @@ edits a board.
 | --- | --- | --- |
 | T1 | seconds | KiCad DRC (optional), open nets, delay windows, skew groups, pair skew, parallel spacing |
 | T2 | minutes | layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
-| T3 | minutes to hours | section solves of the worst sections: impedance (openEMS, skipped when missing), differential impedance and crosstalk (own 2D solver), via-stub resonance |
+| T3 | minutes to hours | section solves of the worst sections: impedance (outer layers: openEMS, skipped when missing; inner layers, differential impedance and crosstalk: own 2D solver), via-stub resonance |
 
 ## Install
 

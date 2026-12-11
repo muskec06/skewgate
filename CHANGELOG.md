@@ -3,6 +3,10 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+- T3 solves single-ended impedance on inner layers with the own 2D solver (D-084).
+
 ## 0.1.0 — 2026-12-11
 
 First versioned release (not published to a package index).

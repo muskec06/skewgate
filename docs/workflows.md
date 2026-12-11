@@ -9,7 +9,7 @@ Results are screening against the limits in constraints.yaml, not sign-off.
 | --- | --- | --- | --- |
 | 1 | seconds | board file; `kicad-cli` optional (adds KiCad DRC) | open nets, delay windows, skew, pair skew, parallel spacing |
 | 2 | under 5 min | tier 1 + stackup and plane nets in constraints.yaml | reference planes, layer roles, via stubs, decoupling, crosstalk screen, FPGA pins (with an XDC) |
-| 3 | minutes to hours | tier 2; `openEMS` on PATH for impedance sections | section solves: impedance (openEMS), differential impedance, crosstalk, via-stub resonance; see [t3.md](t3.md) |
+| 3 | minutes to hours | tier 2; `openEMS` on PATH for outer-layer impedance sections | section solves: impedance (openEMS), differential impedance, crosstalk, via-stub resonance; see [t3.md](t3.md) |
 
 Output of every run: `out/summary.txt` and `out/findings.json` (rule, net or refdes, x/y/layer,
 measured value, limit and its source). Exit code 0: no errors, 1: errors, 2: could not run.

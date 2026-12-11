@@ -26,7 +26,7 @@ from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import ImpedanceTarget
-from skewgate.sim.coupled import CoupledLine, SolveError, solve_extrapolated
+from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_extrapolated
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
@@ -105,17 +105,32 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
             if key not in best or ln > best[key][0]:
                 best[key] = (ln, i)
     out: list[Section] = []
+    delays = StackupDelays(board)
+    z0: dict[CoupledLine, float] = {}  # traces share a few cross-sections: solve each once
     for key, (ln, i) in sorted(best.items()):
         net, layer, width, _ = key
         target = chosen[key]
-        ms = microstrip_from_board(board, layer, width, min(ln, SECTION_MAX_MM))
-        if target is None or ms is None or ln <= 0:
+        if target is None or ln <= 0:
             continue
-        dev = abs(ms.z0 - target.target.value) / target.target.value
         s = board.segments[i]
-        detail = f"closed-form Z0 {ms.z0:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
         mx, my = (s.start.x + s.end.x) / 2, (s.start.y + s.end.y) / 2
-        out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, target))
+        ms = microstrip_from_board(board, layer, width, min(ln, SECTION_MAX_MM))
+        if ms is not None:
+            dev = abs(ms.z0 - target.target.value) / target.target.value
+            detail = f"closed-form Z0 {ms.z0:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
+            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, target))
+            continue
+        cl = _stripline(board, delays, layer, width)  # inner layer: own 2D solve (phase-14/01)
+        if cl is None:
+            continue
+        if cl not in z0:
+            try:
+                z0[cl] = solve_extrapolated(cl, cells=3).z0  # ranking only
+            except SolveError:
+                continue
+        dev = abs(z0[cl] - target.target.value) / target.target.value
+        detail = f"coarse stripline Z0 {z0[cl]:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
+        out.append(Section("impedance", net, dev, mx, my, layer, detail, target=target, coupled=cl))
     return out
 
 
@@ -151,6 +166,17 @@ def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) ->
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
         return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=top, sep=sep[0])
     return cross_section(board, delays, layer, c.width, c.d_min - c.width)
+
+
+def _stripline(board: Board, delays: StackupDelays, layer: str, width: float) -> CoupledLine | None:
+    """Single trace on an inner layer between its two dielectrics; None on an outer layer or
+    without dielectric data."""
+    below, above = delays.dielectric_sides(layer)
+    if not (below and above) or width <= 0:
+        return None
+    cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
+    er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
+    return single_line(width, below[0], er, cu.get(layer) or 0.035, above[0])
 
 
 def cross_section(board: Board, delays: StackupDelays, layer: str, width: float, gap: float) -> CoupledLine | None:

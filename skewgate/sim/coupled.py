@@ -22,6 +22,8 @@ import numpy as np
 
 ETA0 = 376.730313668  # ohm, free-space wave impedance
 ZDIFF_SOURCE = "Cohn, Shielded coupled-strip transmission line, IRE Trans. MTT-3, 1955 (Zdiff = 2 Z0o)"
+Z0_STRIPLINE_SOURCE = "Cohn, Characteristic impedance of the shielded-strip transmission line, IRE Trans. MTT-2, 1954"
+ISOLATED_GAP = 3.0  # single line: neighbour this many plane spacings away (coupling < 0.01 % of Z0)
 NEXT_SOURCE = "Bogatin, Signal and Power Integrity - Simplified, 2nd ed., 2009, ch. 10 (Kb, near-end saturation)"
 
 
@@ -201,6 +203,13 @@ def solve_coupled(cl: CoupledLine, cells: int = 10, tol: float = 1e-7, max_iter:
     else:
         a11, a12 = _solve(_grid(cl, cells, air=True), tol, max_iter)
     return CoupledResult(c11, c12, a11, a12, time.perf_counter() - start)
+
+
+def single_line(width: float, height: float, eps_r: float, copper: float, top: float) -> CoupledLine:
+    """Stripline cross-section of one trace for its Z0 (phase-14/01): the same two-strip solve with
+    the neighbour ISOLATED_GAP plane spacings away, where its effect on Z0 is below 0.01 %."""
+    gap = ISOLATED_GAP * (height + copper + top)
+    return CoupledLine(width, gap, height, eps_r, copper, top=top)
 
 
 def solve_extrapolated(cl: CoupledLine, cells: int = 10) -> CoupledResult:
