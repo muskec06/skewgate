@@ -52,7 +52,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-concurrent-kicad-drc — done (HASH)
+### 01-concurrent-kicad-drc — done (61bd7fb)
 - What exists: registry.py (CheckSpec.file_fn, @file_check, FileChecks, _outcome; run_checks joins file checks before a higher tier), pipeline.run_pipeline starts them before load_board, kicad_drc_check(path), scripts/runtimes.py t1_wall, tests/test_file_checks.py
 - Next step will use: skewgate/report/baseline.py (run_keys), skewgate/report/model.py (Report, Finding), skewgate/cli.py (typer app)
 - Run: uv run pytest -q tests/test_file_checks.py
