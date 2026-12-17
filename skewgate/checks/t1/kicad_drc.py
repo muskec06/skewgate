@@ -4,10 +4,10 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from skewgate.board import kicad_drc
-from skewgate.board.model import Board
-from skewgate.checks.registry import SkipCheck, check
-from skewgate.constraints.model import Constraints
+from skewgate.checks.registry import SkipCheck, file_check
 from skewgate.report.model import Finding, Severity
 
 _SEVERITY = {"error": Severity.ERROR, "warning": Severity.WARNING}
@@ -40,12 +40,10 @@ def to_findings(report: kicad_drc.DrcReport) -> list[Finding]:
     return findings
 
 
-@check("kicad.drc", 1)
-def kicad_drc_check(board: Board, constraints: Constraints) -> list[Finding]:
-    del constraints
+@file_check("kicad.drc", 1)
+def kicad_drc_check(path: Path) -> list[Finding]:
+    """KiCad DRC on the board file; runs in a background thread next to the own checks (D-097)."""
     exe = kicad_drc.find_kicad_cli()
     if exe is None:
         raise SkipCheck("kicad-cli not found")
-    if not board.source:
-        raise SkipCheck("board was not read from a file")
-    return to_findings(kicad_drc.run_drc(board.source, exe))
+    return to_findings(kicad_drc.run_drc(path, exe))

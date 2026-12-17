@@ -5,12 +5,11 @@
 
 Runs tiers 1-3 once per board and splits the time by tier from the per-check seconds:
 T1 = board load + tier-1 checks, T2 = T1 + tier-2 checks, T3 = T2 + tier-3 checks (the budgets
-are for `--tier N`, which runs tiers 1..N). "without kicad-cli" drops kicad.drc. Budgets
-(reference board artix-dc-scm): T1 < 10 s, T2 < 5 min, T3 hours. The T1 budget applies to
-skewgate's own work (load + own tier-1 checks); kicad-cli's whole-board DRC is an external
-tool and is reported next to it (D-079).
-Writes evals/runtimes.json; exit 0 when the reference board's T1 (without kicad-cli) and T2
-are within budget.
+are for `--tier N`, which runs tiers 1..N). "without kicad-cli" drops kicad.drc. `t1_wall` is
+the measured wall time of `--tier 1` (board load and kicad-cli DRC run at the same time, D-097).
+Budgets (reference board artix-dc-scm): T1 < 10 s wall time including kicad-cli DRC (D-094),
+T2 < 5 min, T3 hours.
+Writes evals/runtimes.json; exit 0 when the reference board's t1_wall and T2 are within budget.
 """
 
 from __future__ import annotations
@@ -25,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 
 from skewgate.board import load_board  # noqa: E402
 from skewgate.board.kicad_drc import find_kicad_cli  # noqa: E402
-from skewgate.pipeline import run_board  # noqa: E402
+from skewgate.pipeline import run_board, run_pipeline  # noqa: E402
 
 BOARDS = {
     "artix-dc-scm": "artix-dc-scm.kicad_pcb",
@@ -41,13 +40,17 @@ def measure(name: str, file: str) -> dict[str, object]:
     path = ROOT / "boards" / name / file
     if not path.is_file():
         return {"status": "not run", "reason": "run bash scripts/fetch_boards.sh"}
+    constraints = ROOT / "boards" / name / "constraints.yaml"
+    start = time.perf_counter()
+    run_pipeline(path, 1, constraints)
+    t1_wall = time.perf_counter() - start
     start = time.perf_counter()
     board = load_board(path)
     load_s = time.perf_counter() - start
-    report = run_board(board, path.name, 3, ROOT / "boards" / name / "constraints.yaml")
+    report = run_board(board, path.name, 3, constraints)
     per_tier = {t: sum(r.seconds for r in report.checks if r.tier == t) for t in (1, 2, 3)}
     drc = sum(r.seconds for r in report.checks if r.rule_id == "kicad.drc" and r.status == "ok")
-    tiers: dict[str, float] = {}
+    tiers: dict[str, float] = {"t1_wall": round(t1_wall, 1)}
     total = load_s
     for t in (1, 2, 3):
         total += per_tier[t]
@@ -73,12 +76,12 @@ def main() -> int:
     ref = boards[REFERENCE]
     tiers = ref.get("tiers_s", {}) if isinstance(ref, dict) else {}
     assert isinstance(tiers, dict)
-    ok = bool(tiers) and tiers["t1_without_kicad"] < BUDGET_S[1] and tiers["t2"] < BUDGET_S[2]
+    ok = bool(tiers) and tiers["t1_wall"] < BUDGET_S[1] and tiers["t2"] < BUDGET_S[2]
     result["reference_within_budget"] = ok
     (ROOT / "evals" / "runtimes.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     for name, row in boards.items():
         print(f"{name}: {row}")
-    print(f"reference board {REFERENCE} T1 (own checks) and T2 within budget: {ok}")
+    print(f"reference board {REFERENCE} T1 wall time and T2 within budget: {ok}")
     return 0 if ok else 1
 
 

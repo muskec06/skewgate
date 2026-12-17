@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-16/01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-16/02-findings-diff](steps/phase-16/02-findings-diff.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-15-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
@@ -34,7 +34,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md) | pending | |
+| [01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md) | done | t1_wall 8.9 s (was 14.2 s) |
 | [02-findings-diff](steps/phase-16/02-findings-diff.md) | pending | |
 | [03-html-verdicts](steps/phase-16/03-html-verdicts.md) | pending | |
 | [04-phase16-gate](steps/phase-16/04-phase16-gate.md) | pending | |
@@ -42,7 +42,7 @@ Rules: CLAUDE.md → "Session routine".
 ## Open items
 
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094).
+- Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094, met: D-097).
 
 States: pending · partial · done · skipped · deferred
 
@@ -51,6 +51,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 01-concurrent-kicad-drc — done (HASH)
+- What exists: registry.py (CheckSpec.file_fn, @file_check, FileChecks, _outcome; run_checks joins file checks before a higher tier), pipeline.run_pipeline starts them before load_board, kicad_drc_check(path), scripts/runtimes.py t1_wall, tests/test_file_checks.py
+- Next step will use: skewgate/report/baseline.py (run_keys), skewgate/report/model.py (Report, Finding), skewgate/cli.py (typer app)
+- Run: uv run pytest -q tests/test_file_checks.py
+- Decision: D-097; kicad.drc stays in T1 (artix t1_wall 8.9 s, was 14.2 s)
+- Open/problem: DDR4 tester t1_wall 25.8 s (kicad-cli DRC 23.9 s alone); budget is for the reference board only
 
 ### phase-4/02b-package-delays (owner file) — done (1769861)
 - What exists: boards/artix-dc-scm/constraints.yaml fpga block (pkg_delays.csv, not in git), skew.py missing_package_files (absent file -> note, no failure), gate_phase4.py requires the file, triage 33 undecided -> 36 true
@@ -65,11 +72,4 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 (about 12 min)
 - Decision: D-092 (phase 16 = Review speed)
 - Open/problem: none for the owner (D-093, D-094, D-095)
-
-### 03-parallel-t3 — done (8a479b9)
-- What exists: field_solve.py (_own_solver, _solve_own, _pool fork ProcessPool; ThreadPool for openEMS when t3.workers set), T3Budget.workers, tests/test_parallel_t3.py (1 vs 2 workers equal, openEMS threads), docs/t3.md budget paragraph, evals/runtimes.json rerun
-- Next step will use: scripts/gate_phase14.py as template, scripts/run_gates.py, tests/test_return_via.py, tests/test_triage_init.py, tests/test_parallel_t3.py
-- Run: uv run pytest -q tests/test_parallel_t3.py
-- Decision: D-091
-- Open/problem: default runtimes.json T3 unchanged on the reference board (its T3 is 4 openEMS runs, sequential by default); workers 4: 245 -> 163 s, same findings; gates 5 and 11 pass
 

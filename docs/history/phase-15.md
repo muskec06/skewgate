@@ -23,3 +23,10 @@
 - Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
 - Run: uv run pytest -q tests/test_triage_init.py
 - Decision: D-090
+
+### 03-parallel-t3 — done (8a479b9)
+- What exists: field_solve.py (_own_solver, _solve_own, _pool fork ProcessPool; ThreadPool for openEMS when t3.workers set), T3Budget.workers, tests/test_parallel_t3.py (1 vs 2 workers equal, openEMS threads), docs/t3.md budget paragraph, evals/runtimes.json rerun
+- Next step will use: scripts/gate_phase14.py as template, scripts/run_gates.py, tests/test_return_via.py, tests/test_triage_init.py, tests/test_parallel_t3.py
+- Run: uv run pytest -q tests/test_parallel_t3.py
+- Decision: D-091
+- Open/problem: default runtimes.json T3 unchanged on the reference board (its T3 is 4 openEMS runs, sequential by default); workers 4: 245 -> 163 s, same findings; gates 5 and 11 pass

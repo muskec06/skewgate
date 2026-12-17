@@ -10,7 +10,7 @@ from pathlib import Path
 from skewgate import __version__
 from skewgate.board import load_board
 from skewgate.board.model import Board
-from skewgate.checks.registry import CheckSpec, load_builtin_checks, run_checks, select
+from skewgate.checks.registry import CheckSpec, FileChecks, load_builtin_checks, run_checks, select
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve, unverified
 from skewgate.report.model import Report
@@ -23,8 +23,18 @@ def run_pipeline(
     constraints_path: Path | None = None,
     specs: Iterable[CheckSpec] | None = None,
 ) -> Report:
-    """Run checks of tiers 1..tier. Raises BoardFormatError/ConstraintsError/OSError."""
-    return run_board(load_board(board_path), board_path.name, tier, constraints_path, specs)
+    """Run checks of tiers 1..tier. Raises BoardFormatError/ConstraintsError/OSError.
+
+    Checks that need only the board file (kicad-cli DRC) start before the board is parsed (D-097)."""
+    if specs is None:
+        load_builtin_checks()
+    chosen = select(tier, specs)
+    started = FileChecks(board_path, chosen)
+    try:
+        board = load_board(board_path)
+        return run_board(board, board_path.name, tier, constraints_path, chosen, started)
+    finally:
+        started.close()
 
 
 def run_board(
@@ -33,6 +43,7 @@ def run_board(
     tier: int,
     constraints_path: Path | None = None,
     specs: Iterable[CheckSpec] | None = None,
+    started: FileChecks | None = None,
 ) -> Report:
     """As run_pipeline, on a board model already loaded (or modified, e.g. by skewgate.eval)."""
     constraints, notes = resolve(load_constraints(constraints_path), board)
@@ -41,7 +52,7 @@ def run_board(
         notes.append(f"constraints: {len(open_limits)} limit(s) not verified against their source")
     if specs is None:
         load_builtin_checks()
-    findings, runs = run_checks(board, constraints, select(tier, specs))
+    findings, runs = run_checks(board, constraints, select(tier, specs), started)
     return Report(
         board=name,
         constraints=constraints.source,

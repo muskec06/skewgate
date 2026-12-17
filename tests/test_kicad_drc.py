@@ -8,14 +8,15 @@ from pathlib import Path
 import pytest
 
 from skewgate.board import kicad_drc
-from skewgate.checks.registry import CheckSpec
+from skewgate.checks.registry import REGISTRY
 from skewgate.checks.t1.kicad_drc import kicad_drc_check, to_findings
 from skewgate.pipeline import run_pipeline
 from skewgate.report import Severity
 from tests.fixtures.boards import FIXTURES
 
 SAMPLE = Path(__file__).parent / "data" / "drc_sample.json"
-SPEC = [CheckSpec("kicad.drc", 1, kicad_drc_check)]
+SPEC = [REGISTRY["kicad.drc"]]
+assert SPEC[0].file_fn is kicad_drc_check
 
 
 def test_parse_sample() -> None:

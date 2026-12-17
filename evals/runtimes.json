@@ -1,57 +1,60 @@
 {
   "boards": {
     "artix-dc-scm": {
-      "kicad_drc_s": 8.5,
-      "load_s": 4.2,
+      "kicad_drc_s": 8.8,
+      "load_s": 4.0,
       "slowest": [
-        "t3.field_solve 262.4 s (ok)",
-        "kicad.drc 8.5 s (ok)",
-        "t2.via_stub 4.3 s (ok)"
+        "t3.field_solve 246.2 s (ok)",
+        "kicad.drc 8.8 s (ok)",
+        "t2.via_stub 5.0 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 14.1,
-        "t1_without_kicad": 5.6,
-        "t2": 18.5,
-        "t2_without_kicad": 10.0,
-        "t3": 280.8,
-        "t3_without_kicad": 272.3
+        "t1": 14.2,
+        "t1_wall": 8.9,
+        "t1_without_kicad": 5.4,
+        "t2": 19.2,
+        "t2_without_kicad": 10.4,
+        "t3": 265.5,
+        "t3_without_kicad": 256.6
       }
     },
     "butterstick": {
-      "kicad_drc_s": 3.5,
-      "load_s": 1.5,
+      "kicad_drc_s": 3.9,
+      "load_s": 0.9,
       "slowest": [
-        "kicad.drc 3.5 s (ok)",
-        "t1.skew 1.4 s (ok)",
-        "t1.open_net 0.6 s (ok)"
+        "kicad.drc 3.9 s (ok)",
+        "t1.skew 1.5 s (ok)",
+        "t1.open_net 0.5 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 6.9,
-        "t1_without_kicad": 3.4,
-        "t2": 7.0,
-        "t2_without_kicad": 3.6,
-        "t3": 7.0,
-        "t3_without_kicad": 3.6
+        "t1": 6.8,
+        "t1_wall": 4.1,
+        "t1_without_kicad": 2.9,
+        "t2": 6.9,
+        "t2_without_kicad": 3.1,
+        "t3": 6.9,
+        "t3_without_kicad": 3.1
       }
     },
     "data-center-dram-tester": {
-      "kicad_drc_s": 24.8,
-      "load_s": 6.9,
+      "kicad_drc_s": 23.9,
+      "load_s": 5.7,
       "slowest": [
-        "t3.field_solve 26.6 s (ok)",
-        "kicad.drc 24.8 s (ok)",
-        "t2.via_stub 23.8 s (ok)"
+        "t3.field_solve 30.3 s (ok)",
+        "t2.via_stub 26.1 s (ok)",
+        "kicad.drc 23.9 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
-        "t1": 32.7,
-        "t1_without_kicad": 7.9,
-        "t2": 56.8,
-        "t2_without_kicad": 31.9,
-        "t3": 83.3,
-        "t3_without_kicad": 58.5
+        "t1": 30.6,
+        "t1_wall": 25.8,
+        "t1_without_kicad": 6.7,
+        "t2": 57.0,
+        "t2_without_kicad": 33.1,
+        "t3": 87.3,
+        "t3_without_kicad": 63.4
       }
     },
     "hdi-fixture": {
@@ -60,16 +63,17 @@
       "slowest": [
         "kicad.drc 0.5 s (ok)",
         "t3.field_solve 0.4 s (ok)",
-        "t2.return_via 0.0 s (ok)"
+        "t2.reference_plane 0.0 s (ok)"
       ],
       "status": "ran",
       "tiers_s": {
         "t1": 0.5,
+        "t1_wall": 0.6,
         "t1_without_kicad": 0.0,
         "t2": 0.5,
         "t2_without_kicad": 0.0,
-        "t3": 0.9,
-        "t3_without_kicad": 0.4
+        "t3": 1.0,
+        "t3_without_kicad": 0.5
       }
     }
   },
