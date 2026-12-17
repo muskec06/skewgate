@@ -76,6 +76,18 @@ KiCad DRC findings (kicad.*) are skipped (D-086). skewgate's own CI runs tiers 1
 committed HDI fixture this way (.github/workflows/ci.yml); for a saved findings.json,
 `python3 scripts/compare_triage.py out/findings.json triage.yaml` does the same comparison.
 
+### Review a board change
+
+Keep the findings.json of the run before the change and compare it with the run after:
+
+```bash
+uv run skewgate diff old/findings.json out/findings.json --out out/diff.md
+```
+
+Findings are matched by rule, subject and layer and listed as new, gone or changed (the measured
+value moved more than 1 % or the severity changed); the rest count as same (D-098). The text goes
+to the terminal (exit 0); `--out` also writes a markdown table to paste into a review comment.
+
 ### GitHub Action
 
 The repository root holds a composite action (`action.yml`). In a board repository:

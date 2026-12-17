@@ -20,6 +20,7 @@ from skewgate.constraints.kicad_dru import emit_kicad_dru
 from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
+from skewgate.report.model import Report
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
 constraints_app = typer.Typer(no_args_is_help=True, help="Work with constraints.yaml files.")
@@ -264,14 +265,33 @@ def constraints_kicad_pro(
         typer.echo(line)
 
 
-def _run_keys(findings_json: Path) -> tuple[str, list[tuple[str, str]]]:
-    from skewgate.report.model import Report
-
+def _load_report(findings_json: Path) -> Report:
     try:
-        report = Report.model_validate_json(findings_json.read_text(encoding="utf-8"))
+        return Report.model_validate_json(findings_json.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         typer.echo(f"error: {findings_json}: {exc}", err=True)
         raise typer.Exit(2) from exc
+
+
+@app.command("diff")
+def diff_cmd(
+    old: Annotated[Path, typer.Argument(help="findings.json of the earlier run.")],
+    new: Annotated[Path, typer.Argument(help="findings.json of the later run.")],
+    out: Annotated[Path | None, typer.Option("--out", help="Also write a markdown summary here.")] = None,
+) -> None:
+    """Findings that are new, gone or changed (measured value > 1 % or severity) between two runs."""
+    from skewgate.report.diff import diff_reports, lines, markdown
+
+    d = diff_reports(_load_report(old), _load_report(new))
+    for line in lines(d):
+        typer.echo(line)
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(markdown(d), encoding="utf-8")
+
+
+def _run_keys(findings_json: Path) -> tuple[str, list[tuple[str, str]]]:
+    report = _load_report(findings_json)
     return Path(report.board).stem, [(f.rule_id, f.subject) for f in report.findings]
 
 

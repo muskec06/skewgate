@@ -30,3 +30,10 @@
 - Run: uv run pytest -q tests/test_parallel_t3.py
 - Decision: D-091
 - Open/problem: default runtimes.json T3 unchanged on the reference board (its T3 is 4 openEMS runs, sequential by default); workers 4: 245 -> 163 s, same findings; gates 5 and 11 pass
+
+### 04-phase15-gate — done (d6f4fb6)
+- What exists: scripts/gate_phase15.py -> evals/phase15_gate.json (return vias DQ5 only, triage round trip, parallel T3, gates 5/8-14 fresh), report docs/reports/2026-12-11-phase-15-phase-end.md, docs/steps/phase-16/01-04
+- Next step will use: skewgate/checks/registry.py (run_checks), skewgate/checks/t1/ kicad drc check (kicad-cli subprocess), skewgate/report/model.py (Report, CheckRun), scripts/runtimes.py
+- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 (about 12 min)
+- Decision: D-092 (phase 16 = Review speed)
+- Open/problem: none for the owner (D-093, D-094, D-095)

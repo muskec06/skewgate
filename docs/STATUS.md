@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-16/02-findings-diff](steps/phase-16/02-findings-diff.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-16/03-html-verdicts](steps/phase-16/03-html-verdicts.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-15-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
@@ -35,7 +35,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md) | done | t1_wall 8.9 s (was 14.2 s) |
-| [02-findings-diff](steps/phase-16/02-findings-diff.md) | pending | |
+| [02-findings-diff](steps/phase-16/02-findings-diff.md) | done | |
 | [03-html-verdicts](steps/phase-16/03-html-verdicts.md) | pending | |
 | [04-phase16-gate](steps/phase-16/04-phase16-gate.md) | pending | |
 
@@ -52,6 +52,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-findings-diff — done (HASH)
+- What exists: skewgate/report/diff.py (diff_reports -> FindingsDiff, lines, markdown, CHANGE_FRACTION 0.01), cli.py `diff` command and _load_report, tests/test_findings_diff.py, docs/workflows.md "Review a board change"
+- Next step will use: skewgate/report/html.py (HTML report), skewgate/report/baseline.py (load_triage), cli.py check --baseline
+- Run: uv run skewgate diff old/findings.json out/findings.json --out out/diff.md
+- Decision: D-098
+- Open/problem: none
+
 ### 01-concurrent-kicad-drc — done (61bd7fb)
 - What exists: registry.py (CheckSpec.file_fn, @file_check, FileChecks, _outcome; run_checks joins file checks before a higher tier), pipeline.run_pipeline starts them before load_board, kicad_drc_check(path), scripts/runtimes.py t1_wall, tests/test_file_checks.py
 - Next step will use: skewgate/report/baseline.py (run_keys), skewgate/report/model.py (Report, Finding), skewgate/cli.py (typer app)
@@ -65,11 +72,4 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/gate_phase4.py
 - Decision: D-096 (replaces D-095)
 - Open/problem: package delay does not offset board lengths: DQ skew 6.7-45 ps vs 5 ps, ADDR 27-84 ps vs 25 ps; DRAM-side package delay still unknown
-
-### 04-phase15-gate — done (d6f4fb6)
-- What exists: scripts/gate_phase15.py -> evals/phase15_gate.json (return vias DQ5 only, triage round trip, parallel T3, gates 5/8-14 fresh), report docs/reports/2026-12-11-phase-15-phase-end.md, docs/steps/phase-16/01-04
-- Next step will use: skewgate/checks/registry.py (run_checks), skewgate/checks/t1/ kicad drc check (kicad-cli subprocess), skewgate/report/model.py (Report, CheckRun), scripts/runtimes.py
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 (about 12 min)
-- Decision: D-092 (phase 16 = Review speed)
-- Open/problem: none for the owner (D-093, D-094, D-095)
 
