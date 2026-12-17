@@ -7,7 +7,7 @@ Runs tiers 1+2 on boards/artix-dc-scm with its constraints. Every finding must b
 in docs/triage/artix-dc-scm.yaml with verdict "true"; "false", "undecided" and
 untriaged findings fail the gate. Records the seeded-fault result from
 evals/seeded_artix-dc-scm.json. Writes evals/phase4_gate.json; exit 0 on pass.
-Needs `bash scripts/fetch_boards.sh` first.
+Needs `bash scripts/fetch_boards.sh` first and the owner's Vivado pkg_delays.csv (D-096).
 """
 
 from __future__ import annotations
@@ -34,6 +34,9 @@ BUDGET_S = 300.0
 def main() -> int:
     if not BOARD.exists():
         print("gate phase4: board missing; run bash scripts/fetch_boards.sh")
+        return 1
+    if not (BOARD.parent / "pkg_delays.csv").exists():
+        print("gate phase4: boards/artix-dc-scm/pkg_delays.csv missing (Vivado output, not in git; D-096)")
         return 1
     start = time.perf_counter()
     report = run_pipeline(BOARD, 2, CONSTRAINTS)

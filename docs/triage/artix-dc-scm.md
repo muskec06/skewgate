@@ -15,19 +15,20 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | ADDR/CLK nets measured as routed totals (VTT termination tails included) | false alarm | `endpoints: {"*": [U14, U7]}` measures FPGA to DRAM (D-037). |
 | DDR3_CS -170 ps | false alarm | DDR3_CS has no FPGA pin (strapped by R184); now left out with a note. |
 
-## Final run: 59 findings
+## Final run: 62 findings (with pkg_delays.csv, D-096)
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
-| t1.skew DQ/DM vs DQS (lanes 0, 1) | 14 | undecided | Raw lengths differ by up to 10 mm per lane (DQ3 31.8 mm vs 25.7 mm): the design appears to compensate FPGA package flight time, which skewgate does not include yet. Needs package delays (step 02b). |
-| t1.skew ADDR/CMD vs CLK | 18 | undecided | Same cause; all are 27–62 ps shorter than CLK. |
-| t1.pair_skew DDR3_CLK P−N 16 ps (2.4 mm) | 1 | undecided | Also present in routed totals; P/N package delay difference is unknown. |
+| t1.skew DQ/DM vs DQS (lanes 0, 1), with Vivado package delays | 16 | true | 6.7–45.4 ps against the ±5 ps limit. The package delay does not offset the board lengths (DQ3: longest trace 31.8 mm and 108 ps package, 40 ps over DQS0), so the earlier "compensated package" guess is wrong (D-096). |
+| t1.skew ADDR/CMD vs CLK, with Vivado package delays | 18 | true | 26.7–84.3 ps short of CLK against ±25 ps. |
+| t1.pair_skew DDR3_CLK P−N 19.5 ps, DDR3_DQS0 P−N 3.4 ps | 2 | true | Board P/N difference plus the package P/N difference, against 2 ps. |
 | t2.reference_plane on B.Cu (25 DDR3 nets, 37 mm in total) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |
 | t2.layer_role VCC3V3 3.55 mm on In1.Cu (GND plane) | 1 | true | A real track on the plane layer; may be an intended escape (set `max_escape`). |
 
 ## Rule gaps for the owner
 - Package delay: supported since 02b (`fpga.package_delays`, Vivado `write_csv` or pin,min,max CSV). The public
   xc7a100tfgg484pkg.txt has no delay columns; AMD gives per-pin delays only through Vivado (UG899, Package Trace
-  Length). The 33 "undecided" rows need that CSV; command in constraints.yaml.
+  Length). The owner ran Vivado 2026.1 on 2026-12-17; the file stays out of git (D-039) and the 33
+  "undecided" rows became 36 true findings (D-096). DRAM-side package delay is still not included.
 - t2.crosstalk with K = 1 gave 7–49 % for 0.1 mm gaps, far above typical field-solver values: off for this board
   until K is calibrated (D-038). This is a screen limit, not a board fault.
 - Screen values in constraints.yaml (`max_stub` 1 mm, reference GND) are triage choices, `verified: false`.

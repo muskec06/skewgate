@@ -17,3 +17,9 @@
 - Run: uv run pytest -q tests/test_return_via.py tests/test_hdi_fixture.py
 - Decision: D-089
 - Open/problem: no rule pack sets max_return_via (no vendor distance recorded); gates 5 and 8 unchanged (11 / 40 true, 0 false)
+
+### 02-triage-init — done (cb690e6)
+- What exists: skewgate/report/baseline.py (run_keys, init_triage, update_triage, dump_triage, HEADER), CLI sub-app `skewgate triage init|update` (skewgate/cli.py _run_keys reads findings.json via Report), tests/test_triage_init.py, docs/workflows.md
+- Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
+- Run: uv run pytest -q tests/test_triage_init.py
+- Decision: D-090

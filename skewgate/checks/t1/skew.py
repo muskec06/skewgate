@@ -45,12 +45,22 @@ def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str
                 pads = [p for fp in board.footprints if fp.refdes == f.refdes for p in fp.pads]
                 out[f.refdes] = {p.pin: (p.die_length or 0.0) * per_mm for p in pads}
             continue
+        if not (base / f.package_delays).exists():
+            continue  # user-supplied vendor file absent (D-039, D-096): the note says so
         try:
             table = load_package_delays(base / f.package_delays)
         except (OSError, PackageDelayError) as exc:
             raise ConstraintsError(f"fpga {f.name}: cannot read package delays {f.package_delays}: {exc}") from exc
         out[f.refdes] = {pin: (lo + hi) / 2 for pin, (lo, hi) in table.items()}
     return out
+
+
+def missing_package_files(constraints: Constraints) -> list[str]:
+    """package_delays files named in the constraints that do not exist (left out of the delay)."""
+    base = Path(constraints.source).parent if constraints.source else Path()
+    return [
+        f.package_delays for f in constraints.spec.fpga if f.package_delays and not (base / f.package_delays).exists()
+    ]
 
 
 def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | None:
@@ -199,6 +209,9 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     pkg_text = (
         f"FPGA package delay included for {', '.join(sorted(package_delays(constraints, board)))}" if used else NOTE
     )
+    missing = missing_package_files(constraints)
+    if missing:
+        pkg_text += f"; package delay file not found: {', '.join(missing)}"
     note = f"delay groups: {groups} checked ({pkg_text})"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"

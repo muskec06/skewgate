@@ -6,7 +6,7 @@ Rules: CLAUDE.md → "Session routine".
 **Next step:** [phase-16/01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-15-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate accepted, D-062), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
 ## Phases
 
@@ -16,7 +16,7 @@ Rules: CLAUDE.md → "Session routine".
 | 1 | T1 fast checks | 6 | done |
 | 2 | Constraint compiler | 5 | done |
 | 3 | T2 checks | 6 | done |
-| 4 | Reference board | 5 | done (gate accepted, D-062) |
+| 4 | Reference board | 5 | done (gate PASS with the owner's pkg_delays.csv, D-096) |
 | 5 | T3 + DDR4 | 5 | done (gate PASS) |
 | 6 | ECAD interop | 5 | done (gate PASS) |
 | 7 | Product | 6 | done |
@@ -41,7 +41,7 @@ Rules: CLAUDE.md → "Session routine".
 
 ## Open items
 
-- Phase 4: 33 artix-dc-scm rows stay "undecided" until someone supplies Vivado `pkg_delays.csv` (D-062, D-095).
+- Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094).
 
 States: pending · partial · done · skipped · deferred
@@ -51,6 +51,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### phase-4/02b-package-delays (owner file) — done (HASH)
+- What exists: boards/artix-dc-scm/constraints.yaml fpga block (pkg_delays.csv, not in git), skew.py missing_package_files (absent file -> note, no failure), gate_phase4.py requires the file, triage 33 undecided -> 36 true
+- Next step will use: skewgate/checks/registry.py (run_checks) for phase-16/01
+- Run: uv run python scripts/gate_phase4.py
+- Decision: D-096 (replaces D-095)
+- Open/problem: package delay does not offset board lengths: DQ skew 6.7-45 ps vs 5 ps, ADDR 27-84 ps vs 25 ps; DRAM-side package delay still unknown
 
 ### 04-phase15-gate — done (d6f4fb6)
 - What exists: scripts/gate_phase15.py -> evals/phase15_gate.json (return vias DQ5 only, triage round trip, parallel T3, gates 5/8-14 fresh), report docs/reports/2026-12-11-phase-15-phase-end.md, docs/steps/phase-16/01-04
@@ -66,8 +73,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-091
 - Open/problem: default runtimes.json T3 unchanged on the reference board (its T3 is 4 openEMS runs, sequential by default); workers 4: 245 -> 163 s, same findings; gates 5 and 11 pass
 
-### 02-triage-init — done (cb690e6)
-- What exists: skewgate/report/baseline.py (run_keys, init_triage, update_triage, dump_triage, HEADER), CLI sub-app `skewgate triage init|update` (skewgate/cli.py _run_keys reads findings.json via Report), tests/test_triage_init.py, docs/workflows.md
-- Next step will use: skewgate/checks/t3/field_solve.py (field_solve loop, _solve_* functions, _kb lru_cache), constraints schema T3Budget, scripts/runtimes.py
-- Run: uv run pytest -q tests/test_triage_init.py
-- Decision: D-090

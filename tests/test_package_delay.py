@@ -86,3 +86,18 @@ def test_skew_with_die_length_delay(tmp_path: Path) -> None:
     base = skew(board, resolve(load_constraints(_write(tmp_path, False)), board)[0])
     assert isinstance(base, CheckResult)
     assert g.measured == pytest.approx((base.findings[0].measured or 0) - 50.0, abs=1e-3)
+
+
+def test_missing_package_file_is_named_in_note(tmp_path: Path) -> None:
+    """D-096: a package_delays file that is absent (vendor data kept out of git) leaves the
+    package delay out and the note names the file, instead of failing the check."""
+    from skewgate.constraints.packs import resolve
+
+    board = _board().build()
+    path = _write(tmp_path, True)
+    (tmp_path / "pkg.csv").unlink()
+    res = skew(board, resolve(load_constraints(path), board)[0])
+    assert isinstance(res, CheckResult)
+    (f,) = res.findings
+    assert "package (pad-to-die) delay not included" in f.message
+    assert res.note is not None and "package delay file not found: pkg.csv" in res.note

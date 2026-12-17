@@ -4,136 +4,148 @@ board: artix-dc-scm
 findings:
 - rule: t1.pair_skew
   subject: DDR3_CLK_P
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 19.5 ps vs 2 ps with Vivado package delays (D-096)
+- rule: t1.pair_skew
+  subject: DDR3_DQS0_P
+  verdict: 'true'
+  reason: 3.4 ps vs 2 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A0
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 44.4 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A1
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 38.8 ps vs 25 ps with Vivado package delays (D-096)
+- rule: t1.skew
+  subject: DDR3_A10
+  verdict: 'true'
+  reason: 33.0 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A11
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 37.5 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A12
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 34.8 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A13
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 33.7 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A2
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 43.4 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A3
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 26.7 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A4
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
-- rule: t1.skew
-  subject: DDR3_A5
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 84.3 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A6
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 27.3 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A7
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 28.2 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_A8
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
-- rule: t1.skew
-  subject: DDR3_A9
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 34.2 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_BA0
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 36.9 ps vs 25 ps with Vivado package delays (D-096)
+- rule: t1.skew
+  subject: DDR3_BA1
+  verdict: 'true'
+  reason: 34.3 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_BA2
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 58.6 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_CAS
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 53.0 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_CKE
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 70.7 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DM0
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 45.4 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DM1
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 27.4 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ0
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 15.3 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ1
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 23.6 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ11
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 32.4 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
-  subject: DDR3_DQ12
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  subject: DDR3_DQ13
+  verdict: 'true'
+  reason: 13.3 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
-  subject: DDR3_DQ15
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  subject: DDR3_DQ14
+  verdict: 'true'
+  reason: 10.9 ps vs 5 ps with Vivado package delays (D-096)
+- rule: t1.skew
+  subject: DDR3_DQ2
+  verdict: 'true'
+  reason: 12.9 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ3
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
-- rule: t1.skew
-  subject: DDR3_DQ4
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 40.3 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ5
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 16.9 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ6
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 15.7 ps vs 5 ps with Vivado package delays (D-096)
+- rule: t1.skew
+  subject: DDR3_DQ7
+  verdict: 'true'
+  reason: 11.5 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_DQ8
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 15.5 ps vs 5 ps with Vivado package delays (D-096)
+- rule: t1.skew
+  subject: DDR3_DQ9
+  verdict: 'true'
+  reason: 6.7 ps vs 5 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_ODT
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 49.2 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_RAS
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 61.8 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t1.skew
   subject: DDR3_WE
-  verdict: undecided
-  reason: FPGA package delay not applied (step 02b, Vivado CSV pending)
+  verdict: 'true'
+  reason: 55.7 ps vs 25 ps with Vivado package delays (D-096)
 - rule: t2.layer_role
   subject: VCC3V3
   verdict: 'true'
