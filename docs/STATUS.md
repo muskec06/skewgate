@@ -52,7 +52,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### phase-4/02b-package-delays (owner file) — done (HASH)
+### phase-4/02b-package-delays (owner file) — done (1769861)
 - What exists: boards/artix-dc-scm/constraints.yaml fpga block (pkg_delays.csv, not in git), skew.py missing_package_files (absent file -> note, no failure), gate_phase4.py requires the file, triage 33 undecided -> 36 true
 - Next step will use: skewgate/checks/registry.py (run_checks) for phase-16/01
 - Run: uv run python scripts/gate_phase4.py
