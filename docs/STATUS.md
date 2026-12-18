@@ -55,7 +55,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-openems-repeatable — done (HASH)
+### 01-openems-repeatable — done (8edbc16)
 - What exists: skewgate/sim/openems.py (END_CRITERIA 1e-6, SETTLED 3e-5, settled_length; run cuts probes there), sim/cache.py REVISION 2 in the key, tests/test_openems.py test_settled_length_ignores_how_far_the_run_went, docs/t3.md "Repeatability of openEMS values"
 - Next step will use: skewgate/watch.py (watch), skewgate/sim/cache.py (set_cache_dir, load, store), skewgate/cli.py (check --no-cache pattern)
 - Run: uv run pytest -q -m slow tests/test_openems.py
