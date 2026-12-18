@@ -13,6 +13,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   field solve 23.5 s -> 3.0 s.
 - `skewgate check --tier 3` reuses unchanged T3 section results from `<out>/cache/t3`; `--no-cache`
   turns it off (D-104).
+- `skewgate watch` prints only the findings that are new, gone or changed since the previous run;
+  `--full` keeps printing the whole summary.
 
 ## 0.2.0 — 2026-12-18
 

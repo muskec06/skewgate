@@ -103,12 +103,15 @@ def watch_cmd(
     out: Annotated[Path, typer.Option("--out", help="Output directory.")] = Path("out"),
     interval: Annotated[float, typer.Option("--interval", min=0.1, help="Poll interval in seconds.")] = 1.0,
     max_runs: Annotated[int | None, typer.Option("--max-runs", min=1, help="Stop after N runs.")] = None,
+    full: Annotated[
+        bool, typer.Option("--full", help="Print the full summary on every run, not only changes.")
+    ] = False,
 ) -> None:
     """Rerun the checks whenever the board (or constraints) file changes; Ctrl+C stops."""
     from skewgate.watch import watch
 
     try:
-        watch(board, tier, constraints, out, interval, max_runs, echo=typer.echo)
+        watch(board, tier, constraints, out, interval, max_runs, echo=typer.echo, full=full)
     except KeyboardInterrupt:
         typer.echo("stopped")
 

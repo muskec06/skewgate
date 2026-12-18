@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-18/03-diff-in-watch](steps/phase-18/03-diff-in-watch.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-18/04-phase18-gate](steps/phase-18/04-phase18-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-17-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
 
@@ -38,7 +38,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-shared-net-items](steps/phase-18/01-shared-net-items.md) | done | DDR4 T3 field_solve 23.5 -> 3.0 s |
 | [02-findings-cache](steps/phase-18/02-findings-cache.md) | done | artix T3 rerun 254 -> 10 s from cache |
-| [03-diff-in-watch](steps/phase-18/03-diff-in-watch.md) | pending | |
+| [03-diff-in-watch](steps/phase-18/03-diff-in-watch.md) | done | watch prints changes after run 1 |
 | [04-phase18-gate](steps/phase-18/04-phase18-gate.md) | pending | |
 
 ## Open items
@@ -55,6 +55,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-diff-in-watch — done (HASH)
+- What exists: skewgate/watch.py (_changes; watch(..., full=False) keeps the previous good Report), cli watch --full, tests/test_watch.py (new/gone/changed, unchanged save, --full), docs/workflows.md
+- Next step will use: scripts/gate_phase17.py as template, tests/test_t3_cache.py, tests/test_watch.py, evals/runtimes.json, scripts/run_gates.py
+- Run: uv run pytest -q tests/test_watch.py
+- Decision: none (a failed run keeps the last good report as the base)
+- Open/problem: none
+
 ### 02-findings-cache — done (aff1e80)
 - What exists: skewgate/sim/cache.py (set_cache_dir, section_key, load, store), field_solve.py reuses cached section findings, cli check --no-cache, tests/test_t3_cache.py, docs/t3.md "Cache of section results"
 - Next step will use: skewgate/cli.py watch, skewgate/report/diff.py (diff_reports, FindingsDiff.lines)
@@ -68,10 +75,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check boards/data-center-dram-tester/data-center-rdimm-ddr4-tester.kicad_pcb --tier 3 --constraints boards/data-center-dram-tester/constraints.yaml
 - Decision: none; tier-3 findings identical on butterstick, DDR4, HDI; artix identical except one openEMS value (see open items)
 - Open/problem: openEMS 0.3 % spread under load
-
-### 04-phase17-gate — done (8a7ff44)
-- What exists: scripts/gate_phase17.py -> evals/phase17_gate.json (release 0.2.0, review guide commands, CI base diff tests, DDR4 via_stub 0.19 s with same stubs, gates 5/8-16 fresh), report docs/reports/2026-12-18-phase-17-phase-end.md, docs/steps/phase-18/01-04
-- Next step will use: skewgate/checks/t2/return_via.py, skewgate/sim/select.py (via_stubs per net), skewgate/board/graph.py (net_items), skewgate/board/delay.py (StackupDelays)
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 (about 11 min)
-- Decision: D-103 (phase 18 = Speed II)
-- Open/problem: none for the owner

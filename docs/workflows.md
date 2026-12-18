@@ -21,7 +21,11 @@ uv run skewgate watch board.kicad_pcb --tier 1 --constraints constraints.yaml
 ```
 
 Leave it running next to KiCad: every save of the .kicad_pcb (or of constraints.yaml) reruns
-the checks once the file has stopped changing. Jump to the x/y/layer of a finding, fix, save.
+the checks once the file has stopped changing. The first run prints the full summary; every
+later run prints only what changed since the previous run (`since last run: N new, N gone,
+N changed, N same`, then one line per new, gone or changed finding, as `skewgate diff`).
+`--full` prints the full summary on every run as well; out/ always holds the full report.
+Jump to the x/y/layer of a finding, fix, save.
 To let KiCad's own DRC enforce the same limits while routing:
 
 ```bash
