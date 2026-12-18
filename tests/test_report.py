@@ -86,7 +86,11 @@ def test_crash_gives_exit_2() -> None:
 
 def test_summary_is_capped() -> None:
     many = [CheckSpec(f"T-S{i:02d}", 1, dummy_skip) for i in range(40)]
-    assert len(summary(run_pipeline(BOARD, 1, specs=many)).splitlines()) == 30
+    report = run_pipeline(BOARD, 1, specs=many)
+    lines = summary(report).splitlines()
+    assert len(lines) <= 30
+    assert len(report.not_checked) == 41  # 40 skipped checks + tiers 2, 3 not run
+    assert lines[-1] == "  ... 34 more in findings.json"  # 8 lines: 7 shown + this one
 
 
 def test_decorator_registers_and_rejects_duplicates() -> None:

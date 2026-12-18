@@ -329,4 +329,10 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
         note += "; no solver here: " + ", ".join(f"{kind} ({total[kind]})" for kind in unsupported)
     if left:
         note += f"; time budget reached before: {', '.join(left)}"
-    return CheckResult(findings, note=note)
+    gaps = tuple(
+        f"t3.field_solve: {total[kind] - solved[kind]} of {total[kind]} {kind} section(s) not solved "
+        f"({'over the T3 budget' if kind in can else 'no solver here'})"
+        for kind in sorted(total)
+        if total[kind] > solved[kind]
+    )
+    return CheckResult(findings, note=note, not_checked=gaps)

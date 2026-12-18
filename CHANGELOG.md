@@ -5,7 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-(nothing yet)
+- Reports list what was not checked (`not_checked` in findings.json, last block of summary.txt,
+  "Not checked" in report.html): skipped checks, tiers not run, T3 sections over the budget, groups
+  without a limit for a check that ran, group patterns that match no net (D-110).
 
 ## 0.3.0 — 2026-12-18
 

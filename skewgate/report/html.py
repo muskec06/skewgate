@@ -140,9 +140,9 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
     checks = sorted(report.checks, key=lambda c: (c.tier, c.rule_id))
     rows = [[_e(c.rule_id), _e(c.tier), _e(c.status), _e(c.findings), _e(c.reason or "")] for c in checks]
     out += _table(["check", "tier", "status", "findings", "reason"], rows, {1, 3})
-    missing = [t for t in (1, 2, 3) if t not in report.tiers]
-    if missing:
-        out.append(f"<p>Tiers not run: {_e(', '.join(map(str, missing)))}.</p>")
+    if report.not_checked:
+        out += ["<h2>Not checked</h2>", "<p>Screening covers only what the checks above measured.</p>", "<ul>"]
+        out += [*(f"<li>{_e(g)}</li>" for g in report.not_checked), "</ul>"]
     sources = sorted({f.source for f in report.findings})
     if sources:
         out += ["<h2>Sources of the limits</h2>", "<ul>", *(f"<li>{_e(s)}</li>" for s in sources), "</ul>"]

@@ -92,4 +92,9 @@ baseline: true 6; OK
 against hdi-fixture.kicad_pcb (earlier run): 0 new, 0 gone, 0 changed, 19 same
 ```
 
+The "Not checked" section (and the last block of summary.txt, at most 8 lines there) lists what
+the run did not look at: skipped or failed checks with their reason, tiers not run, T3 sections
+left out by the budget, groups without a limit for a check that ran, and group net patterns that
+match no net. A short findings list next to a long "not checked" list is not a clean board (D-110).
+
 In CI the Action takes the same files as `baseline:` and `previous:` (docs/workflows.md).

@@ -13,6 +13,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckSpec, FileChecks, load_builtin_checks, run_checks, select
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve, unverified
+from skewgate.report.coverage import not_checked
 from skewgate.report.model import Report
 from skewgate.report.write import sort_findings
 
@@ -53,13 +54,15 @@ def run_board(
     if specs is None:
         load_builtin_checks()
     findings, runs = run_checks(board, constraints, select(tier, specs), started)
+    tiers = tuple(range(1, tier + 1))
     return Report(
         board=name,
         constraints=constraints.source,
         constraints_sha256=constraints.sha256,
         tool_version=__version__,
-        tiers=tuple(range(1, tier + 1)),
+        tiers=tiers,
         checks=tuple(runs),
         findings=sort_findings(findings),
         notes=tuple(notes),
+        not_checked=tuple(not_checked(board, constraints, tiers, runs)),
     )

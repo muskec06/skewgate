@@ -22,6 +22,7 @@ class CheckResult:
 
     findings: list[Finding]
     note: str | None = None
+    not_checked: tuple[str, ...] = ()  # what the check left out, one line each (phase-20/01)
 
 
 type CheckFn = Callable[[Board, Constraints], list[Finding] | CheckResult]
@@ -112,7 +113,16 @@ def _outcome(spec: CheckSpec, call: Callable[[], list[Finding] | CheckResult]) -
         return [], CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="failed", reason=reason)
     seconds = round(time.perf_counter() - start, 3)
     found, note = (result.findings, result.note) if isinstance(result, CheckResult) else (result, None)
-    run = CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="ok", seconds=seconds, findings=len(found), note=note)
+    gaps = result.not_checked if isinstance(result, CheckResult) else ()
+    run = CheckRun(
+        rule_id=spec.rule_id,
+        tier=spec.tier,
+        status="ok",
+        seconds=seconds,
+        findings=len(found),
+        note=note,
+        not_checked=gaps,
+    )
     return list(found), run
 
 

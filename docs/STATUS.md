@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-20/01-not-checked-list](steps/phase-20/01-not-checked-list.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-20/02-method-notes](steps/phase-20/02-method-notes.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-19-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 
@@ -38,7 +38,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-not-checked-list](steps/phase-20/01-not-checked-list.md) | pending | |
+| [01-not-checked-list](steps/phase-20/01-not-checked-list.md) | done | summary, HTML, findings.json |
 | [02-method-notes](steps/phase-20/02-method-notes.md) | pending | |
 | [03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md) | pending | |
 | [04-phase20-gate](steps/phase-20/04-phase20-gate.md) | pending | |
@@ -56,6 +56,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-not-checked-list — done (HASH)
+- What exists: skewgate/report/coverage.py (not_checked, GROUP_LIMITS), Report.not_checked + CheckRun.not_checked, CheckResult.not_checked (field_solve fills it), summary block (NOT_CHECKED_LINES 8), html "Not checked" section, tests/test_not_checked.py, goldens
+- Next step will use: skewgate/report/model.py (Finding), each check under skewgate/checks/ (Finding(...) calls), skewgate/report/write.py (describe), skewgate/report/html.py, skewgate/report/diff.py (_grouped key)
+- Run: uv run pytest -q tests/test_not_checked.py
+- Decision: D-110
+- Open/problem: none
+
 ### 04-phase19-gate — done (a6ebf39)
 - What exists: scripts/gate_phase19.py -> evals/phase19_gate.json (5 uncached artix T3 runs identical, 428-447 s; cache/watch tests; release 0.3.0; gates 5/8-18 fresh), report docs/reports/2026-12-18-phase-19-phase-end.md, docs/steps/phase-20/01-04
 - Next step will use: skewgate/report/model.py (Report, CheckRun), skewgate/report/write.py (summary), skewgate/report/html.py (render_html), skewgate/sim/select.py + checks/t3/field_solve.py (budget choice), tests/data/golden/*
@@ -68,11 +75,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase18.py as template (t3_cache, watch_diff), scripts/gate_phase17.py release(), skewgate/sim/openems.py (settled_length), skewgate/watch.py (use_cache), skewgate/sim/cache.py (prune)
 - Run: uv run pytest -q -m package
 - Decision: D-108
-- Open/problem: none
-
-### 02-cache-in-watch — done (4f4d083)
-- What exists: skewgate/watch.py (watch(..., use_cache) wraps _loop; prints the t3.field_solve note after the changes), cli watch --no-cache, skewgate/sim/cache.py (prune, MAX_AGE_DAYS 30, utime on hit), field_solve calls cache.prune(), tests/test_t3_cache.py (watch, prune)
-- Next step will use: pyproject.toml version, CHANGELOG.md Unreleased, tests/data/golden/* (version string), docs/review.md, docs/workflows.md
-- Run: uv run pytest -q tests/test_t3_cache.py
-- Decision: D-107
 - Open/problem: none

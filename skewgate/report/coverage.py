@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""What a run did not look at (phase-20/01): skipped or failed checks, tiers not run, items a
+check left out (e.g. T3 sections over the budget), group limits that a check that ran had no
+value for, and group net patterns that match no net on the board.
+
+Built from the run alone, so a clean report states its own gaps; it is screening, not sign-off.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+from collections.abc import Iterable
+
+from skewgate.board.model import Board
+from skewgate.constraints.model import Constraints
+from skewgate.constraints.schema import Group
+from skewgate.report.model import CheckRun
+
+# check -> the group fields of which at least one must be set for the check to judge the group
+GROUP_LIMITS: dict[str, tuple[str, ...]] = {
+    "t1.skew": ("max_skew", "max_pair_skew"),
+    "t1.delay_range": ("min_delay", "max_delay"),
+    "t2.reference_plane": ("reference",),
+    "t2.via_stub": ("max_stub",),
+    "t2.return_via": ("max_return_via",),
+    "t2.crosstalk": ("max_crosstalk",),
+}
+
+
+def _missing_limits(group: Group, ran: set[str]) -> list[str]:
+    return [rule for rule, fields in GROUP_LIMITS.items() if rule in ran and not any(getattr(group, f) for f in fields)]
+
+
+def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], runs: Iterable[CheckRun]) -> list[str]:
+    """One line per gap, in a fixed order (deterministic)."""
+    runs = sorted(runs, key=lambda r: (r.tier, r.rule_id))
+    out = [f"{r.rule_id} (T{r.tier}): {r.status}, {r.reason}" for r in runs if r.status != "ok"]
+    missing = [t for t in (1, 2, 3) if t not in set(tiers)]
+    if missing:
+        out.append(f"tiers not run: {', '.join(map(str, missing))}")
+    for r in runs:
+        out.extend(r.not_checked)
+    ran = {r.rule_id for r in runs if r.status == "ok"}
+    names = [n.name for n in board.nets]
+    for g in constraints.spec.groups:
+        rules = _missing_limits(g, ran)
+        if rules:
+            out.append(f"group {g.name}: no limit for {', '.join(rules)}")
+        for pattern in g.nets:
+            if not any(fnmatch.fnmatchcase(n, pattern) for n in names):
+                out.append(f"group {g.name}: net pattern {pattern} matches no net on the board")
+    return out

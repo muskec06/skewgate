@@ -20,7 +20,8 @@ def _report() -> Report:
     report = run_board(FIXTURES["bus_skewed"]().build(), "bus_skewed.kicad_pcb", 2, BUS)
     # path-independent golden; kicad.drc depends on kicad-cli being installed
     checks = tuple(c for c in report.checks if c.rule_id != "kicad.drc")
-    return report.model_copy(update={"constraints": "bus.yaml", "checks": checks})
+    gaps = tuple(g for g in report.not_checked if not g.startswith("kicad.drc"))
+    return report.model_copy(update={"constraints": "bus.yaml", "checks": checks, "not_checked": gaps})
 
 
 def test_golden() -> None:
@@ -44,7 +45,10 @@ def test_self_contained_and_escaped() -> None:
     text = render_html(Report(board="b<1>.kicad_pcb", tool_version="0", tiers=(1,), findings=(bad,)))
     assert "<script>" not in text and "&lt;script&gt;" in text and "doc &amp; rev" in text
     assert "http://" not in text and "https://" not in text and "<link" not in text
-    assert "not sign-off" in text and "Tiers not run: 2, 3." in text
+    assert "not sign-off" in text and "<h2>Not checked</h2>" not in text
+    gaps = Report(board="b", tool_version="0", tiers=(1,), not_checked=("tiers not run: 2, 3", "a < b"))
+    text = render_html(gaps)
+    assert "<h2>Not checked</h2>" in text and "<li>tiers not run: 2, 3</li>" in text and "a &lt; b" in text
 
 
 def test_cli_html(tmp_path: Path) -> None:

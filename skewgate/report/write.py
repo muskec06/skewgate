@@ -11,6 +11,7 @@ from pathlib import Path
 from skewgate.report.model import Finding, Report, Severity
 
 MAX_LINES = 30
+NOT_CHECKED_LINES = 8
 
 
 def sort_findings(findings: list[Finding]) -> tuple[Finding, ...]:
@@ -76,13 +77,13 @@ def summary(report: Report) -> str:
         lines.append("worst:")
         worst = sorted(report.findings, key=lambda f: (f.severity.rank, -f.excess(), f.sort_key()))[:5]
         lines.extend(f"  {describe(f)}" for f in worst)
-    not_checked = [f"  {r.rule_id} (T{r.tier}): {r.status}, {r.reason}" for r in skipped]
-    missing = [t for t in (1, 2, 3) if t not in report.tiers]
-    if missing:
-        not_checked.append(f"  tiers not run: {', '.join(map(str, missing))}")
-    if not_checked:
-        lines.append("not checked:")
-        lines.extend(not_checked)
+    gaps = list(report.not_checked)
+    if gaps:
+        lines.append("not checked (screening covers only what is listed above):")
+        shown = gaps[:NOT_CHECKED_LINES] if len(gaps) <= NOT_CHECKED_LINES else gaps[: NOT_CHECKED_LINES - 1]
+        lines.extend(f"  {g}" for g in shown)
+        if len(shown) < len(gaps):
+            lines.append(f"  ... {len(gaps) - len(shown)} more in findings.json")
     if len(lines) > MAX_LINES:
         extra = len(lines) - (MAX_LINES - 1)
         lines = [*lines[: MAX_LINES - 1], f"... {extra} more lines in findings.json"]

@@ -68,6 +68,7 @@ class CheckRun(BaseModel):
     findings: int = 0
     reason: str | None = None
     note: str | None = None
+    not_checked: tuple[str, ...] = ()
 
 
 class Report(BaseModel):
@@ -81,6 +82,7 @@ class Report(BaseModel):
     checks: tuple[CheckRun, ...] = ()
     findings: tuple[Finding, ...] = ()
     notes: tuple[str, ...] = ()
+    not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
 
     def counts(self) -> dict[Severity, int]:
         out = dict.fromkeys(Severity, 0)
