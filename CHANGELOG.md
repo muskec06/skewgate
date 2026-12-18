@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Rule packs match nets on KiCad sub-sheets (`/<sheet>/DQ0`): the sheet path is part of the prefix;
+  `constraints init` now finds the ddr3 pack on boards/butterstick and names nets no pattern fits (D-116).
 - docs/quickstart.md: from a board file to a first report in five commands; a test runs every command.
 - `skewgate explain [RULE]`: methods, constraint fields read and skip reasons per rule id (D-114).
 - `skewgate constraints init <board>` writes a constraints.yaml skeleton (packs, prefix, endpoints,

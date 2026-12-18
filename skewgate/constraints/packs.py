@@ -38,6 +38,23 @@ def load_pack(path: Path) -> PackFile:
     return validate_file(path, PackFile)
 
 
+def match_net(rx: re.Pattern[str], net: str) -> tuple[re.Match[str], str] | None:
+    """Match a pack member regex against a net name; (match, prefix).
+
+    A KiCad sheet path (`/FPGA-DDR3L/DQ0`) is not part of the pin name the packs describe: the
+    regex is matched on the part after the last '/', and the path is put in front of the prefix
+    (prefix `/FPGA-DDR3L/`).
+    """
+    sheet, local = "", net
+    if net.startswith("/"):
+        cut = net.rindex("/") + 1
+        sheet, local = net[:cut], net[cut:]
+    m = rx.fullmatch(local)
+    if m is None:
+        return None
+    return m, sheet + (m.groupdict().get("prefix") or "")
+
+
 def _escape(net: str) -> str:
     return re.sub(r"([*?\[])", r"[\1]", net)
 
@@ -55,10 +72,10 @@ def derive_groups(
     for member in derive.members:
         rx = re.compile(member.regex)
         for net in nets:
-            m = rx.fullmatch(net)
-            if m is None:
+            hit = match_net(rx, net)
+            if hit is None:
                 continue
-            pre = m.groupdict().get("prefix") or ""
+            m, pre = hit
             if only_prefix is not None and pre != only_prefix:
                 continue
             found = m.groupdict().get(member.lane_from) if member.lane_from else None

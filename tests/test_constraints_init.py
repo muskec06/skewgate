@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import fnmatch
+import re
 from pathlib import Path
 
 import pytest
@@ -14,7 +15,7 @@ from skewgate.board import load_board
 from skewgate.cli import app
 from skewgate.constraints import load_constraints
 from skewgate.constraints.init import _glob, build  # pyright: ignore[reportPrivateUsage]
-from skewgate.constraints.packs import resolve
+from skewgate.constraints.packs import match_net, resolve
 
 ROOT = Path(__file__).resolve().parent.parent
 BOARDS = {
@@ -46,8 +47,29 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
         assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
         assert {layer.name for layer in ours.spec.layers} == {layer.name for layer in committed.spec.layers}
         assert ours.spec.endpoints == committed.spec.endpoints
-    if name == "butterstick":  # /FPGA-DDR3L/DQ0: no prefix_ before DQ, the packs do not fit
-        assert result.packs == [] and any(n.startswith("no memory pack") for n in result.notes)
+    if name == "butterstick":  # sheet-path nets (/FPGA-DDR3L/DQ0); the committed file is hand-written (Lattice)
+        assert result.packs == ["ddr3"] and 'prefixes: {ddr3: "/FPGA-DDR3L/"}' in result.text
+        committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
+        assert ours.spec.endpoints == committed.spec.endpoints
+        mine = {g.name for g in ours.spec.groups}
+        theirs = {g.name for g in committed.spec.groups}
+        # LDQS/UDQS and LDM/UDM fit no ddr3 pattern: the DQS groups stay hand-written; init says so
+        assert mine & theirs == {"DQ_lane0", "DQ_lane1", "ADDR_CMD", "DDR3_T2"}
+        assert theirs - mine == {"DQS_lanes", "DQS_pairs", "CK_pairs"} and mine - theirs == {"CK_pair"}
+        assert any("LDQS_P" in n and "fit no ddr3 pattern" in n for n in result.notes)
+        lane0 = next(g for g in ours.spec.groups if g.name == "DQ_lane0")
+        assert set(lane0.nets) == {f"/FPGA-DDR3L/DQ{i}" for i in range(8)}
+
+
+def test_match_net_keeps_the_sheet_path() -> None:
+    rx = re.compile(r"(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)")
+    hit = match_net(rx, "/FPGA-DDR3L/DQ7")
+    assert hit is not None and hit[1] == "/FPGA-DDR3L/" and hit[0].group("bit") == "7"
+    hit = match_net(rx, "/a/b/MEM_DQ3")
+    assert hit is not None and hit[1] == "/a/b/MEM_"
+    hit = match_net(rx, "DDR3_DQ1")
+    assert hit is not None and hit[1] == "DDR3_"
+    assert match_net(rx, "/DQ1") is not None and match_net(rx, "/sheet/VDDRX") is None
 
 
 def test_glob_matches_only_itself() -> None:

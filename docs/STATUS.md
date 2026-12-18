@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-22/01-hierarchical-nets](steps/phase-22/01-hierarchical-nets.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-22/02-init-compare](steps/phase-22/02-init-compare.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-21-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
 
@@ -40,7 +40,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-hierarchical-nets](steps/phase-22/01-hierarchical-nets.md) | pending | |
+| [01-hierarchical-nets](steps/phase-22/01-hierarchical-nets.md) | done | butterstick: ddr3 pack, 4 of 7 committed group names |
 | [02-init-compare](steps/phase-22/02-init-compare.md) | pending | |
 | [03-doctor](steps/phase-22/03-doctor.md) | pending | |
 | [04-phase22-gate](steps/phase-22/04-phase22-gate.md) | pending | |
@@ -59,6 +59,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-hierarchical-nets — done (HASH)
+- What exists: skewgate/constraints/packs.py match_net(rx, net) -> (match, prefix) (sheet path before the prefix), used by derive_groups and init._dq_prefixes; init note "N nets under prefix ... fit no <pack> pattern"
+- Next step will use: skewgate/constraints/init.py build(), packs.resolve(), tests/test_constraints_init.py (PACKED, butterstick case), cli constraints_app
+- Run: uv run pytest -q tests/test_constraints_init.py
+- Decision: D-116
+- Open/problem: butterstick init vs committed groups: same DQ_lane0, DQ_lane1, ADDR_CMD, DDR3_T2, endpoints [U4, U11]; committed only DQS_lanes, DQS_pairs, CK_pairs (LDQS/UDQS, LDM/UDM fit no ddr3 pattern); init only CK_pair. Pack limits are Xilinx MIG; the committed file keeps Lattice limits
+
 ### 04-phase21-gate — done (403f81c)
 - What exists: scripts/gate_phase21.py -> evals/phase21_gate.json (init validates 4/4, groups equal on artix + DDR4, 13/13 checks explained, quick start 5/5 exits with kicad-cli, gates 5/8-20 fresh), report docs/reports/2026-12-18-phase-21-phase-end.md, docs/steps/phase-22/
 - Next step will use: skewgate/constraints/init.py (_dq_prefixes, memory_pack, _lane_nets, _glob), tests/test_constraints_init.py PACKED, boards/butterstick/constraints.yaml
@@ -71,11 +78,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: tests/test_quickstart.py blocks(), skewgate/constraints/init.py build(), skewgate/report/explain.py EXPLAIN, scripts/gate_phase20.py (pattern), scripts/run_gates.py
 - Run: uv run pytest -q tests/test_quickstart.py
 - Decision: page uses the committed boards/hdi-fixture, not butterstick (its board file is fetched, not committed)
-- Open/problem: none
-
-### 02-explain — done (25630e1)
-- What exists: skewgate/report/explain.py (EXPLAIN, Explanation, lines, index), cli `explain [RULE]`, tests/test_explain.py (registry, rules.md, skip texts, GROUP_LIMITS, CLI), README "First run" mention
-- Next step will use: scripts/gate_phase17.py review_guide() (runs bash blocks of a doc), boards/butterstick, cli `constraints init`, `constraints validate`, `check --html`, `explain`
-- Run: uv run pytest -q tests/test_explain.py
-- Decision: D-114
 - Open/problem: none

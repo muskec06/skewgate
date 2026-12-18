@@ -21,9 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from skewgate.board.model import Board, Point
-from skewgate.constraints.packs import derive_groups, find_pack, load_pack
+from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
 
 MIN_DQ = 8
+LEFT_SHOWN = 8  # nets named in the "fit no pattern" note
 PLANE_COVER = 0.5
 NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as plane nets
 MAX_FOREIGN = 20
@@ -81,9 +82,9 @@ def _dq_prefixes(pack: str, nets: list[str]) -> Counter[str]:
     rx = re.compile(p.derive[0].members[0].regex)
     out: Counter[str] = Counter()
     for n in nets:
-        m = rx.fullmatch(n)
-        if m:
-            out[m.groupdict().get("prefix") or ""] += 1
+        hit = match_net(rx, n)
+        if hit:
+            out[hit[1]] += 1
     return out
 
 
@@ -151,6 +152,14 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if mem:
         lines.append(f"prefixes: {{{mem[0]}: {_q(mem[1])}}}")
         lane = _lane_nets(mem[0], mem[1], nets)
+        left = [n[len(mem[1]) :] for n in nets if mem[1] and n.startswith(mem[1]) and n not in lane]
+        if left:
+            shown = ", ".join(left[:LEFT_SHOWN]) + (
+                f", +{len(left) - LEFT_SHOWN} more" if len(left) > LEFT_SHOWN else ""
+            )
+            notes.append(
+                f"{len(left)} nets under prefix {mem[1]} fit no {mem[0]} pattern ({shown}); group them by hand"
+            )
     pads = Counter(p.refdes for p in board.pads if p.net in lane)
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else pads.most_common(1)[0][0]

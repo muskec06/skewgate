@@ -39,6 +39,12 @@ prefixes: {ddr3: DDR3_}
 endpoints: {"*": [U14, U7]}
 ```
 
+Sheet-path nets: KiCad names nets on a sub-sheet `/<sheet>/<label>` (`/FPGA-DDR3L/DQ0`). Pack
+patterns match the part after the last `/`; the path becomes the front of the prefix, so such a
+board uses `prefixes: {ddr3: "/FPGA-DDR3L/"}` (`constraints init` writes it). Nets under the prefix
+that fit no pack pattern (for example `LDQS_P`, `UDM` on boards/butterstick) get no group from the
+pack; `constraints init` names them in its notes so they can be grouped by hand.
+
 ## layers
 
 Plane layers and the nets allowed on them (t2.layer_role, t2.reference_plane).
