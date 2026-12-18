@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-19/04-phase19-gate](steps/phase-19/04-phase19-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-18-phase-18-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
+**Next step:** [phase-20/01-not-checked-list](steps/phase-20/01-not-checked-list.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-18-phase-19-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 
 ## Phases
 
@@ -31,16 +31,17 @@ Rules: CLAUDE.md → "Session routine".
 | 16 | Review speed | 4 | done (gate PASS) |
 | 17 | Review in CI | 4 | done (gate PASS) |
 | 18 | Speed II | 4 | done (gate PASS) |
-| 19 | Repeatability | 4 | active |
+| 19 | Repeatability | 4 | done (gate PASS) |
+| 20 | Transparency | 4 | active |
 
-## Phase 19 — Repeatability
+## Phase 20 — Transparency
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-openems-repeatable](steps/phase-19/01-openems-repeatable.md) | done | 6/6 runs 80.9781 ohm (3 under load) |
-| [02-cache-in-watch](steps/phase-19/02-cache-in-watch.md) | done | watch tier 3 from cache; 30-day cleanup |
-| [03-release-0-3](steps/phase-19/03-release-0-3.md) | done | 0.3.0 |
-| [04-phase19-gate](steps/phase-19/04-phase19-gate.md) | pending | |
+| [01-not-checked-list](steps/phase-20/01-not-checked-list.md) | pending | |
+| [02-method-notes](steps/phase-20/02-method-notes.md) | pending | |
+| [03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md) | pending | |
+| [04-phase20-gate](steps/phase-20/04-phase20-gate.md) | pending | |
 
 ## Open items
 
@@ -55,6 +56,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase19-gate — done (HASH)
+- What exists: scripts/gate_phase19.py -> evals/phase19_gate.json (5 uncached artix T3 runs identical, 428-447 s; cache/watch tests; release 0.3.0; gates 5/8-18 fresh), report docs/reports/2026-12-18-phase-19-phase-end.md, docs/steps/phase-20/01-04
+- Next step will use: skewgate/report/model.py (Report, CheckRun), skewgate/report/write.py (summary), skewgate/report/html.py (render_html), skewgate/sim/select.py + checks/t3/field_solve.py (budget choice), tests/data/golden/*
+- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 (about 55 min)
+- Decision: D-109 (phase 20 = Transparency)
+- Open/problem: none for the owner
+
 ### 03-release-0-3 — done (a908bd5)
 - What exists: pyproject 0.3.0, CHANGELOG "0.3.0 — 2026-12-18" (Unreleased now empty), goldens with 0.3.0, docs/review.md (cache rerun, watch diff), scripts/gate_phase17.py release() accepts >= 0.2.0
 - Next step will use: scripts/gate_phase18.py as template (t3_cache, watch_diff), scripts/gate_phase17.py release(), skewgate/sim/openems.py (settled_length), skewgate/watch.py (use_cache), skewgate/sim/cache.py (prune)
@@ -68,10 +76,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_t3_cache.py
 - Decision: D-107
 - Open/problem: none
-
-### 01-openems-repeatable — done (8edbc16)
-- What exists: skewgate/sim/openems.py (END_CRITERIA 1e-6, SETTLED 3e-5, settled_length; run cuts probes there), sim/cache.py REVISION 2 in the key, tests/test_openems.py test_settled_length_ignores_how_far_the_run_went, docs/t3.md "Repeatability of openEMS values"
-- Next step will use: skewgate/watch.py (watch), skewgate/sim/cache.py (set_cache_dir, load, store), skewgate/cli.py (check --no-cache pattern)
-- Run: uv run pytest -q -m slow tests/test_openems.py
-- Decision: D-106 (cause was the wall-clock end check, not threads; no --numThreads)
-- Open/problem: openEMS sections take about 1.8x longer (artix DDR3 line 60 -> 100 s); artix value 80.86 -> 80.98 ohm

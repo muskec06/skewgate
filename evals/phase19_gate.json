@@ -1,0 +1,170 @@
+{
+  "cache_in_watch": {
+    "pass": true,
+    "pytest": "7 passed in 5.95s"
+  },
+  "gate": "phase19",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.3.0",
+    "pass": true,
+    "pyproject": "0.3.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 3.66s"
+  },
+  "repeatability": {
+    "identical": true,
+    "pass": true,
+    "runs": [
+      {
+        "exit": 1,
+        "field_solve": [
+          [
+            "DDR3_A0",
+            80.98
+          ],
+          [
+            "DDR3_A1",
+            80.98
+          ],
+          [
+            "DDR3_A10",
+            80.98
+          ],
+          [
+            "DDR3_A11",
+            80.98
+          ],
+          [
+            "DDR3_CLK pair",
+            109.92
+          ]
+        ],
+        "seconds": 438.0
+      },
+      {
+        "exit": 1,
+        "field_solve": [
+          [
+            "DDR3_A0",
+            80.98
+          ],
+          [
+            "DDR3_A1",
+            80.98
+          ],
+          [
+            "DDR3_A10",
+            80.98
+          ],
+          [
+            "DDR3_A11",
+            80.98
+          ],
+          [
+            "DDR3_CLK pair",
+            109.92
+          ]
+        ],
+        "seconds": 428.1
+      },
+      {
+        "exit": 1,
+        "field_solve": [
+          [
+            "DDR3_A0",
+            80.98
+          ],
+          [
+            "DDR3_A1",
+            80.98
+          ],
+          [
+            "DDR3_A10",
+            80.98
+          ],
+          [
+            "DDR3_A11",
+            80.98
+          ],
+          [
+            "DDR3_CLK pair",
+            109.92
+          ]
+        ],
+        "seconds": 441.4
+      },
+      {
+        "exit": 1,
+        "field_solve": [
+          [
+            "DDR3_A0",
+            80.98
+          ],
+          [
+            "DDR3_A1",
+            80.98
+          ],
+          [
+            "DDR3_A10",
+            80.98
+          ],
+          [
+            "DDR3_A11",
+            80.98
+          ],
+          [
+            "DDR3_CLK pair",
+            109.92
+          ]
+        ],
+        "seconds": 442.2
+      },
+      {
+        "exit": 1,
+        "field_solve": [
+          [
+            "DDR3_A0",
+            80.98
+          ],
+          [
+            "DDR3_A1",
+            80.98
+          ],
+          [
+            "DDR3_A10",
+            80.98
+          ],
+          [
+            "DDR3_A11",
+            80.98
+          ],
+          [
+            "DDR3_CLK pair",
+            109.92
+          ]
+        ],
+        "seconds": 447.0
+      }
+    ]
+  }
+}

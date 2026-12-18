@@ -89,6 +89,7 @@ step files of the next phase from this list.
 | 17 | Review in CI | version 0.2.0 + review guide; Action diff against the pull request base; faster t2.via_stub on large boards; gate |
 | 18 | Speed II | net items built once in every check; T3 result cache for unchanged sections; diff output in `watch`; gate |
 | 19 | Repeatability | repeatable openEMS values (fixed thread count); T3 cache in `watch` + cleanup; version 0.3.0; gate |
+| 20 | Transparency | "not checked" list in summary and HTML; measurement method per finding; run times after the openEMS change; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

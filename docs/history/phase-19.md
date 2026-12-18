@@ -1,0 +1,19 @@
+# Phase 19 history
+
+## Phase 19 table (archived at phase end)
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-openems-repeatable](../steps/phase-19/01-openems-repeatable.md) | done | 6/6 runs 80.9781 ohm (3 under load) |
+| [02-cache-in-watch](../steps/phase-19/02-cache-in-watch.md) | done | watch tier 3 from cache; 30-day cleanup |
+| [03-release-0-3](../steps/phase-19/03-release-0-3.md) | done | 0.3.0 |
+| [04-phase19-gate](../steps/phase-19/04-phase19-gate.md) | done | HASH |
+
+## Handoff notes
+
+### 01-openems-repeatable — done (8edbc16)
+- What exists: skewgate/sim/openems.py (END_CRITERIA 1e-6, SETTLED 3e-5, settled_length; run cuts probes there), sim/cache.py REVISION 2 in the key, tests/test_openems.py test_settled_length_ignores_how_far_the_run_went, docs/t3.md "Repeatability of openEMS values"
+- Next step will use: skewgate/watch.py (watch), skewgate/sim/cache.py (set_cache_dir, load, store), skewgate/cli.py (check --no-cache pattern)
+- Run: uv run pytest -q -m slow tests/test_openems.py
+- Decision: D-106 (cause was the wall-clock end check, not threads; no --numThreads)
+- Open/problem: openEMS sections take about 1.8x longer (artix DDR3 line 60 -> 100 s); artix value 80.86 -> 80.98 ohm
