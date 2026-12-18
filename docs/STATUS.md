@@ -53,7 +53,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-release-0-2 — done (HASH)
+### 01-release-0-2 — done (f1648bd)
 - What exists: pyproject 0.2.0, CHANGELOG "0.2.0 — 2026-12-18", docs/review.md (review loop on the HDI fixture, linked from README), goldens with 0.2.0, gate_phase13.version accepts >= 0.1.0
 - Next step will use: skewgate/ci.py (run_ci, _finish, --previous), action.yml (inputs via env), skewgate/report/diff.py (diff_reports, lines), .github/workflows/ci.yml
 - Run: uv run pytest -q -m package
