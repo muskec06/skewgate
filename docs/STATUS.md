@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-21/01-constraints-init](steps/phase-21/01-constraints-init.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-21/02-explain](steps/phase-21/02-explain.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-20-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 
@@ -39,7 +39,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-constraints-init](steps/phase-21/01-constraints-init.md) | pending | |
+| [01-constraints-init](steps/phase-21/01-constraints-init.md) | done | artix 7/7, DDR4 30/30 groups as committed |
 | [02-explain](steps/phase-21/02-explain.md) | pending | |
 | [03-quickstart](steps/phase-21/03-quickstart.md) | pending | |
 | [04-phase21-gate](steps/phase-21/04-phase21-gate.md) | pending | |
@@ -58,6 +58,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-constraints-init — done (HASH)
+- What exists: skewgate/constraints/init.py (build -> InitResult(text, packs, notes), layer_roles, memory_pack), cli `constraints init BOARD --out --pack --force`, tests/test_constraints_init.py, docs/constraints.md "Start from the board"
+- Next step will use: skewgate/checks/registry.py (registered CheckSpec list), skewgate/report/methods.py (METHODS), skewgate/report/coverage.py (GROUP_LIMITS), skewgate/cli.py (app commands), docs/rules.md
+- Run: uv run pytest -q tests/test_constraints_init.py
+- Decision: D-113
+- Open/problem: butterstick (/FPGA-DDR3L/DQ0) does not fit the pack regexes; init writes layers only and says so
+
 ### 04-phase20-gate — done (bd9a099)
 - What exists: scripts/gate_phase20.py -> evals/phase20_gate.json (reference "not checked" 15 items, 893/893 findings with a method on 4 boards, runtimes fresh, gates 5/8-19 fresh), report docs/reports/2026-12-18-phase-20-phase-end.md, docs/steps/phase-21/01-04
 - Next step will use: skewgate/cli.py constraints_app, rules/*.yaml + skewgate/constraints/packs.py (resolve, lane templates), skewgate/constraints/schema.py (ConstraintSet, Layer, Group), boards/*/constraints.yaml for comparison
@@ -70,11 +77,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase19.py as template, evals/runtimes.json (git log date vs skewgate/sim/openems.py), skewgate/report/coverage.py, skewgate/report/methods.py, scripts/run_gates.py
 - Run: uv run python scripts/runtimes.py (about 9 min)
 - Decision: none (openEMS section about 85 s; 5 sections far inside max_minutes 60; no default changed)
-- Open/problem: none
-
-### 02-method-notes — done (841231d)
-- What exists: skewgate/report/methods.py (METHODS, 16 ids), Finding.method set in every check (field_solve per solver), write.describe "(method)", html method column + "Measurement methods" legend, docs/rules.md table, tests/test_methods.py (AST, docs, HDI run, diff)
-- Next step will use: scripts/runtimes.py, evals/runtimes.json, docs/t3.md "Run times" and budget note, skewgate/constraints/schema.py T3Budget
-- Run: uv run pytest -q tests/test_methods.py
-- Decision: D-111
 - Open/problem: none

@@ -7,6 +7,25 @@ Check a file with `uv run skewgate constraints validate constraints.yaml`.
 
 Each block below is a complete file (they are validated by tests/test_docs.py).
 
+## Start from the board: `constraints init`
+
+```bash
+uv run skewgate constraints init board.kicad_pcb --out constraints.yaml
+```
+
+writes a skeleton and prints `check:` lines for what it could not decide (D-113). From the board
+model alone it picks the memory pack (ddr3 or ddr4) and its net-name prefix (the prefix with the
+most `DQ<n>` nets; ddr4 when that prefix also has `BG<n>` or `ACT`), the artix7 pack when a
+footprint names an XC7A part, `endpoints` (the two footprints with the most pads on the lane
+nets, FPGA first), plane layers (one net's zones cover half the copper area; "mixed" when more
+than three other nets have tracks there) and a `<PACK>_T2` group of the lane nets over the
+ground plane. Guessed entries carry `verified: false` and cite the board file; limits come only
+from the packs. It writes no `max_stub`, `max_crosstalk`, `package_delays` or `xdc`: those need a
+cited value or a file. `--pack NAME` (repeatable) adds a pack or forces the memory pack;
+`--force` overwrites. On artix-dc-scm and the DDR4 tester it gives the committed files' groups,
+plane layers and endpoints; boards whose nets do not follow `[prefix_]DQ<n>` (butterstick) get
+layers only and a note to write the groups by hand.
+
 ## Rule packs, prefixes and endpoints
 
 Packs in rules/*.yaml derive groups from net names (ddr3, ddr4, artix7). `prefixes` keeps

@@ -199,6 +199,39 @@ def constraints_validate(path: Annotated[Path, typer.Argument(help="constraints.
     typer.echo(f"limits: {len(limits)}, all with a source; documents: {', '.join(documents) or '-'}")
 
 
+@constraints_app.command("init")
+def constraints_init(
+    board: Annotated[Path, typer.Argument(help="Board file: .kicad_pcb or IPC-2581 .xml.")],
+    out: Annotated[Path, typer.Option("--out", help="constraints.yaml to write.")] = Path("constraints.yaml"),
+    pack: Annotated[
+        list[str] | None,
+        typer.Option("--pack", help="Include this rule pack (repeat); ddr3/ddr4 forces the memory pack."),
+    ] = None,
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+) -> None:
+    """Write a constraints.yaml skeleton from the board and the rule packs (check every value)."""
+    from skewgate.constraints.init import build
+    from skewgate.constraints.packs import resolve
+
+    if out.exists() and not force:
+        typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
+        raise typer.Exit(2)
+    try:
+        b = load_board(board)
+        result = build(b, board.name, tuple(pack or ()))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(result.text, encoding="utf-8")
+        constraints, notes = resolve(load_constraints(out), b)
+    except (BoardFormatError, ConstraintsError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    spec = constraints.spec
+    typer.echo(f"written: {out} (includes: {', '.join(result.packs) or 'none'})")
+    typer.echo(f"groups after packs: {len(spec.groups)}, layers: {len(spec.layers)}, fpga: {len(spec.fpga)}")
+    for note in [*result.notes, *notes]:
+        typer.echo(f"check: {note}")
+
+
 @constraints_app.command("emit-kicad")
 def constraints_emit_kicad(
     path: Annotated[Path, typer.Argument(help="constraints.yaml")],

@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_not_checked.py
 - Decision: D-110
 - Open/problem: none
+
+### 02-method-notes — done (841231d)
+- What exists: skewgate/report/methods.py (METHODS, 16 ids), Finding.method set in every check (field_solve per solver), write.describe "(method)", html method column + "Measurement methods" legend, docs/rules.md table, tests/test_methods.py (AST, docs, HDI run, diff)
+- Next step will use: scripts/runtimes.py, evals/runtimes.json, docs/t3.md "Run times" and budget note, skewgate/constraints/schema.py T3Budget
+- Run: uv run pytest -q tests/test_methods.py
+- Decision: D-111
+- Open/problem: none

@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `skewgate constraints init <board>` writes a constraints.yaml skeleton (packs, prefix, endpoints,
+  plane layers, T2 group; guesses `verified: false`) and lists what to check (D-113).
 - Every finding names how its value was measured (`method`, a fixed vocabulary in docs/rules.md;
   shown in summary.txt and as a column and legend in report.html; D-111).
 - Reports list what was not checked (`not_checked` in findings.json, last block of summary.txt,
