@@ -34,6 +34,11 @@ errors, 1: errors found, 2: could not run. With constraints:
 uv run skewgate constraints validate boards/artix-dc-scm/constraints.yaml
 ```
 
+For your own board, `uv run skewgate constraints init board.kicad_pcb` writes a starting
+constraints.yaml (docs/constraints.md), and `uv run skewgate explain t2.via_stub` says what a
+check measures, which constraint fields it reads and when it is skipped (`skewgate explain`
+lists all rule ids).
+
 ## Documentation
 
 - [docs/constraints.md](docs/constraints.md): writing constraints.yaml, rule packs, sources

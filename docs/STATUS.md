@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-21/02-explain](steps/phase-21/02-explain.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-21/03-quickstart](steps/phase-21/03-quickstart.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-20-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 
@@ -40,7 +40,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-constraints-init](steps/phase-21/01-constraints-init.md) | done | artix 7/7, DDR4 30/30 groups as committed |
-| [02-explain](steps/phase-21/02-explain.md) | pending | |
+| [02-explain](steps/phase-21/02-explain.md) | done | 14 rule ids |
 | [03-quickstart](steps/phase-21/03-quickstart.md) | pending | |
 | [04-phase21-gate](steps/phase-21/04-phase21-gate.md) | pending | |
 
@@ -58,6 +58,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-explain — done (HASH)
+- What exists: skewgate/report/explain.py (EXPLAIN, Explanation, lines, index), cli `explain [RULE]`, tests/test_explain.py (registry, rules.md, skip texts, GROUP_LIMITS, CLI), README "First run" mention
+- Next step will use: scripts/gate_phase17.py review_guide() (runs bash blocks of a doc), boards/butterstick, cli `constraints init`, `constraints validate`, `check --html`, `explain`
+- Run: uv run pytest -q tests/test_explain.py
+- Decision: D-114
+- Open/problem: none
+
 ### 01-constraints-init — done (9440315)
 - What exists: skewgate/constraints/init.py (build -> InitResult(text, packs, notes), layer_roles, memory_pack), cli `constraints init BOARD --out --pack --force`, tests/test_constraints_init.py, docs/constraints.md "Start from the board"
 - Next step will use: skewgate/checks/registry.py (registered CheckSpec list), skewgate/report/methods.py (METHODS), skewgate/report/coverage.py (GROUP_LIMITS), skewgate/cli.py (app commands), docs/rules.md
@@ -71,10 +78,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 20 (about 75 min)
 - Decision: D-112 (phase 21 = Onboarding)
 - Open/problem: gate 16 failed once under load (T1 10.4 s); passed on rerun
-
-### 03-runtimes-after-repeatability — done (9860557)
-- What exists: evals/runtimes.json rerun (artix t1_wall 8.9, t2 14.2, t3 440.5 s; DDR4 t3 38.2; butterstick 7.9; HDI 1.1), docs/t3.md run-time table and openEMS cost note
-- Next step will use: scripts/gate_phase19.py as template, evals/runtimes.json (git log date vs skewgate/sim/openems.py), skewgate/report/coverage.py, skewgate/report/methods.py, scripts/run_gates.py
-- Run: uv run python scripts/runtimes.py (about 9 min)
-- Decision: none (openEMS section about 85 s; 5 sections far inside max_minutes 60; no default changed)
-- Open/problem: none

@@ -324,6 +324,24 @@ def _load_report(findings_json: Path) -> Report:
         raise typer.Exit(2) from exc
 
 
+@app.command("explain")
+def explain_cmd(
+    rule_id: Annotated[str | None, typer.Argument(help="Rule id, e.g. t2.via_stub; none lists all.")] = None,
+) -> None:
+    """What a check measures, which constraint fields it reads and when it is skipped."""
+    from skewgate.report.explain import EXPLAIN, index, lines
+
+    if rule_id is None:
+        for line in index():
+            typer.echo(line)
+        return
+    if rule_id not in EXPLAIN:
+        typer.echo(f"error: unknown rule id {rule_id!r}; known: {', '.join(sorted(EXPLAIN))}", err=True)
+        raise typer.Exit(2)
+    for line in lines(rule_id):
+        typer.echo(line)
+
+
 @app.command("diff")
 def diff_cmd(
     old: Annotated[Path, typer.Argument(help="findings.json of the earlier run.")],
