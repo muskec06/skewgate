@@ -13,7 +13,12 @@ uv sync
 ```
 
 Python 3.12 and uv; `kicad-cli` (KiCad's DRC) and openEMS (tier 3) are optional. Without
-kicad-cli the report lists `kicad.drc` as not checked.
+kicad-cli the report lists `kicad.drc` as not checked. Ask what this machine can run:
+
+```bash
+# exit 0: every tier can run (1 names what is missing and what the run leaves out)
+uv run skewgate doctor
+```
 
 ## 1. A constraints file from the board
 

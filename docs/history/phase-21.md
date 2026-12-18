@@ -31,3 +31,10 @@
 - Run: uv run pytest -q tests/test_quickstart.py
 - Decision: page uses the committed boards/hdi-fixture, not butterstick (its board file is fetched, not committed)
 - Open/problem: none
+
+### 04-phase21-gate — done (403f81c)
+- What exists: scripts/gate_phase21.py -> evals/phase21_gate.json (init validates 4/4, groups equal on artix + DDR4, 13/13 checks explained, quick start 5/5 exits with kicad-cli, gates 5/8-20 fresh), report docs/reports/2026-12-18-phase-21-phase-end.md, docs/steps/phase-22/
+- Next step will use: skewgate/constraints/init.py (_dq_prefixes, memory_pack, _lane_nets, _glob), tests/test_constraints_init.py PACKED, boards/butterstick/constraints.yaml
+- Run: uv run python scripts/run_gates.py 21
+- Decision: D-115 (phase 22 = Onboarding II); gate compares init groups only where the committed file is built from packs
+- Open/problem: none

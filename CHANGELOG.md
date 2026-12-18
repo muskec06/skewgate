@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `skewgate doctor [--constraints FILE] [--out DIR]`: Python, kicad-cli (version), openEMS, T3 cache size
+  and the constraints file, one line each with what a missing item leaves out; exit 1 if any is missing (D-118).
 - `skewgate constraints init BOARD --compare FILE`: lists how a constraints file differs from the
   board's skeleton (groups, nets, references, layers, endpoints; not limits); exit 1 on a difference (D-117).
 - Rule packs match nets on KiCad sub-sheets (`/<sheet>/DQ0`): the sheet path is part of the prefix;

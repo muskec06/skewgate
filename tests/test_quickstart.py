@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from skewgate import doctor
 from skewgate.board import kicad_drc
 from skewgate.cli import app
 
@@ -34,10 +35,14 @@ def blocks() -> list[tuple[int, list[str]]]:
 
 
 def test_page_runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # same exit codes with or without it
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # same check exit codes with or without it
+    monkeypatch.setattr(doctor, "find_kicad_cli", lambda: "kicad-cli")  # doctor: the page shows a full install
+    monkeypatch.setattr(doctor, "find_openems", lambda: "openEMS")
+    monkeypatch.setattr(doctor, "kicad_version", lambda exe: "version 10")
     monkeypatch.chdir(ROOT)
     found = blocks()
     assert [a[:2] for _, a in found] == [
+        ["doctor"],
         ["constraints", "init"],
         ["constraints", "validate"],
         ["check", "boards/hdi-fixture/hdi-fixture.kicad_pcb"],

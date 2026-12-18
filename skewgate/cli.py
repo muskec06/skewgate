@@ -355,6 +355,23 @@ def _load_report(findings_json: Path) -> Report:
         raise typer.Exit(2) from exc
 
 
+@app.command("doctor")
+def doctor_cmd(
+    constraints: Annotated[Path | None, typer.Option("--constraints", help="Also validate this file.")] = None,
+    out: Annotated[Path, typer.Option("--out", help="Output folder whose T3 cache is reported.")] = Path("out"),
+) -> None:
+    """Which tiers can run here: Python, kicad-cli, openEMS, T3 cache, constraints (exit 1 if any is missing)."""
+    from skewgate.doctor import diagnose
+
+    items = diagnose(constraints, out)
+    for item in items:
+        typer.echo(item.line())
+    missing = [i.name for i in items if not i.ok]
+    typer.echo(f"doctor: {'every tier can run' if not missing else 'not ready: ' + ', '.join(missing)}")
+    if missing:
+        raise typer.Exit(1)
+
+
 @app.command("explain")
 def explain_cmd(
     rule_id: Annotated[str | None, typer.Argument(help="Rule id, e.g. t2.via_stub; none lists all.")] = None,
