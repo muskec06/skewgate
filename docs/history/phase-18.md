@@ -7,7 +7,7 @@
 | [01-shared-net-items](../steps/phase-18/01-shared-net-items.md) | done | DDR4 T3 field_solve 23.5 -> 3.0 s |
 | [02-findings-cache](../steps/phase-18/02-findings-cache.md) | done | artix T3 rerun 254 -> 10 s from cache |
 | [03-diff-in-watch](../steps/phase-18/03-diff-in-watch.md) | done | watch prints changes after run 1 |
-| [04-phase18-gate](../steps/phase-18/04-phase18-gate.md) | done | HASH |
+| [04-phase18-gate](../steps/phase-18/04-phase18-gate.md) | done | 3140938 |
 
 ## Handoff notes
 
