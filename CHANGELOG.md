@@ -15,6 +15,13 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   where a group net changes its reference plane layer (D-089); HDI fixture seeded fault 4.
 - `skewgate triage init/update` starts and updates a triage file from a run's findings.json (D-090).
 - T3 solves own-solver sections in parallel processes; `t3.workers` also runs openEMS in parallel (D-091).
+- A `package_delays` file that is absent leaves the package delay out with a note instead of failing
+  t1.skew (D-096).
+- kicad-cli DRC runs in a background thread from before the board is read; `t1_wall` in
+  evals/runtimes.json (D-097).
+- `skewgate diff old.json new.json [--out diff.md]` lists new, gone and changed findings (D-098).
+- HTML report: verdict and change columns with `--baseline` / `--previous`; Action input `previous`;
+  unquoted YAML true/false verdicts accepted (D-099).
 
 ## 0.1.0 — 2026-12-11
 

@@ -1,0 +1,45 @@
+{
+  "concurrent_drc": {
+    "findings": 247,
+    "pass": true,
+    "same_checks": true,
+    "same_findings": true
+  },
+  "diff": {
+    "expected_new": true,
+    "fault": "DQ0: segment on In2.Cu replaced by a 5 mm detour (+10 mm)",
+    "pass": true,
+    "summary": "hdi-fixture.kicad_pcb -> hdi-fixture.kicad_pcb: 1 new, 0 gone, 0 changed, 19 same"
+  },
+  "gate": "phase16",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "html_verdicts": {
+    "baseline_exit": 0,
+    "pass": true,
+    "true_rows": 6,
+    "untriaged_or_false": 0
+  },
+  "pass": true,
+  "t1_wall": {
+    "budget_s": 10.0,
+    "kicad_cli": true,
+    "kicad_drc_in_report": true,
+    "pass": true,
+    "process_wall_s": 8.9,
+    "runtimes_t1_wall_s": 8.9
+  }
+}

@@ -2,7 +2,7 @@
   "gate": "phase8",
   "gates": {
     "gates": {
-      "phase4": "accepted (D-062: package-delay rows undecided)",
+      "phase4": "pass",
       "phase5": "pass",
       "phase6": "pass"
     },
@@ -23,7 +23,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 7.5,
+    "seconds": 4.4,
     "status": "ran"
   }
 }
