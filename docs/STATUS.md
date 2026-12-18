@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-17/03-t2-via-stub-speed](steps/phase-17/03-t2-via-stub-speed.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-17/04-phase17-gate](steps/phase-17/04-phase17-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-16-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16
 
@@ -37,7 +37,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-release-0-2](steps/phase-17/01-release-0-2.md) | done | |
 | [02-action-base-diff](steps/phase-17/02-action-base-diff.md) | done | |
-| [03-t2-via-stub-speed](steps/phase-17/03-t2-via-stub-speed.md) | pending | |
+| [03-t2-via-stub-speed](steps/phase-17/03-t2-via-stub-speed.md) | done | DDR4 via_stub 21.4 -> 0.19 s |
 | [04-phase17-gate](steps/phase-17/04-phase17-gate.md) | pending | |
 
 ## Open items
@@ -53,6 +53,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-t2-via-stub-speed — done (HASH)
+- What exists: checks/t2/via_stub.py via_stubs(board, net, by_net=None, delays=None); via_stub builds net_items and StackupDelays once; tests/test_via_stub.py test_shared_items_give_same_stubs; evals/runtimes.json rerun
+- Next step will use: scripts/gate_phase16.py as template, evals/runtimes.json (DDR4 tiers_s.t2_without_kicad 7.2 s, was 33.1 s), scripts/run_gates.py, tests/test_ci_base.py
+- Run: uv run python scripts/runtimes.py (about 8 min)
+- Decision: none (profile: net_items rebuilt per net, 144 calls = 32 of 34 s)
+- Open/problem: t2.return_via and sim/select.py call via_stubs(board, net) per net too (same cost on boards that set max_return_via or T3 via_stub); out of scope here
+
 ### 02-action-base-diff — done (50c87fd)
 - What exists: skewgate/ci.py (base_run, _git, --base-ref; diff lines in the summary), action.yml input compare-base (BASE_SHA via env), .github/workflows/ci.yml HDI step via skewgate.ci with the previous commit, tests/test_ci_base.py, docs/workflows.md
 - Next step will use: skewgate/checks/t2/via_stub.py, evals/runtimes.json (data-center-dram-tester t2.via_stub 26.1 s), scripts/runtimes.py
@@ -66,10 +73,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package
 - Decision: D-101
 - Open/problem: none
-
-### 04-phase16-gate — done (5fd2905)
-- What exists: scripts/gate_phase16.py -> evals/phase16_gate.json (t1_wall 8.9 s, threaded = sequential DRC, diff of a seeded fault, HTML verdicts, gates 5/8-15 fresh), report docs/reports/2026-12-18-phase-16-phase-end.md, docs/steps/phase-17/01-04
-- Next step will use: pyproject.toml (version), CHANGELOG.md (Unreleased), tests/test_package.py, tests/data/golden/*.html, README.md
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 (about 10 min)
-- Decision: D-100 (phase 17 = Review in CI)
-- Open/problem: none for the owner

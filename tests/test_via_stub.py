@@ -29,3 +29,14 @@ def test_check() -> None:
     assert f.measured == pytest.approx(2.14) and "backdrill not modelled" in f.message
     with pytest.raises(SkipCheck):
         via_stub(board, Constraints())
+
+
+def test_shared_items_give_same_stubs() -> None:
+    """phase-17/03: net items and stackup delays built once per board give the same stubs."""
+    from skewgate.board.delay import StackupDelays
+    from skewgate.board.graph import net_items
+
+    board = FIXTURES["via_stub"]().build()
+    by_net, delays = net_items(board), StackupDelays(board)
+    for net in ("HS", "LS"):
+        assert via_stubs(board, net, by_net, delays) == via_stubs(board, net)

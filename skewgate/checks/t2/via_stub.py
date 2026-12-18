@@ -11,18 +11,26 @@ from __future__ import annotations
 import fnmatch
 
 from skewgate.board.delay import StackupDelays
-from skewgate.board.graph import net_items, touching_pairs
+from skewgate.board.graph import Item, net_items, touching_pairs
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
 
 
-def via_stubs(board: Board, net: str) -> list[tuple[int, tuple[str, str], tuple[str, ...], float]]:
-    """(via index, span, layers used at the via, longest stub mm) for each via of a net."""
-    items = net_items(board).get(net, [])
+def via_stubs(
+    board: Board,
+    net: str,
+    by_net: dict[str, list[Item]] | None = None,
+    delays: StackupDelays | None = None,
+) -> list[tuple[int, tuple[str, str], tuple[str, ...], float]]:
+    """(via index, span, layers used at the via, longest stub mm) for each via of a net.
+
+    `by_net` (net_items of the board) and `delays` can be passed in when many nets are checked,
+    so they are built once per board (phase-17/03)."""
+    items = (by_net if by_net is not None else net_items(board)).get(net, [])
     copper = list(board.copper_layers)
-    delays = StackupDelays(board)
+    delays = delays if delays is not None else StackupDelays(board)
     used: dict[int, set[str]] = {i: set() for i, it in enumerate(items) if it.kind == "via"}
     for i, j in touching_pairs(items):
         for v, other in ((i, j), (j, i)):
@@ -47,10 +55,11 @@ def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
         raise SkipCheck("no group has max_stub")
     findings: list[Finding] = []
     names = sorted(n.name for n in board.nets)
+    by_net, delays = net_items(board), StackupDelays(board)
     for g in groups:
         assert g.max_stub is not None
         for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
-            for index, span, layers, stub in via_stubs(board, net):
+            for index, span, layers, stub in via_stubs(board, net, by_net, delays):
                 if stub <= g.max_stub.value + 1e-9:
                     continue
                 via = board.vias[index]
