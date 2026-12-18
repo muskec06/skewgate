@@ -53,7 +53,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-t2-via-stub-speed — done (HASH)
+### 03-t2-via-stub-speed — done (7d585a5)
 - What exists: checks/t2/via_stub.py via_stubs(board, net, by_net=None, delays=None); via_stub builds net_items and StackupDelays once; tests/test_via_stub.py test_shared_items_give_same_stubs; evals/runtimes.json rerun
 - Next step will use: scripts/gate_phase16.py as template, evals/runtimes.json (DDR4 tiers_s.t2_without_kicad 7.2 s, was 33.1 s), scripts/run_gates.py, tests/test_ci_base.py
 - Run: uv run python scripts/runtimes.py (about 8 min)
