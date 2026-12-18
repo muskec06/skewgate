@@ -1,10 +1,19 @@
 # Phase 17 history
 
+## Phase 17 table (archived at phase end)
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-release-0-2](steps/phase-17/01-release-0-2.md) | done | |
+| [02-action-base-diff](steps/phase-17/02-action-base-diff.md) | done | |
+| [03-t2-via-stub-speed](steps/phase-17/03-t2-via-stub-speed.md) | done | DDR4 via_stub 21.4 -> 0.19 s |
+| [04-phase17-gate](steps/phase-17/04-phase17-gate.md) | done | HASH |
+
 ## Handoff notes
 
-### 04-phase16-gate — done (5fd2905)
-- What exists: scripts/gate_phase16.py -> evals/phase16_gate.json (t1_wall 8.9 s, threaded = sequential DRC, diff of a seeded fault, HTML verdicts, gates 5/8-15 fresh), report docs/reports/2026-12-18-phase-16-phase-end.md, docs/steps/phase-17/01-04
-- Next step will use: pyproject.toml (version), CHANGELOG.md (Unreleased), tests/test_package.py, tests/data/golden/*.html, README.md
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 (about 10 min)
-- Decision: D-100 (phase 17 = Review in CI)
-- Open/problem: none for the owner
+### 01-release-0-2 — done (f1648bd)
+- What exists: pyproject 0.2.0, CHANGELOG "0.2.0 — 2026-12-18", docs/review.md (review loop on the HDI fixture, linked from README), goldens with 0.2.0, gate_phase13.version accepts >= 0.1.0
+- Next step will use: skewgate/ci.py (run_ci, _finish, --previous), action.yml (inputs via env), skewgate/report/diff.py (diff_reports, lines), .github/workflows/ci.yml
+- Run: uv run pytest -q -m package
+- Decision: D-101
+- Open/problem: none
