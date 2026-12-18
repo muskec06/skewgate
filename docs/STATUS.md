@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-20/03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-20/04-phase20-gate](steps/phase-20/04-phase20-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-19-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 
@@ -40,7 +40,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-not-checked-list](steps/phase-20/01-not-checked-list.md) | done | summary, HTML, findings.json |
 | [02-method-notes](steps/phase-20/02-method-notes.md) | done | 16 methods, all checks |
-| [03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md) | pending | |
+| [03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md) | done | artix T3 252.9 -> 440.5 s |
 | [04-phase20-gate](steps/phase-20/04-phase20-gate.md) | pending | |
 
 ## Open items
@@ -56,6 +56,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-runtimes-after-repeatability — done (HASH)
+- What exists: evals/runtimes.json rerun (artix t1_wall 8.9, t2 14.2, t3 440.5 s; DDR4 t3 38.2; butterstick 7.9; HDI 1.1), docs/t3.md run-time table and openEMS cost note
+- Next step will use: scripts/gate_phase19.py as template, evals/runtimes.json (git log date vs skewgate/sim/openems.py), skewgate/report/coverage.py, skewgate/report/methods.py, scripts/run_gates.py
+- Run: uv run python scripts/runtimes.py (about 9 min)
+- Decision: none (openEMS section about 85 s; 5 sections far inside max_minutes 60; no default changed)
+- Open/problem: none
+
 ### 02-method-notes — done (841231d)
 - What exists: skewgate/report/methods.py (METHODS, 16 ids), Finding.method set in every check (field_solve per solver), write.describe "(method)", html method column + "Measurement methods" legend, docs/rules.md table, tests/test_methods.py (AST, docs, HDI run, diff)
 - Next step will use: scripts/runtimes.py, evals/runtimes.json, docs/t3.md "Run times" and budget note, skewgate/constraints/schema.py T3Budget
@@ -69,10 +76,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_not_checked.py
 - Decision: D-110
 - Open/problem: none
-
-### 04-phase19-gate — done (a6ebf39)
-- What exists: scripts/gate_phase19.py -> evals/phase19_gate.json (5 uncached artix T3 runs identical, 428-447 s; cache/watch tests; release 0.3.0; gates 5/8-18 fresh), report docs/reports/2026-12-18-phase-19-phase-end.md, docs/steps/phase-20/01-04
-- Next step will use: skewgate/report/model.py (Report, CheckRun), skewgate/report/write.py (summary), skewgate/report/html.py (render_html), skewgate/sim/select.py + checks/t3/field_solve.py (budget choice), tests/data/golden/*
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 (about 55 min)
-- Decision: D-109 (phase 20 = Transparency)
-- Open/problem: none for the owner
