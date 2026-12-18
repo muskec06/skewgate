@@ -14,7 +14,7 @@ board's net items per net: 21.4 s -> 0.19 s on the DDR4 tester with identical st
 | 01-release-0-2 | f1648bd | 0.2.0, CHANGELOG entry, docs/review.md; gate 13 accepts later versions |
 | 02-action-base-diff | 50c87fd | `skewgate.ci --base-ref`, Action `compare-base`; own CI diff vs previous commit |
 | 03-t2-via-stub-speed | 7d585a5 | net items and stackup delays built once per board |
-| 04-phase17-gate | see git log | Gate 17 PASS; gates 5, 8-16 rerun fresh; phase 18 defined |
+| 04-phase17-gate | 8a7ff44 | Gate 17 PASS; gates 5, 8-16 rerun fresh; phase 18 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |
