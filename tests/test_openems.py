@@ -20,6 +20,7 @@ from skewgate.sim.openems import (
     read_probe,
     run,
     s11,
+    settled_length,
     solved_z0,
     z0_line,
 )
@@ -111,3 +112,12 @@ def test_z0_line_and_solved_z0() -> None:
     assert long.length == pytest.approx(v / 4e9, abs=1e-3)  # two swings in 1..5 GHz
     res = SimResult([1e9, 2e9, 3e9], [complex(40, 0), complex(90, 5), complex(60, 0)], 0.0)
     assert solved_z0(res) == pytest.approx(math.sqrt(40 * abs(complex(90, 5))))
+
+
+def test_settled_length_ignores_how_far_the_run_went() -> None:
+    """The cut depends on the signal, not on where openEMS stopped (phase-19/01)."""
+    u = [0.0, 1.0, -0.5, 0.1, 1e-3, 1e-6, 0.0]
+    i = [0.0, 0.02, 0.01, 1e-5, 1e-7, 0.0, 0.0]
+    assert settled_length(u, i, 7) == 5
+    assert settled_length(u + [1e-7] * 10, i + [0.0] * 10, 17) == 5
+    assert settled_length([0.0] * 3, [0.0] * 3, 3) == 3

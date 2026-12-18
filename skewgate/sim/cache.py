@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Local cache of T3 section results (D-104).
 
-Key: SHA-256 of the tool version, the solver, f_max, the constraints' SHA-256 and the section
+Key: SHA-256 of the tool version, REVISION, the solver, f_max, the constraints' SHA-256 and the section
 itself (kind, net, location, cross-section, target, summed aggressors: everything the solve reads).
 Value: the section's finding, or none. One JSON file per key under the cache directory; a changed
 board segment changes only the sections built from it. Off unless a caller sets a directory
@@ -21,6 +21,7 @@ from skewgate.report.model import Finding
 
 _cache_dir: Path | None = None
 MISS = object()
+REVISION = 2  # bump when a solver's numbers change for the same input (2: openEMS cut, phase-19/01)
 
 
 def set_cache_dir(path: Path | None) -> None:
@@ -34,7 +35,7 @@ def cache_dir() -> Path | None:
 
 
 def section_key(section: object, solver: str, f_max: float, constraints_sha: str | None) -> str:
-    text = "\n".join((__version__, solver, repr(f_max), constraints_sha or "", repr(section)))
+    text = "\n".join((__version__, str(REVISION), solver, repr(f_max), constraints_sha or "", repr(section)))
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 

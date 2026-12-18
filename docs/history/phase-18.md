@@ -17,3 +17,10 @@
 - Run: uv run skewgate check boards/data-center-dram-tester/data-center-rdimm-ddr4-tester.kicad_pcb --tier 3 --constraints boards/data-center-dram-tester/constraints.yaml
 - Decision: none; tier-3 findings identical on butterstick, DDR4, HDI; artix identical except one openEMS value (see open items)
 - Open/problem: openEMS 0.3 % spread under load
+
+### 02-findings-cache — done (aff1e80)
+- What exists: skewgate/sim/cache.py (set_cache_dir, section_key, load, store), field_solve.py reuses cached section findings, cli check --no-cache, tests/test_t3_cache.py, docs/t3.md "Cache of section results"
+- Next step will use: skewgate/cli.py watch, skewgate/report/diff.py (diff_reports, FindingsDiff.lines)
+- Run: uv run pytest -q tests/test_t3_cache.py
+- Decision: D-104 (cache under <out>/cache/t3, CLI only)
+- Open/problem: artix T3 rerun 10.2 s (was 254 s), findings identical except timings

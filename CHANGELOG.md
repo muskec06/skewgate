@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- openEMS values repeat run to run: the run goes to energy 1e-6 and the probes are cut where the
+  signal has settled, not where openEMS stopped (artix DDR3 line 80.98 ohm, was 80.86-81.10; D-106).
 - `python -m skewgate.ci --base-ref REF` and the Action input `compare-base`: diff against the pull
   request base in the job summary and report.html (D-102).
 - t2.via_stub builds the board's net items once instead of once per net: DDR4 tester 21 s -> 0.2 s,

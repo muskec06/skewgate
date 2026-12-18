@@ -10,6 +10,11 @@ x = 0, a lumped load at x = length, voltage and current probes at the port.
 
 Closed-form reference: Hammerstad 1975 / Pozar, Microwave Engineering 4th ed.,
 eq. 3.196 (microstrip Z0 from eps_eff and w/h); eps_eff as skewgate.board.delay.
+
+Repeatability (phase-19/01): openEMS tests its energy end criterion on a wall-clock interval, so
+the last time step, and with it the probe length, varies from run to run (77 or 85 samples on the
+same section; Z0 80.86 vs 81.10 ohm). The run goes to a tighter END_CRITERIA and the probes are cut
+after the last sample above SETTLED of their peak, a point that depends on the signal alone.
 """
 
 from __future__ import annotations
@@ -31,6 +36,8 @@ Z0_SOURCE = "Hammerstad 1975; Pozar, Microwave Engineering 4th ed., eq. 3.196"
 PORT_R = 50.0
 PML_CELLS = 8
 PML = f"PML_{PML_CELLS}"
+END_CRITERIA = 1e-6  # field energy relative to its peak; the run always passes SETTLED
+SETTLED = 3e-5  # probe amplitude relative to its peak after which samples are dropped
 
 
 class OpenEmsError(RuntimeError):
@@ -173,7 +180,9 @@ def build_xml(ms: Microstrip, f_max: float, load_r: float, timesteps: int = 1_00
     """openEMS input for the microstrip section (units: mm, DeltaUnit 1e-3 m)."""
     m = mesh(ms, f_max)
     root = ET.Element("openEMS")
-    fdtd = ET.SubElement(root, "FDTD", NumberOfTimesteps=str(timesteps), endCriteria="1e-5", f_max=f"{f_max:g}")
+    fdtd = ET.SubElement(
+        root, "FDTD", NumberOfTimesteps=str(timesteps), endCriteria=f"{END_CRITERIA:g}", f_max=f"{f_max:g}"
+    )
     ET.SubElement(fdtd, "Excitation", Type="0", f0=f"{f_max / 2:g}", fc=f"{f_max / 2:g}")
     ET.SubElement(fdtd, "BoundaryCond", xmin=PML, xmax=PML, ymin=PML, ymax=PML, zmin="PEC", zmax=PML)
     csx = ET.SubElement(root, "ContinuousStructure", CoordSystem="0")
@@ -235,6 +244,16 @@ def s11(z_in: list[complex], z_ref: float = PORT_R) -> list[complex]:
     return [(z - z_ref) / (z + z_ref) for z in z_in]
 
 
+def settled_length(u: list[float], i: list[float], n: int, rel: float = SETTLED) -> int:
+    """Samples up to and including the last one where |u| or |i| exceeds `rel` of its peak."""
+    peak_u = max((abs(x) for x in u[:n]), default=0.0)
+    peak_i = max((abs(x) for x in i[:n]), default=0.0)
+    for k in range(n - 1, -1, -1):
+        if abs(u[k]) > rel * peak_u or abs(i[k]) > rel * peak_i:
+            return k + 1
+    return n
+
+
 @dataclass(frozen=True)
 class SimResult:
     freqs: list[float]
@@ -261,7 +280,7 @@ def run(ms: Microstrip, f_max: float, load_r: float, work: Path, timeout_s: floa
         raise OpenEmsError(f"openEMS exit {proc.returncode}: {proc.stderr.strip()[-300:]}")
     tu, u = read_probe(work / "port_ut")
     ti, i = read_probe(work / "port_it")
-    n = min(len(tu), len(ti))
+    n = settled_length(u, i, min(len(tu), len(ti)))
     freqs = [f_max * k / 20 for k in range(1, 21)]
     z = input_impedance(dft(tu[:n], u[:n], freqs), dft(ti[:n], i[:n], freqs))
     return SimResult(freqs, z, time.perf_counter() - start)
