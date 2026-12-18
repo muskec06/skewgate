@@ -55,7 +55,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-diff-in-watch — done (HASH)
+### 03-diff-in-watch — done (c66e2ad)
 - What exists: skewgate/watch.py (_changes; watch(..., full=False) keeps the previous good Report), cli watch --full, tests/test_watch.py (new/gone/changed, unchanged save, --full), docs/workflows.md
 - Next step will use: scripts/gate_phase17.py as template, tests/test_t3_cache.py, tests/test_watch.py, evals/runtimes.json, scripts/run_gates.py
 - Run: uv run pytest -q tests/test_watch.py
