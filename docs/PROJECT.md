@@ -88,6 +88,7 @@ step files of the next phase from this list.
 | 16 | Review speed | kicad-cli DRC concurrent with own T1 checks; `skewgate diff`; HTML report with verdicts and new marks; gate |
 | 17 | Review in CI | version 0.2.0 + review guide; Action diff against the pull request base; faster t2.via_stub on large boards; gate |
 | 18 | Speed II | net items built once in every check; T3 result cache for unchanged sections; diff output in `watch`; gate |
+| 19 | Repeatability | repeatable openEMS values (fixed thread count); T3 cache in `watch` + cleanup; version 0.3.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
