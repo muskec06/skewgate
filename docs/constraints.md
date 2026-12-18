@@ -23,8 +23,27 @@ ground plane. Guessed entries carry `verified: false` and cite the board file; l
 from the packs. It writes no `max_stub`, `max_crosstalk`, `package_delays` or `xdc`: those need a
 cited value or a file. `--pack NAME` (repeatable) adds a pack or forces the memory pack;
 `--force` overwrites. On artix-dc-scm and the DDR4 tester it gives the committed files' groups,
-plane layers and endpoints; boards whose nets do not follow `[prefix_]DQ<n>` (butterstick) get
-layers only and a note to write the groups by hand.
+plane layers and endpoints; on butterstick (sheet-path nets, D-116) it finds the ddr3 pack and
+names the nets no pack pattern fits (LDQS/UDQS, LDM/UDM) so they can be grouped by hand.
+
+To review a hand-written file against what the board suggests (D-117):
+
+```bash
+uv run skewgate constraints init board.kicad_pcb --compare constraints.yaml
+```
+
+writes nothing and prints one line per difference, after both sides are resolved with their
+packs: groups and layers only on one side, group nets (the board nets the globs match),
+`pairs`, `reference`, `relative_to`, layer `role` and plane `nets`, and `endpoints`. Limits,
+`verified` and `source` are not compared (the skeleton has no limits of its own). Exit 0 when
+equal, 1 when different, 2 on an error. On artix-dc-scm:
+
+```
+compare: skeleton of artix-dc-scm.kicad_pcb vs constraints.yaml: 1 difference(s)
+group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []
+```
+
+(DDR3_CS has no FPGA pin, so the file leaves it out on purpose.)
 
 ## Rule packs, prefixes and endpoints
 

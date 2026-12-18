@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-22/02-init-compare](steps/phase-22/02-init-compare.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-22/03-doctor](steps/phase-22/03-doctor.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-21-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
 
@@ -41,7 +41,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-hierarchical-nets](steps/phase-22/01-hierarchical-nets.md) | done | butterstick: ddr3 pack, 4 of 7 committed group names |
-| [02-init-compare](steps/phase-22/02-init-compare.md) | pending | |
+| [02-init-compare](steps/phase-22/02-init-compare.md) | done | DDR4 0 group lines, artix 1 (DDR3_CS, deliberate) |
 | [03-doctor](steps/phase-22/03-doctor.md) | pending | |
 | [04-phase22-gate](steps/phase-22/04-phase22-gate.md) | pending | |
 
@@ -59,6 +59,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-init-compare — done (HASH)
+- What exists: skewgate/constraints/compare.py (compare(ours, theirs, nets) -> lines; GROUP_FIELDS, LAYER_FIELDS), cli `constraints init BOARD --compare FILE` (_init_compare; exit 0/1/2), tests/test_constraints_compare.py, docs/constraints.md section
+- Next step will use: skewgate/board/kicad_drc.py find_kicad_cli, skewgate/sim (openEMS lookup), skewgate/sim/cache.py (cache dir), cli app, tests/test_quickstart.py blocks(), docs/quickstart.md
+- Run: uv run pytest -q tests/test_constraints_compare.py
+- Decision: D-117; step 04 text: artix keeps one deliberate line (DDR3_CS has no FPGA pin), DDR4 none
+- Open/problem: DDR4 tester layers In3/In8/In10 list only GND (VPP) in the file; init sees more plane nets (reported, not changed)
+
 ### 01-hierarchical-nets — done (92f5c09)
 - What exists: skewgate/constraints/packs.py match_net(rx, net) -> (match, prefix) (sheet path before the prefix), used by derive_groups and init._dq_prefixes; init note "N nets under prefix ... fit no <pack> pattern"
 - Next step will use: skewgate/constraints/init.py build(), packs.resolve(), tests/test_constraints_init.py (PACKED, butterstick case), cli constraints_app
@@ -71,11 +78,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: skewgate/constraints/init.py (_dq_prefixes, memory_pack, _lane_nets, _glob), tests/test_constraints_init.py PACKED, boards/butterstick/constraints.yaml
 - Run: uv run python scripts/run_gates.py 21
 - Decision: D-115 (phase 22 = Onboarding II); gate compares init groups only where the committed file is built from packs
-- Open/problem: none
-
-### 03-quickstart — done (f80d717)
-- What exists: docs/quickstart.md (setup, constraints init, validate, check --tier 1/2 --html, explain; each block states `# exit N`), tests/test_quickstart.py (runs every `uv run skewgate` block via CliRunner, README links it first)
-- Next step will use: tests/test_quickstart.py blocks(), skewgate/constraints/init.py build(), skewgate/report/explain.py EXPLAIN, scripts/gate_phase20.py (pattern), scripts/run_gates.py
-- Run: uv run pytest -q tests/test_quickstart.py
-- Decision: page uses the committed boards/hdi-fixture, not butterstick (its board file is fetched, not committed)
 - Open/problem: none

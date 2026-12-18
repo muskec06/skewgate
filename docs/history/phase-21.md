@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_explain.py
 - Decision: D-114
 - Open/problem: none
+
+### 03-quickstart — done (f80d717)
+- What exists: docs/quickstart.md (setup, constraints init, validate, check --tier 1/2 --html, explain; each block states `# exit N`), tests/test_quickstart.py (runs every `uv run skewgate` block via CliRunner, README links it first)
+- Next step will use: tests/test_quickstart.py blocks(), skewgate/constraints/init.py build(), skewgate/report/explain.py EXPLAIN, scripts/gate_phase20.py (pattern), scripts/run_gates.py
+- Run: uv run pytest -q tests/test_quickstart.py
+- Decision: page uses the committed boards/hdi-fixture, not butterstick (its board file is fetched, not committed)
+- Open/problem: none

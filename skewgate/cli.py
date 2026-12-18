@@ -208,11 +208,18 @@ def constraints_init(
         typer.Option("--pack", help="Include this rule pack (repeat); ddr3/ddr4 forces the memory pack."),
     ] = None,
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+    compare: Annotated[
+        Path | None,
+        typer.Option("--compare", help="Write nothing; list how this constraints.yaml differs (exit 1 if it does)."),
+    ] = None,
 ) -> None:
     """Write a constraints.yaml skeleton from the board and the rule packs (check every value)."""
     from skewgate.constraints.init import build
     from skewgate.constraints.packs import resolve
 
+    if compare is not None:
+        _init_compare(board, compare, tuple(pack or ()))
+        return
     if out.exists() and not force:
         typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
         raise typer.Exit(2)
@@ -230,6 +237,30 @@ def constraints_init(
     typer.echo(f"groups after packs: {len(spec.groups)}, layers: {len(spec.layers)}, fpga: {len(spec.fpga)}")
     for note in [*result.notes, *notes]:
         typer.echo(f"check: {note}")
+
+
+def _init_compare(board: Path, path: Path, packs: tuple[str, ...]) -> None:
+    import yaml
+
+    from skewgate.constraints.compare import compare
+    from skewgate.constraints.init import build
+    from skewgate.constraints.model import constraints_from_data
+    from skewgate.constraints.packs import resolve
+
+    try:
+        b = load_board(board)
+        skeleton = constraints_from_data(yaml.safe_load(build(b, board.name, packs).text), None)
+        ours, _ = resolve(skeleton, b)
+        theirs, _ = resolve(load_constraints(path), b)
+    except (BoardFormatError, ConstraintsError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    diff = compare(ours.spec, theirs.spec, [n.name for n in b.nets])
+    typer.echo(f"compare: skeleton of {board.name} vs {path.name}: {len(diff)} difference(s)")
+    for line in diff:
+        typer.echo(line)
+    if diff:
+        raise typer.Exit(1)
 
 
 @constraints_app.command("emit-kicad")

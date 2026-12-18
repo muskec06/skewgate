@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `skewgate constraints init BOARD --compare FILE`: lists how a constraints file differs from the
+  board's skeleton (groups, nets, references, layers, endpoints; not limits); exit 1 on a difference (D-117).
 - Rule packs match nets on KiCad sub-sheets (`/<sheet>/DQ0`): the sheet path is part of the prefix;
   `constraints init` now finds the ddr3 pack on boards/butterstick and names nets no pattern fits (D-116).
 - docs/quickstart.md: from a board file to a first report in five commands; a test runs every command.
