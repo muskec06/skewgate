@@ -56,7 +56,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase19-gate — done (HASH)
+### 04-phase19-gate — done (a6ebf39)
 - What exists: scripts/gate_phase19.py -> evals/phase19_gate.json (5 uncached artix T3 runs identical, 428-447 s; cache/watch tests; release 0.3.0; gates 5/8-18 fresh), report docs/reports/2026-12-18-phase-19-phase-end.md, docs/steps/phase-20/01-04
 - Next step will use: skewgate/report/model.py (Report, CheckRun), skewgate/report/write.py (summary), skewgate/report/html.py (render_html), skewgate/sim/select.py + checks/t3/field_solve.py (budget choice), tests/data/golden/*
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 (about 55 min)

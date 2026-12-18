@@ -7,7 +7,7 @@
 | [01-openems-repeatable](../steps/phase-19/01-openems-repeatable.md) | done | 6/6 runs 80.9781 ohm (3 under load) |
 | [02-cache-in-watch](../steps/phase-19/02-cache-in-watch.md) | done | watch tier 3 from cache; 30-day cleanup |
 | [03-release-0-3](../steps/phase-19/03-release-0-3.md) | done | 0.3.0 |
-| [04-phase19-gate](../steps/phase-19/04-phase19-gate.md) | done | HASH |
+| [04-phase19-gate](../steps/phase-19/04-phase19-gate.md) | done | a6ebf39 |
 
 ## Handoff notes
 
