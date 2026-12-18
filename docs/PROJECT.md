@@ -91,6 +91,7 @@ step files of the next phase from this list.
 | 19 | Repeatability | repeatable openEMS values (fixed thread count); T3 cache in `watch` + cleanup; version 0.3.0; gate |
 | 20 | Transparency | "not checked" list in summary and HTML; measurement method per finding; run times after the openEMS change; gate |
 | 21 | Onboarding | `constraints init` skeleton from the board and rule packs; `skewgate explain`; tested quick start; gate |
+| 22 | Onboarding II | init on sheet-path net names; `init --compare` against a hand-written file; `skewgate doctor`; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
