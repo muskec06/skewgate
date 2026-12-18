@@ -53,3 +53,45 @@ def test_cli_html(tmp_path: Path) -> None:
     res = CliRunner().invoke(app, ["check", str(board), "--out", str(tmp_path / "o"), "--html", str(out)])
     assert res.exit_code in (0, 1), res.output
     assert out.read_text().startswith("<!DOCTYPE html>")
+
+
+TRIAGE = {("t1.skew", "DQ7"): "true", ("t1.skew", "DQ9"): "true"}
+
+
+def _earlier() -> Report:
+    """The same run without the DQ7 finding and with one finding the new run no longer has."""
+    report = _report()
+    gone = Finding(rule_id="t1.skew", tier=1, severity=Severity.ERROR, subject="DQ3", source="s", message="m")
+    kept = tuple(f for f in report.findings if f.subject != "DQ7")
+    return report.model_copy(update={"findings": (*kept, gone)})
+
+
+def test_golden_with_baseline() -> None:
+    text = render_html(_report(), triage=TRIAGE)
+    assert text == (DATA / "golden" / "bus_skewed_baseline.html").read_text()
+    assert "<th>verdict</th>" in text and "missed: t1.skew DQ9" in text and "FAIL (1 problem(s))" in text
+
+
+def test_golden_with_previous() -> None:
+    text = render_html(_report(), previous=_earlier())
+    assert text == (DATA / "golden" / "bus_skewed_previous.html").read_text()
+    assert '<span class="new">new</span>' in text and "gone: t1.skew DQ3" in text
+    assert "1 new, 1 gone, 0 changed" in text
+
+
+def test_cli_html_baseline_and_previous(tmp_path: Path) -> None:
+    board = tmp_path / "bus_skewed.kicad_pcb"
+    FIXTURES["bus_skewed"]().write(board)
+    first = tmp_path / "a"
+    args = ["check", str(board), "--constraints", str(BUS)]
+    assert CliRunner().invoke(app, [*args, "--out", str(first)]).exit_code in (0, 1)
+    triage = tmp_path / "triage.yaml"
+    triage.write_text("findings:\n- {rule: t1.skew, subject: DQ7, verdict: true}\n")
+    html = tmp_path / "report.html"
+    more = ["--out", str(tmp_path / "b"), "--html", str(html), "--baseline", str(triage)]
+    res = CliRunner().invoke(app, [*args, *more, "--previous", str(first / "findings.json")])
+    assert res.exit_code in (0, 1), res.output
+    text = html.read_text()
+    assert "<th>verdict</th><th>change</th>" in text and "0 new, 0 gone" in text
+    bad = CliRunner().invoke(app, [*args, *more, "--previous", str(tmp_path / "nope.json")])
+    assert bad.exit_code == 2

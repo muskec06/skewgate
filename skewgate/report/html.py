@@ -11,8 +11,12 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 
+from skewgate.report.baseline import compare
+from skewgate.report.diff import diff_reports
 from skewgate.report.model import Finding, Report, Severity
 from skewgate.report.write import sort_findings
+
+type Triage = dict[tuple[str, str], str]
 
 _CSS = """
 body{font:14px/1.45 system-ui,sans-serif;margin:2rem auto;max-width:72rem;padding:0 1rem;color:#1b1f24}
@@ -20,7 +24,7 @@ h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin-top:2rem;border-bottom:1
 .banner{background:#fff8c5;border:1px solid #d4a72c;padding:.5rem .75rem;margin:1rem 0}
 table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d0d7de;padding:.25rem .5rem;
 text-align:left;vertical-align:top}th{background:#f6f8fa}td.n{text-align:right;font-variant-numeric:tabular-nums}
-.error{color:#cf222e;font-weight:600}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
+.error{color:#cf222e;font-weight:600}.new{color:#8250df;font-weight:600}.false,.untriaged{color:#cf222e}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
 ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}
 """.strip()
 
@@ -49,8 +53,35 @@ def _table(head: list[str], rows: list[list[str]], numeric: set[int] | None = No
     return out
 
 
-def render_html(report: Report) -> str:
+def _verdict(f: Finding, triage: Triage) -> str:
+    if f.rule_id.startswith("kicad."):
+        return "-"  # KiCad DRC findings are not triaged (D-086)
+    v = triage.get((f.rule_id, f.subject), "untriaged")
+    return f'<span class="{v}">{_e(v)}</span>'
+
+
+def render_html(report: Report, triage: Triage | None = None, previous: Report | None = None) -> str:
+    """The report; with a triage file each finding shows its verdict, with an earlier run whether
+    it is new or changed (D-099)."""
     counts = report.counts()
+    keys = [(f.rule_id, f.subject) for f in report.findings]
+    review: list[str] = []
+    if triage is not None:
+        result = compare(keys, triage)
+        summary = ", ".join(f"{k} {result.counts[k]}" for k in sorted(result.counts)) or "no findings"
+        state = "OK" if result.ok else f"FAIL ({len(result.problems)} problem(s))"
+        review.append(f"<li>baseline: {_e(summary)}; {_e(state)}</li>")
+        review += [f"<li>{_e(p)}</li>" for p in result.problems if p.startswith("missed:")]
+    mark: dict[int, str] = {}
+    if previous is not None:
+        d = diff_reports(previous, report)
+        mark = {id(f): "new" for f in d.new} | {id(n): "changed" for _, n in d.changed}
+        c = d.counts()
+        review.append(
+            f"<li>against <code>{_e(previous.board)}</code> (earlier run): "
+            f"{c['new']} new, {c['gone']} gone, {c['changed']} changed, {c['same']} same</li>"
+        )
+        review += [f"<li>gone: {_e(f.rule_id)} {_e(f.subject)}</li>" for f in d.gone]
     title = f"skewgate report: {report.board}"
     out = [
         "<!DOCTYPE html>",
@@ -71,6 +102,7 @@ def render_html(report: Report) -> str:
         "<li>findings: "
         + ", ".join(f'<span class="{s.value}">{counts[s]} {s.value}</span>' for s in Severity)
         + "</li>",
+        *review,
         "</ul>",
     ]
     notes = [*report.notes, *(r.note for r in report.checks if r.note)]
@@ -88,6 +120,8 @@ def render_html(report: Report) -> str:
         out.append(f"<h3>{_e(rule_id)} ({', '.join(f'{sev[s]} {s.value}' for s in Severity if sev[s])})</h3>")
         rows = [
             [
+                *([_verdict(f, triage)] if triage is not None else []),
+                *([f'<span class="new">{mark[id(f)]}</span>' if id(f) in mark else ""] if previous is not None else []),
                 f'<span class="{f.severity.value}">{_e(f.severity.value)}</span>',
                 _e(f.subject),
                 _loc(f),
@@ -99,9 +133,9 @@ def render_html(report: Report) -> str:
             ]
             for f in items
         ]
-        out += _table(
-            ["severity", "net / refdes", "location", "measured", "limit", "unit", "source", "message"], rows, {3, 4}
-        )
+        lead = [*(["verdict"] if triage is not None else []), *(["change"] if previous is not None else [])]
+        head = [*lead, "severity", "net / refdes", "location", "measured", "limit", "unit", "source", "message"]
+        out += _table(head, rows, {3 + len(lead), 4 + len(lead)})
     out.append("<h2>Checks</h2>")
     checks = sorted(report.checks, key=lambda c: (c.tier, c.rule_id))
     rows = [[_e(c.rule_id), _e(c.tier), _e(c.status), _e(c.findings), _e(c.reason or "")] for c in checks]

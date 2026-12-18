@@ -18,6 +18,10 @@ inputs:
     description: Triage file (rule, subject, verdict per finding); the job fails on a false, untriaged or missed finding.
     required: false
     default: ""
+  previous:
+    description: findings.json of an earlier run; report.html marks new and changed findings.
+    required: false
+    default: ""
   fail-on:
     description: '"errors" fails the job on error findings; "never" fails only when skewgate cannot run.'
     required: false
@@ -34,10 +38,12 @@ runs:
         TIER: ${{ inputs.tier }}
         FAIL_ON: ${{ inputs.fail-on }}
         BASELINE: ${{ inputs.baseline }}
+        PREVIOUS: ${{ inputs.previous }}
       run: |
         args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON")
         if [ -n "$CONSTRAINTS" ]; then args+=(--constraints "$CONSTRAINTS"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+        if [ -n "$PREVIOUS" ]; then args+=(--previous "$PREVIOUS"); fi
         uv run --project "$GITHUB_ACTION_PATH" python -m skewgate.ci "${args[@]}"
     - name: Upload report
       if: always()

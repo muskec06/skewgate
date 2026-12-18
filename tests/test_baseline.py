@@ -69,3 +69,11 @@ def test_action_baseline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     args = ["--board", str(HDI / "hdi-fixture.kicad_pcb"), "--constraints", str(HDI / "constraints.yaml")]
     assert ci_main([*args, "--tier", "3", "--out", str(tmp_path / "o"), "--baseline", str(TRIAGE)]) == 0
     assert ci_main([*args, "--tier", "3", "--out", str(tmp_path / "o"), "--baseline", ""]) == 1  # errors, no baseline
+
+
+def test_unquoted_yaml_booleans(tmp_path: Path) -> None:
+    from skewgate.report.baseline import load_triage
+
+    path = tmp_path / "t.yaml"
+    path.write_text("findings:\n- {rule: a, subject: x, verdict: true}\n- {rule: b, subject: y, verdict: false}\n")
+    assert load_triage(path) == {("a", "x"): "true", ("b", "y"): "false"}

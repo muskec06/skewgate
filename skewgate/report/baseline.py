@@ -57,7 +57,8 @@ def load_triage(path: Path) -> dict[tuple[str, str], str]:
         keys = cast(dict[str, Any], row) if isinstance(row, dict) else {}
         if not {"rule", "subject", "verdict"} <= keys.keys():
             raise BaselineError(f"{path}: every row needs rule, subject and verdict")
-        verdict = str(keys["verdict"])
+        raw = keys["verdict"]
+        verdict = str(raw).lower() if isinstance(raw, bool) else str(raw)  # unquoted YAML true/false
         if verdict not in VERDICTS:
             raise BaselineError(f"{path}: verdict {verdict!r} is not one of {', '.join(VERDICTS)}")
         out[(str(keys["rule"]), str(keys["subject"]))] = verdict

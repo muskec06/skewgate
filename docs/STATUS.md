@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-16/03-html-verdicts](steps/phase-16/03-html-verdicts.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-16/04-phase16-gate](steps/phase-16/04-phase16-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-11-phase-15-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 
@@ -36,7 +36,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md) | done | t1_wall 8.9 s (was 14.2 s) |
 | [02-findings-diff](steps/phase-16/02-findings-diff.md) | done | |
-| [03-html-verdicts](steps/phase-16/03-html-verdicts.md) | pending | |
+| [03-html-verdicts](steps/phase-16/03-html-verdicts.md) | done | |
 | [04-phase16-gate](steps/phase-16/04-phase16-gate.md) | pending | |
 
 ## Open items
@@ -52,6 +52,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-html-verdicts — done (HASH)
+- What exists: report/html.py render_html(report, triage, previous) (_verdict, verdict/change columns, review header lines), cli `check --previous`, ci.py/action.yml `previous`, goldens bus_skewed_baseline.html and bus_skewed_previous.html, baseline.load_triage accepts YAML booleans
+- Next step will use: scripts/gate_phase15.py as template, scripts/run_gates.py, evals/runtimes.json (t1_wall), tests/test_file_checks.py, tests/test_findings_diff.py, tests/test_report_html.py
+- Run: uv run pytest -q tests/test_report_html.py
+- Decision: D-099
+- Open/problem: none
+
 ### 02-findings-diff — done (4d1c017)
 - What exists: skewgate/report/diff.py (diff_reports -> FindingsDiff, lines, markdown, CHANGE_FRACTION 0.01), cli.py `diff` command and _load_report, tests/test_findings_diff.py, docs/workflows.md "Review a board change"
 - Next step will use: skewgate/report/html.py (HTML report), skewgate/report/baseline.py (load_triage), cli.py check --baseline
@@ -65,11 +72,4 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_file_checks.py
 - Decision: D-097; kicad.drc stays in T1 (artix t1_wall 8.9 s, was 14.2 s)
 - Open/problem: DDR4 tester t1_wall 25.8 s (kicad-cli DRC 23.9 s alone); budget is for the reference board only
-
-### phase-4/02b-package-delays (owner file) — done (1769861)
-- What exists: boards/artix-dc-scm/constraints.yaml fpga block (pkg_delays.csv, not in git), skew.py missing_package_files (absent file -> note, no failure), gate_phase4.py requires the file, triage 33 undecided -> 36 true
-- Next step will use: skewgate/checks/registry.py (run_checks) for phase-16/01
-- Run: uv run python scripts/gate_phase4.py
-- Decision: D-096 (replaces D-095)
-- Open/problem: package delay does not offset board lengths: DQ skew 6.7-45 ps vs 5 ps, ADDR 27-84 ps vs 25 ps; DRAM-side package delay still unknown
 

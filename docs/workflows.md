@@ -87,6 +87,10 @@ uv run skewgate diff old/findings.json out/findings.json --out out/diff.md
 Findings are matched by rule, subject and layer and listed as new, gone or changed (the measured
 value moved more than 1 % or the severity changed); the rest count as same (D-098). The text goes
 to the terminal (exit 0); `--out` also writes a markdown table to paste into a review comment.
+`skewgate check ... --html out/report.html --baseline triage.yaml --previous old/findings.json`
+puts the same into the HTML report: a verdict column (true, false, undecided, untriaged; `-` for
+kicad.*), a change column (new, changed) and header lines with the baseline result, the diff
+counts and the gone findings (D-099). The Action takes `previous:` for its report.html.
 
 ### GitHub Action
 
@@ -107,6 +111,7 @@ jobs:
           tier: "2"
           fail-on: errors   # or "never": report only, fail only when skewgate cannot run
           baseline: hw/triage.yaml   # optional: fail on false, untriaged or missed findings
+          previous: old/findings.json   # optional: report.html marks new and changed findings
 ```
 
 The job summary shows the text summary; the artifact `skewgate-report` holds findings.json,

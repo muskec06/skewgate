@@ -55,6 +55,9 @@ def check(
     baseline: Annotated[
         Path | None, typer.Option("--baseline", help="Triage file to compare with (rule, subject, verdict).")
     ] = None,
+    previous: Annotated[
+        Path | None, typer.Option("--previous", help="findings.json of an earlier run: mark new findings in --html.")
+    ] = None,
 ) -> None:
     """Run the checks of tiers 1..N; write findings.json and summary.txt.
 
@@ -65,6 +68,7 @@ def check(
 
     try:
         triage = load_triage(baseline) if baseline is not None else None
+        earlier = _load_report(previous) if previous is not None else None
         report = run_pipeline(board, tier, constraints)
     except (BoardFormatError, ConstraintsError, BaselineError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
@@ -74,7 +78,7 @@ def check(
         from skewgate.report.html import render_html
 
         html.parent.mkdir(parents=True, exist_ok=True)
-        html.write_text(render_html(report), encoding="utf-8")
+        html.write_text(render_html(report, triage, earlier), encoding="utf-8")
     typer.echo(summary(report))
     if triage is None:
         raise typer.Exit(report.exit_code())
