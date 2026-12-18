@@ -58,7 +58,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-constraints-init — done (HASH)
+### 01-constraints-init — done (9440315)
 - What exists: skewgate/constraints/init.py (build -> InitResult(text, packs, notes), layer_roles, memory_pack), cli `constraints init BOARD --out --pack --force`, tests/test_constraints_init.py, docs/constraints.md "Start from the board"
 - Next step will use: skewgate/checks/registry.py (registered CheckSpec list), skewgate/report/methods.py (METHODS), skewgate/report/coverage.py (GROUP_LIMITS), skewgate/cli.py (app commands), docs/rules.md
 - Run: uv run pytest -q tests/test_constraints_init.py
