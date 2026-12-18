@@ -14,7 +14,7 @@ package delays turned the 33 undecided reference-board rows into 36 true finding
 | 01-concurrent-kicad-drc | 61bd7fb | `@file_check` threads; t1_wall in runtimes.json |
 | 02-findings-diff | 4d1c017 | `skewgate diff` with text and markdown output |
 | 03-html-verdicts | 179db53 | verdict/change columns; `--previous` on check and the Action |
-| 04-phase16-gate | see git log | Gate 16 PASS; gates 5, 8-15 rerun fresh; phase 17 defined |
+| 04-phase16-gate | 5fd2905 | Gate 16 PASS; gates 5, 8-15 rerun fresh; phase 17 defined |
 
 ## Measurements
 | Metric | Value | Previous | Target |

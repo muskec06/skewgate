@@ -7,7 +7,7 @@
 | [01-concurrent-kicad-drc](steps/phase-16/01-concurrent-kicad-drc.md) | done | t1_wall 8.9 s (was 14.2 s) |
 | [02-findings-diff](steps/phase-16/02-findings-diff.md) | done | |
 | [03-html-verdicts](steps/phase-16/03-html-verdicts.md) | done | |
-| [04-phase16-gate](steps/phase-16/04-phase16-gate.md) | done | HASH |
+| [04-phase16-gate](steps/phase-16/04-phase16-gate.md) | done | 5fd2905 |
 
 ## Handoff notes
 
