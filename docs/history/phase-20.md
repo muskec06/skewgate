@@ -7,7 +7,7 @@
 | [01-not-checked-list](../steps/phase-20/01-not-checked-list.md) | done | summary, HTML, findings.json |
 | [02-method-notes](../steps/phase-20/02-method-notes.md) | done | 16 methods, all checks |
 | [03-runtimes-after-repeatability](../steps/phase-20/03-runtimes-after-repeatability.md) | done | artix T3 252.9 -> 440.5 s |
-| [04-phase20-gate](../steps/phase-20/04-phase20-gate.md) | done | HASH |
+| [04-phase20-gate](../steps/phase-20/04-phase20-gate.md) | done | bd9a099 |
 
 ## Handoff notes
 

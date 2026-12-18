@@ -58,7 +58,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase20-gate — done (HASH)
+### 04-phase20-gate — done (bd9a099)
 - What exists: scripts/gate_phase20.py -> evals/phase20_gate.json (reference "not checked" 15 items, 893/893 findings with a method on 4 boards, runtimes fresh, gates 5/8-19 fresh), report docs/reports/2026-12-18-phase-20-phase-end.md, docs/steps/phase-21/01-04
 - Next step will use: skewgate/cli.py constraints_app, rules/*.yaml + skewgate/constraints/packs.py (resolve, lane templates), skewgate/constraints/schema.py (ConstraintSet, Layer, Group), boards/*/constraints.yaml for comparison
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 20 (about 75 min)
