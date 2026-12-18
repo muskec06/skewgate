@@ -59,7 +59,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-init-compare — done (HASH)
+### 02-init-compare — done (2d8cec7)
 - What exists: skewgate/constraints/compare.py (compare(ours, theirs, nets) -> lines; GROUP_FIELDS, LAYER_FIELDS), cli `constraints init BOARD --compare FILE` (_init_compare; exit 0/1/2), tests/test_constraints_compare.py, docs/constraints.md section
 - Next step will use: skewgate/board/kicad_drc.py find_kicad_cli, skewgate/sim (openEMS lookup), skewgate/sim/cache.py (cache dir), cli app, tests/test_quickstart.py blocks(), docs/quickstart.md
 - Run: uv run pytest -q tests/test_constraints_compare.py
