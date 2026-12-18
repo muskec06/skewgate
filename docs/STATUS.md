@@ -55,7 +55,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-cache-in-watch — done (HASH)
+### 02-cache-in-watch — done (4f4d083)
 - What exists: skewgate/watch.py (watch(..., use_cache) wraps _loop; prints the t3.field_solve note after the changes), cli watch --no-cache, skewgate/sim/cache.py (prune, MAX_AGE_DAYS 30, utime on hit), field_solve calls cache.prune(), tests/test_t3_cache.py (watch, prune)
 - Next step will use: pyproject.toml version, CHANGELOG.md Unreleased, tests/data/golden/* (version string), docs/review.md, docs/workflows.md
 - Run: uv run pytest -q tests/test_t3_cache.py
