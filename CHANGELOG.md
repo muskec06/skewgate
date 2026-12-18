@@ -9,6 +9,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   request base in the job summary and report.html (D-102).
 - t2.via_stub builds the board's net items once instead of once per net: DDR4 tester 21 s -> 0.2 s,
   same findings on all four boards.
+- t2.return_via and the T3 via-stub selection build net items once per board too: DDR4 tester T3
+  field solve 23.5 s -> 3.0 s.
 
 ## 0.2.0 — 2026-12-18
 

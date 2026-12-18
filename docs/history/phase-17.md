@@ -17,3 +17,10 @@
 - Run: uv run pytest -q -m package
 - Decision: D-101
 - Open/problem: none
+
+### 02-action-base-diff — done (50c87fd)
+- What exists: skewgate/ci.py (base_run, _git, --base-ref; diff lines in the summary), action.yml input compare-base (BASE_SHA via env), .github/workflows/ci.yml HDI step via skewgate.ci with the previous commit, tests/test_ci_base.py, docs/workflows.md
+- Next step will use: skewgate/checks/t2/via_stub.py, evals/runtimes.json (data-center-dram-tester t2.via_stub 26.1 s), scripts/runtimes.py
+- Run: uv run pytest -q tests/test_ci_base.py
+- Decision: D-102
+- Open/problem: the base run uses the head's skewgate code on the base files (by design)

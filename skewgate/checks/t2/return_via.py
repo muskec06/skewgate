@@ -18,7 +18,8 @@ from __future__ import annotations
 import fnmatch
 import math
 
-from skewgate.board.graph import in_polygon
+from skewgate.board.delay import StackupDelays
+from skewgate.board.graph import in_polygon, net_items
 from skewgate.board.model import Board, Via
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t2.via_stub import via_stubs
@@ -60,11 +61,12 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     other_net = no_plane = checked = 0
     names = sorted(n.name for n in board.nets)
+    by_net, delays = net_items(board), StackupDelays(board)  # once per board (phase-18/01)
     for g in groups:
         assert g.max_return_via is not None
         limit = g.max_return_via.value
         for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
-            for vi, _, used, _ in via_stubs(board, net):
+            for vi, _, used, _ in via_stubs(board, net, by_net, delays):
                 if len(used) < 2:
                     continue
                 via = board.vias[vi]

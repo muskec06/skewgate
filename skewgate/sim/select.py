@@ -19,6 +19,7 @@ import math
 from dataclasses import dataclass
 
 from skewgate.board.delay import StackupDelays
+from skewgate.board.graph import net_items
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
 from skewgate.checks.t1.spacing import parallel_overlap
@@ -320,12 +321,13 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
 
 def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]:
     delays = StackupDelays(board)
+    by_net = net_items(board)  # once per board, not per net (phase-18/01)
     out: list[Section] = []
     for g in constraints.spec.groups:
         if g.max_stub is None:
             continue
         for net in sorted(n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)):
-            for vi, (top, bottom), used, stub in via_stubs(board, net):
+            for vi, (top, bottom), used, stub in via_stubs(board, net, by_net, delays):
                 if stub > g.max_stub.value:
                     v = board.vias[vi]
                     hi, lo = used[0], used[-1]
