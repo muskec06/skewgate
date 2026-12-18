@@ -56,7 +56,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-runtimes-after-repeatability — done (HASH)
+### 03-runtimes-after-repeatability — done (9860557)
 - What exists: evals/runtimes.json rerun (artix t1_wall 8.9, t2 14.2, t3 440.5 s; DDR4 t3 38.2; butterstick 7.9; HDI 1.1), docs/t3.md run-time table and openEMS cost note
 - Next step will use: scripts/gate_phase19.py as template, evals/runtimes.json (git log date vs skewgate/sim/openems.py), skewgate/report/coverage.py, skewgate/report/methods.py, scripts/run_gates.py
 - Run: uv run python scripts/runtimes.py (about 9 min)
