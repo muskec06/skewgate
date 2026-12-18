@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-19/02-cache-in-watch](steps/phase-19/02-cache-in-watch.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-19/03-release-0-3](steps/phase-19/03-release-0-3.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-18-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18
 
@@ -38,7 +38,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-openems-repeatable](steps/phase-19/01-openems-repeatable.md) | done | 6/6 runs 80.9781 ohm (3 under load) |
-| [02-cache-in-watch](steps/phase-19/02-cache-in-watch.md) | pending | |
+| [02-cache-in-watch](steps/phase-19/02-cache-in-watch.md) | done | watch tier 3 from cache; 30-day cleanup |
 | [03-release-0-3](steps/phase-19/03-release-0-3.md) | pending | |
 | [04-phase19-gate](steps/phase-19/04-phase19-gate.md) | pending | |
 
@@ -55,6 +55,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-cache-in-watch — done (HASH)
+- What exists: skewgate/watch.py (watch(..., use_cache) wraps _loop; prints the t3.field_solve note after the changes), cli watch --no-cache, skewgate/sim/cache.py (prune, MAX_AGE_DAYS 30, utime on hit), field_solve calls cache.prune(), tests/test_t3_cache.py (watch, prune)
+- Next step will use: pyproject.toml version, CHANGELOG.md Unreleased, tests/data/golden/* (version string), docs/review.md, docs/workflows.md
+- Run: uv run pytest -q tests/test_t3_cache.py
+- Decision: D-107
+- Open/problem: none
+
 ### 01-openems-repeatable — done (8edbc16)
 - What exists: skewgate/sim/openems.py (END_CRITERIA 1e-6, SETTLED 3e-5, settled_length; run cuts probes there), sim/cache.py REVISION 2 in the key, tests/test_openems.py test_settled_length_ignores_how_far_the_run_went, docs/t3.md "Repeatability of openEMS values"
 - Next step will use: skewgate/watch.py (watch), skewgate/sim/cache.py (set_cache_dir, load, store), skewgate/cli.py (check --no-cache pattern)
@@ -68,10 +75,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 (about 15 min)
 - Decision: D-105 (phase 19 = Repeatability)
 - Open/problem: none for the owner
-
-### 03-diff-in-watch — done (c66e2ad)
-- What exists: skewgate/watch.py (_changes; watch(..., full=False) keeps the previous good Report), cli watch --full, tests/test_watch.py (new/gone/changed, unchanged save, --full), docs/workflows.md
-- Next step will use: scripts/gate_phase17.py as template, tests/test_t3_cache.py, tests/test_watch.py, evals/runtimes.json, scripts/run_gates.py
-- Run: uv run pytest -q tests/test_watch.py
-- Decision: none (a failed run keeps the last good report as the base)
-- Open/problem: none

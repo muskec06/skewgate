@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `skewgate watch --tier 3` reuses unchanged T3 sections like `check` (`--no-cache`); cache files
+  not used for 30 days are deleted at the next T3 run (D-107).
 - openEMS values repeat run to run: the run goes to energy 1e-6 and the probes are cut where the
   signal has settled, not where openEMS stopped (artix DDR3 line 80.98 ohm, was 80.86-81.10; D-106).
 - `python -m skewgate.ci --base-ref REF` and the Action input `compare-base`: diff against the pull

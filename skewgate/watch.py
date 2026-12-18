@@ -5,7 +5,9 @@
 Polls modification times (no new dependency). A change is acted on once the file has stopped
 changing for one poll, so a half-written export is not read. After the first run only the
 findings that are new, gone or changed since the previous good run are printed (`full` keeps
-printing the whole summary as well); out/ always holds the full report.
+printing the whole summary as well); out/ always holds the full report. With `use_cache` tier-3
+sections are reused from `<out>/cache/t3` like `skewgate check` (D-104), and the field-solve note
+("N from cache") is printed after the changes.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 from skewgate.report.diff import diff_reports, lines
 from skewgate.report.model import Report
+from skewgate.sim import cache
 
 
 def _stamp(paths: list[Path]) -> tuple[tuple[float, int], ...]:
@@ -51,8 +54,27 @@ def watch(
     echo: Callable[[str], None] = print,
     sleep: Callable[[float], None] = time.sleep,
     full: bool = False,
+    use_cache: bool = False,
 ) -> int:
     """Run once, then again after every settled change; returns the number of runs."""
+    cache.set_cache_dir(out / "cache" / "t3" if use_cache else None)
+    try:
+        return _loop(board, tier, constraints, out, interval, max_runs, echo, sleep, full)
+    finally:
+        cache.set_cache_dir(None)
+
+
+def _loop(
+    board: Path,
+    tier: int,
+    constraints: Path | None,
+    out: Path,
+    interval: float,
+    max_runs: int | None,
+    echo: Callable[[str], None],
+    sleep: Callable[[float], None],
+    full: bool,
+) -> int:
     paths = [board] + ([constraints] if constraints else [])
     runs = 0
     last: tuple[tuple[float, int], ...] | None = None
@@ -77,6 +99,10 @@ def watch(
             if previous is not None:
                 for line in _changes(previous, report):
                     echo(line)
+                if not full:
+                    for r in report.checks:
+                        if r.rule_id == "t3.field_solve" and r.note:
+                            echo(r.note)
             previous = report
             continue
         sleep(interval)

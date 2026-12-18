@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_t3_cache.py
 - Decision: D-104 (cache under <out>/cache/t3, CLI only)
 - Open/problem: artix T3 rerun 10.2 s (was 254 s), findings identical except timings
+
+### 03-diff-in-watch — done (c66e2ad)
+- What exists: skewgate/watch.py (_changes; watch(..., full=False) keeps the previous good Report), cli watch --full, tests/test_watch.py (new/gone/changed, unchanged save, --full), docs/workflows.md
+- Next step will use: scripts/gate_phase17.py as template, tests/test_t3_cache.py, tests/test_watch.py, evals/runtimes.json, scripts/run_gates.py
+- Run: uv run pytest -q tests/test_watch.py
+- Decision: none (a failed run keeps the last good report as the base)
+- Open/problem: none

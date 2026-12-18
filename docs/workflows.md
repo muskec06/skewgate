@@ -25,6 +25,7 @@ the checks once the file has stopped changing. The first run prints the full sum
 later run prints only what changed since the previous run (`since last run: N new, N gone,
 N changed, N same`, then one line per new, gone or changed finding, as `skewgate diff`).
 `--full` prints the full summary on every run as well; out/ always holds the full report.
+At `--tier 3`, unchanged sections come from `out/cache/t3` (`--no-cache` solves all again).
 Jump to the x/y/layer of a finding, fix, save.
 To let KiCad's own DRC enforce the same limits while routing:
 

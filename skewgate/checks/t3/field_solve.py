@@ -264,6 +264,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     solved: Counter[str] = Counter()
     left: list[str] = []
+    cache.prune()  # files unused for MAX_AGE_DAYS (phase-19/02)
     keys = [cache.section_key(s, "own" if _own_solver(s) else "openems", f_max, constraints.sha256) for s in chosen]
     hits = {k: hit for k in range(len(chosen)) if (hit := cache.load(keys[k])) is not cache.MISS}
     own = [k for k, s in enumerate(chosen) if _own_solver(s) and k not in hits]

@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""phase-18/02: T3 section results reused for unchanged sections (D-104)."""
+"""phase-18/02: T3 section results reused for unchanged sections (D-104); phase-19/02: watch, prune."""
 
 from __future__ import annotations
 
+import os
+import time
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -21,6 +23,7 @@ from skewgate.constraints.packs import resolve
 from skewgate.eval.seed import via_stub as seed_via_stub
 from skewgate.sim import cache
 from skewgate.sim.select import select_sections
+from skewgate.watch import watch
 
 HDI = Path(__file__).resolve().parent.parent / "boards" / "hdi-fixture"
 
@@ -94,3 +97,40 @@ def test_cli_cache_and_no_cache(tmp_path: Path) -> None:
     assert "2 from cache" in runner.invoke(app, args).output
     assert "from cache" not in runner.invoke(app, [*args, "--no-cache"]).output
     assert cache.cache_dir() is None
+
+
+def test_watch_second_run_from_cache(tmp_path: Path) -> None:
+    """phase-19/02: watch reuses T3 sections like check and prints the field-solve note."""
+    board = tmp_path / "hdi.kicad_pcb"
+    board.write_bytes((HDI / "hdi-fixture.kicad_pcb").read_bytes())
+    ticks = {"n": 0}
+
+    def sleep(_: float) -> None:
+        ticks["n"] += 1
+        if ticks["n"] == 3:  # an unrelated save: same board, one more byte
+            board.write_text(board.read_text() + "\n")
+
+    out: list[str] = []
+    watch(board, 3, HDI / "constraints.yaml", tmp_path / "o", 0.01, 2, out.append, sleep, use_cache=True)
+    second = out[next(i for i, line in enumerate(out) if line.startswith("--- run 2")) :]
+    assert any("field solve:" in line and "2 from cache" in line for line in second)
+    assert cache.cache_dir() is None
+    assert len(list((tmp_path / "o" / "cache" / "t3").glob("*.json"))) == 2
+
+
+def test_prune_old_files_and_touch_on_hit(tmp_path: Path) -> None:
+    cache.set_cache_dir(tmp_path)
+    try:
+        cache.store("old", None)
+        cache.store("used", None)
+        cache.store("fresh", None)
+        day = 86400.0
+        now = time.time()
+        for name in ("old", "used"):
+            os.utime(tmp_path / f"{name}.json", (now - 40 * day, now - 40 * day))
+        assert cache.load("used") is None  # a hit: the file counts as used now
+        assert cache.prune(now=now) == 1
+        assert sorted(p.stem for p in tmp_path.glob("*.json")) == ["fresh", "used"]
+        assert cache.prune(now=now + 31 * day) == 2
+    finally:
+        cache.set_cache_dir(None)

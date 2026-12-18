@@ -106,12 +106,15 @@ def watch_cmd(
     full: Annotated[
         bool, typer.Option("--full", help="Print the full summary on every run, not only changes.")
     ] = False,
+    no_cache: Annotated[
+        bool, typer.Option("--no-cache", help="Solve every T3 section again (default: reuse <out>/cache/t3).")
+    ] = False,
 ) -> None:
     """Rerun the checks whenever the board (or constraints) file changes; Ctrl+C stops."""
     from skewgate.watch import watch
 
     try:
-        watch(board, tier, constraints, out, interval, max_runs, echo=typer.echo, full=full)
+        watch(board, tier, constraints, out, interval, max_runs, echo=typer.echo, full=full, use_cache=not no_cache)
     except KeyboardInterrupt:
         typer.echo("stopped")
 
