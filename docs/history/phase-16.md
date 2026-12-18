@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_file_checks.py
 - Decision: D-097; kicad.drc stays in T1 (artix t1_wall 8.9 s, was 14.2 s)
 - Open/problem: DDR4 tester t1_wall 25.8 s (kicad-cli DRC 23.9 s alone); budget is for the reference board only
+
+### 02-findings-diff — done (4d1c017)
+- What exists: skewgate/report/diff.py (diff_reports -> FindingsDiff, lines, markdown, CHANGE_FRACTION 0.01), cli.py `diff` command and _load_report, tests/test_findings_diff.py, docs/workflows.md "Review a board change"
+- Next step will use: skewgate/report/html.py (HTML report), skewgate/report/baseline.py (load_triage), cli.py check --baseline
+- Run: uv run skewgate diff old/findings.json out/findings.json --out out/diff.md
+- Decision: D-098
+- Open/problem: none

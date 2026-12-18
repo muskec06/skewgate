@@ -40,6 +40,7 @@ uv run skewgate constraints validate boards/artix-dc-scm/constraints.yaml
 - [docs/rules.md](docs/rules.md): every rule id, what it measures and its known limits
 - [docs/workflows.md](docs/workflows.md): watch mode, IPC-2581 from other ECAD tools, CI and the GitHub Action
 - [docs/t3.md](docs/t3.md): tier-3 section kinds and their limits, the calibrated crosstalk screen, run times
+- [docs/review.md](docs/review.md): the review loop: triage file, `--baseline`, `skewgate diff`, HTML report with verdicts
 
 ## Development
 

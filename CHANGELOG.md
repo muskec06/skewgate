@@ -5,6 +5,13 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Nothing yet.
+
+## 0.2.0 — 2026-12-18
+
+Phases 14-16: coverage, workflow and review speed (not published to a package index, D-093).
+Review loop: docs/review.md.
+
 - T3 solves single-ended impedance on inner layers with the own 2D solver (D-084).
 - Crosstalk (T2 screen and T3 solve) is summed over the victim's two largest same-layer and
   largest adjacent-layer aggressors (D-085).

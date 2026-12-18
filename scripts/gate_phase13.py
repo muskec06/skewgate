@@ -55,7 +55,12 @@ def version() -> dict[str, object]:
     changelog = (ROOT / "CHANGELOG.md").read_text() if (ROOT / "CHANGELOG.md").is_file() else ""
     proc = subprocess.run(["uv", "run", "skewgate", "--version"], cwd=ROOT, capture_output=True, text=True)
     code, last = proc.returncode, proc.stdout.strip()  # stdout only: uv may warn on stderr
-    ok = ver == "0.1.0" and f"## {ver}" in changelog and code == 0 and last == f"skewgate {ver}"
+    ok = (
+        tuple(int(x) for x in ver.split(".")) >= (0, 1, 0)
+        and f"## {ver}" in changelog
+        and code == 0
+        and last == f"skewgate {ver}"
+    )
     return {"pyproject": ver, "cli": last, "changelog": f"## {ver}" in changelog, "pass": ok}
 
 

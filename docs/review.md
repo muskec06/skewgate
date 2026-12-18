@@ -1,0 +1,90 @@
+# Reviewing a board change with skewgate
+
+skewgate is screening, not sign-off: every finding names what was measured, the limit and the
+source of the limit. This page walks the review loop on the committed HDI fixture
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.2.0.
+
+## 1. Run the checks
+
+```bash
+uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
+  --constraints boards/hdi-fixture/constraints.yaml --out out/a
+```
+
+```
+findings: 9 error, 10 warning, 0 info
+  error t1.skew DQ3 at (0, 2.4, F.Cu): measured 20.098 ps, limit 10 ps [skewgate HDI fixture targets 1, ...]
+```
+
+Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is the fast loop
+(kicad-cli DRC runs next to the own checks, D-097); `--tier 3` adds the field solves.
+
+## 2. Start a triage file
+
+```bash
+uv run skewgate triage init out/a/findings.json --out triage.yaml
+```
+
+```
+triage.yaml: 6 finding(s) as undecided rows
+```
+
+Set each `verdict` to `true` (real finding by the rule), `false` (false alarm) or keep
+`undecided`, and write the measured value, the limit and what was looked at in `reason`.
+KiCad DRC findings (kicad.*) are not triaged (D-086). docs/triage/hdi-fixture.yaml is a filled
+example.
+
+## 3. Check against the triage
+
+```bash
+uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
+  --constraints boards/hdi-fixture/constraints.yaml --out out/b --baseline docs/triage/hdi-fixture.yaml
+```
+
+```
+baseline: true 6
+baseline: OK
+```
+
+Exit code 1 on a finding triaged `false`, an untriaged (new) finding or a `true` row the run no
+longer reports. After a board change, `skewgate triage update out/b/findings.json triage.yaml`
+appends new findings as `undecided` and keeps every verdict (D-090).
+
+## 4. See what a change did
+
+Keep the findings.json of the run before the change and compare:
+
+```bash
+uv run skewgate diff out/a/findings.json out/b/findings.json --out out/diff.md
+```
+
+With DQ0 made 10 mm longer (phase-16 gate, evals/phase16_gate.json) the markdown reads:
+
+```
+1 new, 0 gone, 0 changed, 19 same
+
+| Change | Rule | Subject | Layer | Before | After |
+| new | t1.skew | DQ0 | F.Cu | | 68.516 ps (limit 10 ps), error |
+```
+
+A finding is "changed" when its severity changed or its measured value moved more than 1 %
+(D-098). The exit code is always 0; failing is the baseline's job.
+
+## 5. One page for the reviewer
+
+```bash
+uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
+  --constraints boards/hdi-fixture/constraints.yaml --out out/b \
+  --html out/report.html --baseline docs/triage/hdi-fixture.yaml --previous out/a/findings.json
+```
+
+report.html is one self-contained file. Each finding row gets a verdict (true, false, undecided,
+untriaged; `-` for kicad.*) and a change mark (new, changed); the header lists the baseline
+result, missed rows, the diff counts and the gone findings (D-099):
+
+```
+baseline: true 6; OK
+against hdi-fixture.kicad_pcb (earlier run): 0 new, 0 gone, 0 changed, 19 same
+```
+
+In CI the Action takes the same files as `baseline:` and `previous:` (docs/workflows.md).
