@@ -5,6 +5,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- docs/quickstart.md: from a board file to a first report in five commands; a test runs every command.
 - `skewgate explain [RULE]`: methods, constraint fields read and skip reasons per rule id (D-114).
 - `skewgate constraints init <board>` writes a constraints.yaml skeleton (packs, prefix, endpoints,
   plane layers, T2 group; guesses `verified: false`) and lists what to check (D-113).

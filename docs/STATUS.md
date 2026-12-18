@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-21/03-quickstart](steps/phase-21/03-quickstart.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-21/04-phase21-gate](steps/phase-21/04-phase21-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-20-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 
@@ -41,7 +41,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-constraints-init](steps/phase-21/01-constraints-init.md) | done | artix 7/7, DDR4 30/30 groups as committed |
 | [02-explain](steps/phase-21/02-explain.md) | done | 14 rule ids |
-| [03-quickstart](steps/phase-21/03-quickstart.md) | pending | |
+| [03-quickstart](steps/phase-21/03-quickstart.md) | done | tested page on the HDI fixture |
 | [04-phase21-gate](steps/phase-21/04-phase21-gate.md) | pending | |
 
 ## Open items
@@ -58,6 +58,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-quickstart — done (HASH)
+- What exists: docs/quickstart.md (setup, constraints init, validate, check --tier 1/2 --html, explain; each block states `# exit N`), tests/test_quickstart.py (runs every `uv run skewgate` block via CliRunner, README links it first)
+- Next step will use: tests/test_quickstart.py blocks(), skewgate/constraints/init.py build(), skewgate/report/explain.py EXPLAIN, scripts/gate_phase20.py (pattern), scripts/run_gates.py
+- Run: uv run pytest -q tests/test_quickstart.py
+- Decision: page uses the committed boards/hdi-fixture, not butterstick (its board file is fetched, not committed)
+- Open/problem: none
+
 ### 02-explain — done (25630e1)
 - What exists: skewgate/report/explain.py (EXPLAIN, Explanation, lines, index), cli `explain [RULE]`, tests/test_explain.py (registry, rules.md, skip texts, GROUP_LIMITS, CLI), README "First run" mention
 - Next step will use: scripts/gate_phase17.py review_guide() (runs bash blocks of a doc), boards/butterstick, cli `constraints init`, `constraints validate`, `check --html`, `explain`
@@ -71,10 +78,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_constraints_init.py
 - Decision: D-113
 - Open/problem: butterstick (/FPGA-DDR3L/DQ0) does not fit the pack regexes; init writes layers only and says so
-
-### 04-phase20-gate — done (bd9a099)
-- What exists: scripts/gate_phase20.py -> evals/phase20_gate.json (reference "not checked" 15 items, 893/893 findings with a method on 4 boards, runtimes fresh, gates 5/8-19 fresh), report docs/reports/2026-12-18-phase-20-phase-end.md, docs/steps/phase-21/01-04
-- Next step will use: skewgate/cli.py constraints_app, rules/*.yaml + skewgate/constraints/packs.py (resolve, lane templates), skewgate/constraints/schema.py (ConstraintSet, Layer, Group), boards/*/constraints.yaml for comparison
-- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 20 (about 75 min)
-- Decision: D-112 (phase 21 = Onboarding)
-- Open/problem: gate 16 failed once under load (T1 10.4 s); passed on rerun

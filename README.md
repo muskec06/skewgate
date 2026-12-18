@@ -41,6 +41,7 @@ lists all rule ids).
 
 ## Documentation
 
+- [docs/quickstart.md](docs/quickstart.md): from a board file to a first report in five commands (tested)
 - [docs/constraints.md](docs/constraints.md): writing constraints.yaml, rule packs, sources
 - [docs/rules.md](docs/rules.md): every rule id, what it measures and its known limits
 - [docs/workflows.md](docs/workflows.md): watch mode, IPC-2581 from other ECAD tools, CI and the GitHub Action
