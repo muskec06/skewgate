@@ -5,7 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-- Nothing yet.
+- `python -m skewgate.ci --base-ref REF` and the Action input `compare-base`: diff against the pull
+  request base in the job summary and report.html (D-102).
 
 ## 0.2.0 — 2026-12-18
 

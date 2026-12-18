@@ -112,7 +112,16 @@ jobs:
           fail-on: errors   # or "never": report only, fail only when skewgate cannot run
           baseline: hw/triage.yaml   # optional: fail on false, untriaged or missed findings
           previous: old/findings.json   # optional: report.html marks new and changed findings
+          compare-base: "true"   # optional: on a pull request, diff against the base commit
 ```
+
+With `compare-base: "true"` on a pull_request event the Action first runs the same board, constraints
+and tier as they are on the pull request's base commit (a temporary git worktree; the base is fetched
+when the checkout is shallow), then the head run with that result as `previous`: the job summary ends
+with the `skewgate diff` lines and report.html marks new and changed findings (D-102). A base that
+cannot be run (board not there yet, commit not reachable) adds a note, never a failure. Locally:
+`python -m skewgate.ci --board ... --base-ref origin/main`. skewgate's own CI does this for the HDI
+fixture against the previous commit.
 
 The job summary shows the text summary; the artifact `skewgate-report` holds findings.json,
 summary.txt and a self-contained report.html.

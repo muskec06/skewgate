@@ -14,8 +14,13 @@ jobs:
       - run: uv run pyright
       - run: uv run pytest -q -m "not slow and not kicad and not package"
       # tiers 1-3 on the committed HDI fixture (no download, no openEMS or kicad-cli needed),
-      # compared with its triage: fails on a false, untriaged or missed finding (D-086)
-      - run: >
-          uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3
-          --constraints boards/hdi-fixture/constraints.yaml --out out/hdi
-          --baseline docs/triage/hdi-fixture.yaml
+      # compared with its triage: fails on a false, untriaged or missed finding (D-086);
+      # the job summary also lists what changed against the previous commit (D-102)
+      - name: HDI fixture against triage and the previous commit
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          args=(--board boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 --out out/hdi
+                --constraints boards/hdi-fixture/constraints.yaml --baseline docs/triage/hdi-fixture.yaml)
+          case "$BASE" in ""|0000000000000000000000000000000000000000) ;; *) args+=(--base-ref "$BASE");; esac
+          uv run python -m skewgate.ci "${args[@]}"

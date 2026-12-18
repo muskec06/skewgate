@@ -22,6 +22,10 @@ inputs:
     description: findings.json of an earlier run; report.html marks new and changed findings.
     required: false
     default: ""
+  compare-base:
+    description: '"true" on a pull_request event runs the same board and tier on the base commit first; the job summary and report.html then show new, gone and changed findings.'
+    required: false
+    default: "false"
   fail-on:
     description: '"errors" fails the job on error findings; "never" fails only when skewgate cannot run.'
     required: false
@@ -39,11 +43,14 @@ runs:
         FAIL_ON: ${{ inputs.fail-on }}
         BASELINE: ${{ inputs.baseline }}
         PREVIOUS: ${{ inputs.previous }}
+        COMPARE_BASE: ${{ inputs.compare-base }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
         args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON")
         if [ -n "$CONSTRAINTS" ]; then args+=(--constraints "$CONSTRAINTS"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
         if [ -n "$PREVIOUS" ]; then args+=(--previous "$PREVIOUS"); fi
+        if [ "$COMPARE_BASE" = "true" ] && [ -z "$PREVIOUS" ] && [ -n "$BASE_SHA" ]; then args+=(--base-ref "$BASE_SHA"); fi
         uv run --project "$GITHUB_ACTION_PATH" python -m skewgate.ci "${args[@]}"
     - name: Upload report
       if: always()
