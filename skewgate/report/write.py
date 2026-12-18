@@ -48,7 +48,8 @@ def describe(f: Finding) -> str:
     measured = ""
     if f.measured is not None or f.limit is not None:
         measured = f": measured {_num(f.measured, f.unit)}, limit {_num(f.limit, f.unit)}"
-    return f"{f.severity.value} {f.rule_id} {f.subject}{loc}{measured} [{f.source}]"
+    method = f" ({f.method})" if f.method else ""
+    return f"{f.severity.value} {f.rule_id} {f.subject}{loc}{measured}{method} [{f.source}]"
 
 
 def summary(report: Report) -> str:

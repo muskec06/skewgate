@@ -8,6 +8,7 @@ from pathlib import Path
 
 from skewgate.board import kicad_drc
 from skewgate.checks.registry import SkipCheck, file_check
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 _SEVERITY = {"error": Severity.ERROR, "warning": Severity.WARNING}
@@ -24,6 +25,7 @@ def to_findings(report: kicad_drc.DrcReport) -> list[Finding]:
         findings.append(
             Finding(
                 rule_id=f"kicad.{v.type}",
+                method=methods.KICAD_DRC,
                 tier=1,
                 severity=_SEVERITY.get(v.severity, Severity.INFO),
                 subject=subject,

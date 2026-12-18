@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""How a finding's value was measured (phase-20/02, D-111): a fixed vocabulary.
+
+Every check sets Finding.method to one of these ids; docs/rules.md lists the same table.
+"""
+
+from __future__ import annotations
+
+KICAD_DRC = "kicad-cli-drc"
+CONNECTIVITY = "connectivity"
+ROUTED_DELAY = "routed-delay"
+SEGMENT_GAP = "segment-gap"
+LAYER_ROLE = "layer-role"
+ZONE_UNDER_TRACK = "zone-under-track"
+VIA_STUB = "via-stub-length"
+CROSSTALK_SCREEN = "crosstalk-screen"
+DECOUPLING_COUNT = "decoupling-count"
+DECOUPLING_DISTANCE = "decoupling-distance"
+XDC_PINS = "xdc-pins"
+RETURN_VIA = "return-via-distance"
+OPENEMS = "openems-fdtd"
+SOLVER_2D = "2d-solver"
+SOLVER_2D_COUPLED = "2d-solver-coupled"
+STUB_RESONANCE = "stub-quarter-wave"
+
+METHODS: dict[str, str] = {
+    KICAD_DRC: "KiCad's own DRC, run as `kicad-cli pcb drc` (subprocess); value as KiCad reports it",
+    CONNECTIVITY: "pads, tracks, vias and zones joined by touching copper per net; open = more than one island",
+    ROUTED_DELAY: "routed length per layer x stackup delay per mm, plus via, die and package delay where given",
+    SEGMENT_GAP: "edge-to-edge gap of parallel track segments of two nets over the overlap length",
+    LAYER_ROLE: "tracks found on a layer whose role in the constraints is plane",
+    ZONE_UNDER_TRACK: "track points tested against reference-net zone outlines (taken as filled) on adjacent layers",
+    VIA_STUB: "via barrel length below the deepest copper layer the net uses at that via",
+    CROSSTALK_SCREEN: "closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range",
+    DECOUPLING_COUNT: "capacitors (C*, power and ground pad) per device, each given to the nearest power pin",
+    DECOUPLING_DISTANCE: "centre distance from a capacitor to the nearest rail pin of the device",
+    XDC_PINS: "XDC ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions",
+    RETURN_VIA: "centre distance from a layer-change via to the nearest via of a shared reference net",
+    OPENEMS: "openEMS FDTD line with lumped port and load; probes cut where the signal has settled (D-106)",
+    SOLVER_2D: "own 2D electrostatic cross-section solve (single line)",
+    SOLVER_2D_COUPLED: "own 2D electrostatic cross-section solve of coupled lines (even/odd modes)",
+    STUB_RESONANCE: "quarter-wave resonance of the via stub length with the stackup's effective permittivity",
+}

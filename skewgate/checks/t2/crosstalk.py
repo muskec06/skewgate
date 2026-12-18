@@ -34,6 +34,7 @@ from skewgate.checks.t1.spacing import parallel_overlap, same_diff_pair
 from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 SOURCE = (
@@ -216,6 +217,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
         findings.append(
             Finding(
                 rule_id="t2.crosstalk",
+                method=methods.CROSSTALK_SCREEN,
                 tier=2,
                 severity=Severity.WARNING,
                 subject=f"{c.victim} <- {c.aggressor}",
@@ -245,6 +247,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
         findings.append(
             Finding(
                 rule_id="t2.crosstalk",
+                method=methods.CROSSTALK_SCREEN,
                 tier=2,
                 severity=Severity.WARNING,
                 subject=f"{victim} <- " + " + ".join(c.aggressor for c in parts),

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-20/02-method-notes](steps/phase-20/02-method-notes.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-20/03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-18-phase-19-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 
@@ -39,7 +39,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-not-checked-list](steps/phase-20/01-not-checked-list.md) | done | summary, HTML, findings.json |
-| [02-method-notes](steps/phase-20/02-method-notes.md) | pending | |
+| [02-method-notes](steps/phase-20/02-method-notes.md) | done | 16 methods, all checks |
 | [03-runtimes-after-repeatability](steps/phase-20/03-runtimes-after-repeatability.md) | pending | |
 | [04-phase20-gate](steps/phase-20/04-phase20-gate.md) | pending | |
 
@@ -56,6 +56,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-method-notes — done (HASH)
+- What exists: skewgate/report/methods.py (METHODS, 16 ids), Finding.method set in every check (field_solve per solver), write.describe "(method)", html method column + "Measurement methods" legend, docs/rules.md table, tests/test_methods.py (AST, docs, HDI run, diff)
+- Next step will use: scripts/runtimes.py, evals/runtimes.json, docs/t3.md "Run times" and budget note, skewgate/constraints/schema.py T3Budget
+- Run: uv run pytest -q tests/test_methods.py
+- Decision: D-111
+- Open/problem: none
+
 ### 01-not-checked-list — done (daeaef1)
 - What exists: skewgate/report/coverage.py (not_checked, GROUP_LIMITS), Report.not_checked + CheckRun.not_checked, CheckResult.not_checked (field_solve fills it), summary block (NOT_CHECKED_LINES 8), html "Not checked" section, tests/test_not_checked.py, goldens
 - Next step will use: skewgate/report/model.py (Finding), each check under skewgate/checks/ (Finding(...) calls), skewgate/report/write.py (describe), skewgate/report/html.py, skewgate/report/diff.py (_grouped key)
@@ -69,10 +76,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 19 (about 55 min)
 - Decision: D-109 (phase 20 = Transparency)
 - Open/problem: none for the owner
-
-### 03-release-0-3 — done (a908bd5)
-- What exists: pyproject 0.3.0, CHANGELOG "0.3.0 — 2026-12-18" (Unreleased now empty), goldens with 0.3.0, docs/review.md (cache rerun, watch diff), scripts/gate_phase17.py release() accepts >= 0.2.0
-- Next step will use: scripts/gate_phase18.py as template (t3_cache, watch_diff), scripts/gate_phase17.py release(), skewgate/sim/openems.py (settled_length), skewgate/watch.py (use_cache), skewgate/sim/cache.py (prune)
-- Run: uv run pytest -q -m package
-- Decision: D-108
-- Open/problem: none

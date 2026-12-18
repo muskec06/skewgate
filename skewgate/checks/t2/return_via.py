@@ -24,6 +24,7 @@ from skewgate.board.model import Board, Via
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 NOTE = "zone outlines treated as filled; stitching capacitors between plane nets not checked"
@@ -94,6 +95,7 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                 findings.append(
                     Finding(
                         rule_id="t2.return_via",
+                        method=methods.RETURN_VIA,
                         tier=2,
                         severity=Severity.WARNING,
                         subject=net,

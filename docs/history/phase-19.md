@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_t3_cache.py
 - Decision: D-107
 - Open/problem: none
+
+### 03-release-0-3 — done (a908bd5)
+- What exists: pyproject 0.3.0, CHANGELOG "0.3.0 — 2026-12-18" (Unreleased now empty), goldens with 0.3.0, docs/review.md (cache rerun, watch diff), scripts/gate_phase17.py release() accepts >= 0.2.0
+- Next step will use: scripts/gate_phase18.py as template (t3_cache, watch_diff), scripts/gate_phase17.py release(), skewgate/sim/openems.py (settled_length), skewgate/watch.py (use_cache), skewgate/sim/cache.py (prune)
+- Run: uv run pytest -q -m package
+- Decision: D-108
+- Open/problem: none

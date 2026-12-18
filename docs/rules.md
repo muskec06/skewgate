@@ -20,3 +20,27 @@ model described here, not sign-off.
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |
 | t2.fpga_pins | 2 | XDC pin/IOSTANDARD against bank VCCO and clock-capable pins | io_standards table | needs an XDC and pin functions in the board |
 | t3.field_solve | 3 | openEMS input impedance of selected sections | impedance target | outer-layer microstrips only; skipped without openEMS |
+
+## Measurement methods (D-111)
+
+Every finding names how its measured value was obtained (`method` in findings.json, after the
+value in summary.txt, a column and a legend in report.html). `skewgate diff` ignores it.
+
+| Method | How the value is obtained |
+| --- | --- |
+| kicad-cli-drc | KiCad's own DRC, run as `kicad-cli pcb drc` (subprocess); value as KiCad reports it |
+| connectivity | pads, tracks, vias and zones joined by touching copper per net; open = more than one island |
+| routed-delay | routed length per layer x stackup delay per mm, plus via, die and package delay where given |
+| segment-gap | edge-to-edge gap of parallel track segments of two nets over the overlap length |
+| layer-role | tracks found on a layer whose role in the constraints is plane |
+| zone-under-track | track points tested against reference-net zone outlines (taken as filled) on adjacent layers |
+| via-stub-length | via barrel length below the deepest copper layer the net uses at that via |
+| crosstalk-screen | closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range |
+| decoupling-count | capacitors (C*, power and ground pad) per device, each given to the nearest power pin |
+| decoupling-distance | centre distance from a capacitor to the nearest rail pin of the device |
+| xdc-pins | XDC ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions |
+| return-via-distance | centre distance from a layer-change via to the nearest via of a shared reference net |
+| openems-fdtd | openEMS FDTD line with lumped port and load; probes cut where the signal has settled (D-106) |
+| 2d-solver | own 2D electrostatic cross-section solve (single line) |
+| 2d-solver-coupled | own 2D electrostatic cross-section solve of coupled lines (even/odd modes) |
+| stub-quarter-wave | quarter-wave resonance of the via stub length with the stackup's effective permittivity |

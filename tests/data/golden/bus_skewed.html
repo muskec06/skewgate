@@ -27,8 +27,8 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
 <h2>Findings by rule</h2>
 <h3>t1.skew (1 error)</h3>
 <table>
-<tr><th>severity</th><th>net / refdes</th><th>location</th><th>measured</th><th>limit</th><th>unit</th><th>source</th><th>message</th></tr>
-<tr><td><span class="error">error</span></td><td>DQ7</td><td>(0, 5.6) F.Cu</td><td class="n">61.034</td><td class="n">6</td><td>ps</td><td>skewgate fixture targets 1, tests/fixtures/README.md, bus</td><td>group DQ: delay 232.2 ps outside window [171.1, 177.1] ps (limit 6 ps); shorten by 55.0 ps (9.65 mm); package (pad-to-die) delay not included</td></tr>
+<tr><th>severity</th><th>net / refdes</th><th>location</th><th>measured</th><th>limit</th><th>unit</th><th>method</th><th>source</th><th>message</th></tr>
+<tr><td><span class="error">error</span></td><td>DQ7</td><td>(0, 5.6) F.Cu</td><td class="n">61.034</td><td class="n">6</td><td>ps</td><td>routed-delay</td><td>skewgate fixture targets 1, tests/fixtures/README.md, bus</td><td>group DQ: delay 232.2 ps outside window [171.1, 177.1] ps (limit 6 ps); shorten by 55.0 ps (9.65 mm); package (pad-to-die) delay not included</td></tr>
 </table>
 <h2>Checks</h2>
 <table>
@@ -61,6 +61,10 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
 <h2>Sources of the limits</h2>
 <ul>
 <li>skewgate fixture targets 1, tests/fixtures/README.md, bus</li>
+</ul>
+<h2>Measurement methods</h2>
+<ul>
+<li>routed-delay: routed length per layer x stackup delay per mm, plus via, die and package delay where given</li>
 </ul>
 </body>
 </html>

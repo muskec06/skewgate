@@ -13,6 +13,7 @@ from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import SpacingRule
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 MAX_ANGLE_DEG = 5.0
@@ -128,6 +129,7 @@ def parallel_spacing(board: Board, constraints: Constraints) -> CheckResult:
         findings.append(
             Finding(
                 rule_id="t1.parallel_spacing",
+                method=methods.SEGMENT_GAP,
                 tier=1,
                 severity=Severity.ERROR,
                 subject=f"{na} / {nb}",

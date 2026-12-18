@@ -13,6 +13,7 @@ from html import escape
 
 from skewgate.report.baseline import compare
 from skewgate.report.diff import diff_reports
+from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
 from skewgate.report.write import sort_findings
 
@@ -128,13 +129,25 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
                 _e(_num(f.measured)),
                 _e(_num(f.limit)),
                 _e(f.unit or ""),
+                _e(f.method or ""),
                 _e(f.source),
                 _e(f.message),
             ]
             for f in items
         ]
         lead = [*(["verdict"] if triage is not None else []), *(["change"] if previous is not None else [])]
-        head = [*lead, "severity", "net / refdes", "location", "measured", "limit", "unit", "source", "message"]
+        head = [
+            *lead,
+            "severity",
+            "net / refdes",
+            "location",
+            "measured",
+            "limit",
+            "unit",
+            "method",
+            "source",
+            "message",
+        ]
         out += _table(head, rows, {3 + len(lead), 4 + len(lead)})
     out.append("<h2>Checks</h2>")
     checks = sorted(report.checks, key=lambda c: (c.tier, c.rule_id))
@@ -146,5 +159,9 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
     sources = sorted({f.source for f in report.findings})
     if sources:
         out += ["<h2>Sources of the limits</h2>", "<ul>", *(f"<li>{_e(s)}</li>" for s in sources), "</ul>"]
+    used = sorted({f.method for f in report.findings if f.method})
+    if used:
+        rows = [f"<li>{_e(m)}: {_e(METHODS.get(m, 'not in this version of skewgate'))}</li>" for m in used]
+        out += ["<h2>Measurement methods</h2>", "<ul>", *rows, "</ul>"]
     out += ["</body>", "</html>"]
     return "\n".join(out) + "\n"

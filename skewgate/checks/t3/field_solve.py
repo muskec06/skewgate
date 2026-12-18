@@ -32,6 +32,7 @@ from pathlib import Path
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 from skewgate.sim import cache
 from skewgate.sim.coupled import (
@@ -57,6 +58,7 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
         return None
     return Finding(
         rule_id="t3.field_solve",
+        method=methods.OPENEMS,
         tier=3,
         severity=Severity.WARNING,
         subject=section.net,
@@ -84,6 +86,7 @@ def _solve_stripline(section: Section) -> Finding | None:
         return None
     return Finding(
         rule_id="t3.field_solve",
+        method=methods.SOLVER_2D,
         tier=3,
         severity=Severity.WARNING,
         subject=section.net,
@@ -131,6 +134,7 @@ def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | No
         listing = "; sum over aggressors (D-085): " + ", ".join(f"{n} {p:.2f} % {how}" for n, p, how in parts)
     return Finding(
         rule_id="t3.field_solve",
+        method=methods.SOLVER_2D_COUPLED,
         tier=3,
         severity=Severity.WARNING,
         subject=f"{section.net} <- " + " + ".join(n for n, _, _ in parts),
@@ -159,6 +163,7 @@ def _solve_differential(section: Section) -> Finding | None:
     kind = "edge-coupled stripline" if cl.top is not None else "edge-coupled microstrip"
     return Finding(
         rule_id="t3.field_solve",
+        method=methods.SOLVER_2D_COUPLED,
         tier=3,
         severity=Severity.WARNING,
         subject=f"{section.net[:-2]} pair",
@@ -184,6 +189,7 @@ def _solve_stub(section: Section, f_max: float) -> Finding | None:
         return None
     return Finding(
         rule_id="t3.field_solve",
+        method=methods.STUB_RESONANCE,
         tier=3,
         severity=Severity.WARNING,
         subject=section.net,

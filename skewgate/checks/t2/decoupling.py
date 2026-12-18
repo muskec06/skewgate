@@ -18,6 +18,7 @@ from skewgate.board.model import Board, Footprint, Pad
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import DecouplingRule, farads
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 
@@ -100,6 +101,7 @@ def _short(rule: DecouplingRule, dev: Footprint, net: str, count: int) -> Findin
     within = f" within {rule.max_distance.given}" if rule.max_distance else ""
     return Finding(
         rule_id="t2.decoupling",
+        method=methods.DECOUPLING_COUNT,
         tier=2,
         severity=Severity.ERROR,
         subject=f"{dev.refdes} {net}",
@@ -117,6 +119,7 @@ def _short(rule: DecouplingRule, dev: Footprint, net: str, count: int) -> Findin
 def _far(rule: DecouplingRule, cap: Cap, limit: float, source: str) -> Finding:
     return Finding(
         rule_id="t2.decoupling",
+        method=methods.DECOUPLING_DISTANCE,
         tier=2,
         severity=Severity.WARNING,
         subject=f"{cap.refdes} {cap.net}",

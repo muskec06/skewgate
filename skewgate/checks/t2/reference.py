@@ -17,6 +17,7 @@ from skewgate.board.graph import in_polygon
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 STEP_MM = 0.1
@@ -48,6 +49,7 @@ def layer_role(board: Board, constraints: Constraints) -> list[Finding]:
             findings.append(
                 Finding(
                     rule_id="t2.layer_role",
+                    method=methods.LAYER_ROLE,
                     tier=2,
                     severity=Severity.ERROR,
                     subject=net,
@@ -109,6 +111,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
             findings.append(
                 Finding(
                     rule_id="t2.reference_plane",
+                    method=methods.ZONE_UNDER_TRACK,
                     tier=2,
                     severity=Severity.ERROR,
                     subject=net,

@@ -19,6 +19,7 @@ from skewgate.board.xdc import XdcError, XdcPort, load_xdc
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import FpgaSpec, IoStandards
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 _VOLTS = (
@@ -63,6 +64,7 @@ class _Ctx:
         at = pad.position if pad else self.fp.position
         return Finding(
             rule_id="t2.fpga_pins",
+            method=methods.XDC_PINS,
             tier=2,
             severity=Severity.ERROR,
             subject=subject,

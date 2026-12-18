@@ -8,6 +8,7 @@ from skewgate.board.graph import connectivity
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, check
 from skewgate.constraints.model import Constraints
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 SOURCE = "netlist: pads of one net must connect (rules: skewgate/board/graph.py)"
@@ -31,6 +32,7 @@ def open_net(board: Board, constraints: Constraints) -> CheckResult:
         findings.append(
             Finding(
                 rule_id="t1.open_net",
+                method=methods.CONNECTIVITY,
                 tier=1,
                 severity=Severity.ERROR,
                 subject=graph.net,

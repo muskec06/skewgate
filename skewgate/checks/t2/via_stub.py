@@ -15,6 +15,7 @@ from skewgate.board.graph import Item, net_items, touching_pairs
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck, check
 from skewgate.constraints.model import Constraints
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 
@@ -66,6 +67,7 @@ def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
                 findings.append(
                     Finding(
                         rule_id="t2.via_stub",
+                        method=methods.VIA_STUB,
                         tier=2,
                         severity=Severity.ERROR,
                         subject=net,

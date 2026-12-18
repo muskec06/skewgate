@@ -14,6 +14,7 @@ from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.schema import Group, Limit
+from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 NOTE = "package (pad-to-die) delay not included"
@@ -157,6 +158,7 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
     at = m.info.at
     return Finding(
         rule_id=rule,
+        method=methods.ROUTED_DELAY,
         tier=1,
         severity=Severity.ERROR,
         subject=m.net,
@@ -238,6 +240,7 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
 def _empty(g: Group) -> Finding:
     return Finding(
         rule_id="t1.skew",
+        method=methods.ROUTED_DELAY,
         tier=1,
         severity=Severity.WARNING,
         subject=g.name,

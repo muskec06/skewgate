@@ -36,6 +36,7 @@ class Finding(BaseModel):
     unit: str | None = None
     source: str
     message: str
+    method: str | None = None  # how `measured` was obtained: an id of skewgate.report.methods.METHODS
 
     def sort_key(self) -> tuple[int, str, str, float, float, str]:
         return (
