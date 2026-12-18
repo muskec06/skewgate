@@ -31,3 +31,10 @@
 - Run: uv run pytest -q tests/test_watch.py
 - Decision: none (a failed run keeps the last good report as the base)
 - Open/problem: none
+
+### 04-phase18-gate — done (3140938)
+- What exists: scripts/gate_phase18.py -> evals/phase18_gate.json (shared vs per-net items identical on 4 boards, artix T3 rerun 10.3 s vs 239.8 s same findings, watch diff tests, gates 5/8-17 fresh), report docs/reports/2026-12-18-phase-18-phase-end.md, docs/steps/phase-19/01-04
+- Next step will use: skewgate/sim/openems.py (subprocess call of openEMS), skewgate/sim/cache.py (section_key), skewgate/checks/t3/field_solve.py, boards/artix-dc-scm
+- Run: uv run python scripts/run_gates.py 5 8 9 10 11 12 13 14 15 16 17 18 (about 15 min)
+- Decision: D-105 (phase 19 = Repeatability)
+- Open/problem: none for the owner

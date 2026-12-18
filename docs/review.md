@@ -2,7 +2,7 @@
 
 skewgate is screening, not sign-off: every finding names what was measured, the limit and the
 source of the limit. This page walks the review loop on the committed HDI fixture
-(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.2.0.
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.3.0.
 
 ## 1. Run the checks
 
@@ -17,7 +17,9 @@ findings: 9 error, 10 warning, 0 info
 ```
 
 Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is the fast loop
-(kicad-cli DRC runs next to the own checks, D-097); `--tier 3` adds the field solves.
+(kicad-cli DRC runs next to the own checks, D-097); `--tier 3` adds the field solves. A rerun
+with the same `--out` takes unchanged sections from `out/a/cache/t3` ("N from cache" in the
+field-solve line, D-104); `--no-cache` solves them all again.
 
 ## 2. Start a triage file
 
@@ -69,6 +71,9 @@ With DQ0 made 10 mm longer (phase-16 gate, evals/phase16_gate.json) the markdown
 
 A finding is "changed" when its severity changed or its measured value moved more than 1 %
 (D-098). The exit code is always 0; failing is the baseline's job.
+
+While editing, `uv run skewgate watch <board> --tier 1 --constraints <c.yaml>` prints the same
+new/gone/changed lines after every save (full summary on the first run, `--full` for every run).
 
 ## 5. One page for the reviewer
 

@@ -4,8 +4,8 @@
 """Phase 17 gate: the release, the CI base diff and the T2 speed-up are measured.
 
 Parts (all must pass):
-1. Release: pyproject, `skewgate --version` and the HTML/RUL/DRU goldens say 0.2.0, CHANGELOG has
-   the entry, the wheel installs and runs (tests/test_package.py; D-101).
+1. Release: pyproject, `skewgate --version` and the HTML/RUL/DRU goldens say 0.2.0 or a later
+   version, CHANGELOG has its entry and the 0.2.0 one, the wheel installs and runs (tests/test_package.py; D-101).
 2. Review guide: every bash command in docs/review.md runs on the HDI fixture with the exit
    code the page states (check 1, triage 0, baseline 0, diff 0, html 0); written under out/.
 3. CI base diff: tests/test_ci_base.py passes (diff lines in the job summary, D-102).
@@ -49,13 +49,17 @@ def _run(cmd: list[str]) -> tuple[int, str]:
 
 
 def release() -> dict[str, object]:
+    """0.2.0 or a later version (phase-19/03: as gate 13 since D-101): CHANGELOG keeps the 0.2.0
+    entry and has the current one, CLI and goldens say the current version."""
     ver = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     _, cli = _run(["uv", "run", "skewgate", "--version"])
     golden = sorted((ROOT / "tests" / "data" / "golden").iterdir())
-    stale = [p.name for p in golden if "skewgate " in p.read_text() and f"skewgate {VERSION}" not in p.read_text()]
-    changelog = f"## {VERSION}" in (ROOT / "CHANGELOG.md").read_text()
+    stale = [p.name for p in golden if "skewgate " in p.read_text() and f"skewgate {ver}" not in p.read_text()]
+    text = (ROOT / "CHANGELOG.md").read_text()
+    changelog = f"## {VERSION}" in text and f"## {ver}" in text
     code, wheel = _run([sys.executable, "-m", "pytest", "-q", "-m", "package", "tests/test_package.py"])
-    ok = ver == VERSION and cli == f"skewgate {VERSION}" and not stale and changelog and code == 0
+    later = tuple(int(x) for x in ver.split(".")) >= tuple(int(x) for x in VERSION.split("."))
+    ok = later and cli == f"skewgate {ver}" and not stale and changelog and code == 0
     return {"pyproject": ver, "cli": cli, "stale_goldens": stale, "changelog": changelog, "wheel": wheel, "pass": ok}
 
 
