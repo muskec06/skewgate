@@ -33,6 +33,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report.model import Finding, Severity
+from skewgate.sim import cache
 from skewgate.sim.coupled import (
     NEXT_SOURCE,
     Z0_STRIPLINE_SOURCE,
@@ -263,8 +264,10 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     solved: Counter[str] = Counter()
     left: list[str] = []
-    own = [k for k, s in enumerate(chosen) if _own_solver(s)]
-    ems = [k for k in range(len(chosen)) if k not in own]
+    keys = [cache.section_key(s, "own" if _own_solver(s) else "openems", f_max, constraints.sha256) for s in chosen]
+    hits = {k: hit for k in range(len(chosen)) if (hit := cache.load(keys[k])) is not cache.MISS}
+    own = [k for k, s in enumerate(chosen) if _own_solver(s) and k not in hits]
+    ems = [k for k in range(len(chosen)) if k not in own and k not in hits]
     workers = min(budget.workers or os.cpu_count() or 1, len(own))
     ems_workers = min(budget.workers or 1, len(ems))  # openEMS runs share the machine: opt-in only
     pool = _pool(workers) if workers > 1 else None  # own-solver sections in parallel (D-091)
@@ -278,6 +281,12 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                 futures |= {k: threads.submit(_solve, chosen[k], f_max, Path(tmp) / f"s{k}") for k in ems}
             for k, s in enumerate(chosen):  # results gathered in the chosen order: deterministic output
                 remaining = deadline - time.perf_counter()
+                if k in hits:  # unchanged section: result from the cache (D-104)
+                    cached = hits[k]
+                    solved[s.kind] += 1
+                    if isinstance(cached, Finding):
+                        findings.append(cached)
+                    continue
                 try:
                     if k in futures:
                         f = futures[k].result(timeout=max(0.0, remaining))
@@ -294,6 +303,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                 except (OpenEmsError, SolveError) as exc:
                     raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
                 solved[s.kind] += 1
+                cache.store(keys[k], f)
                 if f is not None:
                     findings.append(f)
             if threads is not None:  # openEMS runs end before their work directory goes
@@ -307,6 +317,8 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     can = Counter(s.kind for s in sections if _solvable(s, has_openems))
     per_kind = ", ".join(f"{kind} {solved[kind]}/{total[kind]}" for kind in sorted(can))
     note = f"field solve: {sum(solved.values())} section(s) solved of {len(sections)} candidates ({per_kind})"
+    if hits:
+        note += f"; {len(hits)} from cache"
     if workers > 1:
         note += f"; {workers} worker processes"
     if ems_workers > 1:

@@ -11,6 +11,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   same findings on all four boards.
 - t2.return_via and the T3 via-stub selection build net items once per board too: DDR4 tester T3
   field solve 23.5 s -> 3.0 s.
+- `skewgate check --tier 3` reuses unchanged T3 section results from `<out>/cache/t3`; `--no-cache`
+  turns it off (D-104).
 
 ## 0.2.0 — 2026-12-18
 

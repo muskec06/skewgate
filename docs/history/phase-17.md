@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_ci_base.py
 - Decision: D-102
 - Open/problem: the base run uses the head's skewgate code on the base files (by design)
+
+### 03-t2-via-stub-speed — done (7d585a5)
+- What exists: checks/t2/via_stub.py via_stubs(board, net, by_net=None, delays=None); via_stub builds net_items and StackupDelays once; tests/test_via_stub.py test_shared_items_give_same_stubs; evals/runtimes.json rerun
+- Next step will use: scripts/gate_phase16.py as template, evals/runtimes.json (DDR4 tiers_s.t2_without_kicad 7.2 s, was 33.1 s), scripts/run_gates.py, tests/test_ci_base.py
+- Run: uv run python scripts/runtimes.py (about 8 min)
+- Decision: none (profile: net_items rebuilt per net, 144 calls = 32 of 34 s)
+- Open/problem: t2.return_via and sim/select.py call via_stubs(board, net) per net too (same cost on boards that set max_return_via or T3 via_stub); out of scope here

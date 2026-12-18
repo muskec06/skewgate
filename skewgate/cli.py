@@ -21,6 +21,7 @@ from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_proje
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 from skewgate.report.model import Report
+from skewgate.sim.cache import set_cache_dir
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
 constraints_app = typer.Typer(no_args_is_help=True, help="Work with constraints.yaml files.")
@@ -58,6 +59,9 @@ def check(
     previous: Annotated[
         Path | None, typer.Option("--previous", help="findings.json of an earlier run: mark new findings in --html.")
     ] = None,
+    no_cache: Annotated[
+        bool, typer.Option("--no-cache", help="Solve every T3 section again (default: reuse <out>/cache/t3).")
+    ] = False,
 ) -> None:
     """Run the checks of tiers 1..N; write findings.json and summary.txt.
 
@@ -69,7 +73,11 @@ def check(
     try:
         triage = load_triage(baseline) if baseline is not None else None
         earlier = _load_report(previous) if previous is not None else None
-        report = run_pipeline(board, tier, constraints)
+        set_cache_dir(None if no_cache else out / "cache" / "t3")  # unchanged T3 sections (D-104)
+        try:
+            report = run_pipeline(board, tier, constraints)
+        finally:
+            set_cache_dir(None)
     except (BoardFormatError, ConstraintsError, BaselineError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
