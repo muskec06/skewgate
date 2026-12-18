@@ -52,7 +52,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-html-verdicts — done (HASH)
+### 03-html-verdicts — done (179db53)
 - What exists: report/html.py render_html(report, triage, previous) (_verdict, verdict/change columns, review header lines), cli `check --previous`, ci.py/action.yml `previous`, goldens bus_skewed_baseline.html and bus_skewed_previous.html, baseline.load_triage accepts YAML booleans
 - Next step will use: scripts/gate_phase15.py as template, scripts/run_gates.py, evals/runtimes.json (t1_wall), tests/test_file_checks.py, tests/test_findings_diff.py, tests/test_report_html.py
 - Run: uv run pytest -q tests/test_report_html.py
