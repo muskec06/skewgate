@@ -58,7 +58,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-explain — done (HASH)
+### 02-explain — done (25630e1)
 - What exists: skewgate/report/explain.py (EXPLAIN, Explanation, lines, index), cli `explain [RULE]`, tests/test_explain.py (registry, rules.md, skip texts, GROUP_LIMITS, CLI), README "First run" mention
 - Next step will use: scripts/gate_phase17.py review_guide() (runs bash blocks of a doc), boards/butterstick, cli `constraints init`, `constraints validate`, `check --html`, `explain`
 - Run: uv run pytest -q tests/test_explain.py
