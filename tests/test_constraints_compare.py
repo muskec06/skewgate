@@ -25,6 +25,12 @@ GROUPS = {
     # DDR3_CS has no FPGA pin (board constraints.yaml comment), so the file leaves it out of DDR3_T2
     "artix-dc-scm": ["group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []"],
     "data-center-dram-tester": [],
+    # the file measures rank 0 only and leaves RST (no pack pattern) out of its T2 group (D-121)
+    "butterstick": [
+        "group ADDR_CMD: nets only in the skeleton [/FPGA-DDR3L/CKE1, /FPGA-DDR3L/CS1, /FPGA-DDR3L/ODT1], "
+        "only in the file []",
+        "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]",
+    ],
 }
 
 
@@ -48,9 +54,6 @@ def test_boards(name: str) -> None:
     groups = [line for line in lines if line.startswith("group ")]
     if name in GROUPS:
         assert groups == GROUPS[name]
-    if name == "butterstick":  # LDQS/UDQS fit no ddr3 pattern: the DQS groups are only in the file
-        assert "group DQS_pairs: only in the file" in groups
-        assert "group DQ_lane0: relative_to skeleton None, file /FPGA-DDR3L/LDQS" in groups
     if name == "data-center-dram-tester":  # the file lists only GND on these planes
         assert "layer In8.Cu: nets skeleton [1V8_SYS, GND, VIN], file [GND, VPP]" in lines
 

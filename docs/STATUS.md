@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-23/02-init-ecp5](steps/phase-23/02-init-ecp5.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-23/03-butterstick-from-pack](steps/phase-23/03-butterstick-from-pack.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-19-phase-22-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
 
@@ -42,7 +42,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ecp5-pack](steps/phase-23/01-ecp5-pack.md) | done | butterstick: 5 of 6 pack groups equal the hand-written ones |
-| [02-init-ecp5](steps/phase-23/02-init-ecp5.md) | pending | |
+| [02-init-ecp5](steps/phase-23/02-init-ecp5.md) | done | butterstick: ecp5-ddr3, all 7 group names as committed |
 | [03-butterstick-from-pack](steps/phase-23/03-butterstick-from-pack.md) | pending | |
 | [04-phase23-gate](steps/phase-23/04-phase23-gate.md) | pending | |
 
@@ -60,6 +60,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-init-ecp5 — done (HASH)
+- What exists: skewgate/constraints/init.py FAMILIES (Family: label, part, pack, memory), vendor memory pack swap (ecp5 ddr3 -> ecp5-ddr3), no fpga entry without a family pack; tests in test_constraints_init.py (butterstick, forced pack), test_constraints_compare.py GROUPS butterstick; docs/constraints.md pack table
+- Next step will use: boards/butterstick/constraints.yaml, cli `constraints init --compare`, `skewgate check --tier 2`, docs/triage/butterstick.md
+- Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
+- Decision: D-121; scripts/gate_phase22.py accepts ddr3 or ecp5-ddr3 for butterstick (behaviour moved on)
+- Open/problem: butterstick --compare: 2 group lines left (ADDR_CMD rank 1 nets; DDR3_T2 lists RST, the pack does not)
+
 ### 01-ecp5-pack — done (cd03884)
 - What exists: rules/ecp5-ddr3.yaml (templates dq_lane, dqs_lanes, dqs_pairs, addr_cmd, ck_pairs; FPGA-TN-02038 rev 2.1), DeriveMember.lane_names + {lane_name} in relative_to (skewgate/constraints/schema.py, packs.py derive_groups), tests/test_ecp5_pack.py
 - Next step will use: skewgate/constraints/init.py (FPGA_PARTS, MEMORY_PACKS, memory_pack, build), tests/test_constraints_init.py butterstick case, tests/test_constraints_compare.py
@@ -73,10 +80,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 22
 - Decision: D-119 (phase 23 = Second FPGA vendor)
 - Open/problem: none
-
-### 03-doctor — done (4f182f1)
-- What exists: skewgate/doctor.py (diagnose(constraints, out) -> [Item], Item.line, kicad_version), cli `doctor [--constraints] [--out]`, tests/test_doctor.py, docs/quickstart.md doctor block (tests/test_quickstart.py patches the tool lookups)
-- Next step will use: scripts/gate_phase21.py (pattern; quickstart() runs the page's blocks), tests/test_constraints_compare.py GROUPS, cli `constraints init --compare`, scripts/run_gates.py
-- Run: uv run pytest -q tests/test_doctor.py tests/test_quickstart.py
-- Decision: D-118
-- Open/problem: the container's kicad-cli is 9.0.9 while CLAUDE.md names KiCad 10; doctor prints the version but does not judge it

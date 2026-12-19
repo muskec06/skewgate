@@ -5,7 +5,9 @@
 What it decides from the board model alone:
 - memory pack (ddr3 or ddr4) and its net-name prefix: the prefix with the most nets that fit the
   pack's DQ lane pattern (at least MIN_DQ); ddr4 when nets of that prefix include BG<n> or ACT;
-- FPGA family pack: a footprint whose value or library id names an Artix-7 part (XC7A...);
+- FPGA family: a footprint whose value or library id names a part in FAMILIES (Artix-7 XC7A...,
+  Lattice ECP5 LFE5U/ECP5U); its family pack where one exists, and its vendor's memory pack in
+  place of the generic one (ECP5: ecp5-ddr3 for ddr3) unless --pack forces one (D-121);
 - endpoints: the two footprints with the most pads on the pack's lane nets (FPGA first);
 - layer roles: an inner layer is a plane where one net's zones cover at least PLANE_COVER of the
   copper's bounding box; "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
@@ -29,8 +31,23 @@ PLANE_COVER = 0.5
 NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as plane nets
 MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
-MEMORY_PACKS = ("ddr3", "ddr4")
-FPGA_PARTS = {"artix7": re.compile(r"XC7A\d", re.IGNORECASE)}
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3")
+
+
+@dataclass(frozen=True)
+class Family:
+    """An FPGA family init recognises from a footprint (D-121)."""
+
+    label: str
+    part: re.Pattern[str]  # searched in footprint value + library id
+    pack: str | None  # family pack (io_standards for t2.fpga_pins); None: none yet
+    memory: dict[str, str]  # generic memory pack -> this vendor's pack, where one exists
+
+
+FAMILIES = {
+    "artix7": Family("Xilinx Artix-7", re.compile(r"XC7A\d", re.IGNORECASE), "artix7", {}),
+    "ecp5": Family("Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), None, {"ddr3": "ecp5-ddr3"}),
+}
 IGNORED_NETS = {"", "NC"}
 
 
@@ -126,18 +143,33 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     forced = next((p for p in packs if p in MEMORY_PACKS), None)
     mem = memory_pack(nets, forced)
     fpga = next(
-        ((fam, fp) for fp in board.footprints for fam, rx in FPGA_PARTS.items() if rx.search(fp.value + fp.lib_id)),
+        ((fam, fp) for fp in board.footprints for fam, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)),
         None,
     )
+    family = FAMILIES[fpga[0]] if fpga else None
+    kind = "T2"  # memory type for the T2 group name
+    if mem:
+        kind = f"{mem[0].split('-')[-1].upper()}_T2"
+        vendor = family.memory.get(mem[0]) if family and not forced else None
+        if vendor and fpga and family:
+            notes.append(
+                f"memory pack {vendor}: {family.label} {fpga[1].refdes} found ({mem[0]} holds other vendors' values)"
+            )
+            mem = (vendor, mem[1])
     includes: list[str] = []
     if mem:
         includes.append(mem[0])
     else:
         notes.append(f"no memory pack: fewer than {MIN_DQ} nets fit the DQ<n> lane pattern; write groups by hand")
-    if fpga:
-        includes.append(fpga[0])
+    if fpga and family and family.pack:
+        includes.append(family.pack)
+    elif fpga and family:
+        notes.append(
+            f"fpga {fpga[1].refdes}: no {family.label} family pack (I/O standards) yet; t2.fpga_pins needs one"
+        )
     else:
-        notes.append("no FPGA family pack: no footprint names an Artix-7 part; add an fpga entry by hand")
+        known = ", ".join(f.label for f in FAMILIES.values())
+        notes.append(f"no FPGA family pack: no footprint names a known part ({known}); add an fpga entry by hand")
     includes += [p for p in packs if p not in includes]
     src = f"{{document: {_q(board_name)}, revision: skewgate constraints init, section: "
     lines = [
@@ -183,7 +215,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         notes.append("no plane layer found from zones; t2.layer_role and t2.reference_plane will skip")
     gnd = next((p for _, role, plane in roles if role == "plane" for p in plane if "GND" in p.upper()), None)
     if lane and gnd:
-        name = f"{mem[0].upper()}_T2" if mem else "T2"
+        name = kind
         lines += [
             "",
             "groups:",
@@ -194,7 +226,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]
         notes.append(f"group {name}: no max_stub or max_crosstalk (need a cited value); t2.via_stub may skip")
-    if fpga:
+    if fpga and family and family.pack:
         fp = fpga[1]
         lines += [
             "",

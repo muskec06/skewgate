@@ -47,18 +47,27 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
         assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
         assert {layer.name for layer in ours.spec.layers} == {layer.name for layer in committed.spec.layers}
         assert ours.spec.endpoints == committed.spec.endpoints
-    if name == "butterstick":  # sheet-path nets (/FPGA-DDR3L/DQ0); the committed file is hand-written (Lattice)
-        assert result.packs == ["ddr3"] and 'prefixes: {ddr3: "/FPGA-DDR3L/"}' in result.text
+    if name == "butterstick":  # sheet-path nets (/FPGA-DDR3L/DQ0) on a Lattice ECP5 board (D-116, D-121)
+        assert result.packs == ["ecp5-ddr3"] and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in result.text
+        assert any(n.startswith("memory pack ecp5-ddr3: Lattice ECP5 U4") for n in result.notes)
+        assert any(n.startswith("fpga U4: no Lattice ECP5 family pack") for n in result.notes)
+        assert "fpga:" not in result.text  # no family pack, so no family name to write
         committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
         assert ours.spec.endpoints == committed.spec.endpoints
-        mine = {g.name for g in ours.spec.groups}
-        theirs = {g.name for g in committed.spec.groups}
-        # LDQS/UDQS and LDM/UDM fit no ddr3 pattern: the DQS groups stay hand-written; init says so
-        assert mine & theirs == {"DQ_lane0", "DQ_lane1", "ADDR_CMD", "DDR3_T2"}
-        assert theirs - mine == {"DQS_lanes", "DQS_pairs", "CK_pairs"} and mine - theirs == {"CK_pair"}
-        assert any("LDQS_P" in n and "fit no ddr3 pattern" in n for n in result.notes)
+        assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
+        # LDQS/UDQS and LDM/UDM now fit the pack; only RST is left for a person
+        assert any("(RST)" in n and "fit no ecp5-ddr3 pattern" in n for n in result.notes)
         lane0 = next(g for g in ours.spec.groups if g.name == "DQ_lane0")
-        assert set(lane0.nets) == {f"/FPGA-DDR3L/DQ{i}" for i in range(8)}
+        assert set(lane0.nets) == {f"/FPGA-DDR3L/DQ{i}" for i in range(8)} | {"/FPGA-DDR3L/LDM"}
+        assert lane0.relative_to == "/FPGA-DDR3L/LDQS"
+
+
+def test_forced_pack_wins_over_the_vendor_pack() -> None:
+    path = ROOT / "boards" / "butterstick" / "ButterStick.kicad_pcb"
+    if not path.is_file():
+        pytest.skip(f"{path.name} missing; run bash scripts/fetch_boards.sh")
+    result = build(load_board(path), path.name, ("ddr3",))
+    assert result.packs == ["ddr3"] and not any(n.startswith("memory pack") for n in result.notes)
 
 
 def test_match_net_keeps_the_sheet_path() -> None:

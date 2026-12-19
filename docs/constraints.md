@@ -23,8 +23,18 @@ ground plane. Guessed entries carry `verified: false` and cite the board file; l
 from the packs. It writes no `max_stub`, `max_crosstalk`, `package_delays` or `xdc`: those need a
 cited value or a file. `--pack NAME` (repeatable) adds a pack or forces the memory pack;
 `--force` overwrites. On artix-dc-scm and the DDR4 tester it gives the committed files' groups,
-plane layers and endpoints; on butterstick (sheet-path nets, D-116) it finds the ddr3 pack and
-names the nets no pack pattern fits (LDQS/UDQS, LDM/UDM) so they can be grouped by hand.
+plane layers and endpoints; on butterstick (sheet-path nets, D-116; ECP5 U4) it picks
+ecp5-ddr3 and gives the hand-written file's group names (differences: `--compare` below).
+
+Which packs init picks (D-121):
+
+| Footprint names | Memory nets | Packs written | Notes |
+| --- | --- | --- | --- |
+| Artix-7 (`XC7A...`) | DDR3 / DDR4 | ddr3 or ddr4, artix7, `fpga:` entry | Xilinx MIG values |
+| Lattice ECP5 (`LFE5U...`, `ECP5U...`) | DDR3 | ecp5-ddr3 | FPGA-TN-02038 values; no ECP5 family pack yet, no `fpga:` entry |
+| none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
+
+`--pack ddr3` (or ddr4, ecp5-ddr3) forces the memory pack over the vendor choice.
 
 To review a hand-written file against what the board suggests (D-117):
 
@@ -62,8 +72,8 @@ endpoints: {"*": [U14, U7]}
 Sheet-path nets: KiCad names nets on a sub-sheet `/<sheet>/<label>` (`/FPGA-DDR3L/DQ0`). Pack
 patterns match the part after the last `/`; the path becomes the front of the prefix, so such a
 board uses `prefixes: {ddr3: "/FPGA-DDR3L/"}` (`constraints init` writes it). Nets under the prefix
-that fit no pack pattern (for example `LDQS_P`, `UDM` on boards/butterstick) get no group from the
-pack; `constraints init` names them in its notes so they can be grouped by hand.
+that fit no pack pattern (for example `RST` on boards/butterstick; `LDQS_P` and `UDM` under the
+generic ddr3 pack) get no group from the pack; `constraints init` names them in its notes so they can be grouped by hand.
 
 x16 parts name their lanes with letters (`LDQS_P`, `UDM`). A pack derive member maps such text to
 a lane with `lane_names` (ecp5-ddr3: `{L: 0, U: 1}`), and `relative_to` may use `{lane_name}`

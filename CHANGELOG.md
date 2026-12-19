@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `constraints init` recognises Lattice ECP5 footprints and writes the ecp5-ddr3 pack instead of the
+  Xilinx-valued ddr3 pack (D-121); `--pack` still forces a memory pack.
 - Rule pack `ecp5-ddr3`: Lattice ECP5 DDR3/DDR3L lane, DQS, address/command and pair limits from
   FPGA-TN-02038 rev 2.1; pack derive members may name lanes (`lane_names`, x16 LDQS/UDQS; D-120).
 - `skewgate doctor [--constraints FILE] [--out DIR]`: Python, kicad-cli (version), openEMS, T3 cache size

@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_constraints_compare.py
 - Decision: D-117; step 04 text: artix keeps one deliberate line (DDR3_CS has no FPGA pin), DDR4 none
 - Open/problem: DDR4 tester layers In3/In8/In10 list only GND (VPP) in the file; init sees more plane nets (reported, not changed)
+
+### 03-doctor — done (4f182f1)
+- What exists: skewgate/doctor.py (diagnose(constraints, out) -> [Item], Item.line, kicad_version), cli `doctor [--constraints] [--out]`, tests/test_doctor.py, docs/quickstart.md doctor block (tests/test_quickstart.py patches the tool lookups)
+- Next step will use: scripts/gate_phase21.py (pattern; quickstart() runs the page's blocks), tests/test_constraints_compare.py GROUPS, cli `constraints init --compare`, scripts/run_gates.py
+- Run: uv run pytest -q tests/test_doctor.py tests/test_quickstart.py
+- Decision: D-118
+- Open/problem: the container's kicad-cli is 9.0.9 while CLAUDE.md names KiCad 10; doctor prints the version but does not judge it

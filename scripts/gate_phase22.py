@@ -4,8 +4,8 @@
 """Phase 22 gate: onboarding on the boards that did not fit is measured.
 
 Parts (all must pass):
-1. Sheet-path nets (phase-22/01, D-116): `constraints init` on butterstick includes the ddr3 pack
-   with prefix /FPGA-DDR3L/, and the file validates.
+1. Sheet-path nets (phase-22/01, D-116): `constraints init` on butterstick includes a DDR3 pack
+   (ddr3, or ecp5-ddr3 since D-121) with prefix /FPGA-DDR3L/, and the file validates.
 2. Compare (phase-22/02, D-117): `constraints init --compare` reports no group difference on the
    DDR4 tester and only the documented DDR3_CS line on artix-dc-scm.
 3. Doctor (phase-22/03, D-118): `skewgate doctor` in this container (kicad-cli and openEMS
@@ -36,8 +36,11 @@ def sheet_paths() -> dict[str, object]:
     made = _sk(["constraints", "init", str(board), "--out", str(out), "--force"])
     valid = _sk(["constraints", "validate", str(out)]).returncode
     text = out.read_text(encoding="utf-8") if out.is_file() else ""
-    pack = "includes: [ddr3]" in text and 'prefixes: {ddr3: "/FPGA-DDR3L/"}' in text
-    unfit = [line.removeprefix("check: ") for line in made.stdout.splitlines() if "fit no ddr3 pattern" in line]
+    # ddr3 in phase 22; the vendor pack ecp5-ddr3 from phase 23 on (D-121): either way with the sheet path
+    pack = any(
+        f"includes: [{p}]" in text and f'prefixes: {{{p}: "/FPGA-DDR3L/"}}' in text for p in ("ddr3", "ecp5-ddr3")
+    )
+    unfit = [line.removeprefix("check: ") for line in made.stdout.splitlines() if "fit no " in line]
     ok = made.returncode == 0 and valid == 0 and pack
     return {"init_exit": made.returncode, "validate_exit": valid, "ddr3_with_prefix": pack, "unfit": unfit, "pass": ok}
 
