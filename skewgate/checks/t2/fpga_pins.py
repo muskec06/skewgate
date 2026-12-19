@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Check t2.fpga_pins: board nets on the FPGA footprint agree with its XDC file.
+"""Check t2.fpga_pins: board nets on the FPGA footprint agree with its XDC (Xilinx) or LPF
+(Lattice) pin file (D-125).
 
 Ports and nets are matched by a normalized name (case, separators and bus
 brackets ignored; hierarchical net paths use their last part): `ddr_dq[3]`
@@ -14,6 +15,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from skewgate.board.lpf import load_lpf
 from skewgate.board.model import Board, Footprint, Pad
 from skewgate.board.xdc import XdcError, XdcPort, load_xdc
 from skewgate.checks.registry import CheckResult, SkipCheck, check
@@ -50,7 +52,8 @@ class _Ctx:
     fam: IoStandards
     fp: Footprint
     ports: dict[str, XdcPort]
-    xdc: str
+    xdc: str  # the pin file (XDC or LPF) as named in the constraints
+    kind: str = "XDC"
 
     def finding(
         self,
@@ -141,7 +144,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
             )
     for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
         if pad.net and pad.pin not in used and re.search(fam.io_bank, pad.pin_function or ""):
-            out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the XDC"))
+            out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the {ctx.kind}"))
     return out
 
 
@@ -168,24 +171,32 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
     base = Path(constraints.source).parent if constraints.source else Path()
     findings: list[Finding] = []
     notes: list[str] = []
-    with_xdc = [f for f in spec.fpga if f.xdc]
-    if not with_xdc:
-        raise SkipCheck("no fpga entry names an xdc file")
-    for fpga in with_xdc:
-        assert fpga.xdc is not None
+    with_file = [f for f in spec.fpga if f.xdc or f.lpf]
+    if not with_file:
+        raise SkipCheck("no fpga entry names an xdc or lpf file")
+    for fpga in with_file:
+        pin_file = fpga.xdc or fpga.lpf
+        assert pin_file is not None
         fam = families.get(fpga.family)
         if fam is None:
             raise SkipCheck(f"fpga {fpga.name}: unknown family {fpga.family!r} (include its pack)")
         fp = next((f for f in board.footprints if f.refdes == fpga.refdes), None)
         if fp is None:
             raise SkipCheck(f"fpga {fpga.name}: no footprint {fpga.refdes} on the board")
-        path = base / fpga.xdc
+        path = base / pin_file
         try:
-            ports = load_xdc(path)
-        except (OSError, XdcError) as exc:
+            if fpga.xdc:
+                ports = load_xdc(path)
+            else:
+                read = load_lpf(path)
+                ports = read.ports
+                if read.unknown:
+                    lines = ", ".join(str(n) for n in read.unknown[:5])
+                    notes.append(f"{fpga.refdes}: {len(read.unknown)} LPF statement(s) not read (lines {lines})")
+        except (OSError, UnicodeDecodeError, XdcError) as exc:
             raise SkipCheck(f"fpga {fpga.name}: cannot read {path}: {exc}") from exc
-        ctx = _Ctx(fpga, fam, fp, ports, fpga.xdc)
+        ctx = _Ctx(fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF")
         findings += _check_fpga(ctx)
         notes += _notes(ctx)
-    note = "; ".join(notes) if notes else f"fpga pins: {len(with_xdc)} device(s) checked"
+    note = "; ".join(notes) if notes else f"fpga pins: {len(with_file)} device(s) checked"
     return CheckResult(findings, note=note)

@@ -1,0 +1,15 @@
+## Fixture LPF for the fpga_pins board: the same pins as fpga.xdc, in Lattice LPF form (D-125)
+BLOCK RESETPATHS;
+LOCATE COMP "dq[0]" SITE "A1";
+LOCATE COMP "dq[1]" SITE "A2";  // swapped on the board
+DEFINE PORT GROUP "dq_grp" "dq[0]"
+    "dq[1]";
+IOBUF GROUP "dq_grp" IO_TYPE=SSTL15;
+LOCATE COMP "led" SITE "B1"; IOBUF PORT "led" PULLMODE=NONE IO_TYPE=LVCMOS33;
+LOCATE COMP "clk" SITE "C1";
+IOBUF PORT "clk" IO_TYPE=LVCMOS18;
+FREQUENCY PORT "clk" 100 MHZ;
+LOCATE COMP "clk2" SITE "C2";
+IOBUF PORT "clk2" IO_TYPE=LVCMOS18;
+FREQUENCY PORT "clk2" 200.0 MHZ;
+SYSCONFIG CONFIG_IOVOLTAGE=3.3;

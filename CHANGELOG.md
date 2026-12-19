@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t2.fpga_pins reads Lattice LPF pin files (`fpga[].lpf`, beside `xdc`): LOCATE COMP, IOBUF PORT/GROUP,
+  DEFINE PORT GROUP, FREQUENCY PORT; unknown statements are listed in the note (D-125).
 - Rule pack `ecp5`: Lattice ECP5 bank VCCIO per IO_TYPE (FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1),
   VCCIO and PCLK pin patterns; bank of a pin needs the device pinout (D-124).
 - boards/butterstick/constraints.yaml uses the ecp5-ddr3 pack; it keeps only rank-0 ADDR_CMD and

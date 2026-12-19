@@ -24,3 +24,17 @@
 - Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
 - Decision: D-121; scripts/gate_phase22.py accepts ddr3 or ecp5-ddr3 for butterstick (behaviour moved on)
 - Open/problem: butterstick --compare: 2 group lines left (ADDR_CMD rank 1 nets; DDR3_T2 lists RST, the pack does not)
+
+### 04-phase23-gate — done (591678b)
+- What exists: scripts/gate_phase23.py -> evals/phase23_gate.json (ecp5-ddr3 5/5 cited limits, init picks it, butterstick 362 T2 findings identical to the hand-written file, 2 documented compare lines, gates 5/8-22 fresh), report docs/reports/2026-12-19-phase-23-phase-end.md, docs/steps/phase-24/
+- Next step will use: rules/artix7.yaml (io_standards pattern), skewgate/constraints/schema.py IoStandards (vcco, pin functions), skewgate/checks/t2/fpga_pins.py, skewgate/board/xdc.py
+- Run: uv run python scripts/run_gates.py 23
+- Decision: D-123 (phase 24 = ECP5 pins)
+- Open/problem: none
+
+### 03-butterstick-from-pack — done (5b2b759)
+- What exists: boards/butterstick/constraints.yaml (includes ecp5-ddr3; board groups ADDR_CMD rank 0, DDR3_T2), tests/data/butterstick-hand-written.yaml (old file), tests/test_butterstick_pack.py (equal T2 findings), docs/triage/butterstick.md note
+- Next step will use: scripts/gate_phase22.py (pattern), tests/test_butterstick_pack.py, rules/ecp5-ddr3.yaml, cli `constraints init --compare`, scripts/run_gates.py
+- Run: uv run pytest -q tests/test_butterstick_pack.py
+- Decision: D-122; finding sources differ only in "file header" -> "pack header"
+- Open/problem: --compare on butterstick: ADDR_CMD rank-1 nets and DDR3_T2 RST remain (documented)

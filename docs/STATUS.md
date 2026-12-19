@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-24/02a-lpf-reader](steps/phase-24/02a-lpf-reader.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-24/02b-ecp5-pinout-banks](steps/phase-24/02b-ecp5-pinout-banks.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-19-phase-23-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
 
@@ -43,7 +43,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ecp5-family-pack](steps/phase-24/01-ecp5-family-pack.md) | done | 28 IO_TYPEs; bank map moved to 02b |
-| [02a-lpf-reader](steps/phase-24/02a-lpf-reader.md) | pending | |
+| [02a-lpf-reader](steps/phase-24/02a-lpf-reader.md) | done | LPF fixture gives the XDC fixture's 4 findings |
 | [02b-ecp5-pinout-banks](steps/phase-24/02b-ecp5-pinout-banks.md) | pending | |
 | [03-butterstick-pins](steps/phase-24/03-butterstick-pins.md) | pending | |
 | [04-phase24-gate](steps/phase-24/04-phase24-gate.md) | pending | |
@@ -62,23 +62,16 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02a-lpf-reader — done (HASH)
+- What exists: skewgate/board/lpf.py (parse_lpf/load_lpf -> LpfResult(ports, unknown)), FpgaSpec.lpf (not with xdc), t2.fpga_pins reads XDC or LPF (_Ctx.kind), tests/fixtures/constraints/fpga.lpf, tests/test_lpf.py
+- Next step will use: skewgate/checks/t2/fpga_pins.py (_banks, io_bank use in _check_fpga), FpgaSpec (new pinout field), skewgate/board/ (new pinout reader), skewgate/report/explain.py t2.fpga_pins fields
+- Run: uv run pytest -q tests/test_lpf.py tests/test_fpga_pins.py
+- Decision: D-125
+- Open/problem: on ECP5 only pin/net and clock checks run until 02b gives banks
+
 ### 01-ecp5-family-pack — done (b7196b3)
 - What exists: rules/ecp5.yaml (io_standards ecp5: 28 IO_TYPEs, vcco_pin ^VCCIO(n), clock_pin PCLK[TC]n_n, io_bank never matches), tests/test_ecp5_family_pack.py; step 02 split into 02a (LPF) and 02b (pinout bank map)
 - Next step will use: skewgate/board/xdc.py (port model), skewgate/constraints/schema.py FpgaSpec (xdc), skewgate/checks/t2/fpga_pins.py (ports, _banks), docs/constraints.md io_standards and fpga
 - Run: uv run pytest -q tests/test_ecp5_family_pack.py
 - Decision: D-124 (source FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1; PDF read locally, not committed)
 - Open/problem: ECP5 pin functions carry no bank -> 02b; clock_pin is from pin names, not from TN-02032
-
-### 04-phase23-gate — done (591678b)
-- What exists: scripts/gate_phase23.py -> evals/phase23_gate.json (ecp5-ddr3 5/5 cited limits, init picks it, butterstick 362 T2 findings identical to the hand-written file, 2 documented compare lines, gates 5/8-22 fresh), report docs/reports/2026-12-19-phase-23-phase-end.md, docs/steps/phase-24/
-- Next step will use: rules/artix7.yaml (io_standards pattern), skewgate/constraints/schema.py IoStandards (vcco, pin functions), skewgate/checks/t2/fpga_pins.py, skewgate/board/xdc.py
-- Run: uv run python scripts/run_gates.py 23
-- Decision: D-123 (phase 24 = ECP5 pins)
-- Open/problem: none
-
-### 03-butterstick-from-pack — done (5b2b759)
-- What exists: boards/butterstick/constraints.yaml (includes ecp5-ddr3; board groups ADDR_CMD rank 0, DDR3_T2), tests/data/butterstick-hand-written.yaml (old file), tests/test_butterstick_pack.py (equal T2 findings), docs/triage/butterstick.md note
-- Next step will use: scripts/gate_phase22.py (pattern), tests/test_butterstick_pack.py, rules/ecp5-ddr3.yaml, cli `constraints init --compare`, scripts/run_gates.py
-- Run: uv run pytest -q tests/test_butterstick_pack.py
-- Decision: D-122; finding sources differ only in "file header" -> "pack header"
-- Open/problem: --compare on butterstick: ADDR_CMD rank-1 nets and DDR3_T2 RST remain (documented)

@@ -35,7 +35,7 @@ METHODS: dict[str, str] = {
     CROSSTALK_SCREEN: "closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range",
     DECOUPLING_COUNT: "capacitors (C*, power and ground pad) per device, each given to the nearest power pin",
     DECOUPLING_DISTANCE: "centre distance from a capacitor to the nearest rail pin of the device",
-    XDC_PINS: "XDC ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions",
+    XDC_PINS: "XDC or LPF ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions",
     RETURN_VIA: "centre distance from a layer-change via to the nearest via of a shared reference net",
     OPENEMS: "openEMS FDTD line with lumped port and load; probes cut where the signal has settled (D-106)",
     SOLVER_2D: "own 2D electrostatic cross-section solve (single line)",

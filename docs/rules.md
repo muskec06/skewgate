@@ -18,7 +18,7 @@ model described here, not sign-off.
 | t2.via_stub | 2 | unused via barrel below the last used layer | `max_stub` | backdrill not modelled |
 | t2.crosstalk | 2 | coupled-length screen K/(1+(D/H)^2) | `max_crosstalk` | upper-bound screen; K = 1 until calibrated (D-032, D-038); per-cell calibration (D-078); summed over up to three aggressors per victim (D-085) |
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |
-| t2.fpga_pins | 2 | XDC pin/IOSTANDARD against bank VCCO and clock-capable pins | io_standards table | needs an XDC and pin functions in the board |
+| t2.fpga_pins | 2 | XDC or LPF pin/I/O standard against bank VCCO and clock-capable pins | io_standards table | needs an XDC or LPF and pin functions in the board |
 | t3.field_solve | 3 | openEMS input impedance of selected sections | impedance target | outer-layer microstrips only; skipped without openEMS |
 
 ## Measurement methods (D-111)
@@ -38,7 +38,7 @@ value in summary.txt, a column and a legend in report.html). `skewgate diff` ign
 | crosstalk-screen | closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range |
 | decoupling-count | capacitors (C*, power and ground pad) per device, each given to the nearest power pin |
 | decoupling-distance | centre distance from a capacitor to the nearest rail pin of the device |
-| xdc-pins | XDC ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions |
+| xdc-pins | XDC or LPF ports matched by normalised name to nets on the FPGA pads; banks, clocks from pin functions |
 | return-via-distance | centre distance from a layer-change via to the nearest via of a shared reference net |
 | openems-fdtd | openEMS FDTD line with lumped port and load; probes cut where the signal has settled (D-106) |
 | 2d-solver | own 2D electrostatic cross-section solve (single line) |

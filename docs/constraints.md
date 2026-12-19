@@ -180,9 +180,12 @@ decoupling:
 
 ## io_standards and fpga
 
-`io_standards` usually comes from a pack (artix7). `fpga` names the FPGA, its XDC
-(t2.fpga_pins) and its package delays: a Vivado `write_csv` file or, when the board stores
-pad die lengths, `die_length_ps_per_mm`.
+`io_standards` usually comes from a pack (artix7, ecp5). `fpga` names the FPGA, its pin file
+for t2.fpga_pins (`xdc:` for Xilinx or `lpf:` for Lattice, not both) and its package delays: a
+Vivado `write_csv` file or, when the board stores pad die lengths, `die_length_ps_per_mm`.
+From an LPF, skewgate reads `LOCATE COMP "port" SITE "pin"`, `IOBUF PORT|GROUP ... IO_TYPE=`,
+`DEFINE PORT GROUP` and `FREQUENCY PORT` (clock ports); statements it does not know are listed
+in the check's note by line, not fatal (D-125).
 
 ```yaml
 version: 1
