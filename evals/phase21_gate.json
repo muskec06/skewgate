@@ -41,8 +41,12 @@
         "validate_exit": 0
       },
       "butterstick": {
-        "committed_includes": [],
-        "groups": 5,
+        "committed_groups": 7,
+        "committed_includes": [
+          "ecp5-ddr3"
+        ],
+        "groups": 7,
+        "groups_match": true,
         "init_exit": 0,
         "validate_exit": 0
       },
@@ -63,7 +67,7 @@
         "validate_exit": 0
       }
     },
-    "boards_with_matching_groups": 2,
+    "boards_with_matching_groups": 3,
     "pass": true
   },
   "pass": true,

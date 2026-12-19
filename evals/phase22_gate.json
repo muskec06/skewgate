@@ -92,7 +92,7 @@
     "init_exit": 0,
     "pass": true,
     "unfit": [
-      "7 nets under prefix /FPGA-DDR3L/ fit no ddr3 pattern (LDM, LDQS_N, LDQS_P, RST, UDM, UDQS_N, UDQS_P); group them by hand"
+      "1 nets under prefix /FPGA-DDR3L/ fit no ecp5-ddr3 pattern (RST); group them by hand"
     ],
     "validate_exit": 0
   }

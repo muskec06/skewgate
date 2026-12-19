@@ -1,0 +1,54 @@
+{
+  "compare": {
+    "exit": 1,
+    "group_lines": [
+      "group ADDR_CMD: nets only in the skeleton [/FPGA-DDR3L/CKE1, /FPGA-DDR3L/CS1, /FPGA-DDR3L/ODT1], only in the file []",
+      "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]"
+    ],
+    "pass": true
+  },
+  "findings": {
+    "findings": 362,
+    "identical": true,
+    "kicad_drc": 322,
+    "own_checks": 40,
+    "pass": true
+  },
+  "gate": "phase23",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "init": {
+    "ecp5_ddr3": true,
+    "init_exit": 0,
+    "pass": true,
+    "validate_exit": 0
+  },
+  "pack": {
+    "bad": [],
+    "derive": 5,
+    "limits": 5,
+    "pass": true,
+    "templates": 5
+  },
+  "pass": true
+}

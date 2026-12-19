@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 23 — Second FPGA vendor.
+Phase 24 — ECP5 pins.

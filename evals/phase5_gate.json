@@ -12,7 +12,7 @@
         "layer": "In5.Cu",
         "pass": true,
         "screen_pct": 23.39,
-        "seconds": 0.5,
+        "seconds": 0.6,
         "solved_pct": 6.798,
         "victim": "DQ14"
       },
@@ -75,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 31.11,
+    "1": 25.41,
     "2": 0.45,
-    "3": 2.84
+    "3": 2.96
   },
-  "total_s": 33.52,
+  "total_s": 27.86,
   "triage_problems": []
 }
