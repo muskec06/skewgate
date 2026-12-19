@@ -1,0 +1,99 @@
+{
+  "compare": {
+    "boards": {
+      "artix-dc-scm": {
+        "differences": 1,
+        "exit": 1,
+        "group_lines": [
+          "group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []"
+        ]
+      },
+      "data-center-dram-tester": {
+        "differences": 3,
+        "exit": 1,
+        "group_lines": []
+      }
+    },
+    "pass": true
+  },
+  "doctor": {
+    "exit": 0,
+    "lines": [
+      "python: ok (3.12.3)",
+      "skewgate: ok (version 0.3.0)",
+      "kicad-cli: ok (version 9.0.9)",
+      "openEMS: ok (found)",
+      "t3 cache: ok (out/cache/t3: 0 section(s), 0.0 MB)",
+      "doctor: every tier can run"
+    ],
+    "pass": true
+  },
+  "gate": "phase22",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "quickstart": {
+    "commands": [
+      {
+        "command": "doctor",
+        "exit": 0,
+        "expected": 0
+      },
+      {
+        "command": "constraints init",
+        "exit": 0,
+        "expected": 0
+      },
+      {
+        "command": "constraints validate",
+        "exit": 0,
+        "expected": 0
+      },
+      {
+        "command": "check boards/hdi-fixture/hdi-fixture.kicad_pcb",
+        "exit": 1,
+        "expected": 1
+      },
+      {
+        "command": "check boards/hdi-fixture/hdi-fixture.kicad_pcb",
+        "exit": 1,
+        "expected": 1
+      },
+      {
+        "command": "explain t2.via_stub",
+        "exit": 0,
+        "expected": 0
+      }
+    ],
+    "kicad_cli": true,
+    "pass": true
+  },
+  "sheet_paths": {
+    "ddr3_with_prefix": true,
+    "init_exit": 0,
+    "pass": true,
+    "unfit": [
+      "7 nets under prefix /FPGA-DDR3L/ fit no ddr3 pattern (LDM, LDQS_N, LDQS_P, RST, UDM, UDQS_N, UDQS_P); group them by hand"
+    ],
+    "validate_exit": 0
+  }
+}

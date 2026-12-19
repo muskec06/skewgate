@@ -42,7 +42,7 @@
       },
       "butterstick": {
         "committed_includes": [],
-        "groups": 0,
+        "groups": 5,
         "init_exit": 0,
         "validate_exit": 0
       },
@@ -69,6 +69,11 @@
   "pass": true,
   "quickstart": {
     "commands": [
+      {
+        "command": "doctor",
+        "exit": 0,
+        "expected": 0
+      },
       {
         "command": "constraints init",
         "exit": 0,
