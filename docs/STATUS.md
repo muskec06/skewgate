@@ -75,3 +75,10 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ecp5_family_pack.py
 - Decision: D-124 (source FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1; PDF read locally, not committed)
 - Open/problem: ECP5 pin functions carry no bank -> 02b; clock_pin is from pin names, not from TN-02032
+
+### 04-phase23-gate — done (591678b)
+- What exists: scripts/gate_phase23.py -> evals/phase23_gate.json (ecp5-ddr3 5/5 cited limits, init picks it, butterstick 362 T2 findings identical to the hand-written file, 2 documented compare lines, gates 5/8-22 fresh), report docs/reports/2026-12-19-phase-23-phase-end.md, docs/steps/phase-24/
+- Next step will use: rules/artix7.yaml (io_standards pattern), skewgate/constraints/schema.py IoStandards (vcco, pin functions), skewgate/checks/t2/fpga_pins.py, skewgate/board/xdc.py
+- Run: uv run python scripts/run_gates.py 23
+- Decision: D-123 (phase 24 = ECP5 pins)
+- Open/problem: none
