@@ -60,7 +60,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase22-gate — done (HASH)
+### 04-phase22-gate — done (92d7fd0)
 - What exists: scripts/gate_phase22.py -> evals/phase22_gate.json (butterstick init ddr3 + /FPGA-DDR3L/, compare DDR4 0 / artix 1 group line, doctor exit 0, quick start 6/6, gates 5/8-21 fresh), report docs/reports/2026-12-19-phase-22-phase-end.md, docs/steps/phase-23/
 - Next step will use: rules/ddr3.yaml (templates, derive), skewgate/constraints/schema.py DeriveMember/Derive/PackFile, skewgate/constraints/packs.py derive_groups + match_net, boards/butterstick/constraints.yaml (Lattice values and sources)
 - Run: uv run python scripts/run_gates.py 22
