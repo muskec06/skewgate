@@ -400,11 +400,13 @@ class PackInfo(_Model):
 
 
 class DeriveMember(_Model):
-    """Net-name regex; the lane is regex group `lane_from` divided by `per`."""
+    """Net-name regex; the lane is regex group `lane_from` divided by `per`, or, with `lane_names`,
+    the lane that group's text names (x16 parts: `L` -> 0, `U` -> 1 for LDQS/UDQS, LDM/UDM)."""
 
     regex: str = Field(min_length=1)
     lane_from: str | None = "lane"  # None (or a regex without that group): lane 0
     per: int = Field(default=1, ge=1)
+    lane_names: dict[str, int] = {}  # text of `lane_from` -> lane; other text: the net is not taken
 
 
 class Derive(_Model):
@@ -413,7 +415,7 @@ class Derive(_Model):
     template: str
     name: str = Field(min_length=1)  # may use {lane}
     members: tuple[DeriveMember, ...] = Field(min_length=1)
-    relative_to: str | None = None  # may use {lane} and {prefix}; "a|b": first on the board; else dropped
+    relative_to: str | None = None  # may use {lane}, {lane_name} and {prefix}; "a|b": first on the board; else dropped
 
 
 class PackFile(ConstraintSet):

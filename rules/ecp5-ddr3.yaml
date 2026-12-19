@@ -1,0 +1,68 @@
+# DDR3/DDR3L rule pack for Lattice ECP5 / ECP5-5G designs.
+# Lattice FPGA-TN-02038 gives length limits in mil; skewgate compares delay. Converted at
+# 6.5 ps/mm (Micron TN-41-13 Rev. B, "Propagation Delay": inner layers about 6.5 ps/mm):
+# 10 mil = 1.65 ps, 50 mil = 8.3 ps, 100 mil = 16.5 ps. Delay matching is the intent of these
+# length rules. The mil values are verbatim (verified: true); the ps values carry the conversion.
+version: 1
+pack:
+  name: ecp5-ddr3
+  title: DDR3/DDR3L SDRAM on Lattice ECP5 (FPGA-TN-02038 hardware checklist)
+  notes:
+    - "Lane groups are derived from net names: [prefix_]DQ<bit> (8 per lane), DM<n> or LDM/UDM, DQS<n>_P/_N or LDQS/UDQS_P/_N (x16 parts: L = lane 0, U = lane 1), CK<n>_P/_N; KiCad sheet paths join the prefix (D-116)."
+    - "ADDR_CMD takes every rank's CS/CKE/ODT; a board that measures one rank writes its own ADDR_CMD group."
+    - "Limits are length rules converted to delay at 6.5 ps/mm (pack header); no impedance targets (not in FPGA-TN-02038)."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 8.3 ps        # DQ/DM to DQS of the same lane, +/-50 mil
+    verified: true
+    source: &tn {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.2 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  - name: dqs_lanes
+    nets: ["<template>"]
+    max_skew: 16.5 ps       # DQS of one lane to DQS of the other lanes, +/-100 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.9 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  - name: dqs_pairs
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # P to N within a DQS pair, +/-10 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.7 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 16.5 ps       # address/command/control to CK, +/-100 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.10 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  - name: ck_pairs
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # P to N within a CK pair, +/-10 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.11 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    relative_to: "{prefix}{lane_name}DQS|{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
+      - {regex: '(?P<prefix>(?:.*_)?)(?P<lane>[LU])DM', lane_names: {L: 0, U: 1}}
+  - template: dqs_lanes
+    name: DQS_lanes
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:[LU]DQS|DQS\d+)_P', lane_from: null}
+  - template: dqs_pairs
+    name: DQS_pairs
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:[LU]DQS|DQS\d+)_[PN]', lane_from: null}
+  - template: addr_cmd
+    name: ADDR_CMD
+    relative_to: "{prefix}CK0|{prefix}CK|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_N)?|CAS(?:_N)?|WE(?:_N)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
+  - template: ck_pairs
+    name: CK_pairs
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_[PN]', lane_from: null}

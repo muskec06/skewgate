@@ -79,7 +79,12 @@ def derive_groups(
             if only_prefix is not None and pre != only_prefix:
                 continue
             found = m.groupdict().get(member.lane_from) if member.lane_from else None
-            lane = int(found) // member.per if found is not None else 0
+            if member.lane_names:
+                if found not in member.lane_names:
+                    continue
+                lane = member.lane_names[found]
+            else:
+                lane = int(found) // member.per if found is not None else 0
             lanes[lane].add(net)
             prefixes[lane].add(pre)
     groups: list[Group] = []
@@ -93,7 +98,9 @@ def derive_groups(
             notes.append(f"{pack.pack.name}: {name} mixes net prefixes {shown}; set prefixes.{pack.pack.name}")
         rel = None
         if derive.relative_to:
-            options = [o.format(lane=lane, prefix=pre[0]) for o in derive.relative_to.split("|")]
+            named = {v: k for m in derive.members for k, v in sorted(m.lane_names.items(), reverse=True)}
+            lane_name = named.get(lane, str(lane))
+            options = [o.format(lane=lane, lane_name=lane_name, prefix=pre[0]) for o in derive.relative_to.split("|")]
             rel = next((o for o in options if o in names or {f"{o}_P", f"{o}_N"} <= names), None)
             if rel is None:
                 notes.append(f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; window skew used")

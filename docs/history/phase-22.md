@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_constraints_init.py
 - Decision: D-116
 - Open/problem: butterstick init vs committed groups: same DQ_lane0, DQ_lane1, ADDR_CMD, DDR3_T2, endpoints [U4, U11]; committed only DQS_lanes, DQS_pairs, CK_pairs (LDQS/UDQS, LDM/UDM fit no ddr3 pattern); init only CK_pair. Pack limits are Xilinx MIG; the committed file keeps Lattice limits
+
+### 02-init-compare — done (2d8cec7)
+- What exists: skewgate/constraints/compare.py (compare(ours, theirs, nets) -> lines; GROUP_FIELDS, LAYER_FIELDS), cli `constraints init BOARD --compare FILE` (_init_compare; exit 0/1/2), tests/test_constraints_compare.py, docs/constraints.md section
+- Next step will use: skewgate/board/kicad_drc.py find_kicad_cli, skewgate/sim (openEMS lookup), skewgate/sim/cache.py (cache dir), cli app, tests/test_quickstart.py blocks(), docs/quickstart.md
+- Run: uv run pytest -q tests/test_constraints_compare.py
+- Decision: D-117; step 04 text: artix keeps one deliberate line (DDR3_CS has no FPGA pin), DDR4 none
+- Open/problem: DDR4 tester layers In3/In8/In10 list only GND (VPP) in the file; init sees more plane nets (reported, not changed)

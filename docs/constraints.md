@@ -47,7 +47,8 @@ group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []
 
 ## Rule packs, prefixes and endpoints
 
-Packs in rules/*.yaml derive groups from net names (ddr3, ddr4, artix7). `prefixes` keeps
+Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:
+Lattice FPGA-TN-02038 values; artix7: FPGA family data). `prefixes` keeps
 other buses out; `endpoints` measures delay pad to pad between two parts ("a|b" accepted in
 `relative_to` of packs).
 
@@ -63,6 +64,11 @@ patterns match the part after the last `/`; the path becomes the front of the pr
 board uses `prefixes: {ddr3: "/FPGA-DDR3L/"}` (`constraints init` writes it). Nets under the prefix
 that fit no pack pattern (for example `LDQS_P`, `UDM` on boards/butterstick) get no group from the
 pack; `constraints init` names them in its notes so they can be grouped by hand.
+
+x16 parts name their lanes with letters (`LDQS_P`, `UDM`). A pack derive member maps such text to
+a lane with `lane_names` (ecp5-ddr3: `{L: 0, U: 1}`), and `relative_to` may use `{lane_name}`
+(`"{prefix}{lane_name}DQS|{prefix}DQS{lane}"`: LDQS for lane 0 when the board has it, else DQS0).
+Text not in `lane_names` is not taken.
 
 ## layers
 

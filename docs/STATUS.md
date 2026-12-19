@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-23/01-ecp5-pack](steps/phase-23/01-ecp5-pack.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-23/02-init-ecp5](steps/phase-23/02-init-ecp5.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-19-phase-22-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22
 
@@ -41,7 +41,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ecp5-pack](steps/phase-23/01-ecp5-pack.md) | pending | |
+| [01-ecp5-pack](steps/phase-23/01-ecp5-pack.md) | done | butterstick: 5 of 6 pack groups equal the hand-written ones |
 | [02-init-ecp5](steps/phase-23/02-init-ecp5.md) | pending | |
 | [03-butterstick-from-pack](steps/phase-23/03-butterstick-from-pack.md) | pending | |
 | [04-phase23-gate](steps/phase-23/04-phase23-gate.md) | pending | |
@@ -60,6 +60,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-ecp5-pack — done (HASH)
+- What exists: rules/ecp5-ddr3.yaml (templates dq_lane, dqs_lanes, dqs_pairs, addr_cmd, ck_pairs; FPGA-TN-02038 rev 2.1), DeriveMember.lane_names + {lane_name} in relative_to (skewgate/constraints/schema.py, packs.py derive_groups), tests/test_ecp5_pack.py
+- Next step will use: skewgate/constraints/init.py (FPGA_PARTS, MEMORY_PACKS, memory_pack, build), tests/test_constraints_init.py butterstick case, tests/test_constraints_compare.py
+- Run: uv run pytest -q tests/test_ecp5_pack.py
+- Decision: D-120
+- Open/problem: pack ADDR_CMD takes both ranks (CS1/CKE1/ODT1); butterstick's file measures rank 0 only, step 03 keeps that as a board entry
+
 ### 04-phase22-gate — done (92d7fd0)
 - What exists: scripts/gate_phase22.py -> evals/phase22_gate.json (butterstick init ddr3 + /FPGA-DDR3L/, compare DDR4 0 / artix 1 group line, doctor exit 0, quick start 6/6, gates 5/8-21 fresh), report docs/reports/2026-12-19-phase-22-phase-end.md, docs/steps/phase-23/
 - Next step will use: rules/ddr3.yaml (templates, derive), skewgate/constraints/schema.py DeriveMember/Derive/PackFile, skewgate/constraints/packs.py derive_groups + match_net, boards/butterstick/constraints.yaml (Lattice values and sources)
@@ -73,10 +80,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_doctor.py tests/test_quickstart.py
 - Decision: D-118
 - Open/problem: the container's kicad-cli is 9.0.9 while CLAUDE.md names KiCad 10; doctor prints the version but does not judge it
-
-### 02-init-compare — done (2d8cec7)
-- What exists: skewgate/constraints/compare.py (compare(ours, theirs, nets) -> lines; GROUP_FIELDS, LAYER_FIELDS), cli `constraints init BOARD --compare FILE` (_init_compare; exit 0/1/2), tests/test_constraints_compare.py, docs/constraints.md section
-- Next step will use: skewgate/board/kicad_drc.py find_kicad_cli, skewgate/sim (openEMS lookup), skewgate/sim/cache.py (cache dir), cli app, tests/test_quickstart.py blocks(), docs/quickstart.md
-- Run: uv run pytest -q tests/test_constraints_compare.py
-- Decision: D-117; step 04 text: artix keeps one deliberate line (DDR3_CS has no FPGA pin), DDR4 none
-- Open/problem: DDR4 tester layers In3/In8/In10 list only GND (VPP) in the file; init sees more plane nets (reported, not changed)
