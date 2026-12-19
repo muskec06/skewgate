@@ -187,6 +187,19 @@ From an LPF, skewgate reads `LOCATE COMP "port" SITE "pin"`, `IOBUF PORT|GROUP .
 `DEFINE PORT GROUP` and `FREQUENCY PORT` (clock ports); statements it does not know are listed
 in the check's note by line, not fatal (D-125).
 
+ECP5 pin functions (`PL35C/VREF1_7/LDQ41`) carry no bank number. For bank VCCIO checks give the
+device pinout CSV from the device's product page in `pinout:` (user data, not committed; D-096).
+skewgate finds its header row by the `Bank` and `Pin/Ball Function` columns and takes the package
+column (`CABGA381`, ...) whose ball names cover at least 90 % of the footprint's pads, or the one
+named in `pinout_package:`; the check's note says which column it used, or why banks were not
+checked (D-126).
+
+```yaml
+fpga:
+  - {name: FPGA, refdes: U4, family: ecp5, lpf: top.lpf, pinout: ECP5UM5G-85_pinout.csv,
+     source: {document: board pin plan, revision: "1", section: "LPF"}}
+```
+
 ```yaml
 version: 1
 includes: [artix7]

@@ -9,7 +9,7 @@ pack:
   name: ecp5
   title: Lattice ECP5 / ECP5-5G FPGA family
   notes:
-    - "ECP5 pin functions (PL35C/VREF1_7/LDQ41) name the side and row, not the bank: io_bank matches nothing until a pin-to-bank map from the device pinout is read (phase-24/02b); bank VCCIO checks skip with a note."
+    - "ECP5 pin functions (PL35C/VREF1_7/LDQ41) name the side and row, not the bank: io_bank matches nothing; banks come from the device pinout CSV named in fpga[].pinout (D-126); without it bank VCCIO is not checked (the check says so)."
     - "clock_pin follows the PCLKT/PCLKC primary-clock pin names in the footprint's pin functions; FPGA-TN-02032 does not list clock pins (ECP5 data sheet FPGA-DS-02012 not read here)."
     - "SSTL, HSUL12 and SSTL inputs are left/right side I/O only (Table 3.1 note 1); not checked."
 io_standards:
@@ -46,5 +46,6 @@ io_standards:
       HSUL12: 1.2
       HSUL12D: 1.2
     io_bank: "(?!)(\\d)"          # no bank in ECP5 pin functions (pack notes)
+    io_pin: "^P[LRTB]\\d+[A-D]"   # user I/O (PL35C/...): bank from fpga[].pinout (D-126)
     vcco_pin: "^VCCIO(\\d+)"      # VCCIO2[3]: bank 2 supply pins
     clock_pin: "PCLK[TC]\\d_\\d"  # PL44A/PCLKT7_1/LDQ41

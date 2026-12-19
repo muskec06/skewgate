@@ -135,7 +135,15 @@ EXPLAIN: dict[str, Explanation] = {
         2,
         "XDC or LPF pins and I/O standards against the board's nets, banks and clock-capable pins",
         (m.XDC_PINS,),
-        ("fpga[].refdes", "fpga[].xdc", "fpga[].lpf", "fpga[].family", "fpga[].net_voltages", "io_standards"),
+        (
+            "fpga[].refdes",
+            "fpga[].xdc",
+            "fpga[].lpf",
+            "fpga[].pinout",
+            "fpga[].family",
+            "fpga[].net_voltages",
+            "io_standards",
+        ),
         (
             "no fpga entry in the constraints",
             "no fpga entry names an xdc or lpf file",

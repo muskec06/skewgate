@@ -287,14 +287,15 @@ class IoStandards(_Entry):
     io_bank: str = r"^IO_.*_(\d+)$"  # pin function of a user I/O; group 1 = bank
     vcco_pin: str = r"^VCCO_(\d+)$"  # pin function of a bank supply pin; group 1 = bank
     clock_pin: str = r"_[MS]RCC_"  # clock-capable pin function
+    io_pin: str | None = None  # user I/O whose bank comes from the device pinout (fpga[].pinout; D-126)
 
     @model_validator(mode="after")
     def _check(self) -> IoStandards:
         if self.source is None:
             raise ValueError("io_standards entry needs a source for its table (D-007)")
-        for key in ("io_bank", "vcco_pin", "clock_pin"):
+        for key in ("io_bank", "vcco_pin", "clock_pin", "io_pin"):
             try:
-                re.compile(getattr(self, key))
+                re.compile(getattr(self, key) or "")
             except re.error as exc:
                 raise ValueError(f"{key}: bad regex: {exc}") from exc
         return self
@@ -307,6 +308,8 @@ class FpgaSpec(_Entry):
     refdes: str = Field(min_length=1)
     xdc: str | None = None  # t2.fpga_pins (Xilinx)
     lpf: str | None = None  # t2.fpga_pins (Lattice); at most one of xdc and lpf (D-125)
+    pinout: str | None = None  # device pinout CSV: bank per ball where pin functions give none (D-126)
+    pinout_package: str | None = None  # its package column; default: the one matching the footprint
     package_delays: str | None = None  # Vivado write_csv output or pin,min_ps,max_ps; used by t1.skew
     # Without a package_delays file: package delay = pad die length on the board x this (D-045).
     die_length_ps_per_mm: float | None = Field(default=None, gt=0)

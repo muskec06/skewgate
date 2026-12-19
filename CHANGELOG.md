@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `fpga[].pinout` (+ `pinout_package`): bank per ball from a device pinout CSV, so t2.fpga_pins checks
+  ECP5 bank VCCIO; the note names the package column used or why banks were not checked (D-126).
 - t2.fpga_pins reads Lattice LPF pin files (`fpga[].lpf`, beside `xdc`): LOCATE COMP, IOBUF PORT/GROUP,
   DEFINE PORT GROUP, FREQUENCY PORT; unknown statements are listed in the note (D-125).
 - Rule pack `ecp5`: Lattice ECP5 bank VCCIO per IO_TYPE (FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1),

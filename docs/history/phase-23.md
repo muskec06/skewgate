@@ -31,3 +31,10 @@
 - Run: uv run pytest -q tests/test_butterstick_pack.py
 - Decision: D-122; finding sources differ only in "file header" -> "pack header"
 - Open/problem: --compare on butterstick: ADDR_CMD rank-1 nets and DDR3_T2 RST remain (documented)
+
+### 04-phase23-gate — done (591678b)
+- What exists: scripts/gate_phase23.py -> evals/phase23_gate.json (ecp5-ddr3 5/5 cited limits, init picks it, butterstick 362 T2 findings identical to the hand-written file, 2 documented compare lines, gates 5/8-22 fresh), report docs/reports/2026-12-19-phase-23-phase-end.md, docs/steps/phase-24/
+- Next step will use: rules/artix7.yaml (io_standards pattern), skewgate/constraints/schema.py IoStandards (vcco, pin functions), skewgate/checks/t2/fpga_pins.py, skewgate/board/xdc.py
+- Run: uv run python scripts/run_gates.py 23
+- Decision: D-123 (phase 24 = ECP5 pins)
+- Open/problem: none

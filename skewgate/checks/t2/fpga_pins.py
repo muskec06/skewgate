@@ -12,11 +12,12 @@ pin functions, read with the family's io_standards patterns.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from skewgate.board.lpf import load_lpf
 from skewgate.board.model import Board, Footprint, Pad
+from skewgate.board.pinout import PinoutError, load_pinout
 from skewgate.board.xdc import XdcError, XdcPort, load_xdc
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
@@ -46,6 +47,9 @@ def net_volts(net: str, overrides: dict[str, float]) -> float | None:
     return float(m.group(1)) if m else None
 
 
+MIN_PINOUT_COVER = 0.9  # share of the footprint's pads a pinout package column must name
+
+
 @dataclass
 class _Ctx:
     fpga: FpgaSpec
@@ -54,6 +58,20 @@ class _Ctx:
     ports: dict[str, XdcPort]
     xdc: str  # the pin file (XDC or LPF) as named in the constraints
     kind: str = "XDC"
+    pin_banks: dict[str, str] = field(default_factory=dict[str, str])  # ball -> bank from the pinout
+
+    def bank(self, pad: Pad) -> str | None:
+        func = pad.pin_function or ""
+        m = re.search(self.fam.io_bank, func)
+        if m:
+            return m.group(1)
+        if self.fam.io_pin and re.search(self.fam.io_pin, func):
+            return self.pin_banks.get(pad.pin)
+        return None
+
+    def is_io(self, pad: Pad) -> bool:
+        func = pad.pin_function or ""
+        return bool(re.search(self.fam.io_bank, func) or (self.fam.io_pin and re.search(self.fam.io_pin, func)))
 
     def finding(
         self,
@@ -118,17 +136,17 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                 )
             )
         func = pad.pin_function or ""
-        bank = re.search(fam.io_bank, func)
+        bank = ctx.bank(pad)
         if port.iostandard and bank:
             need = fam.vcco.get(port.iostandard.upper())
-            vnet = banks.get(bank.group(1))
+            vnet = banks.get(bank)
             have = net_volts(vnet, ctx.fpga.net_voltages) if vnet else None
             if need is not None and have is not None and abs(need - have) > 1e-6:
                 out.append(
                     ctx.finding(
                         port.name,
                         pad,
-                        f"{port.iostandard} needs VCCO {need:g} V, bank {bank.group(1)} is on {vnet} ({have:g} V)",
+                        f"{port.iostandard} needs VCCO {need:g} V, bank {bank} is on {vnet} ({have:g} V)",
                         measured=have,
                         limit=need,
                         unit="V",
@@ -143,7 +161,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                 )
             )
     for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
-        if pad.net and pad.pin not in used and re.search(fam.io_bank, pad.pin_function or ""):
+        if pad.net and pad.pin not in used and ctx.is_io(pad):
             out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the {ctx.kind}"))
     return out
 
@@ -160,6 +178,31 @@ def _notes(ctx: _Ctx) -> list[str]:
     if unknown:
         notes.append(f"{ctx.fpga.refdes}: IOSTANDARD not in {ctx.fam.name} table: {', '.join(unknown)}")
     return notes
+
+
+def _pin_banks(fpga: FpgaSpec, fp: Footprint, base: Path) -> tuple[dict[str, str], str]:
+    """Ball -> bank from fpga.pinout, and a note saying what was used (D-126)."""
+    if not fpga.pinout:
+        return {}, f"{fpga.refdes}: bank VCCIO not checked (pin functions carry no bank; set fpga pinout)"
+    try:
+        table = load_pinout(base / fpga.pinout)
+    except (OSError, UnicodeDecodeError, PinoutError) as exc:
+        return {}, f"{fpga.refdes}: bank VCCIO not checked (cannot read pinout {fpga.pinout}: {exc})"
+    balls = {p.pin for p in fp.pads}
+    if fpga.pinout_package:
+        if fpga.pinout_package not in table.packages:
+            known = ", ".join(table.packages)
+            return (
+                {},
+                f"{fpga.refdes}: bank VCCIO not checked (no column {fpga.pinout_package} in {fpga.pinout}: {known})",
+            )
+        package = fpga.pinout_package
+        share = len(balls & set(table.banks(package))) / max(1, len(balls))
+    else:
+        package, share = table.best_package(balls)
+    if share < MIN_PINOUT_COVER:
+        return {}, f"{fpga.refdes}: bank VCCIO not checked ({fpga.pinout} {package} covers {share:.0%} of its pins)"
+    return table.banks(package), f"{fpga.refdes}: banks from {fpga.pinout} column {package} ({share:.0%} of pins)"
 
 
 @check("t2.fpga_pins", 2)
@@ -196,6 +239,9 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
         except (OSError, UnicodeDecodeError, XdcError) as exc:
             raise SkipCheck(f"fpga {fpga.name}: cannot read {path}: {exc}") from exc
         ctx = _Ctx(fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF")
+        if fam.io_pin:
+            ctx.pin_banks, note = _pin_banks(fpga, fp, base)
+            notes.append(note)
         findings += _check_fpga(ctx)
         notes += _notes(ctx)
     note = "; ".join(notes) if notes else f"fpga pins: {len(with_file)} device(s) checked"

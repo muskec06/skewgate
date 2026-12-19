@@ -1,0 +1,10 @@
+# Synthetic pinout for skewgate tests, written for this repository (layout as read by skewgate/board/pinout.py; D-126)
+# Not vendor data: balls and banks are made up.
+PAD,Pin/Ball Function,Bank,Dual Function,Differential,High Speed,DQS,CABGA256,CABGA381
+1,PL20A,7,,True_OF_PL20B,,LDQ17,B1,C1
+2,PL44A,7,PCLKT7_1,True_OF_PL44B,,LDQ41,B2,C2
+3,PR44A,2,PCLKT2_1,True_OF_PR44B,,RDQ41,B3,D1
+4,VCCIO7,7,,,,,F1,V1
+5,VCCIO2,2,,,,,F2,V2
+6,GND,-,,,,,G1,G1
+7,PT9A,0,,,,,,E1
