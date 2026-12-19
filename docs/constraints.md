@@ -58,7 +58,7 @@ group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []
 ## Rule packs, prefixes and endpoints
 
 Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:
-Lattice FPGA-TN-02038 values; artix7: FPGA family data). `prefixes` keeps
+Lattice FPGA-TN-02038 values; artix7, ecp5: FPGA family data). `prefixes` keeps
 other buses out; `endpoints` measures delay pad to pad between two parts ("a|b" accepted in
 `relative_to` of packs).
 

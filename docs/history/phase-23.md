@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_ecp5_pack.py
 - Decision: D-120
 - Open/problem: pack ADDR_CMD takes both ranks (CS1/CKE1/ODT1); butterstick's file measures rank 0 only, step 03 keeps that as a board entry
+
+### 02-init-ecp5 — done (1fd9ced)
+- What exists: skewgate/constraints/init.py FAMILIES (Family: label, part, pack, memory), vendor memory pack swap (ecp5 ddr3 -> ecp5-ddr3), no fpga entry without a family pack; tests in test_constraints_init.py (butterstick, forced pack), test_constraints_compare.py GROUPS butterstick; docs/constraints.md pack table
+- Next step will use: boards/butterstick/constraints.yaml, cli `constraints init --compare`, `skewgate check --tier 2`, docs/triage/butterstick.md
+- Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
+- Decision: D-121; scripts/gate_phase22.py accepts ddr3 or ecp5-ddr3 for butterstick (behaviour moved on)
+- Open/problem: butterstick --compare: 2 group lines left (ADDR_CMD rank 1 nets; DDR3_T2 lists RST, the pack does not)

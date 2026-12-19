@@ -1,4 +1,4 @@
-# 02 — LPF pin constraints for t2.fpga_pins
+# 02a — LPF pin constraints for t2.fpga_pins
 
 **Goal:** t2.fpga_pins reads Lattice LPF files as it reads XDC files.
 

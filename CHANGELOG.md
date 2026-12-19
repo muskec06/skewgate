@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Rule pack `ecp5`: Lattice ECP5 bank VCCIO per IO_TYPE (FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1),
+  VCCIO and PCLK pin patterns; bank of a pin needs the device pinout (D-124).
 - boards/butterstick/constraints.yaml uses the ecp5-ddr3 pack; it keeps only rank-0 ADDR_CMD and
   DDR3_T2; T2 findings unchanged (D-122).
 - `constraints init` recognises Lattice ECP5 footprints and writes the ecp5-ddr3 pack instead of the

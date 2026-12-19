@@ -1,0 +1,50 @@
+# Lattice ECP5 / ECP5-5G device-family pack: bank VCCIO per IO_TYPE for t2.fpga_pins.
+# Single-ended VCCIO values are read verbatim from FPGA-TN-02032 Table 3.1 ("Required for output
+# only"). For SSTL, HSUL, differential LVCMOS and the 2.5 V/3.3 V LVDS-family outputs the
+# table gives no VCCIO; Table 5.1's text says "The VCCIO required to set these I/O standards are
+# embedded in the attribute names", which gives the value (SSTL135 -> 1.35 V). Input-only
+# standards (BLVDS25, MLVDS25, LVPECL33, SLVS, SUBLVDS inputs) need no bank VCCIO and are left out.
+version: 1
+pack:
+  name: ecp5
+  title: Lattice ECP5 / ECP5-5G FPGA family
+  notes:
+    - "ECP5 pin functions (PL35C/VREF1_7/LDQ41) name the side and row, not the bank: io_bank matches nothing until a pin-to-bank map from the device pinout is read (phase-24/02b); bank VCCIO checks skip with a note."
+    - "clock_pin follows the PCLKT/PCLKC primary-clock pin names in the footprint's pin functions; FPGA-TN-02032 does not list clock pins (ECP5 data sheet FPGA-DS-02012 not read here)."
+    - "SSTL, HSUL12 and SSTL inputs are left/right side I/O only (Table 3.1 note 1); not checked."
+io_standards:
+  - name: ecp5
+    verified: true
+    source: {document: "Lattice FPGA-TN-02032 ECP5 and ECP5-5G sysI/O Usage Guide", revision: "1.4 (2023-01)", section: "Table 3.1 Single-Ended I/O Standards, VCCIO column, p. 7; Table 5.1 IO_TYPE Attribute Values and its preceding text (VCCIO embedded in the attribute names), p. 18"}
+    vcco:
+      LVTTL33: 3.3
+      LVCMOS33: 3.3
+      LVCMOS33D: 3.3
+      LVPECL33E: 3.3
+      LVCMOS25: 2.5
+      LVCMOS25D: 2.5
+      LVDS: 2.5
+      LVDS25E: 2.5
+      BLVDS25E: 2.5
+      MLVDS25E: 2.5
+      LVCMOS18: 1.8
+      LVCMOS18D: 1.8
+      SSTL18_I: 1.8
+      SSTL18_II: 1.8
+      SSTL18D_I: 1.8
+      SSTL18D_II: 1.8
+      LVCMOS15: 1.5
+      SSTL15_I: 1.5
+      SSTL15_II: 1.5
+      SSTL15D_I: 1.5
+      SSTL15D_II: 1.5
+      SSTL135_I: 1.35
+      SSTL135_II: 1.35
+      SSTL135D_I: 1.35
+      SSTL135D_II: 1.35
+      LVCMOS12: 1.2
+      HSUL12: 1.2
+      HSUL12D: 1.2
+    io_bank: "(?!)(\\d)"          # no bank in ECP5 pin functions (pack notes)
+    vcco_pin: "^VCCIO(\\d+)"      # VCCIO2[3]: bank 2 supply pins
+    clock_pin: "PCLK[TC]\\d_\\d"  # PL44A/PCLKT7_1/LDQ41
