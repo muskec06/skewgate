@@ -62,7 +62,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-ecp5-family-pack — done (HASH)
+### 01-ecp5-family-pack — done (b7196b3)
 - What exists: rules/ecp5.yaml (io_standards ecp5: 28 IO_TYPEs, vcco_pin ^VCCIO(n), clock_pin PCLK[TC]n_n, io_bank never matches), tests/test_ecp5_family_pack.py; step 02 split into 02a (LPF) and 02b (pinout bank map)
 - Next step will use: skewgate/board/xdc.py (port model), skewgate/constraints/schema.py FpgaSpec (xdc), skewgate/checks/t2/fpga_pins.py (ports, _banks), docs/constraints.md io_standards and fpga
 - Run: uv run pytest -q tests/test_ecp5_family_pack.py
