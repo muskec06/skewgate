@@ -17,3 +17,6 @@ Not run: t3.field_solve (no impedance target: FPGA-TN-02038 gives none), t2.via_
 a 600 mil termination stub, not a via stub), t2.crosstalk (spacing rules 2W/3W are not a
 crosstalk ratio). Fixed while triaging: t1.open_net P_1.35_DRAM was a false alarm (a via ring
 overlapping C36.1 and C89.1 was not joined; D-058); KiCad DRC reports 0 unconnected.
+
+phase-23/03 (D-122): the lane, DQS and CK-pair limits now come from the ecp5-ddr3 pack; the
+board file keeps rank-0 ADDR_CMD and DDR3_T2. T2 findings are unchanged (tests/test_butterstick_pack.py).

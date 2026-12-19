@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- boards/butterstick/constraints.yaml uses the ecp5-ddr3 pack; it keeps only rank-0 ADDR_CMD and
+  DDR3_T2; T2 findings unchanged (D-122).
 - `constraints init` recognises Lattice ECP5 footprints and writes the ecp5-ddr3 pack instead of the
   Xilinx-valued ddr3 pack (D-121); `--pack` still forces a memory pack.
 - Rule pack `ecp5-ddr3`: Lattice ECP5 DDR3/DDR3L lane, DQS, address/command and pair limits from

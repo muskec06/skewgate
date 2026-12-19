@@ -31,3 +31,10 @@
 - Run: uv run pytest -q tests/test_doctor.py tests/test_quickstart.py
 - Decision: D-118
 - Open/problem: the container's kicad-cli is 9.0.9 while CLAUDE.md names KiCad 10; doctor prints the version but does not judge it
+
+### 04-phase22-gate — done (92d7fd0)
+- What exists: scripts/gate_phase22.py -> evals/phase22_gate.json (butterstick init ddr3 + /FPGA-DDR3L/, compare DDR4 0 / artix 1 group line, doctor exit 0, quick start 6/6, gates 5/8-21 fresh), report docs/reports/2026-12-19-phase-22-phase-end.md, docs/steps/phase-23/
+- Next step will use: rules/ddr3.yaml (templates, derive), skewgate/constraints/schema.py DeriveMember/Derive/PackFile, skewgate/constraints/packs.py derive_groups + match_net, boards/butterstick/constraints.yaml (Lattice values and sources)
+- Run: uv run python scripts/run_gates.py 22
+- Decision: D-119 (phase 23 = Second FPGA vendor)
+- Open/problem: none
