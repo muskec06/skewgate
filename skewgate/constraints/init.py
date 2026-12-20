@@ -42,11 +42,14 @@ class Family:
     part: re.Pattern[str]  # searched in footprint value + library id
     pack: str | None  # family pack (io_standards for t2.fpga_pins); None: none yet
     memory: dict[str, str]  # generic memory pack -> this vendor's pack, where one exists
+    pin_files: str = "xdc"  # what t2.fpga_pins still needs from the user (named in init's note)
 
 
 FAMILIES = {
     "artix7": Family("Xilinx Artix-7", re.compile(r"XC7A\d", re.IGNORECASE), "artix7", {}),
-    "ecp5": Family("Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), None, {"ddr3": "ecp5-ddr3"}),
+    "ecp5": Family(
+        "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
+    ),
 }
 IGNORED_NETS = {"", "NC"}
 
@@ -237,5 +240,8 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             "    verified: false",
             f"    source: {src}{_q(f'footprint {fp.refdes} value {fp.value}')}}}",
         ]
-        notes.append(f"fpga {fp.refdes}: no package_delays or xdc; add them for t1.skew die delay and t2.fpga_pins")
+        notes.append(
+            f"fpga {fp.refdes}: no package_delays or {family.pin_files}; "
+            "add them for t1.skew die delay and t2.fpga_pins"
+        )
     return InitResult("\n".join(lines) + "\n", includes, notes)

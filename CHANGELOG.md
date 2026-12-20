@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `constraints init` on Lattice ECP5 boards now adds the `ecp5` pack and an `fpga:` entry; butterstick names
+  U4 as ecp5 (t2.fpga_pins skips: no LPF upstream; findings unchanged) (D-127).
 - `fpga[].pinout` (+ `pinout_package`): bank per ball from a device pinout CSV, so t2.fpga_pins checks
   ECP5 bank VCCIO; the note names the package column used or why banks were not checked (D-126).
 - t2.fpga_pins reads Lattice LPF pin files (`fpga[].lpf`, beside `xdc`): LOCATE COMP, IOBUF PORT/GROUP,

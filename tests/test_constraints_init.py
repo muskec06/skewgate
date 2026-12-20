@@ -48,10 +48,10 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
         assert {layer.name for layer in ours.spec.layers} == {layer.name for layer in committed.spec.layers}
         assert ours.spec.endpoints == committed.spec.endpoints
     if name == "butterstick":  # sheet-path nets (/FPGA-DDR3L/DQ0) on a Lattice ECP5 board (D-116, D-121)
-        assert result.packs == ["ecp5-ddr3"] and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in result.text
+        assert result.packs == ["ecp5-ddr3", "ecp5"] and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in result.text
         assert any(n.startswith("memory pack ecp5-ddr3: Lattice ECP5 U4") for n in result.notes)
-        assert any(n.startswith("fpga U4: no Lattice ECP5 family pack") for n in result.notes)
-        assert "fpga:" not in result.text  # no family pack, so no family name to write
+        assert "refdes: U4" in result.text and "family: ecp5" in result.text  # ECP5 pack (phase-24/03)
+        assert any(n.startswith("fpga U4: no package_delays or lpf and pinout") for n in result.notes)
         committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
         assert ours.spec.endpoints == committed.spec.endpoints
         assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
@@ -67,7 +67,7 @@ def test_forced_pack_wins_over_the_vendor_pack() -> None:
     if not path.is_file():
         pytest.skip(f"{path.name} missing; run bash scripts/fetch_boards.sh")
     result = build(load_board(path), path.name, ("ddr3",))
-    assert result.packs == ["ddr3"] and not any(n.startswith("memory pack") for n in result.notes)
+    assert result.packs == ["ddr3", "ecp5"] and not any(n.startswith("memory pack") for n in result.notes)
 
 
 def test_match_net_keeps_the_sheet_path() -> None:

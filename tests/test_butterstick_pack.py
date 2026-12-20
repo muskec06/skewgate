@@ -46,6 +46,21 @@ def test_same_findings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_file_is_short_and_uses_the_pack() -> None:
     text = NEW.read_text()
-    assert "includes: [ecp5-ddr3]" in text
+    assert "includes: [ecp5-ddr3" in text
     names = [line.split("name:")[1].strip() for line in text.splitlines() if line.strip().startswith("- name:")]
-    assert names == ["ADDR_CMD", "DDR3_T2"]  # rank-0 address/command and the T2 reference group
+    assert names == ["ADDR_CMD", "DDR3_T2", "FPGA"]  # rank-0 address/command, T2 reference group, fpga U4
+
+
+def test_fpga_entry_skips_without_lpf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-24/03 (D-127): U4 is named as ecp5; with no LPF upstream t2.fpga_pins skips and adds no rows."""
+    if not BOARD.is_file():
+        pytest.skip("ButterStick.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
+    out = tmp_path / "new"
+    findings = _findings(NEW, out)
+    assert not [f for f in findings if f["rule_id"] == "t2.fpga_pins"]
+    checks = json.loads((out / "findings.json").read_text())["checks"]
+    pins = next(c for c in checks if c["rule_id"] == "t2.fpga_pins")
+    assert pins["status"] == "skipped" and pins["reason"] == "no fpga entry names an xdc or lpf file"
+    text = NEW.read_text()
+    assert "includes: [ecp5-ddr3, ecp5]" in text and "family: ecp5" in text and "lpf:" not in text

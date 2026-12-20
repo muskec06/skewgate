@@ -66,7 +66,7 @@ def init() -> dict[str, object]:
     made = _sk(["constraints", "init", str(BOARD), "--out", str(out), "--force"]).returncode
     valid = _sk(["constraints", "validate", str(out)]).returncode
     text = out.read_text(encoding="utf-8") if out.is_file() else ""
-    picked = "includes: [ecp5-ddr3]" in text and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in text
+    picked = "includes: [ecp5-ddr3" in text and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in text
     return {"init_exit": made, "validate_exit": valid, "ecp5_ddr3": picked, "pass": made == 0 and valid == 0 and picked}
 
 

@@ -4,7 +4,7 @@
 # pack (Lattice FPGA-TN-02038, mil converted at 6.5 ps/mm; rules/ecp5-ddr3.yaml, D-120); the
 # entries below are what this board measures differently.
 version: 1
-includes: [ecp5-ddr3]
+includes: [ecp5-ddr3, ecp5]
 prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}
 # Measured FPGA to the first DRAM (U11); the U12 branch is the second rank (see triage notes).
 endpoints: {"*": [U4, U11]}
@@ -22,3 +22,12 @@ groups:
     reference: [GND]
     verified: true
     source: {document: skewgate triage screen, revision: "1, accepted 2026-12-09 (D-062)", section: "docs/triage/butterstick.md"}
+
+# Bank VCCIO and pin checks (t2.fpga_pins) need the board's LPF and the device pinout CSV; upstream
+# publishes no LPF, so this entry names the part only and the check skips (docs/triage/butterstick.md).
+fpga:
+  - name: FPGA
+    refdes: U4
+    family: ecp5
+    verified: true
+    source: {document: "ButterStick.kicad_pcb (butterstick-hardware r1.0)", revision: "0694ddf", section: "footprint U4 value ECP5UM5G_85_CABGA381"}

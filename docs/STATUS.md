@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-24/03-butterstick-pins](steps/phase-24/03-butterstick-pins.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-19-phase-23-phase-end.md
+**Next step:** [phase-24/04-phase24-gate](steps/phase-24/04-phase24-gate.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-20-phase-24-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
 
 ## Phases
@@ -45,7 +45,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ecp5-family-pack](steps/phase-24/01-ecp5-family-pack.md) | done | 28 IO_TYPEs; bank map moved to 02b |
 | [02a-lpf-reader](steps/phase-24/02a-lpf-reader.md) | done | LPF fixture gives the XDC fixture's 4 findings |
 | [02b-ecp5-pinout-banks](steps/phase-24/02b-ecp5-pinout-banks.md) | done | banks from pinout CSV by column name |
-| [03-butterstick-pins](steps/phase-24/03-butterstick-pins.md) | pending | |
+| [03-butterstick-pins](steps/phase-24/03-butterstick-pins.md) | done | fpga U4 ecp5; 0 new T2 rows (no LPF upstream) |
 | [04-phase24-gate](steps/phase-24/04-phase24-gate.md) | pending | |
 
 ## Open items
@@ -62,6 +62,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-butterstick-pins — done (HASH)
+- What exists: init Family.pin_files + ecp5 pack (writes `fpga:` on ECP5), boards/butterstick/constraints.yaml (includes ecp5, fpga U4 family ecp5, no lpf), tests in test_butterstick_pack.py / test_constraints_init.py, report docs/reports/2026-12-20-phase-24-interim.md
+- Next step will use: scripts/gate_phase23.py (pattern), scripts/run_gates.py, tests/test_lpf.py, tests/test_pinout.py, docs/PROJECT.md section 6
+- Run: uv run pytest -q tests/test_butterstick_pack.py tests/test_constraints_init.py
+- Decision: D-127; T2 findings 362 unchanged, t2.fpga_pins rows: 0 (skipped: no LPF upstream)
+- Open/problem: gate 23 init check now accepts extra includes; gates 5, 8-23 stale until the gate reruns
+
 ### 02b-ecp5-pinout-banks — done (e6c7f5b)
 - What exists: skewgate/board/pinout.py (parse_pinout/load_pinout -> Pinout.banks(pkg), best_package(balls)), FpgaSpec.pinout/pinout_package, IoStandards.io_pin (ecp5 ^P[LRTB]n[A-D]), fpga_pins _pin_banks (cover >= 0.9, note names column), tests/test_pinout.py + fixtures/constraints/ecp5_pinout.csv (synthetic)
 - Next step will use: boards/butterstick/constraints.yaml (fpga entry), skewgate/constraints/init.py FAMILIES (fpga entry for ECP5), FpgaSpec(lpf, pinout)
@@ -75,10 +82,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_lpf.py tests/test_fpga_pins.py
 - Decision: D-125
 - Open/problem: on ECP5 only pin/net and clock checks run until 02b gives banks
-
-### 01-ecp5-family-pack — done (b7196b3)
-- What exists: rules/ecp5.yaml (io_standards ecp5: 28 IO_TYPEs, vcco_pin ^VCCIO(n), clock_pin PCLK[TC]n_n, io_bank never matches), tests/test_ecp5_family_pack.py; step 02 split into 02a (LPF) and 02b (pinout bank map)
-- Next step will use: skewgate/board/xdc.py (port model), skewgate/constraints/schema.py FpgaSpec (xdc), skewgate/checks/t2/fpga_pins.py (ports, _banks), docs/constraints.md io_standards and fpga
-- Run: uv run pytest -q tests/test_ecp5_family_pack.py
-- Decision: D-124 (source FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1; PDF read locally, not committed)
-- Open/problem: ECP5 pin functions carry no bank -> 02b; clock_pin is from pin names, not from TN-02032

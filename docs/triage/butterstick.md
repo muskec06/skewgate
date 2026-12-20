@@ -20,3 +20,10 @@ overlapping C36.1 and C89.1 was not joined; D-058); KiCad DRC reports 0 unconnec
 
 phase-23/03 (D-122): the lane, DQS and CK-pair limits now come from the ecp5-ddr3 pack; the
 board file keeps rank-0 ADDR_CMD and DDR3_T2. T2 findings are unchanged (tests/test_butterstick_pack.py).
+
+phase-24/03 (D-127): the fpga entry names U4 as `family: ecp5` (rules/ecp5.yaml). t2.fpga_pins
+skips ("no fpga entry names an xdc or lpf file"): butterstick-hardware publishes no LPF at the
+pinned commit, and an LPF is not written by hand here. With the owner's gateware LPF and the
+Lattice ECP5UM5G-85 pinout CSV (user data, D-096) set as `lpf:` and `pinout:`, the check runs.
+T2 findings are unchanged (0 t2.fpga_pins rows).
+
