@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_butterstick_pack.py
 - Decision: D-129 (triage key stays rule + net; shared nets' rows cover both ranks)
 - Open/problem: t1.skew note still lists CS1/CKE1/ODT1/CK1 "not measured" for the rank-0 groups (DDR3_T2, CK_pairs) though ADDR_CMD_R1/CK_pairs_R1 measure them; gates 5/8-24 stale until 04
+
+### 02-init-ranks — done (82b774d)
+- What exists: skewgate/constraints/init.py (_ranks, _group_lines, RANK_SHARE 0.9, LIMITS; endpoints `*_R1` line, "ranks:" note), boards/butterstick/constraints.yaml (CK_pairs rank-0 override), docs/constraints.md (two ranks), test exceptions for *_R1 removed; gate 23 GROUP_LINES = RST line only
+- Next step will use: skewgate/board/length.py pad_to_pad(board, net, a, b), skewgate/checks/t1/skew.py (net_lengths, endpoints), refs of shared nets (pads on U4, U11, U12), skewgate/report/methods.py
+- Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
+- Decision: D-130
+- Open/problem: butterstick --compare now differs only by RST in DDR3_T2 and the init's layer guesses

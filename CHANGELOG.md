@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- boards/flyby-fixture: synthetic DDR3 fly-by board (FPGA + 4 DRAMs, seeded long stub and DQS outlier) from
+  `scripts/make_flyby_fixture.py`, for per-device checks (D-133).
 - t1.skew note: branch delay per rank (`G_R1` minus `G`) on nets both groups measure; reported, not judged
   ("not checked" line); butterstick: U12 branch +82 to +123 ps over U11 (D-131).
 - `constraints init` finds a second rank (shared lane nets, own CS/CKE/ODT/CK) and writes per-rank groups

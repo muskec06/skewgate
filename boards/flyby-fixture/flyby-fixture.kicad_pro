@@ -1,0 +1,17 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.3,
+        "min_via_annular_width": 0.05,
+        "min_through_hole_diameter": 0.15
+      }
+    }
+  },
+  "meta": {
+    "filename": "flyby-fixture.kicad_pro",
+    "version": 1
+  }
+}

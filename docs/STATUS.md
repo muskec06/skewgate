@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-26/01-flyby-fixture](steps/phase-26/01-flyby-fixture.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-26/02-per-device-endpoints](steps/phase-26/02-per-device-endpoints.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-25-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
 
@@ -44,7 +44,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-flyby-fixture](steps/phase-26/01-flyby-fixture.md) | pending | |
+| [01-flyby-fixture](steps/phase-26/01-flyby-fixture.md) | done | 4 DRAMs, 2 seeded faults, DRC clean |
 | [02-per-device-endpoints](steps/phase-26/02-per-device-endpoints.md) | pending | |
 | [03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md) | pending | |
 | [04-phase26-gate](steps/phase-26/04-phase26-gate.md) | pending | |
@@ -63,6 +63,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-flyby-fixture — done (HASH)
+- What exists: scripts/make_flyby_fixture.py (build(), project(), --check; TRUNK, DRAMS, LONG_STUB, DQS_EXTRA) -> boards/flyby-fixture/flyby-fixture.kicad_pcb/.kicad_pro (committed), tests/test_flyby_fixture.py, boards/README.md row
+- Next step will use: skewgate/constraints/init.py (_ranks, RANK_SHARE, _group_lines), DDR3_ net names (ddr3 pack: ADDR_CMD rel DDR3_CK, CK_pair), U1 FPGA value "FPGA" (no family: init notes no fpga pack)
+- Run: uv run pytest -q tests/test_flyby_fixture.py
+- Decision: D-133; lengths: CK to U2-U5 34.1/49.1/64.1/79.1 mm, CK - DQS +8/+8/+8/-4 mm, A2 at U4 +8 mm stub
+- Open/problem: x8 DRAMs share no lane nets, so D-130's lane-pad rank test does not see them; 02 must find devices from the address bus
+
 ### 04-phase25-gate — done (50123c4)
 - What exists: scripts/gate_phase25.py -> evals/phase25_gate.json (22 rank-1 findings all true, init writes *_R1 groups + endpoints, compare only the RST line, branch note 22 shared nets, gates 5/8-24 fresh), report docs/reports/2026-12-20-phase-25-phase-end.md, docs/steps/phase-26/
 - Next step will use: scripts/make_hdi_fixture.py (pattern), tests/fixtures/builder.py, boards/README.md, boards/hdi-fixture/
@@ -76,10 +83,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_skew.py tests/test_butterstick_pack.py
 - Decision: D-131; butterstick ADDR_CMD: 22 shared nets, U12 - U11 +81.9 to +123.3 ps (A7 +123.3, BA1 +101.8, A10 +99.9)
 - Open/problem: no cited branch limit, so reported only; gates 5/8-24 stale until the gate
-
-### 02-init-ranks — done (82b774d)
-- What exists: skewgate/constraints/init.py (_ranks, _group_lines, RANK_SHARE 0.9, LIMITS; endpoints `*_R1` line, "ranks:" note), boards/butterstick/constraints.yaml (CK_pairs rank-0 override), docs/constraints.md (two ranks), test exceptions for *_R1 removed; gate 23 GROUP_LINES = RST line only
-- Next step will use: skewgate/board/length.py pad_to_pad(board, net, a, b), skewgate/checks/t1/skew.py (net_lengths, endpoints), refs of shared nets (pads on U4, U11, U12), skewgate/report/methods.py
-- Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
-- Decision: D-130
-- Open/problem: butterstick --compare now differs only by RST in DDR3_T2 and the init's layer guesses

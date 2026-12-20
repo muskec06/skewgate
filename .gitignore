@@ -17,3 +17,5 @@ boards/*/*
 !boards/*/*.xdc
 !boards/hdi-fixture/hdi-fixture.kicad_pcb
 !boards/hdi-fixture/hdi-fixture.kicad_pro
+!boards/flyby-fixture/flyby-fixture.kicad_pcb
+!boards/flyby-fixture/flyby-fixture.kicad_pro
