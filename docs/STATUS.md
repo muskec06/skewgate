@@ -64,7 +64,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase26-gate — done (HASH)
+### 04-phase26-gate — done (a3fd972)
 - What exists: scripts/gate_phase26.py -> evals/phase26_gate.json (fixture --check, init per-device groups + compare clean, 3 seeded findings true, butterstick rank 1 unchanged, gates 5/8-25 fresh), report docs/reports/2026-12-20-phase-26-phase-end.md, docs/steps/phase-27/
 - Next step will use: scripts/fetch_boards.sh (pinned fetch pattern), boards/README.md, constraints init, docs/triage/<board>.md/.yaml
 - Run: uv run python scripts/run_gates.py 26

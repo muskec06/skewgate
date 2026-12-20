@@ -14,7 +14,7 @@ faults are found and triaged true.
 | 26/01 flyby-fixture | a1ad162 | generated 4-layer board, 4 DRAMs, long stub and DQS outlier seeded |
 | 26/02 per-device-endpoints | ad68f7b | init `*_D1`-`*_D3` groups and lane endpoints; U4 stub flagged |
 | 26/03 ck-to-dqs | fa71434 | t1.clock_lag (UG586 p. 178); U5 DQS3 flagged, ecp5-ddr3 note only |
-| 26/04 phase26-gate | see STATUS | gate PASS; gates 5 and 8-25 rerun and fresh; phase 27 written |
+| 26/04 phase26-gate | a3fd972 | gate PASS; gates 5 and 8-25 rerun and fresh; phase 27 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
