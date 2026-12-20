@@ -62,7 +62,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-butterstick-pins — done (HASH)
+### 03-butterstick-pins — done (7a0d197)
 - What exists: init Family.pin_files + ecp5 pack (writes `fpga:` on ECP5), boards/butterstick/constraints.yaml (includes ecp5, fpga U4 family ecp5, no lpf), tests in test_butterstick_pack.py / test_constraints_init.py, report docs/reports/2026-12-20-phase-24-interim.md
 - Next step will use: scripts/gate_phase23.py (pattern), scripts/run_gates.py, tests/test_lpf.py, tests/test_pinout.py, docs/PROJECT.md section 6
 - Run: uv run pytest -q tests/test_butterstick_pack.py tests/test_constraints_init.py

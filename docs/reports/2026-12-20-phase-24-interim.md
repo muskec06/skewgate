@@ -13,7 +13,7 @@ ECP5 boards. butterstick names U4 as ecp5, but no LPF is published upstream, so 
 | 24/01 ecp5-family-pack | b7196b3 | rules/ecp5.yaml: 28 IO_TYPEs with VCCIO, cited to TN-02032 rev 1.4 |
 | 24/02a lpf-reader | 6384a37 | LPF reader; the LPF fixture gives the XDC fixture's 4 findings |
 | 24/02b ecp5-pinout-banks | e6c7f5b | ball-to-bank map from the pinout CSV, package column by >= 90 % cover |
-| 24/03 butterstick-pins | HASH | init writes ecp5 + fpga entry; butterstick fpga U4, 0 new T2 rows |
+| 24/03 butterstick-pins | 7a0d197 | init writes ecp5 + fpga entry; butterstick fpga U4, 0 new T2 rows |
 
 ## Measurements
 | Metric | Value | Previous | Target |
