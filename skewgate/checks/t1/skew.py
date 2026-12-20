@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Checks t1.skew (window / relative skew, pair skew) and t1.delay_range."""
+"""Checks t1.skew (window / relative skew, pair skew, clock lag) and t1.delay_range."""
 
 from __future__ import annotations
 
@@ -123,20 +123,56 @@ def _members(
 def _refs(groups: list[Group], names: set[str]) -> set[str]:
     refs: set[str] = set()
     for g in groups:
-        if g.relative_to:
-            refs |= {n for n in (g.relative_to, f"{g.relative_to}_P", f"{g.relative_to}_N") if n in names}
+        for base in (g.relative_to, g.clock):
+            if base:
+                refs |= {n for n in (base, f"{base}_P", f"{base}_N") if n in names}
     return refs
+
+
+def _named_delay(group: Group, name: str, refs: dict[str, float]) -> float | None:
+    """Delay of net or pair `name` between the group's endpoints (pair: mean of P and N)."""
+    key = f"{group.name}\0{name}"
+    if key in refs:
+        return refs[key]
+    p, n = refs.get(f"{key}_P"), refs.get(f"{key}_N")
+    return (p + n) / 2 if p is not None and n is not None else None
 
 
 def _ref_delay(group: Group, refs: dict[str, float]) -> float:
     assert group.relative_to is not None
-    key = f"{group.name}\0{group.relative_to}"
-    if key in refs:
-        return refs[key]
-    p, n = refs.get(f"{key}_P"), refs.get(f"{key}_N")
-    if p is not None and n is not None:
-        return (p + n) / 2
-    raise ConstraintsError(f"group {group.name}: relative_to {group.relative_to} is not a routed net or pair")
+    found = _named_delay(group, group.relative_to, refs)
+    if found is None:
+        raise ConstraintsError(f"group {group.name}: relative_to {group.relative_to} is not a routed net or pair")
+    return found
+
+
+def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> tuple[list[Finding], str | None]:
+    """t1.clock_lag findings and a note part: clock delay minus each member's (D-135).
+
+    A group with a clock and no lag limit is reported in the note only ("no limit").
+    """
+    if g.clock is None or not ms:
+        return [], None
+    ck = _named_delay(g, g.clock, refs)
+    if ck is None:
+        return [], f"{g.name} {g.clock} not measured"
+    lags = [ck - m.delay for m in ms]
+    lo_text, hi_text = f"{min(lags):+.1f}", f"{max(lags):+.1f}"
+    text = f"{g.name} {lo_text}" if lo_text == hi_text else f"{g.name} {lo_text} to {hi_text}"
+    lo, hi = g.min_clock_lag, g.max_clock_lag
+    if lo is None and hi is None:
+        return [], f"{text} (no limit)"
+    out: list[Finding] = []
+    for m, lag in zip(ms, lags, strict=True):
+        if lo is not None and lag < lo.value - 1e-9:
+            limit, offset, bound = lo, lo.value - lag, f"at least {lo.given}"
+        elif hi is not None and lag > hi.value + 1e-9:
+            limit, offset, bound = hi, -(lag - hi.value), f"at most {hi.given}"
+        else:
+            continue
+        what = f"{g.clock} minus {m.net} {lag:+.1f} ps, limit {bound}"
+        out.append(_finding("t1.clock_lag", g, m, lag, limit, offset, what))
+    return out, text
 
 
 def best_window(delays: list[float], width: float) -> tuple[float, float]:
@@ -182,6 +218,7 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     skipped: list[str] = []
     members, refs = _members(board, constraints, skipped)
     findings: list[Finding] = []
+    lags: list[str] = []
     for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
@@ -206,6 +243,10 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
                     findings.append(_finding("t1.skew", g, m, spread, lim, offset, text))
         if g.pairs:
             findings.extend(_pair_findings(g, ms))
+        lag_found, lag_text = _clock_lag(g, ms, refs)
+        findings.extend(lag_found)
+        if lag_text:
+            lags.append(lag_text)
     groups = len(members)
     used = any(m.package_ps is not None for ms in members.values() for m in ms)
     pkg_text = (
@@ -217,6 +258,8 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     note = f"delay groups: {groups} checked ({pkg_text})"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
+    if lags:
+        note += f"; clock lag (clock minus group, ps): {', '.join(lags)}"
     branches = rank_branches(constraints, members)
     if branches:
         note += "; " + "; ".join(branches)

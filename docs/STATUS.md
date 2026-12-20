@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-26/03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-26/04-phase26-gate](steps/phase-26/04-phase26-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-25-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
 
@@ -46,7 +46,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-flyby-fixture](steps/phase-26/01-flyby-fixture.md) | done | 4 DRAMs, 2 seeded faults, DRC clean |
 | [02-per-device-endpoints](steps/phase-26/02-per-device-endpoints.md) | done | fixture: only the seeded U4 stub flagged |
-| [03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md) | pending | |
+| [03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md) | done | fixture DQS3 at U5 flagged (UG586 0-1600 ps) |
 | [04-phase26-gate](steps/phase-26/04-phase26-gate.md) | pending | |
 
 ## Open items
@@ -63,6 +63,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-ck-to-dqs — done (HASH)
+- What exists: schema Group.clock/min_clock_lag/max_clock_lag, packs.derive_groups pick() for clock, skewgate/checks/t1/skew.py (_clock_lag, _named_delay; note "clock lag (clock minus group, ps)"), ddr3 template dqs_pair, ecp5-ddr3 DQS_pairs clock (note only), init _group_lines(clock, own sources), _rank1
+- Next step will use: gate pattern scripts/gate_phase25.py, flyby-fixture triage (3 true findings), tests test_flyby_fixture/test_skew::test_clock_lag
+- Run: uv run pytest -q tests/test_skew.py tests/test_flyby_fixture.py tests/test_butterstick_pack.py
+- Decision: D-135; lags: fixture +37.2 x3 / -32.0 ps (U5), artix-dc-scm +17.3 / +34.1 ps, butterstick -28.9 to -13.3 ps (not judged)
+- Open/problem: butterstick CK0 reaches U11 before its DQS pairs (no Lattice limit cited, reported only)
+
 ### 02-per-device-endpoints — done (ad68f7b)
 - What exists: skewgate/constraints/init.py (_flyby, _refs_by_net, _natural; runs when _ranks finds none), boards/flyby-fixture/constraints.yaml (init output), docs/triage/flyby-fixture.md/.yaml (1 finding: A2 at U4, true), fixture fixed (lane pads at one x, whole lane 3 +12 mm, In2 GND), tests in test_constraints_init.py / test_flyby_fixture.py
 - Next step will use: skewgate/checks/t1/skew.py (rank_branches, members per group), groups ADDR_CMD/_D<n>, CK_pair/_D<n>, DQS<n>_pair and endpoints per lane, rules/ddr3.yaml UG586 source
@@ -76,10 +83,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_flyby_fixture.py
 - Decision: D-133; lengths: CK to U2-U5 34.1/49.1/64.1/79.1 mm, CK - DQS +8/+8/+8/-4 mm, A2 at U4 +8 mm stub
 - Open/problem: x8 DRAMs share no lane nets, so D-130's lane-pad rank test does not see them; 02 must find devices from the address bus
-
-### 04-phase25-gate — done (50123c4)
-- What exists: scripts/gate_phase25.py -> evals/phase25_gate.json (22 rank-1 findings all true, init writes *_R1 groups + endpoints, compare only the RST line, branch note 22 shared nets, gates 5/8-24 fresh), report docs/reports/2026-12-20-phase-25-phase-end.md, docs/steps/phase-26/
-- Next step will use: scripts/make_hdi_fixture.py (pattern), tests/fixtures/builder.py, boards/README.md, boards/hdi-fixture/
-- Run: uv run python scripts/run_gates.py 25
-- Decision: D-132 (phase 26 = fly-by)
-- Open/problem: none

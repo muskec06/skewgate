@@ -1,4 +1,4 @@
-# Machine-readable triage for phase-26/02; human notes in flyby-fixture.md.
+# Machine-readable triage for phase-26/02 and 26/03; human notes in flyby-fixture.md.
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: flyby-fixture
 findings:
@@ -6,3 +6,11 @@ findings:
   subject: DDR3_A2
   verdict: 'true'
   reason: seeded fault 1, U4's A2 stub 8 mm longer than the others; measured U1 to U4 (group ADDR_CMD_D2) +36.1 ps against DDR3_CK, over the +/-25 ps UG586 limit
+- rule: t1.clock_lag
+  subject: DDR3_DQS3_N
+  verdict: 'true'
+  reason: seeded fault 2, lane 3 routed 12 mm longer; CK minus DQS3 at U5 -32.0 ps, below the 0 ps UG586 p.178 bound
+- rule: t1.clock_lag
+  subject: DDR3_DQS3_P
+  verdict: 'true'
+  reason: seeded fault 2, lane 3 routed 12 mm longer; CK minus DQS3 at U5 -32.0 ps, below the 0 ps UG586 p.178 bound

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Mapping
 from pathlib import Path
 
 from skewgate.board.model import Board
@@ -96,16 +97,32 @@ def derive_groups(
         if len(pre) > 1:
             shown = ", ".join(p or "(none)" for p in pre)
             notes.append(f"{pack.pack.name}: {name} mixes net prefixes {shown}; set prefixes.{pack.pack.name}")
+        named = {v: k for m in derive.members for k, v in sorted(m.lane_names.items(), reverse=True)}
+        lane_name = named.get(lane, str(lane))
+
+        fields = {"lane": lane, "lane_name": lane_name, "prefix": pre[0]}
+
+        def pick(spec: str, fields: Mapping[str, object] = fields) -> tuple[str | None, list[str]]:
+            """First `a|b` option that is a net or a _P/_N pair on the board, and all options."""
+            options = [o.format(**fields) for o in spec.split("|")]
+            return next((o for o in options if o in names or {f"{o}_P", f"{o}_N"} <= names), None), options
+
         rel = None
         if derive.relative_to:
-            named = {v: k for m in derive.members for k, v in sorted(m.lane_names.items(), reverse=True)}
-            lane_name = named.get(lane, str(lane))
-            options = [o.format(lane=lane, lane_name=lane_name, prefix=pre[0]) for o in derive.relative_to.split("|")]
-            rel = next((o for o in options if o in names or {f"{o}_P", f"{o}_N"} <= names), None)
+            rel, options = pick(derive.relative_to)
             if rel is None:
                 notes.append(f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; window skew used")
-        update = {"name": name, "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
-        groups.append(template.model_copy(update={**update, "relative_to": rel}))
+        update: dict[str, object] = {"name": name, "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
+        update["relative_to"] = rel
+        if derive.clock:
+            clock, options = pick(derive.clock)
+            update["clock"] = clock
+            if clock is None:
+                update.update(min_clock_lag=None, max_clock_lag=None)
+                notes.append(
+                    f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; clock lag not checked"
+                )
+        groups.append(template.model_copy(update=update))
     return groups, notes
 
 

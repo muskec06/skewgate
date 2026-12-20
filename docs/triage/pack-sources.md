@@ -22,8 +22,9 @@ Notes:
   DDR4 support. The pack is the closest vendor guidance, recorded in its header.
 - UG583 Table 10 (p. 26) shows "DQ to DQS ±5" only as an example of the constraint format; the
   DDR4 limit is Table 26.
-- Also on UG586 Trace Lengths (not checked by skewgate today): CK to DQS window 0 to 1,600 ps
-  (150-1,600 ps components/UDIMMs, 450-750 ps RDIMMs); relaxed DQ-DQS limits at lower rates
+- UG586 Trace Lengths, p. 178: CK to DQS window 0 to 1,600 ps is checked since phase-26/03
+  (`t1.clock_lag`, ddr3 pack `dqs_pair`, D-135); the recommended 150-1,600 ps (components/UDIMMs)
+  and 450-750 ps (RDIMMs) are not used. Not checked: relaxed DQ-DQS limits at lower rates
   (Table 68); package delay via Vivado `write_csv`.
 
 Owner action left: board-level limits in boards/*/constraints.yaml (10, "skewgate triage screen"

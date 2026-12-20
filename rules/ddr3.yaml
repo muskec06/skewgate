@@ -26,6 +26,16 @@ templates:
     max_pair_skew: 2 ps     # P to N within a CK or DQS pair
     verified: true
     source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md; accepted as screening value 2026-12-09 (D-062)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    # CK/CK# minus DQS/DQS# delay at the DRAM of the lane (write leveling); the pair-skew value is diff_pair's
+    clock: "<template>"  # set by derive
+    max_pair_skew: {value: 2 ps, source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md; accepted as screening value 2026-12-09 (D-062)"}}
+    min_clock_lag: 0 ps
+    max_clock_lag: 1600 ps
+    verified: true
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178 (CK/CK# must arrive at each memory device after DQS/DQS#, skew bounded between 0 and 1,600 ps)"}
 
 derive:
   - template: dq_lane
@@ -39,8 +49,9 @@ derive:
     relative_to: "{prefix}CK|{prefix}CLK"
     members:
       - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_N)?|CAS(?:_N)?|WE(?:_N)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
-  - template: diff_pair
+  - template: dqs_pair
     name: "DQS{lane}_pair"
+    clock: "{prefix}CK|{prefix}CLK|{prefix}CK0"
     members:
       - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_[PN]'}
   - template: diff_pair

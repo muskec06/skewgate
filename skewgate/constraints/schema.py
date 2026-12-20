@@ -198,9 +198,16 @@ class Group(_Entry):
     max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)
     rise_time: Delay | None = None  # aggressor edge rate for the crosstalk screen
     max_crosstalk: Ratio | None = None  # t2.crosstalk, percent of the aggressor swing
+    # t1.clock_lag: delay of `clock` (net or pair base) minus each member's, measured between the
+    # group's endpoints, within [min_clock_lag, max_clock_lag] (DDR3 CK after DQS at each DRAM; D-135)
+    clock: str | None = None
+    min_clock_lag: Delay | None = None
+    max_clock_lag: Delay | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Group:
+        if (self.min_clock_lag is not None or self.max_clock_lag is not None) and self.clock is None:
+            raise ValueError("min_clock_lag / max_clock_lag need clock")
         if self.relative_to is not None and self.max_skew is None:
             raise ValueError("relative_to needs max_skew")
         if self.max_pair_skew is not None and not self.pairs:
@@ -426,6 +433,7 @@ class Derive(_Model):
     name: str = Field(min_length=1)  # may use {lane}
     members: tuple[DeriveMember, ...] = Field(min_length=1)
     relative_to: str | None = None  # may use {lane}, {lane_name} and {prefix}; "a|b": first on the board; else dropped
+    clock: str | None = None  # as relative_to; when none is on the board, clock and its lag limits are dropped
 
 
 class PackFile(ConstraintSet):

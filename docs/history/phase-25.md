@@ -31,3 +31,10 @@
 - Run: uv run pytest -q tests/test_skew.py tests/test_butterstick_pack.py
 - Decision: D-131; butterstick ADDR_CMD: 22 shared nets, U12 - U11 +81.9 to +123.3 ps (A7 +123.3, BA1 +101.8, A10 +99.9)
 - Open/problem: no cited branch limit, so reported only; gates 5/8-24 stale until the gate
+
+### 04-phase25-gate — done (50123c4)
+- What exists: scripts/gate_phase25.py -> evals/phase25_gate.json (22 rank-1 findings all true, init writes *_R1 groups + endpoints, compare only the RST line, branch note 22 shared nets, gates 5/8-24 fresh), report docs/reports/2026-12-20-phase-25-phase-end.md, docs/steps/phase-26/
+- Next step will use: scripts/make_hdi_fixture.py (pattern), tests/fixtures/builder.py, boards/README.md, boards/hdi-fixture/
+- Run: uv run python scripts/run_gates.py 25
+- Decision: D-132 (phase 26 = fly-by)
+- Open/problem: none

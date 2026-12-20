@@ -60,6 +60,15 @@ EXPLAIN: dict[str, Explanation] = {
         "docs/rules.md",
         check="t1.skew",
     ),
+    "t1.clock_lag": Explanation(
+        1,
+        "CK/CK# delay minus a strobe pair's delay at the same DRAM, against a window (write leveling)",
+        (m.ROUTED_DELAY,),
+        ("groups[].clock", "groups[].min_clock_lag", "groups[].max_clock_lag", "endpoints", *_FPGA),
+        ("no delay groups in constraints", "group clock not on the board"),
+        "docs/rules.md",
+        check="t1.skew",
+    ),
     "t1.delay_range": Explanation(
         1,
         "routed delay of each group net against a minimum and maximum",

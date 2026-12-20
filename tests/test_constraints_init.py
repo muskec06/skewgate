@@ -13,9 +13,9 @@ from typer.testing import CliRunner
 
 from skewgate.board import load_board
 from skewgate.cli import app
-from skewgate.constraints import load_constraints
-from skewgate.constraints.init import _glob, build  # pyright: ignore[reportPrivateUsage]
-from skewgate.constraints.packs import match_net, resolve
+from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.constraints.init import _glob, _group_lines, build  # pyright: ignore[reportPrivateUsage]
+from skewgate.constraints.packs import find_pack, load_pack, match_net, resolve
 
 ROOT = Path(__file__).resolve().parent.parent
 BOARDS = {
@@ -126,3 +126,17 @@ def test_flyby_per_device() -> None:
         '"DQS2_pair": [U1, U4], "DQS3_pair": [U1, U5], "*_D1": [U1, U3], "*_D2": [U1, U4], "*_D3": [U1, U5], '
         '"*": [U1, U2]}'
     )
+
+
+def test_group_lines_clock_and_own_sources() -> None:
+    """phase-26/03 (D-135): clock lag is written with its clock; a limit with another source keeps it."""
+    import yaml
+
+    template = next(t for t in load_pack(find_pack("ddr3")).templates if t.name == "dqs_pair")
+    text = "\n".join(["groups:", *_group_lines(template, "DQS0_pair_R1", ["DQS0_P", "DQS0_N"], None, "CK1")])
+    (g,) = constraints_from_data(yaml.safe_load(text)).spec.groups
+    assert g.clock == "CK1" and g.min_clock_lag is not None and g.max_clock_lag is not None
+    assert g.max_clock_lag.value == 1600.0 and "p. 178" in g.max_clock_lag.source.section
+    assert g.max_pair_skew is not None and "D-062" in g.max_pair_skew.source.section
+    bare = "\n".join(_group_lines(template, "DQS0_pair_R1", ["DQS0_P", "DQS0_N"], None))
+    assert "clock" not in bare

@@ -96,11 +96,15 @@ def test_kicad_drc_clean(tmp_path: Path) -> None:
 
 
 def test_per_device_findings(monkeypatch: pytest.MonkeyPatch) -> None:
-    """phase-26/02 (D-134): with the init-made constraints, T2 flags only the seeded long stub, at U4."""
+    """phase-26/02 (D-134): T2 flags the seeded long stub at U4; phase-26/03 (D-135): and CK before DQS3 at U5."""
     from skewgate.board import kicad_drc
     from skewgate.pipeline import run_pipeline
 
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # own checks only
     report = run_pipeline(BOARD, 2, BOARD.parent / "constraints.yaml")
     found = [(f.rule_id, f.subject, f.message.split(":")[0]) for f in report.findings]
-    assert found == [("t1.skew", "DDR3_A2", "group ADDR_CMD_D2")]
+    assert found == [
+        ("t1.clock_lag", "DDR3_DQS3_N", "group DQS3_pair"),
+        ("t1.clock_lag", "DDR3_DQS3_P", "group DQS3_pair"),
+        ("t1.skew", "DDR3_A2", "group ADDR_CMD_D2"),
+    ]

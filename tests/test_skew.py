@@ -83,6 +83,31 @@ def test_pair_skew_and_reference_pair() -> None:
     assert by_rule["t1.skew"].subject == "A0" and "lengthen by" in by_rule["t1.skew"].message
 
 
+def test_clock_lag() -> None:
+    """phase-26/03 (D-135): clock delay minus each member's, both pad to pad, against [min, max]."""
+    b = BoardBuilder()
+    nets = (("CK_P", 0.0, 10.0), ("CK_N", 0.5, 10.0), ("S0_P", 2.0, 5.0), ("S0_N", 2.5, 5.0))
+    nets += (("S1_P", 4.0, 12.0), ("S1_N", 4.5, 12.0))
+    for net, y, length in nets:
+        b.pad("U1", net, net, (0, y)).pad("U2", net, net, (length, y)).track(net, [(0, y), (length, y)])
+    window = {"pairs": True, "clock": "CK", "min_clock_lag": "0 ps", "max_clock_lag": "20 ps"}
+    c = _c({"name": "S0", "nets": ["S0_*"], **window}, {"name": "S1", "nets": ["S1_*"], **window})
+    result = skew(b.build(), c)
+    assert isinstance(result, CheckResult)
+    # S0: CK 10 mm - 5 mm = +28.5 ps > 20 ps (lengthen S0); S1: 10 - 12 mm = -11.4 ps < 0 ps (shorten S1)
+    found = [(f.rule_id, f.subject, f.limit, "shorten" in f.message) for f in result.findings]
+    assert found == [
+        ("t1.clock_lag", "S0_N", 20.0, False),
+        ("t1.clock_lag", "S0_P", 20.0, False),
+        ("t1.clock_lag", "S1_N", 0.0, True),
+        ("t1.clock_lag", "S1_P", 0.0, True),
+    ]
+    assert result.findings[0].measured == pytest.approx(5 * MICRO_PS, rel=1e-3)
+    assert "clock lag (clock minus group, ps): S0 +28.5, S1 -11.4" in (result.note or "")
+    with pytest.raises(ConstraintsError, match="need clock"):
+        _c({"name": "S0", "nets": ["S0_*"], "pairs": True, "min_clock_lag": "0 ps"})
+
+
 def test_empty_group_and_bad_constraints() -> None:
     (f,) = _skew("bus_matched", _c({"name": "X", "nets": ["NOPE*"], "max_skew": "1 ps"}))
     assert f.severity.value == "warning" and f.subject == "X"

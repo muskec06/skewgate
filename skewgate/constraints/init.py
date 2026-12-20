@@ -32,7 +32,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board, Point
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
-from skewgate.constraints.schema import Group
+from skewgate.constraints.schema import Group, Source
 
 MIN_DQ = 8
 LEFT_SHOWN = 8  # nets named in the "fit no pattern" note
@@ -159,11 +159,16 @@ LIMITS = (
     "max_return_via",
     "rise_time",
     "max_crosstalk",
+    "min_clock_lag",
+    "max_clock_lag",
 )
 
 
-def _group_lines(template: Group, name: str, nets: list[str], rel: str | None) -> list[str]:
-    """A board group with the pack template's limits as written and the template's source."""
+def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, clock: str | None = None) -> list[str]:
+    """A board group with the pack template's limits as written and the template's source.
+
+    A limit whose source differs from the group's (the first limit's) is written with its own source.
+    """
     out = [f"  - name: {name}", f"    nets: [{', '.join(_q(_glob(n)) for n in nets)}]"]
     if template.pairs:
         out.append("    pairs: true")
@@ -171,15 +176,31 @@ def _group_lines(template: Group, name: str, nets: list[str], rel: str | None) -
         out.append(f"    reference: [{', '.join(_q(r) for r in template.reference)}]")
     if rel:
         out.append(f"    relative_to: {_q(rel)}")
+    if clock and any(getattr(template, f) is not None for f in ("min_clock_lag", "max_clock_lag")):
+        out.append(f"    clock: {_q(clock)}")
     limits = [(f, getattr(template, f)) for f in LIMITS if getattr(template, f) is not None]
-    out += [f"    {f}: {_q(lim.given)}" for f, lim in limits]
+    if not clock:
+        limits = [(f, lim) for f, lim in limits if f not in ("min_clock_lag", "max_clock_lag")]
     src = limits[0][1].source if limits else template.source
+    for f, lim in limits:
+        own = lim.source if lim.source and lim.source != src else None
+        out.append(f"    {f}: {{value: {_q(lim.given)}, source: {_src(own)}}}" if own else f"    {f}: {_q(lim.given)}")
     out.append(f"    verified: {'true' if template.verified else 'false'}")
     if src:
-        out.append(
-            f"    source: {{document: {_q(src.document)}, revision: {_q(src.revision)}, section: {_q(src.section)}}}"
-        )
+        out.append(f"    source: {_src(src)}")
     return out
+
+
+def _src(src: Source) -> str:
+    return f"{{document: {_q(src.document)}, revision: {_q(src.revision)}, section: {_q(src.section)}}}"
+
+
+def _rank1(base: str | None, names: set[str]) -> str | None:
+    """The rank-1 partner of a rank-0 net or pair name (`...0` -> `...1`) when it is on the board."""
+    if not base or not base.endswith("0"):
+        return None
+    cand = base[:-1] + "1"
+    return cand if cand in names or {f"{cand}_P", f"{cand}_N"} <= names else None
 
 
 def _ranks(
@@ -213,14 +234,14 @@ def _ranks(
             continue
         template = next(t for t in p.templates if t.name == d.template)
         rel1 = None
-        if g.relative_to and g.relative_to.endswith("0"):
-            cand = g.relative_to[:-1] + "1"
-            rel1 = cand if cand in names or {f"{cand}_P", f"{cand}_N"} <= names else None
+        rel1, clock1 = _rank1(g.relative_to, names), _rank1(g.clock, names)
         if g.relative_to and rel1 is None:
             notes.append(f"group {g.name}_R1: no rank-1 partner of {g.relative_to}; window skew used")
+        if g.clock and clock1 is None:
+            notes.append(f"group {g.name}_R1: no rank-1 partner of {g.clock}; clock lag not checked")
         if r0 != raw:
-            lines += _group_lines(template, g.name, r0, g.relative_to)
-        lines += _group_lines(template, f"{g.name}_R1", r1, rel1)
+            lines += _group_lines(template, g.name, r0, g.relative_to, g.clock)
+        lines += _group_lines(template, f"{g.name}_R1", r1, rel1, clock1)
     if not lines:
         return None
     return rank2, lines, notes

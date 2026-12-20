@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t1.clock_lag: `clock` minus member delay per group at the same DRAM; ddr3 pack DQS pairs judged against CK at
+  0 to 1600 ps (UG586 p. 178), ecp5-ddr3 reported only; flags the flyby-fixture's seeded DQS3 at U5 (D-135).
 - `constraints init` on a fly-by bus: `<name>_D<n>` address/command and CK groups per DRAM and lane endpoints
   to each lane's DRAM; flyby-fixture constraints from init flag only the seeded U4 stub (D-134).
 - boards/flyby-fixture: synthetic DDR3 fly-by board (FPGA + 4 DRAMs, seeded long stub and DQS outlier) from

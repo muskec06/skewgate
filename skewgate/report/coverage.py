@@ -19,7 +19,7 @@ from skewgate.report.model import CheckRun
 
 # check -> the group fields of which at least one must be set for the check to judge the group
 GROUP_LIMITS: dict[str, tuple[str, ...]] = {
-    "t1.skew": ("max_skew", "max_pair_skew"),
+    "t1.skew": ("max_skew", "max_pair_skew", "min_clock_lag", "max_clock_lag"),
     "t1.delay_range": ("min_delay", "max_delay"),
     "t2.reference_plane": ("reference",),
     "t2.via_stub": ("max_stub",),
