@@ -73,7 +73,7 @@ def test_butterstick_groups_equal_the_hand_written_ones() -> None:
 
     mine = {g.name: g for g in ours.spec.groups}
     for g in theirs.spec.groups:
-        if g.name in ("DDR3_T2",):  # board entry (T2 reference), not a pack group
+        if g.name in ("DDR3_T2", "ADDR_CMD_R1", "CK_pairs_R1"):  # board entries (T2 reference, rank 1; D-129)
             continue
         m = mine[g.name]
         assert (m.relative_to, m.max_skew, m.max_pair_skew, m.pairs) == (

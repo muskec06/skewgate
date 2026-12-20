@@ -25,3 +25,10 @@
 - Run: uv run pytest -q tests/test_lpf.py tests/test_fpga_pins.py
 - Decision: D-125
 - Open/problem: on ECP5 only pin/net and clock checks run until 02b gives banks
+
+### 02b-ecp5-pinout-banks — done (e6c7f5b)
+- What exists: skewgate/board/pinout.py (parse_pinout/load_pinout -> Pinout.banks(pkg), best_package(balls)), FpgaSpec.pinout/pinout_package, IoStandards.io_pin (ecp5 ^P[LRTB]n[A-D]), fpga_pins _pin_banks (cover >= 0.9, note names column), tests/test_pinout.py + fixtures/constraints/ecp5_pinout.csv (synthetic)
+- Next step will use: boards/butterstick/constraints.yaml (fpga entry), skewgate/constraints/init.py FAMILIES (fpga entry for ECP5), FpgaSpec(lpf, pinout)
+- Run: uv run pytest -q tests/test_pinout.py tests/test_lpf.py
+- Decision: D-126
+- Open/problem: real Lattice pinout CSV layout not verified here (columns found by name); butterstick has no LPF in repo yet

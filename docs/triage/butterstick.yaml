@@ -9,59 +9,59 @@ findings:
 - rule: t1.skew
   subject: /FPGA-DDR3L/A0
   verdict: 'true'
-  reason: -301 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-301 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +232 mil (+38.4 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A1
   verdict: 'true'
-  reason: -360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +310 mil (+51.2 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A10
   verdict: 'true'
-  reason: -399 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-399 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +354 mil (+58.5 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A11
   verdict: 'true'
-  reason: -393 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-393 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +357 mil (+59.0 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A12
   verdict: 'true'
-  reason: -360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-360 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +307 mil (+50.6 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A13
   verdict: 'true'
-  reason: -370 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-370 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +322 mil (+53.2 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A14
   verdict: 'true'
-  reason: -391 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-391 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +254 mil (+41.9 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A15
   verdict: 'true'
-  reason: -367 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-367 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +305 mil (+50.3 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A2
   verdict: 'true'
-  reason: -384 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-384 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +280 mil (+46.2 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A3
   verdict: 'true'
-  reason: -334 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-334 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +194 mil (+32.0 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A4
   verdict: 'true'
-  reason: -419 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-419 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +308 mil (+50.9 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A5
   verdict: 'true'
-  reason: -316 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-316 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +223 mil (+36.9 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A6
   verdict: 'true'
-  reason: -414 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-414 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +331 mil (+54.6 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A7
   verdict: 'true'
-  reason: -470 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-470 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +291 mil (+48.0 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A8
   verdict: 'true'
@@ -69,23 +69,23 @@ findings:
 - rule: t1.skew
   subject: /FPGA-DDR3L/A9
   verdict: 'true'
-  reason: -351 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-351 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +318 mil (+52.5 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/BA0
   verdict: 'true'
-  reason: -345 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-345 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +199 mil (+32.9 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/BA1
   verdict: 'true'
-  reason: -447 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-447 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +292 mil (+48.3 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/BA2
   verdict: 'true'
-  reason: -358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +310 mil (+51.2 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/CAS
   verdict: 'true'
-  reason: -411 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-411 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +273 mil (+45.1 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/DQ0
   verdict: 'true'
@@ -153,7 +153,7 @@ findings:
 - rule: t1.skew
   subject: /FPGA-DDR3L/RAS
   verdict: 'true'
-  reason: -358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-358 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +313 mil (+51.7 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/UDM
   verdict: 'true'
@@ -161,4 +161,8 @@ findings:
 - rule: t1.skew
   subject: /FPGA-DDR3L/WE
   verdict: 'true'
-  reason: -458 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing
+  reason: '-458 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +195 mil (+32.1 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
+- rule: t1.pair_skew
+  subject: /FPGA-DDR3L/CK1_P
+  verdict: 'true'
+  reason: CK1 (rank 1, U4 to U12) P-N differ by 17 mil (2.8 ps), over the +/-10 mil (1.65 ps) rule; real by the rule

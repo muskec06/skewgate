@@ -78,6 +78,8 @@ def _findings(constraints: Path, out: Path) -> tuple[int, list[dict[str, Any]]]:
 def findings() -> dict[str, object]:
     code_old, old = _findings(OLD, OUT / "old")
     code_new, new = _findings(BOARD.parent / "constraints.yaml", OUT / "new")
+    # rank-1 groups (*_R1) were added in phase 25 (D-129); the comparison covers what phase 23 built
+    new = [f for f in new if not any(f"group {g}:" in str(f["message"]) for g in ("ADDR_CMD_R1", "CK_pairs_R1"))]
     for f in old:
         f["source"] = str(f["source"]).replace("6.5 ps/mm, file header)", "6.5 ps/mm, pack header)")
     same = old == new
@@ -88,7 +90,8 @@ def findings() -> dict[str, object]:
 
 def compare() -> dict[str, object]:
     res = _sk(["constraints", "init", str(BOARD), "--compare", str(BOARD.parent / "constraints.yaml")])
-    groups = [line for line in res.stdout.splitlines() if line.startswith("group ")]
+    rank1 = ("group ADDR_CMD_R1:", "group CK_pairs_R1:")  # board groups since phase 25 (D-129)
+    groups = [line for line in res.stdout.splitlines() if line.startswith("group ") and not line.startswith(rank1)]
     return {"exit": res.returncode, "group_lines": groups, "pass": groups == GROUP_LINES}
 
 

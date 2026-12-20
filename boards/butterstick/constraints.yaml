@@ -6,8 +6,9 @@
 version: 1
 includes: [ecp5-ddr3, ecp5]
 prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}
-# Measured FPGA to the first DRAM (U11); the U12 branch is the second rank (see triage notes).
-endpoints: {"*": [U4, U11]}
+# Measured FPGA to the first DRAM (U11); rank-1 groups (*_R1) FPGA to the second DRAM (U12).
+# Rank 1 (U12; groups named *_R1) is measured FPGA to the second DRAM; first match wins.
+endpoints: {"*_R1": [U4, U12], "*": [U4, U11]}
 
 groups:
   # Rank 0 only: the pack's ADDR_CMD would add CS1/CKE1/ODT1, which run to U12 (second rank).
@@ -17,6 +18,21 @@ groups:
     max_skew: 16.5 ps  # +/-100 mil
     verified: true
     source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.10 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  # Rank 1: the same item 9.10 limit, measured U4 to U12 relative to CK1 (shared address nets
+  # included; their U11 branch is a stub on this path).
+  - name: ADDR_CMD_R1
+    nets: ["/FPGA-DDR3L/A[0-9]", "/FPGA-DDR3L/A1[0-5]", "/FPGA-DDR3L/BA[0-2]", /FPGA-DDR3L/RAS, /FPGA-DDR3L/CAS, /FPGA-DDR3L/WE, /FPGA-DDR3L/CS1, /FPGA-DDR3L/CKE1, /FPGA-DDR3L/ODT1]
+    relative_to: /FPGA-DDR3L/CK1
+    max_skew: 16.5 ps  # +/-100 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.10 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  # CK1 runs to U12 only, so the pack's CK_pairs (measured to U11) leaves it out.
+  - name: CK_pairs_R1
+    nets: ["/FPGA-DDR3L/CK1_[PN]"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # +/-10 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.11 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
   - name: DDR3_T2
     nets: ["/FPGA-DDR3L/*"]
     reference: [GND]

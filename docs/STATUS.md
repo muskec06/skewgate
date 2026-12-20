@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-25/01-second-rank-groups](steps/phase-25/01-second-rank-groups.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-25/02-init-ranks](steps/phase-25/02-init-ranks.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-24-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
 
@@ -43,7 +43,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | pending | |
+| [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | done | 22 rank-1 findings, all true by the rule |
 | [02-init-ranks](steps/phase-25/02-init-ranks.md) | pending | |
 | [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | pending | |
 | [04-phase25-gate](steps/phase-25/04-phase25-gate.md) | pending | |
@@ -62,6 +62,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-second-rank-groups — done (HASH)
+- What exists: boards/butterstick/constraints.yaml (ADDR_CMD_R1, CK_pairs_R1; endpoints `*_R1`: [U4, U12] before `*`), docs/triage/butterstick.yaml/.md (22 rank-1 findings true: A/BA/RAS/CAS/WE +194..+357 mil vs CK1, CK1 P-N 17 mil), tests/test_butterstick_pack.py (_rank1, test_rank1_measured_and_triaged)
+- Next step will use: skewgate/constraints/init.py (endpoints line, FAMILIES), packs derive (ADDR_CMD regex), tests/test_constraints_init.py and test_constraints_compare.py (the *_R1 exceptions to remove), scripts/gate_phase23.py rank1 filters
+- Run: uv run pytest -q tests/test_butterstick_pack.py
+- Decision: D-129 (triage key stays rule + net; shared nets' rows cover both ranks)
+- Open/problem: t1.skew note still lists CS1/CKE1/ODT1/CK1 "not measured" for the rank-0 groups (DDR3_T2, CK_pairs) though ADDR_CMD_R1/CK_pairs_R1 measure them; gates 5/8-24 stale until 04
+
 ### 04-phase24-gate — done (e310d78)
 - What exists: scripts/gate_phase24.py -> evals/phase24_gate.json (ecp5 28 cited IO_TYPEs, LPF fixture 0 unknown lines, pinout picks CABGA381, init family ecp5, butterstick t2.fpga_pins skipped with the named reason, gates 5/8-23 fresh), report docs/reports/2026-12-20-phase-24-phase-end.md, docs/steps/phase-25/
 - Next step will use: boards/butterstick/constraints.yaml (endpoints per group), rules/ecp5-ddr3.yaml addr_cmd/ck_pairs, docs/triage/butterstick.md + butterstick.yaml, tests/test_butterstick_pack.py
@@ -75,10 +82,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_butterstick_pack.py tests/test_constraints_init.py
 - Decision: D-127; T2 findings 362 unchanged, t2.fpga_pins rows: 0 (skipped: no LPF upstream)
 - Open/problem: gate 23 init check now accepts extra includes; gates 5, 8-23 stale until the gate reruns
-
-### 02b-ecp5-pinout-banks — done (e6c7f5b)
-- What exists: skewgate/board/pinout.py (parse_pinout/load_pinout -> Pinout.banks(pkg), best_package(balls)), FpgaSpec.pinout/pinout_package, IoStandards.io_pin (ecp5 ^P[LRTB]n[A-D]), fpga_pins _pin_banks (cover >= 0.9, note names column), tests/test_pinout.py + fixtures/constraints/ecp5_pinout.csv (synthetic)
-- Next step will use: boards/butterstick/constraints.yaml (fpga entry), skewgate/constraints/init.py FAMILIES (fpga entry for ECP5), FpgaSpec(lpf, pinout)
-- Run: uv run pytest -q tests/test_pinout.py tests/test_lpf.py
-- Decision: D-126
-- Open/problem: real Lattice pinout CSV layout not verified here (columns found by name); butterstick has no LPF in repo yet

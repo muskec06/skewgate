@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- butterstick: rank 1 (U12) measured with groups ADDR_CMD_R1 and CK_pairs_R1 (endpoints `*_R1`: U4 to U12,
+  pack limits 9.10/9.11); 22 new findings, all triaged true (D-129).
 - `constraints init` on Lattice ECP5 boards now adds the `ecp5` pack and an `fpga:` entry; butterstick names
   U4 as ecp5 (t2.fpga_pins skips: no LPF upstream; findings unchanged) (D-127).
 - `fpga[].pinout` (+ `pinout_package`): bank per ball from a device pinout CSV, so t2.fpga_pins checks

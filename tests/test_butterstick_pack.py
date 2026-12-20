@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 from typer.testing import CliRunner
 
 from skewgate.board import kicad_drc
@@ -30,12 +31,18 @@ def _findings(constraints: Path, out: Path) -> list[dict[str, Any]]:
     return json.loads((out / "findings.json").read_text())["findings"]
 
 
+def _rank1(f: dict[str, Any]) -> bool:
+    return "group ADDR_CMD_R1:" in str(f["message"]) or "group CK_pairs_R1:" in str(f["message"])
+
+
 def test_same_findings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     if not BOARD.is_file():
         pytest.skip("ButterStick.kicad_pcb missing; run bash scripts/fetch_boards.sh")
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # own checks only; DRC does not read constraints
     old = _findings(OLD, tmp_path / "old")
-    new = _findings(NEW, tmp_path / "new")
+    every = _findings(NEW, tmp_path / "new")
+    new = [f for f in every if not _rank1(f)]  # rank-1 groups came in phase 25 (D-129)
+    assert len(every) - len(new) == 22
     assert len(old) == len(new) and any(f["rule_id"] == "t1.skew" for f in new)
     for f in old:
         f["source"] = str(f["source"]).replace(
@@ -48,7 +55,7 @@ def test_file_is_short_and_uses_the_pack() -> None:
     text = NEW.read_text()
     assert "includes: [ecp5-ddr3" in text
     names = [line.split("name:")[1].strip() for line in text.splitlines() if line.strip().startswith("- name:")]
-    assert names == ["ADDR_CMD", "DDR3_T2", "FPGA"]  # rank-0 address/command, T2 reference group, fpga U4
+    assert names == ["ADDR_CMD", "ADDR_CMD_R1", "CK_pairs_R1", "DDR3_T2", "FPGA"]  # ranks 0 and 1, T2, fpga U4
 
 
 def test_fpga_entry_skips_without_lpf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -64,3 +71,16 @@ def test_fpga_entry_skips_without_lpf(tmp_path: Path, monkeypatch: pytest.Monkey
     assert pins["status"] == "skipped" and pins["reason"] == "no fpga entry names an xdc or lpf file"
     text = NEW.read_text()
     assert "includes: [ecp5-ddr3, ecp5]" in text and "family: ecp5" in text and "lpf:" not in text
+
+
+def test_rank1_measured_and_triaged(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-25/01 (D-129): rank 1 is measured U4 to U12; every rank-1 finding has a true verdict."""
+    if not BOARD.is_file():
+        pytest.skip("ButterStick.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
+    rank1 = [f for f in _findings(NEW, tmp_path / "r1") if _rank1(f)]
+    assert sorted({f["rule_id"] for f in rank1}) == ["t1.pair_skew", "t1.skew"]
+    triage = yaml.safe_load((ROOT / "docs" / "triage" / "butterstick.yaml").read_text())["findings"]
+    verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in triage}
+    assert all(verdicts.get((f["rule_id"], f["subject"])) == "true" for f in rank1)
+    assert ("t1.pair_skew", "/FPGA-DDR3L/CK1_P") in verdicts

@@ -4,7 +4,7 @@ Run: `uv run skewgate check boards/butterstick/ButterStick.kicad_pcb --tier 3 --
 (T1-T3 6.8 s; kicad.drc 3.7 s, t1.skew 1.3 s, t1.open_net 0.5 s). Machine-readable verdicts:
 butterstick.yaml. Limits: Lattice FPGA-TN-02038 Rev 2.1, Table 16.1, items 9.2-9.11, written in
 mil and compared as delay at 6.5 ps/mm (Micron TN-41-13 Rev. B); all `verified: false`.
-Paths: FPGA U4 to the first DRAM U11; the second rank (U12: CK1, CS1, CKE1, ODT1) is not measured.
+Paths: FPGA U4 to the first DRAM U11; rank-1 groups (`*_R1`) FPGA U4 to the second DRAM U12 (phase 25).
 
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
@@ -12,6 +12,8 @@ Paths: FPGA U4 to the first DRAM U11; the second rank (U12: CK1, CS1, CKE1, ODT1
 | t1.skew DQ9-15, UDM vs UDQS | 8 | true | 9.5-16.7 ps; DQ partly on F.Cu, UDQS inner only; lengths -44 to -77 mil |
 | t1.skew A0-15, BA0-2, RAS, CAS, WE vs CK0 | 22 | true | -300 to -470 mil vs CK0 (34 mm on B.Cu); address is T-routed to both ranks; uniform offset looks intended, owner checks against the ECP5 DDR3 IP timing |
 | t1.pair_skew CK0 | 1 | true | P-N 16 mil (2.5 ps) vs +/-10 mil |
+| t1.skew ADDR_CMD_R1: A0-15 (not A8), BA0-2, RAS, CAS, WE vs CK1 to U12 | 21 | true | +194 to +357 mil (+32 to +59 ps): to U12 the address is longer than CK1, the opposite sign of rank 0; CS1, CKE1, ODT1 and A8 are within +/-100 mil; owner checks against the ECP5 DDR3 IP timing |
+| t1.pair_skew CK1 | 1 | true | P-N 17 mil (2.8 ps) vs +/-10 mil, measured U4 to U12 |
 
 Not run: t3.field_solve (no impedance target: FPGA-TN-02038 gives none), t2.via_stub (Lattice gives
 a 600 mil termination stub, not a via stub), t2.crosstalk (spacing rules 2W/3W are not a
@@ -27,3 +29,6 @@ pinned commit, and an LPF is not written by hand here. With the owner's gateware
 Lattice ECP5UM5G-85 pinout CSV (user data, D-096) set as `lpf:` and `pinout:`, the check runs.
 T2 findings are unchanged (0 t2.fpga_pins rows).
 
+phase-25/01 (D-129): rank 1 is measured U4 to U12 (`endpoints: {"*_R1": [U4, U12], "*": [U4, U11]}`)
+with the pack's item 9.10 and 9.11 limits: 22 new findings, all true by the rule. The triage key
+is rule + net, so a shared address net's row covers both ranks; its reason gives both values.
