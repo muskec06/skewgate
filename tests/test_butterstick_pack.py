@@ -79,6 +79,9 @@ def test_rank1_measured_and_triaged(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         pytest.skip("ButterStick.kicad_pcb missing; run bash scripts/fetch_boards.sh")
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
     rank1 = [f for f in _findings(NEW, tmp_path / "r1") if _rank1(f)]
+    checks = json.loads((tmp_path / "r1" / "findings.json").read_text())["checks"]
+    note = next(c["note"] for c in checks if c["rule_id"] == "t1.skew")
+    assert "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +81.9 to +123.3 ps" in note  # D-131
     assert sorted({f["rule_id"] for f in rank1}) == ["t1.pair_skew", "t1.skew"]
     triage = yaml.safe_load((ROOT / "docs" / "triage" / "butterstick.yaml").read_text())["findings"]
     verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in triage}

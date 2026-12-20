@@ -32,3 +32,8 @@ T2 findings are unchanged (0 t2.fpga_pins rows).
 phase-25/01 (D-129): rank 1 is measured U4 to U12 (`endpoints: {"*_R1": [U4, U12], "*": [U4, U11]}`)
 with the pack's item 9.10 and 9.11 limits: 22 new findings, all true by the rule. The triage key
 is rule + net, so a shared address net's row covers both ranks; its reason gives both values.
+
+phase-25/03 (D-131): t1.skew's note gives the branch delay on the 22 address/command nets that
+run to both ranks: U12 minus U11 is +81.9 to +123.3 ps (largest
+A7 +123.3, BA1 +101.8, A10 +99.9). No limit is set (none cited), so it is reported, not judged.
+

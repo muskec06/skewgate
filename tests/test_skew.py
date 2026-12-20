@@ -100,3 +100,27 @@ def test_pipeline_with_constraints(tmp_path: Path) -> None:
     assert report.exit_code() == 1 and [f.subject for f in report.findings] == ["DQ7"]
     no_groups = run_pipeline(path, 1, specs=specs)
     assert {r.status for r in no_groups.checks} == {"skipped"}
+
+
+def test_rank_branch_delay() -> None:
+    """phase-25/03 (D-131): a T-routed net measured to each rank; the branch difference is reported."""
+    b = BoardBuilder().pad("U1", "1", "A0", (0, 0)).pad("U2", "1", "A0", (10, 5)).pad("U3", "1", "A0", (10, -15))
+    b.track("A0", [(0, 0), (10, 0)]).track("A0", [(10, 0), (10, 5)]).track("A0", [(10, 0), (10, -15)])
+    b.pad("U1", "2", "CK0", (0, 1)).pad("U2", "2", "CK0", (15, 1)).track("CK0", [(0, 1), (15, 1)])
+    b.pad("U1", "3", "CK1", (0, -1)).pad("U3", "2", "CK1", (25, -1)).track("CK1", [(0, -1), (25, -1)])
+    groups = [
+        {"name": "ADDR", "nets": ["A0"], "relative_to": "CK0", "max_skew": "500 ps"},
+        {"name": "ADDR_R1", "nets": ["A0"], "relative_to": "CK1", "max_skew": "500 ps"},
+    ]
+    data: dict[str, Any] = {
+        "groups": [{"source": SRC, **g} for g in groups],
+        "endpoints": {"*_R1": ["U1", "U3"], "*": ["U1", "U2"]},
+    }
+    result = skew(b.build(), constraints_from_data(data))
+    assert isinstance(result, CheckResult) and result.findings == []
+    assert result.note is not None
+    want = f"branch ADDR/ADDR_R1: 1 shared nets, delay U3 - U2 {10 * MICRO_PS:+.1f} to {10 * MICRO_PS:+.1f} ps"
+    assert want in result.note
+    assert result.not_checked == ("branch ADDR/ADDR_R1: no limit (branch delay reported, not judged)",)
+    one = skew(b.build(), constraints_from_data({**data, "groups": data["groups"][:1]}))
+    assert isinstance(one, CheckResult) and one.note is not None and "branch" not in one.note

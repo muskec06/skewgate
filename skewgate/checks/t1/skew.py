@@ -217,7 +217,38 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     note = f"delay groups: {groups} checked ({pkg_text})"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
-    return CheckResult(findings, note=note)
+    branches = rank_branches(constraints, members)
+    if branches:
+        note += "; " + "; ".join(branches)
+    unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
+    return CheckResult(findings, note=note, not_checked=unlimited)
+
+
+RANK_SUFFIX = "_R1"  # second-rank groups as init writes them (D-130)
+BRANCH_SHOWN = 3
+
+
+def rank_branches(constraints: Constraints, members: dict[str, list[Member]]) -> list[str]:
+    """For each group G with a second-rank group G_R1: delay to rank 1 minus delay to rank 0 on the
+    nets both measure (shared address nets with a branch to each DRAM; D-131)."""
+    out: list[str] = []
+    spec = constraints.spec
+    for g in spec.groups:
+        if not g.name.endswith(RANK_SUFFIX) or g.name[: -len(RANK_SUFFIX)] not in members:
+            continue
+        base = g.name[: -len(RANK_SUFFIX)]
+        r0 = {m.net: m.delay for m in members[base]}
+        diffs = sorted(
+            ((m.delay - r0[m.net], m.net) for m in members[g.name] if m.net in r0), key=lambda dn: (-abs(dn[0]), dn[1])
+        )
+        if not diffs:
+            continue
+        ends0, ends1 = spec.endpoints_for(base), spec.endpoints_for(g.name)
+        to = f"{ends1[1]} - {ends0[1]}" if ends0 and ends1 else "rank 1 - rank 0"
+        lo, hi = min(d for d, _ in diffs), max(d for d, _ in diffs)
+        top = ", ".join(f"{n} {d:+.1f}" for d, n in diffs[:BRANCH_SHOWN])
+        out.append(f"branch {base}/{g.name}: {len(diffs)} shared nets, delay {to} {lo:+.1f} to {hi:+.1f} ps ({top})")
+    return out
 
 
 def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:

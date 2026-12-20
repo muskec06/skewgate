@@ -39,3 +39,10 @@
 - Run: uv run pytest -q tests/test_butterstick_pack.py tests/test_constraints_init.py
 - Decision: D-127; T2 findings 362 unchanged, t2.fpga_pins rows: 0 (skipped: no LPF upstream)
 - Open/problem: gate 23 init check now accepts extra includes; gates 5, 8-23 stale until the gate reruns
+
+### 04-phase24-gate — done (e310d78)
+- What exists: scripts/gate_phase24.py -> evals/phase24_gate.json (ecp5 28 cited IO_TYPEs, LPF fixture 0 unknown lines, pinout picks CABGA381, init family ecp5, butterstick t2.fpga_pins skipped with the named reason, gates 5/8-23 fresh), report docs/reports/2026-12-20-phase-24-phase-end.md, docs/steps/phase-25/
+- Next step will use: boards/butterstick/constraints.yaml (endpoints per group), rules/ecp5-ddr3.yaml addr_cmd/ck_pairs, docs/triage/butterstick.md + butterstick.yaml, tests/test_butterstick_pack.py
+- Run: uv run python scripts/run_gates.py 24
+- Decision: D-128 (phase 25 = two ranks); gates 22/23 accept extra includes after the pack name
+- Open/problem: none

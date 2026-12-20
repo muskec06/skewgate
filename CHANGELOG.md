@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t1.skew note: branch delay per rank (`G_R1` minus `G`) on nets both groups measure; reported, not judged
+  ("not checked" line); butterstick: U12 branch +82 to +123 ps over U11 (D-131).
 - `constraints init` finds a second rank (shared lane nets, own CS/CKE/ODT/CK) and writes per-rank groups
   (`*_R1`) and endpoints; on butterstick `init --compare` no longer lists the rank-1 ADDR_CMD nets (D-130).
 - butterstick: rank 1 (U12) measured with groups ADDR_CMD_R1 and CK_pairs_R1 (endpoints `*_R1`: U4 to U12,

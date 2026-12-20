@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-25/03-branch-lengths](steps/phase-25/03-branch-lengths.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-25/04-phase25-gate](steps/phase-25/04-phase25-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-24-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
 
@@ -45,7 +45,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | done | 22 rank-1 findings, all true by the rule |
 | [02-init-ranks](steps/phase-25/02-init-ranks.md) | done | butterstick compare: rank-1 line gone |
-| [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | pending | |
+| [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | done | butterstick U12 - U11 +82..+123 ps, reported |
 | [04-phase25-gate](steps/phase-25/04-phase25-gate.md) | pending | |
 
 ## Open items
@@ -62,6 +62,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-branch-lengths — done (HASH)
+- What exists: skewgate/checks/t1/skew.py (rank_branches(constraints, members) -> note lines; RANK_SUFFIX "_R1"; not_checked "branch G/G_R1: no limit ..."), tests/test_skew.py test_rank_branch_delay (T fixture), docs/rules.md, butterstick triage note
+- Next step will use: scripts/gate_phase24.py (pattern), scripts/run_gates.py, evals/phase*_gate.json, tests/test_butterstick_pack.py, init --compare on butterstick
+- Run: uv run pytest -q tests/test_skew.py tests/test_butterstick_pack.py
+- Decision: D-131; butterstick ADDR_CMD: 22 shared nets, U12 - U11 +81.9 to +123.3 ps (A7 +123.3, BA1 +101.8, A10 +99.9)
+- Open/problem: no cited branch limit, so reported only; gates 5/8-24 stale until the gate
+
 ### 02-init-ranks — done (82b774d)
 - What exists: skewgate/constraints/init.py (_ranks, _group_lines, RANK_SHARE 0.9, LIMITS; endpoints `*_R1` line, "ranks:" note), boards/butterstick/constraints.yaml (CK_pairs rank-0 override), docs/constraints.md (two ranks), test exceptions for *_R1 removed; gate 23 GROUP_LINES = RST line only
 - Next step will use: skewgate/board/length.py pad_to_pad(board, net, a, b), skewgate/checks/t1/skew.py (net_lengths, endpoints), refs of shared nets (pads on U4, U11, U12), skewgate/report/methods.py
@@ -75,10 +82,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_butterstick_pack.py
 - Decision: D-129 (triage key stays rule + net; shared nets' rows cover both ranks)
 - Open/problem: t1.skew note still lists CS1/CKE1/ODT1/CK1 "not measured" for the rank-0 groups (DDR3_T2, CK_pairs) though ADDR_CMD_R1/CK_pairs_R1 measure them; gates 5/8-24 stale until 04
-
-### 04-phase24-gate — done (e310d78)
-- What exists: scripts/gate_phase24.py -> evals/phase24_gate.json (ecp5 28 cited IO_TYPEs, LPF fixture 0 unknown lines, pinout picks CABGA381, init family ecp5, butterstick t2.fpga_pins skipped with the named reason, gates 5/8-23 fresh), report docs/reports/2026-12-20-phase-24-phase-end.md, docs/steps/phase-25/
-- Next step will use: boards/butterstick/constraints.yaml (endpoints per group), rules/ecp5-ddr3.yaml addr_cmd/ck_pairs, docs/triage/butterstick.md + butterstick.yaml, tests/test_butterstick_pack.py
-- Run: uv run python scripts/run_gates.py 24
-- Decision: D-128 (phase 25 = two ranks); gates 22/23 accept extra includes after the pack name
-- Open/problem: none
