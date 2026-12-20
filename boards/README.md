@@ -11,6 +11,7 @@ license for each board in the table below.
 | butterstick | https://github.com/butterstick-fpga/butterstick-hardware (Greg Davill, ButterStick r1.0) | 0694ddfa9824a07f0c6c6981186e45f80187659c | CERN-OHL-1.2 (LICENSE copied with the files; notice kept, files unmodified) | phase 8 third board: Lattice ECP5UM5G-85F (caBGA381) + 2x DDR3L MT41K64M16 (shared DQ, two ranks), 8 copper layers, KiCad 6 (file version 20211014); approved by the owner on 2026-12-08 (D-055) |
 | hdi-fixture | own work: `scripts/make_hdi_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 10 synthetic HDI board: 8 copper layers, blind/buried/micro vias, DDR-style byte lane with three seeded faults (D-067); committed, 12 kB |
 | flyby-fixture | own work: `scripts/make_flyby_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 26 synthetic 4-layer DDR3 fly-by board: FPGA U1, four x8 DRAMs U2-U5 on an address/CK trunk with B.Cu stubs, termination RN1, one lane per DRAM; seeded long A2 stub at U4 and lane 3 +12 mm (D-133, D-134); committed, 46 kB |
+| zynq7035-som | https://github.com/yangbrea/zynq7035-hardware (yangbrea, Zynq-7035 SoM, `som/`) | 793bfe36fdf8b492f1cf7e16afc5c89b72594aef | CERN-OHL-W-2.0 (LICENSE and THIRD_PARTY.md copied with the files; files unmodified; footprints CC-BY-SA-4.0 with the KiCad design exception; the PCB carries a Xidian University logo whose rights stay with the university, see THIRD_PARTY.md) | phase 27 public fly-by board: XC7Z035 + four MT41K256M16TW DDR3L (x16), two 32-bit buses (PS: U10 then U9; PL: U12 then U13), address/command and CK split into segment nets by 108 net-tie footprints (NT1001-NT2052) |
 
 Board files are not committed (45 MB); `bash scripts/fetch_boards.sh` downloads
 them at the pinned commit into boards/<name>/ together with their LICENSE and
@@ -26,3 +27,7 @@ Measured on data-center-dram-tester: 919 nets, 16,450 segments + 5,514 arcs, 2,4
 Measured on butterstick: 349 nets, 19,487 segments, 1,163 vias, 1,639 pads on 350 footprints,
 53 zones; load 0.8 s. KiCad 6 reading matches the kicad-cli 9 IPC-2581 export of the same file
 (layers, routed copper per net, vias, pads with a net; D-059).
+
+Measured on zynq7035-som: 863 nets, 12,183 segments + 5,602 arcs, 1,556 vias, 3,000 pads on
+523 footprints, 196 zones; KiCad 10 file (version 20260206): kicad-cli 9 cannot load it (DRC skipped).
+Added 2026-12-20 under the owner's standing rule for licensed boards (D-138).

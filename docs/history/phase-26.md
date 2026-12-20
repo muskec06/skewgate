@@ -17,3 +17,10 @@
 - Run: uv run pytest -q tests/test_flyby_fixture.py
 - Decision: D-133; lengths: CK to U2-U5 34.1/49.1/64.1/79.1 mm, CK - DQS +8/+8/+8/-4 mm, A2 at U4 +8 mm stub
 - Open/problem: x8 DRAMs share no lane nets, so D-130's lane-pad rank test does not see them; 02 must find devices from the address bus
+
+### 02-per-device-endpoints — done (ad68f7b)
+- What exists: skewgate/constraints/init.py (_flyby, _refs_by_net, _natural; runs when _ranks finds none), boards/flyby-fixture/constraints.yaml (init output), docs/triage/flyby-fixture.md/.yaml (1 finding: A2 at U4, true), fixture fixed (lane pads at one x, whole lane 3 +12 mm, In2 GND), tests in test_constraints_init.py / test_flyby_fixture.py
+- Next step will use: skewgate/checks/t1/skew.py (rank_branches, members per group), groups ADDR_CMD/_D<n>, CK_pair/_D<n>, DQS<n>_pair and endpoints per lane, rules/ddr3.yaml UG586 source
+- Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_constraints_init.py
+- Decision: D-134; fixture CK - DQS: +6.4/+6.4/+6.4/-5.6 mm at U2-U5
+- Open/problem: t1.skew note lists lane nets "not measured" for DDR3_T2 (no delay limit, endpoints "*")

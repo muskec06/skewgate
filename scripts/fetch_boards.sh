@@ -30,3 +30,5 @@ fetch data-center-dram-tester https://github.com/antmicro/data-center-dram-teste
   data-center-rdimm-ddr4-tester.kicad_pcb data-center-rdimm-ddr4-tester.kicad_pro LICENSE README.md
 fetch butterstick https://github.com/butterstick-fpga/butterstick-hardware 0694ddfa9824a07f0c6c6981186e45f80187659c \
   hardware/ButterStick_r1.0/ButterStick.kicad_pcb hardware/ButterStick_r1.0/ButterStick.kicad_pro LICENSE README.md
+fetch zynq7035-som https://github.com/yangbrea/zynq7035-hardware 793bfe36fdf8b492f1cf7e16afc5c89b72594aef \
+  som/XC7Z035.kicad_pcb som/XC7Z035.kicad_pro LICENSE README.md THIRD_PARTY.md

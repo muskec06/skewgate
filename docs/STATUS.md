@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-27/01-public-flyby-board](steps/phase-27/01-public-flyby-board.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-27/01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-26-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
 
@@ -39,13 +39,15 @@ Rules: CLAUDE.md → "Session routine".
 | 24 | ECP5 pins | 5 | done (gate PASS) |
 | 25 | Two ranks | 4 | done (gate PASS) |
 | 26 | Fly-by | 4 | done (gate PASS) |
-| 27 | Fly-by II | 4 | active |
+| 27 | Fly-by II | 6 | active |
 
 ## Phase 27 — Fly-by II
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-public-flyby-board](steps/phase-27/01-public-flyby-board.md) | pending | |
+| [01a-public-flyby-board](steps/phase-27/01a-public-flyby-board.md) | done | zynq7035-som: 4 DRAMs, 2 buses, net-tie split |
+| [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | pending | |
+| [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | pending | |
 | [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | pending | |
 | [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | pending | |
 | [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | pending | |
@@ -64,6 +66,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01a-public-flyby-board — done (HASH)
+- What exists: scripts/fetch_boards.sh zynq7035-som (yangbrea/zynq7035-hardware som/ @793bfe36), boards/README.md row, docs/triage/zynq7035-som.md (search record, net-tie layout), tests/test_zynq7035_som.py, step files 01b/01c
+- Next step will use: skewgate/board/ KiCad reader (footprint `net_tie_pad_groups`, 108 NT* ties), skewgate/checks/t1/skew.py _members (pad-to-pad delay between endpoints)
+- Run: uv run pytest -q tests/test_zynq7035_som.py
+- Decision: D-138 (board chosen; step 01 split into 01a/01b/01c)
+- Open/problem: kicad-cli 9 cannot load the KiCad 10 file (DRC skipped); PL DQ lanes 0-1 +15..+18 ps vs 5 ps without package delay (untriaged until 01c)
+
 ### 04-phase26-gate — done (a3fd972)
 - What exists: scripts/gate_phase26.py -> evals/phase26_gate.json (fixture --check, init per-device groups + compare clean, 3 seeded findings true, butterstick rank 1 unchanged, gates 5/8-25 fresh), report docs/reports/2026-12-20-phase-26-phase-end.md, docs/steps/phase-27/
 - Next step will use: scripts/fetch_boards.sh (pinned fetch pattern), boards/README.md, constraints init, docs/triage/<board>.md/.yaml
@@ -77,10 +86,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_skew.py tests/test_flyby_fixture.py tests/test_butterstick_pack.py
 - Decision: D-135; lags: fixture +37.2 x3 / -32.0 ps (U5), artix-dc-scm +17.3 / +34.1 ps, butterstick -28.9 to -13.3 ps (not judged)
 - Open/problem: butterstick CK0 reaches U11 before its DQS pairs (no Lattice limit cited, reported only)
-
-### 02-per-device-endpoints — done (ad68f7b)
-- What exists: skewgate/constraints/init.py (_flyby, _refs_by_net, _natural; runs when _ranks finds none), boards/flyby-fixture/constraints.yaml (init output), docs/triage/flyby-fixture.md/.yaml (1 finding: A2 at U4, true), fixture fixed (lane pads at one x, whole lane 3 +12 mm, In2 GND), tests in test_constraints_init.py / test_flyby_fixture.py
-- Next step will use: skewgate/checks/t1/skew.py (rank_branches, members per group), groups ADDR_CMD/_D<n>, CK_pair/_D<n>, DQS<n>_pair and endpoints per lane, rules/ddr3.yaml UG586 source
-- Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_constraints_init.py
-- Decision: D-134; fixture CK - DQS: +6.4/+6.4/+6.4/-5.6 mm at U2-U5
-- Open/problem: t1.skew note lists lane nets "not measured" for DDR3_T2 (no delay limit, endpoints "*")
