@@ -13,7 +13,7 @@ the t1.skew note gives the branch delay per rank on shared address nets (reporte
 | 25/01 second-rank-groups | 271ed4a | ADDR_CMD_R1 and CK_pairs_R1 measured U4 to U12; 22 findings, all true by the rule |
 | 25/02 init-ranks | 82b774d | init writes `*_R1` groups and endpoints; compare's rank-1 line gone |
 | 25/03 branch-lengths | 8f0fc83 | branch delay U12 - U11 on 22 shared nets in the t1.skew note |
-| 25/04 phase25-gate | HASH | gate PASS; gates 5 and 8-24 rerun and fresh; phase 26 written |
+| 25/04 phase25-gate | 50123c4 | gate PASS; gates 5 and 8-24 rerun and fresh; phase 26 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
