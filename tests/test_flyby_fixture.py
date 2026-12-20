@@ -50,8 +50,8 @@ def test_generator_matches_committed_files() -> None:
 
 def test_items() -> None:
     board = load_board(BOARD)
-    # 21 trunk nets (19 address/command + CK pair), 4 lanes x 11 nets, GND and VDD
-    assert len(board.nets) == 67
+    # 21 trunk nets (19 address/command + CK pair), 4 lanes x 11 nets, GND
+    assert len(board.nets) == 66
     assert collections.Counter(p.refdes for p in board.pads) == {
         "U1": 65,
         "U2": 32,
@@ -74,11 +74,12 @@ def test_seeded_geometry() -> None:
     assert [round(b - a, 3) for a, b in zip(a3, a2, strict=True)] == pytest.approx([-0.1, -0.1, 7.9, -0.1])
     ck = [_mm(board, "DDR3_CK_P", r) for r in drams]
     assert [round(b - a, 3) for a, b in itertools.pairwise(ck)] == pytest.approx([15.0, 15.0, 15.0])
-    # fault 2: lane 3 DQS is 12 mm longer, so CK minus DQS breaks the +8 mm of lanes 0-2
+    # fault 2: lane 3 is 12 mm longer, so CK minus DQS breaks the +6.4 mm of lanes 0-2
     dqs = [_mm(board, f"DDR3_DQS{d}_P", r) for d, r in enumerate(drams)]
-    assert [round(c - q, 2) for c, q in zip(ck, dqs, strict=True)] == pytest.approx([8.0, 8.0, 8.0, -4.0])
-    n3 = _mm(board, "DDR3_DQS3_N", "U5")
-    assert n3 == pytest.approx(dqs[3] + 0.6, abs=1e-6)  # N pad one via step further right
+    assert [round(c - q, 2) for c, q in zip(ck, dqs, strict=True)] == pytest.approx([6.4, 6.4, 6.4, -5.6])
+    for d, ref in enumerate(drams):  # every lane stays matched: DQ, DM and DQS N as long as DQS P
+        nets = [f"DDR3_DQ{8 * d + i}" for i in range(8)] + [f"DDR3_DM{d}", f"DDR3_DQS{d}_N"]
+        assert [_mm(board, n, ref) for n in nets] == pytest.approx([dqs[d]] * 10, abs=1e-6)
 
 
 @pytest.mark.kicad
@@ -92,3 +93,14 @@ def test_kicad_drc_clean(tmp_path: Path) -> None:
     data = json.loads(out.read_text())
     assert data["unconnected_items"] == []
     assert {v["type"] for v in data["violations"]} == {"lib_footprint_issues"}  # no "fixture" footprint library
+
+
+def test_per_device_findings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-26/02 (D-134): with the init-made constraints, T2 flags only the seeded long stub, at U4."""
+    from skewgate.board import kicad_drc
+    from skewgate.pipeline import run_pipeline
+
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # own checks only
+    report = run_pipeline(BOARD, 2, BOARD.parent / "constraints.yaml")
+    found = [(f.rule_id, f.subject, f.message.split(":")[0]) for f in report.findings]
+    assert found == [("t1.skew", "DDR3_A2", "group ADDR_CMD_D2")]

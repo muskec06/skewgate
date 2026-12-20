@@ -10,13 +10,15 @@ Own work, generated here; not a real design. U1 (FPGA, x = 0) drives four DRAMs 
   termination RN1 at x = 80; at each DRAM a via drops to a B.Cu stub up to the DRAM pad at
   y = STUB_TOP (stub length = STUB_TOP - trunk y);
 - each lane (DQ8d..8d+7, DM d, DQS d pair) runs point to point on B.Cu from a via next to U1 to
-  DRAM U(d+2), one net per row at y < 0.
-Stackup: F sig / In1 GND / In2 VDD / B sig, 0.2 mm dielectrics (eps_r 4.3), 35 um copper.
+  DRAM U(d+2), one net per row at y < 0; a lane's DRAM pads share one x (LANE_X past the DRAM),
+  so the nets of a lane have equal length.
+Stackup: F sig / In1 GND / In2 GND / B sig, 0.2 mm dielectrics (eps_r 4.3), 35 um copper.
 
 Seeded faults (everything else is meant to be regular):
 1. U4's stub of DDR3_A2 runs LONG_STUB mm further (a pad far from the trunk);
-2. lane 3 (U5) DQS3 pair (the two bottom rows) dips DQS_EXTRA[1] / 2 mm down and back on B.Cu,
-   P inside N: both wires DQS_EXTRA[1] mm longer, so its CK-to-DQS offset is out of line with lanes 0-2.
+2. every net of lane 3 (U5; the 11 bottom rows) dips DQS_EXTRA[1] / 2 mm down and back on B.Cu,
+   each lower row outside the one above: the lane stays matched, but its CK-to-DQS offset is
+   DQS_EXTRA[1] mm out of line with lanes 0-2.
 
 Usage: python3 scripts/make_flyby_fixture.py [--check]   (--check: exit 1 if a file differs)
 """
@@ -45,7 +47,8 @@ ADDR = [f"A{i}" for i in range(10)] + ["BA0", "BA1", "BA2", "RAS", "CAS", "WE", 
 TRUNK = [f"DDR3_{n}" for n in ADDR] + ["DDR3_CK_P", "DDR3_CK_N"]
 STUB_TOP = TRUNK_PITCH * len(TRUNK) + 1.0
 LONG_STUB = ("U4", "DDR3_A2", 8.0)  # seeded fault 1: refdes, net, extra stub length (mm)
-DQS_EXTRA = (3, 12.0)  # seeded fault 2: lane, extra length of both DQS wires (mm)
+DQS_EXTRA = (3, 12.0)  # seeded fault 2: lane, extra length of every net of the lane (mm)
+LANE_X = 7.0  # lane pads sit this far past the DRAM's x
 VIA = {"size": 0.3, "drill": 0.15}
 
 
@@ -78,11 +81,10 @@ def build() -> BoardBuilder:
             y = -ROW_PITCH * row
             b.pad("U1", f"L{row}", net, (0.0, y), size=(0.3, 0.3))
             b.track(net, [(0.0, y), (1.0, y)], width=W).via(net, (1.0, y), **VIA)
-            end = x + VIA_STEP * i
+            end = x + LANE_X
             mid: list[tuple[float, float]] = []
-            if d == DQS_EXTRA[0] and "DQS" in net:  # N (the bottom row) runs outside P's dip
-                out = 0.5 if net.endswith("_N") else 0.0
-                mid = _dip(y, 6.0 - out, 10.0 + out, DQS_EXTRA[1] / 2)
+            if d == DQS_EXTRA[0]:  # nested dips: row i turns down 0.5 mm further out than row i - 1
+                mid = _dip(y, 8.0 - 0.5 * i, 14.0 + 0.5 * i, DQS_EXTRA[1] / 2)
             b.track(net, [(1.0, y), *mid, (end, y)], layer="B.Cu", width=W)
             b.pad(ref, f"D{i + 1}", net, (end, y), layer="B.Cu", size=(0.3, 0.3))
     for ref in ("U1", *DRAMS):
@@ -92,7 +94,7 @@ def build() -> BoardBuilder:
     outline = (-2.0, TERM_X + 2.0, y0, STUB_TOP + LONG_STUB[2] + 2.0)
     b.edge = (outline[0], outline[2], outline[1], outline[3])
     rect = [(outline[0], outline[2]), (outline[1], outline[2]), (outline[1], outline[3]), (outline[0], outline[3])]
-    b.zone("GND", "In1.Cu", rect).zone("VDD", "In2.Cu", rect)
+    b.zone("GND", "In1.Cu", rect).zone("GND", "In2.Cu", rect)
     return b
 
 

@@ -24,3 +24,10 @@
 - Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
 - Decision: D-130
 - Open/problem: butterstick --compare now differs only by RST in DDR3_T2 and the init's layer guesses
+
+### 03-branch-lengths — done (8f0fc83)
+- What exists: skewgate/checks/t1/skew.py (rank_branches(constraints, members) -> note lines; RANK_SUFFIX "_R1"; not_checked "branch G/G_R1: no limit ..."), tests/test_skew.py test_rank_branch_delay (T fixture), docs/rules.md, butterstick triage note
+- Next step will use: scripts/gate_phase24.py (pattern), scripts/run_gates.py, evals/phase*_gate.json, tests/test_butterstick_pack.py, init --compare on butterstick
+- Run: uv run pytest -q tests/test_skew.py tests/test_butterstick_pack.py
+- Decision: D-131; butterstick ADDR_CMD: 22 shared nets, U12 - U11 +81.9 to +123.3 ps (A7 +123.3, BA1 +101.8, A10 +99.9)
+- Open/problem: no cited branch limit, so reported only; gates 5/8-24 stale until the gate

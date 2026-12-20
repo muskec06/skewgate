@@ -23,9 +23,10 @@ BOARDS = {
     "data-center-dram-tester": "data-center-rdimm-ddr4-tester.kicad_pcb",
     "butterstick": "ButterStick.kicad_pcb",
     "hdi-fixture": "hdi-fixture.kicad_pcb",
+    "flyby-fixture": "flyby-fixture.kicad_pcb",
 }
 # boards whose committed constraints use the packs: init must find the same groups, layers, endpoints
-PACKED = {"artix-dc-scm": ["ddr3", "artix7"], "data-center-dram-tester": ["ddr4"]}
+PACKED = {"artix-dc-scm": ["ddr3", "artix7"], "data-center-dram-tester": ["ddr4"], "flyby-fixture": ["ddr3"]}
 
 
 @pytest.mark.parametrize("name", sorted(BOARDS))
@@ -43,6 +44,8 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
     assert ours.spec.layers, "every committed board has plane layers"
     if name != "butterstick":  # one DRAM (or one DIMM) per bus: no rank split (D-130)
         assert "_R1" not in result.text
+    if name != "flyby-fixture":  # no fly-by bus of several DRAMs on the board (D-134)
+        assert "_D1" not in result.text and not any(n.startswith("fly-by:") for n in result.notes)
     if name in PACKED:
         assert result.packs == PACKED[name]
         committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
@@ -106,3 +109,20 @@ def test_cli_refuses_overwrite(tmp_path: Path) -> None:
     assert res.exit_code == 0 and "includes: [ddr4]" in out.read_text()
     res = runner.invoke(app, ["check", str(board), "--constraints", str(out), "--out", str(tmp_path / "o")])
     assert res.exit_code in (0, 1), res.output
+
+
+def test_flyby_per_device() -> None:
+    """phase-26/02 (D-134): each DRAM on the fly-by bus gets its own address/command and CK groups,
+    and each lane is measured to the DRAM that holds it."""
+    path = ROOT / "boards" / "flyby-fixture" / "flyby-fixture.kicad_pcb"
+    result = build(load_board(path), path.name)
+    assert any(n.startswith("fly-by: U2 (D0), U3 (D1), U4 (D2), U5 (D3)") for n in result.notes)
+    for k in (1, 2, 3):
+        assert f"name: ADDR_CMD_D{k}" in result.text and f"name: CK_pair_D{k}" in result.text
+    assert "name: ADDR_CMD_D4" not in result.text
+    line = next(x for x in result.text.splitlines() if x.startswith("endpoints:"))
+    assert line == (
+        'endpoints: {"DQ_lane1": [U1, U3], "DQ_lane2": [U1, U4], "DQ_lane3": [U1, U5], "DQS1_pair": [U1, U3], '
+        '"DQS2_pair": [U1, U4], "DQS3_pair": [U1, U5], "*_D1": [U1, U3], "*_D2": [U1, U4], "*_D3": [U1, U5], '
+        '"*": [U1, U2]}'
+    )

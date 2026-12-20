@@ -61,6 +61,11 @@ per rank: `<name>` measured to the first DRAM and `<name>_R1` to the second (rel
 becomes `...1`), with the pack template's limits and source, and `endpoints: {"*_R1": [FPGA, DRAM2],
 "*": [FPGA, DRAM1]}` (D-130). The first `endpoints` pattern that matches a group name wins.
 
+Fly-by: when the lanes go to different DRAMs that all sit on the address/command bus (each with
+pads on at least 90 % of its nets), the pack's groups measure to the first DRAM, each further DRAM n
+gets `<name>_D<n>` copies of the non-lane groups (ADDR_CMD, CK pair; template limits and source)
+with `"*_D<n>": [FPGA, DRAM n]`, and each lane group is measured to the DRAM that holds it (D-134).
+
 ## Rule packs, prefixes and endpoints
 
 Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:

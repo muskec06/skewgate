@@ -13,6 +13,9 @@ What it decides from the board model alone:
   pack group (CS1, CKE1, ODT1, CK1) reach no first DRAM is a second rank: each such group is
   written per rank (`<name>` to the first DRAM, `<name>_R1` to the second, relative_to ...0 -> ...1)
   with the pack template's limits and source, and `endpoints` gets `"*_R1"` (D-130);
+- fly-by: when lanes go to different DRAMs that all sit on the address/command bus, each further
+  DRAM n gets `<name>_D<n>` copies of the non-lane groups and each lane is measured to its own
+  DRAM (D-134);
 - layer roles: an inner layer is a plane where one net's zones cover at least PLANE_COVER of the
   copper's bounding box; "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
 Everything it guesses is written with `verified: false` and an init source; limits come only from
@@ -223,6 +226,68 @@ def _ranks(
     return rank2, lines, notes
 
 
+def _refs_by_net(board: Board) -> dict[str, set[str]]:
+    refs: dict[str, set[str]] = defaultdict(set)
+    for p in board.pads:
+        if p.net:
+            refs[p.net].add(p.refdes)
+    return refs
+
+
+def _natural(ref: str) -> tuple[str, int]:
+    m = re.fullmatch(r"(\D*)(\d*)", ref)
+    return (m.group(1), int(m.group(2) or 0)) if m else (ref, 0)
+
+
+def _flyby(
+    board: Board, pack: str, prefix: str, nets: list[str], ends: tuple[str, str], lane: set[str]
+) -> tuple[dict[str, tuple[str, str]], list[str], list[str]] | None:
+    """(endpoints before "*", group lines, notes) when lanes go to different DRAMs that share the
+    address/command bus (fly-by), else None. Groups of the pack measure to the first DRAM; each
+    further DRAM n gets `<name>_D<n>` copies of the non-lane groups (D-134)."""
+    first, dram = ends
+    refs = _refs_by_net(board)
+    p = load_pack(find_pack(pack))
+    shared: list[tuple[Group, list[str], str | None]] = []  # template, nets, relative_to
+    lane_groups: list[tuple[str, list[str]]] = []
+    for d in p.derive:
+        groups, _ = derive_groups(p, d, nets, prefix)
+        for g in groups:
+            raw = [n for n in nets if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
+            if any(m.lane_from for m in d.members):
+                lane_groups.append((g.name, raw))
+            else:
+                template = next(t for t in p.templates if t.name == d.template)
+                shared.append((template.model_copy(update={"name": g.name}), raw, g.relative_to))
+    lane_refs = {r for _, raw in lane_groups for n in raw for r in refs[n]}  # DQ/DM/DQS, not the bus
+    bus = [n for _, raw, _ in shared for n in raw]
+    if not bus:
+        return None
+    devices = sorted(
+        (r for r in lane_refs - {first} if sum(r in refs[n] for n in bus) >= RANK_SHARE * len(bus)), key=_natural
+    )
+    if len(devices) < 2 or dram not in devices:
+        return None
+    owner = {
+        name: max(devices, key=lambda r: (sum(r in refs[n] for n in raw), -devices.index(r)))
+        for name, raw in lane_groups
+    }
+    if len(set(owner.values())) < 2:
+        return None  # one DRAM holds every lane: ranks or width expansion, not fly-by
+    endpoints: dict[str, tuple[str, str]] = {name: (first, ref) for name, ref in owner.items() if ref != dram}
+    lines: list[str] = []
+    others = [r for r in devices if r != dram]
+    for k, ref in enumerate(others, 1):
+        endpoints[f"*_D{k}"] = (first, ref)
+        for template, raw, rel in shared:
+            reach = [n for n in raw if {first, ref} <= refs[n]]
+            if reach:
+                lines += _group_lines(template, f"{template.name}_D{k}", reach, rel)
+    shown = ", ".join([f"{dram} (D0)", *(f"{r} (D{k})" for k, r in enumerate(others, 1))])
+    notes = [f"fly-by: {shown} share the address/command bus; *_D<n> groups measure to DRAM n, lanes to their DRAM"]
+    return endpoints, lines, notes
+
+
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
@@ -290,7 +355,13 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             lines.append(f'endpoints: {{"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
             notes.append(f"ranks: {second} (rank 0) and {ranks[0]} (rank 1, groups *_R1) share the lane nets")
         else:
-            lines.append(f'endpoints: {{"*": [{first}, {second}]}}')
+            flyby = _flyby(board, mem[0], mem[1], nets, (first, second), lane) if mem else None
+            extra = ""
+            if flyby:
+                rank_lines = flyby[1]
+                notes += flyby[2]
+                extra = "".join(f'"{k}": [{a}, {b}], ' for k, (a, b) in flyby[0].items())
+            lines.append(f'endpoints: {{{extra}"*": [{first}, {second}]}}')
     elif mem:
         notes.append("endpoints: lane nets reach fewer than two footprints; set endpoints by hand")
     roles = layer_roles(board)
