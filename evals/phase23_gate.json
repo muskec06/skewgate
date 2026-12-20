@@ -2,7 +2,6 @@
   "compare": {
     "exit": 1,
     "group_lines": [
-      "group ADDR_CMD: nets only in the skeleton [/FPGA-DDR3L/CKE1, /FPGA-DDR3L/CS1, /FPGA-DDR3L/ODT1], only in the file []",
       "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]"
     ],
     "pass": true

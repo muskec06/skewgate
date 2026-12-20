@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-25/04-phase25-gate](steps/phase-25/04-phase25-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-20-phase-24-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+**Next step:** [phase-26/01-flyby-fixture](steps/phase-26/01-flyby-fixture.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-20-phase-25-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
 
 ## Phases
 
@@ -37,16 +37,17 @@ Rules: CLAUDE.md → "Session routine".
 | 22 | Onboarding II | 4 | done (gate PASS) |
 | 23 | Second FPGA vendor | 4 | done (gate PASS) |
 | 24 | ECP5 pins | 5 | done (gate PASS) |
-| 25 | Two ranks | 4 | active |
+| 25 | Two ranks | 4 | done (gate PASS) |
+| 26 | Fly-by | 4 | active |
 
-## Phase 25 — Two ranks
+## Phase 26 — Fly-by
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | done | 22 rank-1 findings, all true by the rule |
-| [02-init-ranks](steps/phase-25/02-init-ranks.md) | done | butterstick compare: rank-1 line gone |
-| [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | done | butterstick U12 - U11 +82..+123 ps, reported |
-| [04-phase25-gate](steps/phase-25/04-phase25-gate.md) | pending | |
+| [01-flyby-fixture](steps/phase-26/01-flyby-fixture.md) | pending | |
+| [02-per-device-endpoints](steps/phase-26/02-per-device-endpoints.md) | pending | |
+| [03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md) | pending | |
+| [04-phase26-gate](steps/phase-26/04-phase26-gate.md) | pending | |
 
 ## Open items
 
@@ -62,6 +63,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase25-gate — done (HASH)
+- What exists: scripts/gate_phase25.py -> evals/phase25_gate.json (22 rank-1 findings all true, init writes *_R1 groups + endpoints, compare only the RST line, branch note 22 shared nets, gates 5/8-24 fresh), report docs/reports/2026-12-20-phase-25-phase-end.md, docs/steps/phase-26/
+- Next step will use: scripts/make_hdi_fixture.py (pattern), tests/fixtures/builder.py, boards/README.md, boards/hdi-fixture/
+- Run: uv run python scripts/run_gates.py 25
+- Decision: D-132 (phase 26 = fly-by)
+- Open/problem: none
+
 ### 03-branch-lengths — done (8f0fc83)
 - What exists: skewgate/checks/t1/skew.py (rank_branches(constraints, members) -> note lines; RANK_SUFFIX "_R1"; not_checked "branch G/G_R1: no limit ..."), tests/test_skew.py test_rank_branch_delay (T fixture), docs/rules.md, butterstick triage note
 - Next step will use: scripts/gate_phase24.py (pattern), scripts/run_gates.py, evals/phase*_gate.json, tests/test_butterstick_pack.py, init --compare on butterstick
@@ -75,10 +83,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
 - Decision: D-130
 - Open/problem: butterstick --compare now differs only by RST in DDR3_T2 and the init's layer guesses
-
-### 01-second-rank-groups — done (271ed4a)
-- What exists: boards/butterstick/constraints.yaml (ADDR_CMD_R1, CK_pairs_R1; endpoints `*_R1`: [U4, U12] before `*`), docs/triage/butterstick.yaml/.md (22 rank-1 findings true: A/BA/RAS/CAS/WE +194..+357 mil vs CK1, CK1 P-N 17 mil), tests/test_butterstick_pack.py (_rank1, test_rank1_measured_and_triaged)
-- Next step will use: skewgate/constraints/init.py (endpoints line, FAMILIES), packs derive (ADDR_CMD regex), tests/test_constraints_init.py and test_constraints_compare.py (the *_R1 exceptions to remove), scripts/gate_phase23.py rank1 filters
-- Run: uv run pytest -q tests/test_butterstick_pack.py
-- Decision: D-129 (triage key stays rule + net; shared nets' rows cover both ranks)
-- Open/problem: t1.skew note still lists CS1/CKE1/ODT1/CK1 "not measured" for the rank-0 groups (DDR3_T2, CK_pairs) though ADDR_CMD_R1/CK_pairs_R1 measure them; gates 5/8-24 stale until 04
