@@ -96,6 +96,7 @@ step files of the next phase from this list.
 | 24 | ECP5 pins | ECP5 family pack (VCCIO per IO_TYPE, FPGA-TN-02032); LPF reader for t2.fpga_pins; butterstick fpga entry and init; gate |
 | 25 | Two ranks | second-rank groups on butterstick (per-group endpoints, pack limits); init per-rank endpoints; branch delay per rank on shared nets; gate |
 | 26 | Fly-by | synthetic fly-by fixture board; per-device groups and endpoints from init; CK-to-DQS per device (limit only where cited); gate |
+| 27 | Fly-by II | a public fly-by board (or the recorded search); CK-to-DQS for the ddr4 pack (cited or note only); per-device summary in the report; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

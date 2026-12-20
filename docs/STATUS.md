@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-26/04-phase26-gate](steps/phase-26/04-phase26-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-20-phase-25-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25
+**Next step:** [phase-27/01-public-flyby-board](steps/phase-27/01-public-flyby-board.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-20-phase-26-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
 
 ## Phases
 
@@ -38,16 +38,17 @@ Rules: CLAUDE.md → "Session routine".
 | 23 | Second FPGA vendor | 4 | done (gate PASS) |
 | 24 | ECP5 pins | 5 | done (gate PASS) |
 | 25 | Two ranks | 4 | done (gate PASS) |
-| 26 | Fly-by | 4 | active |
+| 26 | Fly-by | 4 | done (gate PASS) |
+| 27 | Fly-by II | 4 | active |
 
-## Phase 26 — Fly-by
+## Phase 27 — Fly-by II
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-flyby-fixture](steps/phase-26/01-flyby-fixture.md) | done | 4 DRAMs, 2 seeded faults, DRC clean |
-| [02-per-device-endpoints](steps/phase-26/02-per-device-endpoints.md) | done | fixture: only the seeded U4 stub flagged |
-| [03-ck-to-dqs](steps/phase-26/03-ck-to-dqs.md) | done | fixture DQS3 at U5 flagged (UG586 0-1600 ps) |
-| [04-phase26-gate](steps/phase-26/04-phase26-gate.md) | pending | |
+| [01-public-flyby-board](steps/phase-27/01-public-flyby-board.md) | pending | |
+| [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | pending | |
+| [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | pending | |
+| [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | pending | |
 
 ## Open items
 
@@ -63,6 +64,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase26-gate — done (HASH)
+- What exists: scripts/gate_phase26.py -> evals/phase26_gate.json (fixture --check, init per-device groups + compare clean, 3 seeded findings true, butterstick rank 1 unchanged, gates 5/8-25 fresh), report docs/reports/2026-12-20-phase-26-phase-end.md, docs/steps/phase-27/
+- Next step will use: scripts/fetch_boards.sh (pinned fetch pattern), boards/README.md, constraints init, docs/triage/<board>.md/.yaml
+- Run: uv run python scripts/run_gates.py 26
+- Decision: D-136 (phase 27 = fly-by II), D-137 (flyby-fixture guesses verified against the script; gate 8)
+- Open/problem: none
+
 ### 03-ck-to-dqs — done (fa71434)
 - What exists: schema Group.clock/min_clock_lag/max_clock_lag, packs.derive_groups pick() for clock, skewgate/checks/t1/skew.py (_clock_lag, _named_delay; note "clock lag (clock minus group, ps)"), ddr3 template dqs_pair, ecp5-ddr3 DQS_pairs clock (note only), init _group_lines(clock, own sources), _rank1
 - Next step will use: gate pattern scripts/gate_phase25.py, flyby-fixture triage (3 true findings), tests test_flyby_fixture/test_skew::test_clock_lag
@@ -76,10 +84,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_constraints_init.py
 - Decision: D-134; fixture CK - DQS: +6.4/+6.4/+6.4/-5.6 mm at U2-U5
 - Open/problem: t1.skew note lists lane nets "not measured" for DDR3_T2 (no delay limit, endpoints "*")
-
-### 01-flyby-fixture — done (a1ad162)
-- What exists: scripts/make_flyby_fixture.py (build(), project(), --check; TRUNK, DRAMS, LONG_STUB, DQS_EXTRA) -> boards/flyby-fixture/flyby-fixture.kicad_pcb/.kicad_pro (committed), tests/test_flyby_fixture.py, boards/README.md row
-- Next step will use: skewgate/constraints/init.py (_ranks, RANK_SHARE, _group_lines), DDR3_ net names (ddr3 pack: ADDR_CMD rel DDR3_CK, CK_pair), U1 FPGA value "FPGA" (no family: init notes no fpga pack)
-- Run: uv run pytest -q tests/test_flyby_fixture.py
-- Decision: D-133; lengths: CK to U2-U5 34.1/49.1/64.1/79.1 mm, CK - DQS +8/+8/+8/-4 mm, A2 at U4 +8 mm stub
-- Open/problem: x8 DRAMs share no lane nets, so D-130's lane-pad rank test does not see them; 02 must find devices from the address bus

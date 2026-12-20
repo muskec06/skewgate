@@ -1,0 +1,63 @@
+{
+  "butterstick": {
+    "branches": {
+      "not_checked_line": true,
+      "note": "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +81.9 to +123.3 ps (/FPGA-DDR3L/A7 +123.3, /FPGA-DDR3L/BA1 +101.8, /FPGA-DDR3L/A10 +99.9)",
+      "pass": true
+    },
+    "pass": true,
+    "rank1": {
+      "findings": 22,
+      "not_true": [],
+      "pass": true
+    }
+  },
+  "findings": {
+    "clock_lag_note": "clock lag (clock minus group, ps): DQS0_pair +37.2, DQS1_pair +37.2, DQS2_pair +37.2, DQS3_pair -32.0",
+    "findings": [
+      "t1.clock_lag DDR3_DQS3_N group DQS3_pair",
+      "t1.clock_lag DDR3_DQS3_P group DQS3_pair",
+      "t1.skew DDR3_A2 group ADDR_CMD_D2"
+    ],
+    "not_true": [],
+    "pass": true
+  },
+  "fixture": {
+    "check_exit": 0,
+    "pass": true
+  },
+  "gate": "phase26",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "init": {
+    "compare_lines": [],
+    "init_exit": 0,
+    "missing": [],
+    "pass": true,
+    "validate_exit": 0
+  },
+  "pass": true
+}
