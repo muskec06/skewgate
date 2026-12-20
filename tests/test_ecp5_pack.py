@@ -86,6 +86,8 @@ def test_butterstick_groups_equal_the_hand_written_ones() -> None:
         ), g.name
         if g.name == "ADDR_CMD":  # the board file measures rank 0 only (step 03 keeps it)
             assert matched(m.nets) - matched(g.nets) == {PREFIX + x for x in ("CS1", "CKE1", "ODT1")}
+        elif g.name == "CK_pairs":  # rank 0 pair only since phase-25/02 (D-130)
+            assert matched(m.nets) - matched(g.nets) == {PREFIX + x for x in ("CK1_P", "CK1_N")}
         else:
             assert matched(m.nets) == matched(g.nets), g.name
     assert notes == []

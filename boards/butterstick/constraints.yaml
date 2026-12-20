@@ -26,7 +26,14 @@ groups:
     max_skew: 16.5 ps  # +/-100 mil
     verified: true
     source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.10 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
-  # CK1 runs to U12 only, so the pack's CK_pairs (measured to U11) leaves it out.
+  # Rank 0 pair: the pack's CK_pairs also holds CK1, which has no pad on U11.
+  - name: CK_pairs
+    nets: ["/FPGA-DDR3L/CK0_[PN]"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # +/-10 mil
+    verified: true
+    source: {document: "Lattice FPGA-TN-02038 ECP5 and ECP5-5G Hardware Checklist", revision: "2.1 (2025-09)", section: "Table 16.1 Hardware Checklist, p. 30, item 9.11 (mil value verbatim; ps at 6.5 ps/mm, pack header)"}
+  # CK1 runs to U12 only.
   - name: CK_pairs_R1
     nets: ["/FPGA-DDR3L/CK1_[PN]"]
     pairs: true

@@ -25,13 +25,8 @@ GROUPS = {
     # DDR3_CS has no FPGA pin (board constraints.yaml comment), so the file leaves it out of DDR3_T2
     "artix-dc-scm": ["group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []"],
     "data-center-dram-tester": [],
-    # the file measures rank 0 only and leaves RST (no pack pattern) out of its T2 group (D-121)
-    # rank-1 groups are board entries until init writes them (phase-25/02, D-129)
+    # the file leaves RST (no pack pattern) out of its T2 group; ranks match since phase-25/02 (D-130)
     "butterstick": [
-        "group ADDR_CMD_R1: only in the file",
-        "group CK_pairs_R1: only in the file",
-        "group ADDR_CMD: nets only in the skeleton [/FPGA-DDR3L/CKE1, /FPGA-DDR3L/CS1, /FPGA-DDR3L/ODT1], "
-        "only in the file []",
         "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]",
     ],
 }

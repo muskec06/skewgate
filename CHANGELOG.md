@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `constraints init` finds a second rank (shared lane nets, own CS/CKE/ODT/CK) and writes per-rank groups
+  (`*_R1`) and endpoints; on butterstick `init --compare` no longer lists the rank-1 ADDR_CMD nets (D-130).
 - butterstick: rank 1 (U12) measured with groups ADDR_CMD_R1 and CK_pairs_R1 (endpoints `*_R1`: U4 to U12,
   pack limits 9.10/9.11); 22 new findings, all triaged true (D-129).
 - `constraints init` on Lattice ECP5 boards now adds the `ecp5` pack and an `fpga:` entry; butterstick names

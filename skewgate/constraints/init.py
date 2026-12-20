@@ -9,6 +9,10 @@ What it decides from the board model alone:
   Lattice ECP5 LFE5U/ECP5U); its family pack where one exists, and its vendor's memory pack in
   place of the generic one (ECP5: ecp5-ddr3 for ddr3) unless --pack forces one (D-121);
 - endpoints: the two footprints with the most pads on the pack's lane nets (FPGA first);
+- ranks: a third footprint with RANK_SHARE of that DRAM's lane pads whose own nets of a non-lane
+  pack group (CS1, CKE1, ODT1, CK1) reach no first DRAM is a second rank: each such group is
+  written per rank (`<name>` to the first DRAM, `<name>_R1` to the second, relative_to ...0 -> ...1)
+  with the pack template's limits and source, and `endpoints` gets `"*_R1"` (D-130);
 - layer roles: an inner layer is a plane where one net's zones cover at least PLANE_COVER of the
   copper's bounding box; "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
 Everything it guesses is written with `verified: false` and an init source; limits come only from
@@ -17,6 +21,7 @@ the packs, which cite their documents. What it cannot decide is returned as note
 
 from __future__ import annotations
 
+import fnmatch
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -24,6 +29,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board, Point
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
+from skewgate.constraints.schema import Group
 
 MIN_DQ = 8
 LEFT_SHOWN = 8  # nets named in the "fit no pattern" note
@@ -31,6 +37,7 @@ PLANE_COVER = 0.5
 NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as plane nets
 MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
+RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
 MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3")
 
 
@@ -140,6 +147,82 @@ def _q(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+LIMITS = (
+    "max_skew",
+    "min_delay",
+    "max_delay",
+    "max_pair_skew",
+    "max_stub",
+    "max_return_via",
+    "rise_time",
+    "max_crosstalk",
+)
+
+
+def _group_lines(template: Group, name: str, nets: list[str], rel: str | None) -> list[str]:
+    """A board group with the pack template's limits as written and the template's source."""
+    out = [f"  - name: {name}", f"    nets: [{', '.join(_q(_glob(n)) for n in nets)}]"]
+    if template.pairs:
+        out.append("    pairs: true")
+    if template.reference:
+        out.append(f"    reference: [{', '.join(_q(r) for r in template.reference)}]")
+    if rel:
+        out.append(f"    relative_to: {_q(rel)}")
+    limits = [(f, getattr(template, f)) for f in LIMITS if getattr(template, f) is not None]
+    out += [f"    {f}: {_q(lim.given)}" for f, lim in limits]
+    src = limits[0][1].source if limits else template.source
+    out.append(f"    verified: {'true' if template.verified else 'false'}")
+    if src:
+        out.append(
+            f"    source: {{document: {_q(src.document)}, revision: {_q(src.revision)}, section: {_q(src.section)}}}"
+        )
+    return out
+
+
+def _ranks(
+    board: Board, pack: str, prefix: str, nets: list[str], ends: tuple[str, str], pads: Counter[str]
+) -> tuple[str, list[str], list[str]] | None:
+    """(second DRAM, group lines, notes) when the lane nets reach a second rank, else None."""
+    first, dram = ends
+    others = [r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r not in ends]
+    rank2 = next((r for r in others if pads[r] >= RANK_SHARE * pads[dram]), None)
+    if rank2 is None:
+        return None
+    refs: dict[str, set[str]] = defaultdict(set)
+    for p in board.pads:
+        if p.net:
+            refs[p.net].add(p.refdes)
+    names = set(nets)
+    p = load_pack(find_pack(pack))
+    lines: list[str] = []
+    notes: list[str] = []
+    for d in p.derive:
+        if any(m.lane_from for m in d.members):
+            continue  # lane groups (DQ, DQS) are shared by both ranks
+        groups, _ = derive_groups(p, d, nets, prefix)
+        if not groups:
+            continue
+        g = groups[0]
+        raw = [n for n in nets if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
+        r0 = [n for n in raw if {first, dram} <= refs[n]]
+        r1 = [n for n in raw if {first, rank2} <= refs[n]]
+        if not set(r1) - set(r0):
+            continue
+        template = next(t for t in p.templates if t.name == d.template)
+        rel1 = None
+        if g.relative_to and g.relative_to.endswith("0"):
+            cand = g.relative_to[:-1] + "1"
+            rel1 = cand if cand in names or {f"{cand}_P", f"{cand}_N"} <= names else None
+        if g.relative_to and rel1 is None:
+            notes.append(f"group {g.name}_R1: no rank-1 partner of {g.relative_to}; window skew used")
+        if r0 != raw:
+            lines += _group_lines(template, g.name, r0, g.relative_to)
+        lines += _group_lines(template, f"{g.name}_R1", r1, rel1)
+    if not lines:
+        return None
+    return rank2, lines, notes
+
+
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
@@ -184,6 +267,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if includes:
         lines.append(f"includes: [{', '.join(includes)}]")
     lane: set[str] = set()
+    rank_lines: list[str] = []
     if mem:
         lines.append(f"prefixes: {{{mem[0]}: {_q(mem[1])}}}")
         lane = _lane_nets(mem[0], mem[1], nets)
@@ -199,7 +283,14 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else pads.most_common(1)[0][0]
         second = next(r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r != first)
-        lines.append(f'endpoints: {{"*": [{first}, {second}]}}')
+        ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads) if mem else None
+        if ranks:
+            rank_lines = ranks[1]
+            notes += ranks[2]
+            lines.append(f'endpoints: {{"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
+            notes.append(f"ranks: {second} (rank 0) and {ranks[0]} (rank 1, groups *_R1) share the lane nets")
+        else:
+            lines.append(f'endpoints: {{"*": [{first}, {second}]}}')
     elif mem:
         notes.append("endpoints: lane nets reach fewer than two footprints; set endpoints by hand")
     roles = layer_roles(board)
@@ -229,6 +320,10 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]
         notes.append(f"group {name}: no max_stub or max_crosstalk (need a cited value); t2.via_stub may skip")
+    if rank_lines:
+        if "groups:" not in lines:
+            lines += ["", "groups:"]
+        lines += rank_lines
     if fpga and family and family.pack:
         fp = fpga[1]
         lines += [

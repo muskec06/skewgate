@@ -41,6 +41,8 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
     assert all(not layer.verified for layer in ours.spec.layers)
     assert all(str(layer.source).startswith(path.name) for layer in ours.spec.layers)
     assert ours.spec.layers, "every committed board has plane layers"
+    if name != "butterstick":  # one DRAM (or one DIMM) per bus: no rank split (D-130)
+        assert "_R1" not in result.text
     if name in PACKED:
         assert result.packs == PACKED[name]
         committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
@@ -53,9 +55,9 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
         assert "refdes: U4" in result.text and "family: ecp5" in result.text  # ECP5 pack (phase-24/03)
         assert any(n.startswith("fpga U4: no package_delays or lpf and pinout") for n in result.notes)
         committed, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
-        # rank-1 entries (*_R1) are in the board file since phase-25/01; init writes them from 02 on
-        assert ours.spec.endpoints == {k: v for k, v in committed.spec.endpoints.items() if k != "*_R1"}
-        assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups if "_R1" not in g.name}
+        assert ours.spec.endpoints == committed.spec.endpoints  # *_R1: U4 to U12 (phase-25/02, D-130)
+        assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
+        assert any(n.startswith("ranks: U11 (rank 0) and U12 (rank 1") for n in result.notes)
         # LDQS/UDQS and LDM/UDM now fit the pack; only RST is left for a person
         assert any("(RST)" in n and "fit no ecp5-ddr3 pattern" in n for n in result.notes)
         lane0 = next(g for g in ours.spec.groups if g.name == "DQ_lane0")

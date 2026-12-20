@@ -55,6 +55,12 @@ group DDR3_T2: nets only in the skeleton [DDR3_CS], only in the file []
 
 (DDR3_CS has no FPGA pin, so the file leaves it out on purpose.)
 
+Two ranks: when a third footprint holds about as many lane pads as the first DRAM and some nets of
+a non-lane pack group (CS1, CKE1, ODT1, CK1) reach it but not the first DRAM, init writes that group
+per rank: `<name>` measured to the first DRAM and `<name>_R1` to the second (relative_to `...0`
+becomes `...1`), with the pack template's limits and source, and `endpoints: {"*_R1": [FPGA, DRAM2],
+"*": [FPGA, DRAM1]}` (D-130). The first `endpoints` pattern that matches a group name wins.
+
 ## Rule packs, prefixes and endpoints
 
 Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:

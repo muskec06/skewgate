@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-25/02-init-ranks](steps/phase-25/02-init-ranks.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-25/03-branch-lengths](steps/phase-25/03-branch-lengths.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-24-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
 
@@ -44,7 +44,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | done | 22 rank-1 findings, all true by the rule |
-| [02-init-ranks](steps/phase-25/02-init-ranks.md) | pending | |
+| [02-init-ranks](steps/phase-25/02-init-ranks.md) | done | butterstick compare: rank-1 line gone |
 | [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | pending | |
 | [04-phase25-gate](steps/phase-25/04-phase25-gate.md) | pending | |
 
@@ -62,6 +62,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-init-ranks — done (HASH)
+- What exists: skewgate/constraints/init.py (_ranks, _group_lines, RANK_SHARE 0.9, LIMITS; endpoints `*_R1` line, "ranks:" note), boards/butterstick/constraints.yaml (CK_pairs rank-0 override), docs/constraints.md (two ranks), test exceptions for *_R1 removed; gate 23 GROUP_LINES = RST line only
+- Next step will use: skewgate/board/length.py pad_to_pad(board, net, a, b), skewgate/checks/t1/skew.py (net_lengths, endpoints), refs of shared nets (pads on U4, U11, U12), skewgate/report/methods.py
+- Run: uv run pytest -q tests/test_constraints_init.py tests/test_constraints_compare.py
+- Decision: D-130
+- Open/problem: butterstick --compare now differs only by RST in DDR3_T2 and the init's layer guesses
+
 ### 01-second-rank-groups — done (271ed4a)
 - What exists: boards/butterstick/constraints.yaml (ADDR_CMD_R1, CK_pairs_R1; endpoints `*_R1`: [U4, U12] before `*`), docs/triage/butterstick.yaml/.md (22 rank-1 findings true: A/BA/RAS/CAS/WE +194..+357 mil vs CK1, CK1 P-N 17 mil), tests/test_butterstick_pack.py (_rank1, test_rank1_measured_and_triaged)
 - Next step will use: skewgate/constraints/init.py (endpoints line, FAMILIES), packs derive (ADDR_CMD regex), tests/test_constraints_init.py and test_constraints_compare.py (the *_R1 exceptions to remove), scripts/gate_phase23.py rank1 filters
@@ -75,10 +82,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 24
 - Decision: D-128 (phase 25 = two ranks); gates 22/23 accept extra includes after the pack name
 - Open/problem: none
-
-### 03-butterstick-pins — done (7a0d197)
-- What exists: init Family.pin_files + ecp5 pack (writes `fpga:` on ECP5), boards/butterstick/constraints.yaml (includes ecp5, fpga U4 family ecp5, no lpf), tests in test_butterstick_pack.py / test_constraints_init.py, report docs/reports/2026-12-20-phase-24-interim.md
-- Next step will use: scripts/gate_phase23.py (pattern), scripts/run_gates.py, tests/test_lpf.py, tests/test_pinout.py, docs/PROJECT.md section 6
-- Run: uv run pytest -q tests/test_butterstick_pack.py tests/test_constraints_init.py
-- Decision: D-127; T2 findings 362 unchanged, t2.fpga_pins rows: 0 (skipped: no LPF upstream)
-- Open/problem: gate 23 init check now accepts extra includes; gates 5, 8-23 stale until the gate reruns

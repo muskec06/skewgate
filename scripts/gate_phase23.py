@@ -11,7 +11,7 @@ Parts (all must pass):
 3. Findings (phase-23/03, D-122): butterstick T2 findings (kicad-cli DRC included when installed)
    from the pack-based constraints equal those from the hand-written file
    (tests/data/butterstick-hand-written.yaml) apart from the conversion-note pointer.
-4. Compare: `init --compare` on butterstick lists only the two documented group lines.
+4. Compare: `init --compare` on butterstick lists only the documented group line (RST).
 5. Gates 5 and 8-22 pass and are fresh (scripts/run_gates.py, D-087).
 Writes evals/phase23_gate.json; exit 0 on pass. Needs bash scripts/fetch_boards.sh.
 """
@@ -34,11 +34,8 @@ from skewgate.constraints.packs import find_pack, load_pack  # noqa: E402
 OUT = ROOT / "out" / "gate23"
 BOARD = ROOT / "boards" / "butterstick" / "ButterStick.kicad_pcb"
 OLD = ROOT / "tests" / "data" / "butterstick-hand-written.yaml"
-GROUP_LINES = [
-    "group ADDR_CMD: nets only in the skeleton [/FPGA-DDR3L/CKE1, /FPGA-DDR3L/CS1, /FPGA-DDR3L/ODT1], "
-    "only in the file []",
-    "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]",
-]
+# the rank-1 ADDR_CMD line of phase 23 is gone since init writes ranks (phase-25/02, D-130)
+GROUP_LINES = ["group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3L/RST]"]
 
 
 def pack() -> dict[str, object]:
@@ -90,8 +87,7 @@ def findings() -> dict[str, object]:
 
 def compare() -> dict[str, object]:
     res = _sk(["constraints", "init", str(BOARD), "--compare", str(BOARD.parent / "constraints.yaml")])
-    rank1 = ("group ADDR_CMD_R1:", "group CK_pairs_R1:")  # board groups since phase 25 (D-129)
-    groups = [line for line in res.stdout.splitlines() if line.startswith("group ") and not line.startswith(rank1)]
+    groups = [line for line in res.stdout.splitlines() if line.startswith("group ")]
     return {"exit": res.returncode, "group_lines": groups, "pass": groups == GROUP_LINES}
 
 

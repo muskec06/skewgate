@@ -55,7 +55,7 @@ def test_file_is_short_and_uses_the_pack() -> None:
     text = NEW.read_text()
     assert "includes: [ecp5-ddr3" in text
     names = [line.split("name:")[1].strip() for line in text.splitlines() if line.strip().startswith("- name:")]
-    assert names == ["ADDR_CMD", "ADDR_CMD_R1", "CK_pairs_R1", "DDR3_T2", "FPGA"]  # ranks 0 and 1, T2, fpga U4
+    assert names == ["ADDR_CMD", "ADDR_CMD_R1", "CK_pairs", "CK_pairs_R1", "DDR3_T2", "FPGA"]  # ranks 0+1, T2, U4
 
 
 def test_fpga_entry_skips_without_lpf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
