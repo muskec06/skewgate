@@ -1,4 +1,16 @@
-# Phase 24 — ECP5 pins: archived handoff notes
+# Phase 24 history
+
+## Phase 24 table (archived at phase end)
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-ecp5-family-pack](../steps/phase-24/01-ecp5-family-pack.md) | done | 28 IO_TYPEs; bank map moved to 02b |
+| [02a-lpf-reader](../steps/phase-24/02a-lpf-reader.md) | done | LPF fixture gives the XDC fixture's 4 findings |
+| [02b-ecp5-pinout-banks](../steps/phase-24/02b-ecp5-pinout-banks.md) | done | banks from pinout CSV by column name |
+| [03-butterstick-pins](../steps/phase-24/03-butterstick-pins.md) | done | fpga U4 ecp5; 0 new T2 rows (no LPF upstream) |
+| [04-phase24-gate](../steps/phase-24/04-phase24-gate.md) | done | gate PASS |
+
+## Handoff notes
 
 ### 01-ecp5-family-pack — done (b7196b3)
 - What exists: rules/ecp5.yaml (io_standards ecp5: 28 IO_TYPEs, vcco_pin ^VCCIO(n), clock_pin PCLK[TC]n_n, io_bank never matches), tests/test_ecp5_family_pack.py; step 02 split into 02a (LPF) and 02b (pinout bank map)
@@ -6,3 +18,10 @@
 - Run: uv run pytest -q tests/test_ecp5_family_pack.py
 - Decision: D-124 (source FPGA-TN-02032 rev 1.4, Tables 3.1 and 5.1; PDF read locally, not committed)
 - Open/problem: ECP5 pin functions carry no bank -> 02b; clock_pin is from pin names, not from TN-02032
+
+### 02a-lpf-reader — done (6384a37)
+- What exists: skewgate/board/lpf.py (parse_lpf/load_lpf -> LpfResult(ports, unknown)), FpgaSpec.lpf (not with xdc), t2.fpga_pins reads XDC or LPF (_Ctx.kind), tests/fixtures/constraints/fpga.lpf, tests/test_lpf.py
+- Next step will use: skewgate/checks/t2/fpga_pins.py (_banks, io_bank use in _check_fpga), FpgaSpec (new pinout field), skewgate/board/ (new pinout reader), skewgate/report/explain.py t2.fpga_pins fields
+- Run: uv run pytest -q tests/test_lpf.py tests/test_fpga_pins.py
+- Decision: D-125
+- Open/problem: on ECP5 only pin/net and clock checks run until 02b gives banks

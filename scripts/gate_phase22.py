@@ -38,7 +38,7 @@ def sheet_paths() -> dict[str, object]:
     text = out.read_text(encoding="utf-8") if out.is_file() else ""
     # ddr3 in phase 22; the vendor pack ecp5-ddr3 from phase 23 on (D-121): either way with the sheet path
     pack = any(
-        f"includes: [{p}]" in text and f'prefixes: {{{p}: "/FPGA-DDR3L/"}}' in text for p in ("ddr3", "ecp5-ddr3")
+        f"includes: [{p}" in text and f'prefixes: {{{p}: "/FPGA-DDR3L/"}}' in text for p in ("ddr3", "ecp5-ddr3")
     )
     unfit = [line.removeprefix("check: ") for line in made.stdout.splitlines() if "fit no " in line]
     ok = made.returncode == 0 and valid == 0 and pack

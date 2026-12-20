@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-24/04-phase24-gate](steps/phase-24/04-phase24-gate.md)
+**Next step:** [phase-25/01-second-rank-groups](steps/phase-25/01-second-rank-groups.md)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-20-phase-24-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23
+**Last report:** docs/reports/2026-12-20-phase-24-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
 
 ## Phases
 
@@ -36,17 +36,17 @@ Rules: CLAUDE.md → "Session routine".
 | 21 | Onboarding | 4 | done (gate PASS) |
 | 22 | Onboarding II | 4 | done (gate PASS) |
 | 23 | Second FPGA vendor | 4 | done (gate PASS) |
-| 24 | ECP5 pins | 4 | active |
+| 24 | ECP5 pins | 5 | done (gate PASS) |
+| 25 | Two ranks | 4 | active |
 
-## Phase 24 — ECP5 pins
+## Phase 25 — Two ranks
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ecp5-family-pack](steps/phase-24/01-ecp5-family-pack.md) | done | 28 IO_TYPEs; bank map moved to 02b |
-| [02a-lpf-reader](steps/phase-24/02a-lpf-reader.md) | done | LPF fixture gives the XDC fixture's 4 findings |
-| [02b-ecp5-pinout-banks](steps/phase-24/02b-ecp5-pinout-banks.md) | done | banks from pinout CSV by column name |
-| [03-butterstick-pins](steps/phase-24/03-butterstick-pins.md) | done | fpga U4 ecp5; 0 new T2 rows (no LPF upstream) |
-| [04-phase24-gate](steps/phase-24/04-phase24-gate.md) | pending | |
+| [01-second-rank-groups](steps/phase-25/01-second-rank-groups.md) | pending | |
+| [02-init-ranks](steps/phase-25/02-init-ranks.md) | pending | |
+| [03-branch-lengths](steps/phase-25/03-branch-lengths.md) | pending | |
+| [04-phase25-gate](steps/phase-25/04-phase25-gate.md) | pending | |
 
 ## Open items
 
@@ -62,6 +62,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase24-gate — done (HASH)
+- What exists: scripts/gate_phase24.py -> evals/phase24_gate.json (ecp5 28 cited IO_TYPEs, LPF fixture 0 unknown lines, pinout picks CABGA381, init family ecp5, butterstick t2.fpga_pins skipped with the named reason, gates 5/8-23 fresh), report docs/reports/2026-12-20-phase-24-phase-end.md, docs/steps/phase-25/
+- Next step will use: boards/butterstick/constraints.yaml (endpoints per group), rules/ecp5-ddr3.yaml addr_cmd/ck_pairs, docs/triage/butterstick.md + butterstick.yaml, tests/test_butterstick_pack.py
+- Run: uv run python scripts/run_gates.py 24
+- Decision: D-128 (phase 25 = two ranks); gates 22/23 accept extra includes after the pack name
+- Open/problem: none
+
 ### 03-butterstick-pins — done (7a0d197)
 - What exists: init Family.pin_files + ecp5 pack (writes `fpga:` on ECP5), boards/butterstick/constraints.yaml (includes ecp5, fpga U4 family ecp5, no lpf), tests in test_butterstick_pack.py / test_constraints_init.py, report docs/reports/2026-12-20-phase-24-interim.md
 - Next step will use: scripts/gate_phase23.py (pattern), scripts/run_gates.py, tests/test_lpf.py, tests/test_pinout.py, docs/PROJECT.md section 6
@@ -75,10 +82,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_pinout.py tests/test_lpf.py
 - Decision: D-126
 - Open/problem: real Lattice pinout CSV layout not verified here (columns found by name); butterstick has no LPF in repo yet
-
-### 02a-lpf-reader — done (6384a37)
-- What exists: skewgate/board/lpf.py (parse_lpf/load_lpf -> LpfResult(ports, unknown)), FpgaSpec.lpf (not with xdc), t2.fpga_pins reads XDC or LPF (_Ctx.kind), tests/fixtures/constraints/fpga.lpf, tests/test_lpf.py
-- Next step will use: skewgate/checks/t2/fpga_pins.py (_banks, io_bank use in _check_fpga), FpgaSpec (new pinout field), skewgate/board/ (new pinout reader), skewgate/report/explain.py t2.fpga_pins fields
-- Run: uv run pytest -q tests/test_lpf.py tests/test_fpga_pins.py
-- Decision: D-125
-- Open/problem: on ECP5 only pin/net and clock checks run until 02b gives banks

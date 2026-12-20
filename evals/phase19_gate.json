@@ -1,7 +1,7 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 6.05s"
+    "pytest": "7 passed in 6.43s"
   },
   "gate": "phase19",
   "gates": {
@@ -59,7 +59,7 @@
             109.92
           ]
         ],
-        "seconds": 408.4
+        "seconds": 419.4
       },
       {
         "exit": 1,
@@ -85,7 +85,7 @@
             109.92
           ]
         ],
-        "seconds": 400.3
+        "seconds": 413.0
       },
       {
         "exit": 1,
@@ -111,7 +111,7 @@
             109.92
           ]
         ],
-        "seconds": 405.4
+        "seconds": 402.0
       },
       {
         "exit": 1,
@@ -137,7 +137,7 @@
             109.92
           ]
         ],
-        "seconds": 395.1
+        "seconds": 407.0
       },
       {
         "exit": 1,
@@ -163,7 +163,7 @@
             109.92
           ]
         ],
-        "seconds": 416.6
+        "seconds": 414.2
       }
     ]
   }

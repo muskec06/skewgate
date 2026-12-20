@@ -94,6 +94,7 @@ step files of the next phase from this list.
 | 22 | Onboarding II | init on sheet-path net names; `init --compare` against a hand-written file; `skewgate doctor`; gate |
 | 23 | Second FPGA vendor | Lattice ECP5 DDR3 pack (x16 L/U lanes); init picks it; butterstick constraints from the pack, same findings; gate |
 | 24 | ECP5 pins | ECP5 family pack (VCCIO per IO_TYPE, FPGA-TN-02032); LPF reader for t2.fpga_pins; butterstick fpga entry and init; gate |
+| 25 | Two ranks | second-rank groups on butterstick (per-group endpoints, pack limits); init per-rank endpoints; branch delay per rank on shared nets; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

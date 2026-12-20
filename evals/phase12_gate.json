@@ -32,6 +32,6 @@
   },
   "via_kinds": {
     "pass": true,
-    "pytest": "3 passed in 373.50s (0:06:13)"
+    "pytest": "3 passed in 374.34s (0:06:14)"
   }
 }
