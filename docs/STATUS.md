@@ -63,7 +63,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-flyby-fixture — done (HASH)
+### 01-flyby-fixture — done (a1ad162)
 - What exists: scripts/make_flyby_fixture.py (build(), project(), --check; TRUNK, DRAMS, LONG_STUB, DQS_EXTRA) -> boards/flyby-fixture/flyby-fixture.kicad_pcb/.kicad_pro (committed), tests/test_flyby_fixture.py, boards/README.md row
 - Next step will use: skewgate/constraints/init.py (_ranks, RANK_SHARE, _group_lines), DDR3_ net names (ddr3 pack: ADDR_CMD rel DDR3_CK, CK_pair), U1 FPGA value "FPGA" (no family: init notes no fpga pack)
 - Run: uv run pytest -q tests/test_flyby_fixture.py
