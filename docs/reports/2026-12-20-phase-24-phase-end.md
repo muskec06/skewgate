@@ -10,7 +10,7 @@ init writes the ecp5 pack and an fpga entry; on butterstick the check skips (no 
 ## Finished steps (this period, since the interim report)
 | Step | Commit | One sentence |
 | --- | --- | --- |
-| 24/04 phase24-gate | HASH | gate PASS; gates 5 and 8-23 rerun and fresh; phase 25 written |
+| 24/04 phase24-gate | e310d78 | gate PASS; gates 5 and 8-23 rerun and fresh; phase 25 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
