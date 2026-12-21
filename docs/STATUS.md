@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01d-init-tie-chains — done (HASH)
+### 01d-init-tie-chains — done (e40bf3f)
 - What exists: rules/zynq-ps-ddr3.yaml (UG933), init: FAMILIES zynq7, PS_PACK, buses(), _chain_bases(), _tap(), _bus_pack(), _tied_buses(); packs.resolve drops notes of replaced groups; boards/zynq7035-som/constraints.yaml = init output (guesses verified)
 - Next step will use: rules/ddr4.yaml dqs pair template + derive (clock field as ddr3), UG583 trace-length section, boards/data-center-dram-tester (DDR4 RDIMM)
 - Run: uv run pytest -q tests/test_constraints_init.py tests/test_zynq7035_som.py

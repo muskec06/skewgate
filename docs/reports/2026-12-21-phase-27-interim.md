@@ -14,7 +14,7 @@ writes per-DRAM groups for both buses (PS from UG933, PL from UG586).
 | 27/01a public-flyby-board | 268b7b2 | board found and fetched; search record; step split |
 | 27/01b net-tie-chains | 0939c57 | delay through KiCad net_tie_pad_groups chains |
 | 27/01c flyby-board-screen | 97fec3d | die_delay read; 22 per-DRAM groups; 94 -> 14 findings, all triaged |
-| 27/01d init-tie-chains | see STATUS | zynq-ps-ddr3 pack; init writes the board file (compare: 0 differences) |
+| 27/01d init-tie-chains | e40bf3f | zynq-ps-ddr3 pack; init writes the board file (compare: 0 differences) |
 
 ## Measurements
 | Metric | Value | Previous | Target |
