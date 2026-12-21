@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01c-flyby-board-screen — done (HASH)
+### 01c-flyby-board-screen — done (97fec3d)
 - What exists: Pad.die_delay (load.py), skew.package_delays uses it, boards/zynq7035-som/constraints.yaml (22 groups, endpoints per DRAM, hand-made), docs/triage/zynq7035-som.md/.yaml (14 findings undecided), tests test_die_delay.py, test_zynq7035_som.py::test_screen_is_triaged, step 01d
 - Next step will use: init build/_flyby/derive_groups, Board.tie_chains(), the committed zynq constraints as the compare target
 - Run: uv run pytest -q tests/test_zynq7035_som.py tests/test_die_delay.py
