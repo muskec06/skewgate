@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-per-device-summary — done (HASH)
+### 03-per-device-summary — done (b5c1e7e)
 - What exists: report/model.py DeviceRow + Report.devices, skew.device_rows()/_GroupResult/lag_window(), CheckResult.devices, write.device_lines()/device_parts(), HTML "Per device" table
 - Next step will use: scripts/gate_phase26.py as the template for gate_phase27.py; run_gates.py 5 8..27; tests test_flyby_fixture::test_device_rows, test_butterstick_pack::test_device_rows
 - Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_butterstick_pack.py -k device_rows
