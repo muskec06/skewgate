@@ -30,6 +30,6 @@ that file gives 14 t1.skew errors on DQ lanes 0-1 (+15 to +18 ps vs 5 ps, packag
 included) and leaves lanes 2-3 "not measured" (they run to U13). Not triaged: 01c triages the
 run with per-device constraints. kicad-cli 9 cannot load the KiCad 10 file (DRC not run).
 
-Next: 01b joins nets through net-tie footprints in the board model, so a delay can be measured
-from U1 through the ties to each DRAM; 01c writes the board's constraints (both buses, per DRAM)
+Since 01b (D-139) the tap net reaching each DRAM is measured from U1 through the ties (PS_DDR_A0:
+U10 41.6 mm via NT1001, U9 56.9 mm via NT1001+NT1002). Next: 01c writes the board's constraints (both buses, per DRAM)
 and triages the T2 run.

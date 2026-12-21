@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Delay through net ties: KiCad `net_tie_pad_groups` read; a net split by net-tie footprints is measured
+  from the driver through the ties to the receiver, and the finding names the ties (D-139).
 - boards/zynq7035-som: public DDR3L fly-by board (XC7Z035 + 4 DRAMs, CERN-OHL-W-2.0) fetched by
   `scripts/fetch_boards.sh`; search record in docs/triage/zynq7035-som.md (D-138).
 - t1.clock_lag: `clock` minus member delay per group at the same DRAM; ddr3 pack DQS pairs judged against CK at

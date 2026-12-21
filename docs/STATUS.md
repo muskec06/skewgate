@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-27/01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-27/01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-26-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
 
@@ -46,7 +46,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01a-public-flyby-board](steps/phase-27/01a-public-flyby-board.md) | done | zynq7035-som: 4 DRAMs, 2 buses, net-tie split |
-| [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | pending | |
+| [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | done | zynq7035-som fly-by measured through ties |
 | [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | pending | |
 | [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | pending | |
 | [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | pending | |
@@ -66,6 +66,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01b-net-tie-chains — done (HASH)
+- What exists: model Footprint.net_tie_groups + Board.tie_chains(), load._tie_groups, length._chain_length/_stacked (NetLength.ties), skew Member.note names ties, tests/fixtures/builder.py tie(), tests/test_net_ties.py
+- Next step will use: net_lengths(board, nets, (driver, dram)) measures `*_TAP0/_TAP1` through ties; init (_flyby, derive regex) must map `PS_DDR_A0_TAP0` etc. to ADDR_CMD per DRAM, both prefixes PS_/PL_
+- Run: uv run pytest -q tests/test_net_ties.py tests/test_zynq7035_som.py
+- Decision: D-139; zynq A0: U10 41.6 / U9 56.9 mm (PS), U12 46.0 / U13 61.3 mm (PL)
+- Open/problem: data-center-dram-tester has 32 tie-chain nets (supply sense), findings unchanged (231)
+
 ### 01a-public-flyby-board — done (268b7b2)
 - What exists: scripts/fetch_boards.sh zynq7035-som (yangbrea/zynq7035-hardware som/ @793bfe36), boards/README.md row, docs/triage/zynq7035-som.md (search record, net-tie layout), tests/test_zynq7035_som.py, step files 01b/01c
 - Next step will use: skewgate/board/ KiCad reader (footprint `net_tie_pad_groups`, 108 NT* ties), skewgate/checks/t1/skew.py _members (pad-to-pad delay between endpoints)
@@ -79,10 +86,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python scripts/run_gates.py 26
 - Decision: D-136 (phase 27 = fly-by II), D-137 (flyby-fixture guesses verified against the script; gate 8)
 - Open/problem: none
-
-### 03-ck-to-dqs — done (fa71434)
-- What exists: schema Group.clock/min_clock_lag/max_clock_lag, packs.derive_groups pick() for clock, skewgate/checks/t1/skew.py (_clock_lag, _named_delay; note "clock lag (clock minus group, ps)"), ddr3 template dqs_pair, ecp5-ddr3 DQS_pairs clock (note only), init _group_lines(clock, own sources), _rank1
-- Next step will use: gate pattern scripts/gate_phase25.py, flyby-fixture triage (3 true findings), tests test_flyby_fixture/test_skew::test_clock_lag
-- Run: uv run pytest -q tests/test_skew.py tests/test_flyby_fixture.py tests/test_butterstick_pack.py
-- Decision: D-135; lags: fixture +37.2 x3 / -32.0 ps (U5), artix-dc-scm +17.3 / +34.1 ps, butterstick -28.9 to -13.3 ps (not judged)
-- Open/problem: butterstick CK0 reaches U11 before its DQS pairs (no Lattice limit cited, reported only)

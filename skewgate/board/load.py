@@ -231,6 +231,7 @@ class _Reader:
             layer=value(node, "layer") or "F.Cu",
             pads=tuple(pads),
             value=fp_value,
+            net_tie_groups=_tie_groups(node),
         )
 
     def _via(self, node: list[Node]) -> Via:
@@ -313,6 +314,13 @@ class _Reader:
 
 
 # -- .kicad_pro (JSON) ---------------------------------------------------------
+def _tie_groups(node: list[Node]) -> tuple[tuple[str, ...], ...]:
+    """KiCad `(net_tie_pad_groups "1,2,3" "4,5")`: one pin group per string."""
+    found = child(node, "net_tie_pad_groups")
+    groups = [tuple(p.strip() for p in s.split(",") if p.strip()) for s in atoms(found)] if found else []
+    return tuple(g for g in groups if len(g) > 1)
+
+
 def _read_project(path: Path) -> dict[str, Any]:
     if not path.is_file():
         return {}

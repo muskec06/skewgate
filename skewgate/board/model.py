@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
+
 from pydantic import BaseModel, ConfigDict
 
 
@@ -110,6 +112,8 @@ class Footprint(_Frozen):
     layer: str
     pads: tuple[Pad, ...]
     value: str = ""  # the footprint's Value property, e.g. "100nF"
+    # KiCad net_tie_pad_groups: pins whose nets the footprint joins (zero-length copper; D-139)
+    net_tie_groups: tuple[tuple[str, ...], ...] = ()
 
 
 class Zone(_Frozen):
@@ -145,3 +149,23 @@ class Board(_Frozen):
     @property
     def pads(self) -> tuple[Pad, ...]:
         return tuple(pad for fp in self.footprints for pad in fp.pads)
+
+    def tie_chains(self) -> dict[str, tuple[str, ...]]:
+        """Net -> sorted nets it is joined to through net-tie footprints (only nets in a chain)."""
+        parent: dict[str, str] = {}
+
+        def find(n: str) -> str:
+            while parent.setdefault(n, n) != n:
+                parent[n] = parent[parent[n]]
+                n = parent[n]
+            return n
+
+        for fp in self.footprints:
+            for group in fp.net_tie_groups:
+                nets = sorted({p.net for p in fp.pads if p.pin in group and p.net})
+                for a, b in pairwise(nets):
+                    parent[find(a)] = find(b)
+        members: dict[str, list[str]] = {}
+        for n in parent:
+            members.setdefault(find(n), []).append(n)
+        return {n: tuple(sorted(ms)) for ms in members.values() if len(ms) > 1 for n in ms}

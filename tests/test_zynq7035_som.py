@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from skewgate.board import load_board
+from skewgate.board.length import net_lengths
 
 BOARD = Path(__file__).resolve().parent.parent / "boards" / "zynq7035-som" / "XC7Z035.kicad_pcb"
 
@@ -29,3 +30,21 @@ def test_loads_with_four_drams_and_net_ties() -> None:
     # fly-by trunk split by ties: U1 -> NT1001 -> U10 (tap 0), NT1002 -> U9 (tap 1), RN12 (end)
     assert refs["PS_DDR_A0_S0"] == {"U1", "NT1001"} and refs["PS_DDR_A0_TAP0"] == {"NT1001", "U10"}
     assert refs["PS_DDR_A0_TAP1"] == {"NT1002", "U9"} and refs["PS_DDR_A0_TERM"] == {"NT1002", "RN12"}
+
+
+def test_flyby_measured_through_net_ties() -> None:
+    """phase-27/01b (D-139): address and CK from U1 through the ties to each DRAM of both buses."""
+    if not BOARD.is_file():
+        pytest.skip("XC7Z035.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    board = load_board(BOARD)
+    got = {}
+    for ends in (("U1", "U10"), ("U1", "U9"), ("U1", "U12"), ("U1", "U13")):
+        nets = [f"{bus}_DDR_{n}" for bus in ("PS", "PL") for n in ("A0_S0", "A0_TAP0", "A0_TAP1", "A0_TERM")]
+        for r in net_lengths(board, nets, ends):
+            got[(ends[1], r.net)] = (r.ties, round(r.length_mm, 1))
+    assert got == {
+        ("U10", "PS_DDR_A0_TAP0"): (("NT1001",), 41.6),
+        ("U9", "PS_DDR_A0_TAP1"): (("NT1001", "NT1002"), 56.9),
+        ("U12", "PL_DDR_A0_TAP0"): (("NT2001",), 46.0),
+        ("U13", "PL_DDR_A0_TAP1"): (("NT2001", "NT2002"), 61.3),
+    }

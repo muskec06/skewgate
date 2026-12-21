@@ -31,7 +31,9 @@ class Member:
 
     @property
     def note(self) -> str:
-        return PKG_NOTE if self.package_ps is not None else NOTE
+        base = PKG_NOTE if self.package_ps is not None else NOTE
+        ties = f"; measured {self.info.path} through net ties {', '.join(self.info.ties)}" if self.info.ties else ""
+        return base + ties  # D-139
 
 
 def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str, float]]:

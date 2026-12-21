@@ -76,6 +76,7 @@ class BoardBuilder:
     zones: list[Zone] = field(default_factory=list[Zone])
     footprints: dict[str, list[_Pad]] = field(default_factory=dict[str, list[_Pad]])
     values: dict[str, str] = field(default_factory=dict[str, str])
+    ties: dict[str, tuple[tuple[str, ...], ...]] = field(default_factory=dict[str, tuple[tuple[str, ...], ...]])
     edge: tuple[float, float, float, float] | None = None  # Edge.Cuts rectangle x0, y0, x1, y1 (file only)
     priorities: dict[int, int] = field(default_factory=dict[int, int])  # zone index -> priority (file only)
 
@@ -172,6 +173,11 @@ class BoardBuilder:
         self.footprints.setdefault(refdes, []).append(entry)
         return self
 
+    def tie(self, refdes: str, *groups: tuple[str, ...]) -> BoardBuilder:
+        """Make footprint `refdes` a net tie joining the pins of each group (KiCad net_tie_pad_groups)."""
+        self.ties[refdes] = groups
+        return self
+
     def value(self, refdes: str, text: str) -> BoardBuilder:
         """Set the Value property of footprint `refdes`."""
         self.values[refdes] = text
@@ -222,6 +228,7 @@ class BoardBuilder:
                 layer="F.Cu",
                 pads=tuple(models),
                 value=self.values.get(refdes, ""),
+                net_tie_groups=self.ties.get(refdes, ()),
             )
             result.append((fp, local))
         return result
@@ -277,6 +284,8 @@ class BoardBuilder:
             out.append(f'\t\t(property "Reference" {_q(fp.refdes)} (at 0 0) (layer "F.SilkS"))')
             if fp.value:
                 out.append(f'\t\t(property "Value" {_q(fp.value)} (at 0 0) (layer "F.Fab"))')
+            if fp.net_tie_groups:
+                out.append(f"\t\t(net_tie_pad_groups {' '.join(_q(','.join(g)) for g in fp.net_tie_groups)})")
             for pad, (lx, ly) in zip(fp.pads, local, strict=True):
                 drill = f" (drill {_f(pad.drill)})" if pad.drill else ""
                 die = f" (die_length {_f(pad.die_length)})" if pad.die_length is not None else ""

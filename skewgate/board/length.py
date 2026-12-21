@@ -288,6 +288,7 @@ class NetLength:
     die_mm: float = 0.0
     at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
     ends: tuple[str, str] = ("", "")  # "REF.PIN" of both path ends; empty for totals
+    ties: tuple[str, ...] = ()  # net-tie footprints crossed (chain measurement, D-139)
 
 
 def _endpoint_pads(g: NetLengthGraph, ends: tuple[str, str]) -> tuple[int, int] | None:
@@ -312,6 +313,7 @@ def net_lengths(
     delays = StackupDelays(board)
     names = nets if nets is not None else sorted({n.name for n in board.nets})
     all_items = net_items(board)
+    chains = board.tie_chains() if endpoints is not None else {}
     out: list[NetLength] = []
     for net in names:
         g = build_length_graph(board, net, delays, all_items.get(net, []))
@@ -319,6 +321,12 @@ def net_lengths(
         if endpoints is not None:
             pair = _endpoint_pads(g, endpoints)
             if pair is None:
+                chain = chains.get(net)
+                # only the net that reaches the receiver is measured through its chain (no duplicates)
+                reaches = any(fnmatch.fnmatchcase(p.refdes, endpoints[1]) for p in g.pads.values())
+                found = _chain_length(board, net, chain, endpoints, delays, all_items) if chain and reaches else None
+                if found is not None:
+                    out.append(found)
                 continue
             pad_ids = list(pair)
         result = path_between(g, pad_ids[0], pad_ids[1]) if len(pad_ids) == 2 else None
@@ -354,3 +362,111 @@ def net_lengths(
         vias = sum(1 for it in g.items if it.kind == "via")
         out.append(NetLength(net, "total", length, delay, layers, vias, 0.0, at))
     return out
+
+
+_Node = tuple[str, str, str]  # (net, refdes, pin)
+
+
+def _stacked(a: Pad, b: Pad) -> bool:
+    """Two pads on a common layer whose centres lie within the smaller pad (zero-length join)."""
+    reach = min(min(a.size), min(b.size)) / 2
+    shared = set(a.layers) & set(b.layers)
+    return bool(shared) and math.dist((a.position.x, a.position.y), (b.position.x, b.position.y)) <= reach + EPS
+
+
+def _chain_length(
+    board: Board,
+    net: str,
+    chain: tuple[str, ...],
+    ends: tuple[str, str],
+    delays: StackupDelays,
+    all_items: dict[str, list[Item]],
+) -> NetLength | None:
+    """`net` measured from a pad on ends[0] to a pad on ends[1] through the nets of its tie chain.
+
+    Pads joined by a net-tie footprint group count as one point (zero length). The path must
+    reach `net` itself; None when the chain has no pad on an endpoint or the path misses `net`.
+    """
+    graphs = {n: build_length_graph(board, n, delays, all_items.get(n, [])) for n in chain}
+    hops: dict[_Node, list[tuple[_Node, PathResult | None, str]]] = defaultdict(list)
+    pads: dict[_Node, Pad] = {}
+    for n, g in graphs.items():
+        ids = sorted(g.pads, key=lambda i: (g.pads[i].refdes, g.pads[i].pin))
+        for i in ids:
+            pads[(n, g.pads[i].refdes, g.pads[i].pin)] = g.pads[i]
+        for k, i in enumerate(ids):
+            for j in ids[k + 1 :]:
+                a, b = (n, g.pads[i].refdes, g.pads[i].pin), (n, g.pads[j].refdes, g.pads[j].pin)
+                r = path_between(g, i, j)
+                if r is not None:
+                    hops[a].append((b, r, ""))
+                    hops[b].append((a, r, ""))
+                elif _stacked(g.pads[i], g.pads[j]):  # pad on pad, no copper between (tie at a ball)
+                    hops[a].append((b, None, ""))
+                    hops[b].append((a, None, ""))
+    for fp in board.footprints:
+        for group in fp.net_tie_groups:
+            joined = sorted(k for k in pads if k[1] == fp.refdes and k[2] in group)
+            for k, a in enumerate(joined):
+                for b in joined[k + 1 :]:
+                    hops[a].append((b, None, fp.refdes))
+                    hops[b].append((a, None, fp.refdes))
+
+    def first(pattern: str) -> _Node | None:
+        hits = sorted((k for k in pads if fnmatch.fnmatchcase(k[1], pattern)), key=lambda k: (k[1], k[2], k[0]))
+        return hits[0] if hits else None
+
+    start, goal = first(ends[0]), first(ends[1])
+    if start is None or goal is None:
+        return None
+    best: dict[_Node, float] = {start: 0.0}
+    prev: dict[_Node, tuple[_Node, PathResult | None, str]] = {}
+    heap: list[tuple[float, _Node]] = [(0.0, start)]
+    while heap:
+        dist, node = heapq.heappop(heap)
+        if node == goal:
+            break
+        if dist > best.get(node, math.inf):
+            continue
+        for to, r, tie in hops.get(node, []):
+            nd = dist + (r.length_mm if r is not None else 0.0)
+            if nd < best.get(to, math.inf) - 1e-12:
+                best[to] = nd
+                prev[to] = (node, r, tie)
+                heapq.heappush(heap, (nd, to))
+    if goal not in best:
+        return None
+    parts: list[PathResult] = []
+    crossed: list[str] = []
+    visited = {goal[0], start[0]}
+    node = goal
+    while node != start:
+        p, r, tie = prev[node]
+        if tie:
+            crossed.append(tie)
+        if r is not None:
+            parts.append(r)
+        visited.add(p[0])
+        node = p
+    parts.reverse()
+    if net not in visited:
+        return None
+    delay: float | None = 0.0
+    for r in parts:
+        delay = None if delay is None or r.delay_ps is None else delay + r.delay_ps
+    layers = tuple(la for la in board.copper_layers if any(la in r.layers for r in parts))
+    sp, gp = pads[start], pads[goal]
+    die = (sp.die_length or 0.0) + (gp.die_length or 0.0)
+    a, b = f"{start[1]}.{start[2]}", f"{goal[1]}.{goal[2]}"
+    return NetLength(
+        net,
+        f"{a}-{b}",
+        sum(r.track_mm + r.via_mm for r in parts) + die,
+        delay,
+        layers,
+        sum(r.vias for r in parts),
+        die,
+        (sp.position.x, sp.position.y),
+        (a, b),
+        tuple(sorted(set(crossed))),
+    )
