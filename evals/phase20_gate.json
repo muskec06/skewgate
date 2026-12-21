@@ -45,7 +45,7 @@
       },
       "data-center-dram-tester": {
         "exit": 1,
-        "findings": 234,
+        "findings": 250,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",

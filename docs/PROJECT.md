@@ -97,6 +97,7 @@ step files of the next phase from this list.
 | 25 | Two ranks | second-rank groups on butterstick (per-group endpoints, pack limits); init per-rank endpoints; branch delay per rank on shared nets; gate |
 | 26 | Fly-by | synthetic fly-by fixture board; per-device groups and endpoints from init; CK-to-DQS per device (limit only where cited); gate |
 | 27 | Fly-by II | a public fly-by board (or the recorded search); CK-to-DQS for the ddr4 pack (cited or note only); per-device summary in the report; gate |
+| 28 | DIMM and naming | `_T`/`_C` pair names in pair skew and clock lag; cited DIMM windows chosen per board (init from the socket); verdicts on zynq7035-som (length-reading spread explained); gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

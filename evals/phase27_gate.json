@@ -1,0 +1,73 @@
+{
+  "ddr4": {
+    "clock_lag_findings": 16,
+    "exit": 1,
+    "not_true": [],
+    "pass": true,
+    "source": "Ch. 2, Table 26 DDR4 SDRAM Data Group Skew Constraints, CK to DQS -149 to 1,796 ps, p. 54 (component interfaces; General Memory Routing Guidelines item 5, Table 12, p. 28)",
+    "window": [
+      "-149 ps",
+      "1796 ps"
+    ]
+  },
+  "gate": "phase27",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "per_device": {
+    "butterstick": {
+      "devices": [
+        "U11",
+        "U12"
+      ],
+      "exit": 1,
+      "pass": true
+    },
+    "flyby-fixture": {
+      "devices": [
+        "U2",
+        "U3",
+        "U4",
+        "U5"
+      ],
+      "exit": 1,
+      "pass": true
+    },
+    "pass": true
+  },
+  "public_board": {
+    "compare_lines": [],
+    "findings": 14,
+    "kicad_drc": "DrcError: kicad-cli drc exited 3 without a report: Failed to load board",
+    "pass": true,
+    "untriaged": [],
+    "verdicts": {
+      "true": 0,
+      "undecided": 14
+    }
+  }
+}

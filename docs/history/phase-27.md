@@ -22,3 +22,22 @@
 - Run: uv run pytest -q tests/test_zynq7035_som.py tests/test_die_delay.py
 - Decision: D-140; model vs designer KiCad segment readings -2.5 ps mean, 4.2 ps s.d.
 - Open/problem: no limit or verdict can be firmer than that spread; +1V5_DDR_2 C259.1 open in our model, KiCad 10 DRC not available
+
+### 01d-init-tie-chains — done (e40bf3f)
+- What exists: rules/zynq-ps-ddr3.yaml (UG933), init: FAMILIES zynq7, PS_PACK, buses(), _chain_bases(), _tap(), _bus_pack(), _tied_buses(); packs.resolve drops notes of replaced groups; boards/zynq7035-som/constraints.yaml = init output (guesses verified)
+- Next step will use: rules/ddr4.yaml dqs pair template + derive (clock field as ddr3), UG583 trace-length section, boards/data-center-dram-tester (DDR4 RDIMM)
+- Run: uv run pytest -q tests/test_constraints_init.py tests/test_zynq7035_som.py
+- Decision: D-141
+- Open/problem: the one-bus path is unchanged (multi-bus only with a PS bus or tie-cut trunk); DDR4 tester has buses '' and HR_ that buses() would see
+
+## Phase 27 — Fly-by II
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01a-public-flyby-board](steps/phase-27/01a-public-flyby-board.md) | done | zynq7035-som: 4 DRAMs, 2 buses, net-tie split |
+| [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | done | zynq7035-som fly-by measured through ties |
+| [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | done | hand-made constraints; 14 findings, all undecided (model spread) |
+| [01d-init-tie-chains](steps/phase-27/01d-init-tie-chains.md) | done | zynq init: compare 0 differences, same 14 findings |
+| [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | done | ddr4 DQS vs CK -149..1796 ps; 16 findings true |
+| [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | done | Report.devices: rows in summary, HTML, JSON |
+| [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | done | gate PASS; gates 5, 8-26 fresh |

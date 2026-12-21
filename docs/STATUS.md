@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-27/04-phase27-gate](steps/phase-27/04-phase27-gate.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-21-phase-27-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
+**Next step:** [phase-28/01-tc-pair-names](steps/phase-28/01-tc-pair-names.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-21-phase-27-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
 
 ## Phases
 
@@ -39,19 +39,17 @@ Rules: CLAUDE.md → "Session routine".
 | 24 | ECP5 pins | 5 | done (gate PASS) |
 | 25 | Two ranks | 4 | done (gate PASS) |
 | 26 | Fly-by | 4 | done (gate PASS) |
-| 27 | Fly-by II | 7 | active |
+| 27 | Fly-by II | 7 | done (gate PASS) |
+| 28 | DIMM and naming | 4 | active |
 
-## Phase 27 — Fly-by II
+## Phase 28 — DIMM and naming
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01a-public-flyby-board](steps/phase-27/01a-public-flyby-board.md) | done | zynq7035-som: 4 DRAMs, 2 buses, net-tie split |
-| [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | done | zynq7035-som fly-by measured through ties |
-| [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | done | hand-made constraints; 14 findings, all undecided (model spread) |
-| [01d-init-tie-chains](steps/phase-27/01d-init-tie-chains.md) | done | zynq init: compare 0 differences, same 14 findings |
-| [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | done | ddr4 DQS vs CK -149..1796 ps; 16 findings true |
-| [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | done | Report.devices: rows in summary, HTML, JSON |
-| [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | pending | |
+| [01-tc-pair-names](steps/phase-28/01-tc-pair-names.md) | pending | |
+| [02-dimm-windows](steps/phase-28/02-dimm-windows.md) | pending | |
+| [03-zynq-verdicts](steps/phase-28/03-zynq-verdicts.md) | pending | |
+| [04-phase28-gate](steps/phase-28/04-phase28-gate.md) | pending | |
 
 ## Open items
 
@@ -67,6 +65,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase27-gate — done (HASH)
+- What exists: scripts/gate_phase27.py (public_board, ddr4, per_device, gates) -> evals/phase27_gate.json PASS; phase-28 step files; report docs/reports/2026-12-21-phase-27-phase-end.md
+- Next step will use: packs.resolve pick(), skew _refs/_named_delay/_pair_findings (only `_P`/`_N` today), tests/fixtures/builder.py
+- Run: cd scripts && uv run python3 gate_phase27.py
+- Decision: D-144 (phase 28 = DIMM and naming)
+- Open/problem: run gates with `uv run` (compare_triage imports skewgate); gate 16 passed at 9.4 s only on an idle CPU (kicad-cli DRC alone 9.1 s here); kicad-cli 9 cannot load zynq7035-som (KiCad 10)
+
 ### 03-per-device-summary — done (b5c1e7e)
 - What exists: report/model.py DeviceRow + Report.devices, skew.device_rows()/_GroupResult/lag_window(), CheckResult.devices, write.device_lines()/device_parts(), HTML "Per device" table
 - Next step will use: scripts/gate_phase26.py as the template for gate_phase27.py; run_gates.py 5 8..27; tests test_flyby_fixture::test_device_rows, test_butterstick_pack::test_device_rows
@@ -80,10 +85,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_packs.py -k ddr4
 - Decision: D-142 (DIMM window +/-150 ps, Table 43, not in the pack)
 - Open/problem: clock pick matches only `_P`/`_N` pairs; `CK_T`/`CK_C` boards get the "clock lag not checked" note
-
-### 01d-init-tie-chains — done (e40bf3f)
-- What exists: rules/zynq-ps-ddr3.yaml (UG933), init: FAMILIES zynq7, PS_PACK, buses(), _chain_bases(), _tap(), _bus_pack(), _tied_buses(); packs.resolve drops notes of replaced groups; boards/zynq7035-som/constraints.yaml = init output (guesses verified)
-- Next step will use: rules/ddr4.yaml dqs pair template + derive (clock field as ddr3), UG583 trace-length section, boards/data-center-dram-tester (DDR4 RDIMM)
-- Run: uv run pytest -q tests/test_constraints_init.py tests/test_zynq7035_som.py
-- Decision: D-141
-- Open/problem: the one-bus path is unchanged (multi-bus only with a PS bus or tie-cut trunk); DDR4 tester has buses '' and HR_ that buses() would see

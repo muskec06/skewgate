@@ -36,7 +36,7 @@
         "layer": "In2.Cu",
         "pass": true,
         "screen_pct": 22.75,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "solved_pct": 6.656,
         "victim": "DQ42"
       },
@@ -48,7 +48,7 @@
         "layer": "In2.Cu",
         "pass": true,
         "screen_pct": 0.47,
-        "seconds": 1.1,
+        "seconds": 1.4,
         "solved_pct": 0.053,
         "victim": "DQ43"
       }
@@ -57,7 +57,7 @@
   },
   "findings": {
     "false": 0,
-    "true": 11,
+    "true": 27,
     "undecided": 0,
     "untriaged": 0
   },
@@ -75,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 36.74,
-    "2": 0.54,
-    "3": 3.48
+    "1": 33.68,
+    "2": 0.43,
+    "3": 2.79
   },
-  "total_s": 39.65,
+  "total_s": 35.89,
   "triage_problems": []
 }
