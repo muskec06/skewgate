@@ -148,6 +148,10 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
     for section in _SECTIONS:
         for entry in getattr(spec, section):
             merged[section][entry.name] = entry
+    clocked = {g.name for g in spec.groups if g.clock}  # a board group with its own clock (D-141)
+    notes = [
+        n for n in notes if not (n.endswith("clock lag not checked") and any(f": {g} has no " in n for g in clocked))
+    ]
     try:
         new = ConstraintSet.model_validate(
             {

@@ -48,7 +48,7 @@ derive:
     name: ADDR_CMD
     relative_to: "{prefix}CK|{prefix}CLK"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_N)?|CAS(?:_N)?|WE(?:_N)?|CS\d*(?:_N)?|CKE\d*|ODT\d*)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_[NB])?|CAS(?:_[NB])?|WE(?:_[NB])?|CS\d*(?:_[NB])?|CKE\d*|ODT\d*)', lane_from: null}
   - template: dqs_pair
     name: "DQS{lane}_pair"
     clock: "{prefix}CK|{prefix}CLK|{prefix}CK0"

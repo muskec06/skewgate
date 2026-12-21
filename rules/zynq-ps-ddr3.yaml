@@ -1,0 +1,48 @@
+# DDR3/DDR3L rule pack for the Zynq-7000 PS DDR controller (not the PL MIG: use ddr3 for that).
+# Values read verbatim from UG933 v1.13.1 (PDF from docs.amd.com, phase-27/01d, D-141); Table 5-9
+# includes package delays, so boards need package delay (fpga entry or KiCad 10 pad die_delay).
+# Group names start with PS_ so a board can include this pack and ddr3 (PL bus) together.
+version: 1
+pack:
+  name: zynq-ps-ddr3
+  title: DDR3/DDR3L on the Zynq-7000 PS DDR controller (UG933)
+  notes:
+    - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK|CLK_P/_N; set `prefixes: {zynq-ps-ddr3: <prefix>}`."
+    - "UG933 gives no P-N pair skew value; pairs are not judged by this pack."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 10 ps         # DQ/DM to DQS_P/N in data group, DDR3/3L, +/-
+    verified: true
+    source: &t59 {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Ch. 5, DDR Trace Length, Table 5-9 DDR Delay Match, p. 65 (DDR3/3L; includes package delays)"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 10 ps         # Address/Control to CK_P/N, DDR3/3L, +/-
+    verified: true
+    source: *t59
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"  # set by derive
+    min_clock_lag: 0 ps     # "Route the CK traces to be equal to or longer than the DQS traces per byte lane"
+    verified: true
+    source: {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Ch. 5, DDR Trace Length, p. 65 (route CK equal to or longer than DQS per byte lane; read as CK delay minus DQS delay >= 0)"}
+
+derive:
+  - template: dq_lane
+    name: "PS_DQ_lane{lane}"
+    relative_to: "{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
+  - template: addr_cmd
+    name: PS_ADDR_CMD
+    relative_to: "{prefix}CK|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:A\d+|BA\d|RAS(?:_[NB])?|CAS(?:_[NB])?|WE(?:_[NB])?|CS\d*(?:_[NB])?|CKE\d*|ODT\d*)', lane_from: null}
+  - template: dqs_pair
+    name: "PS_DQS{lane}_pair"
+    clock: "{prefix}CK|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_[PN]'}

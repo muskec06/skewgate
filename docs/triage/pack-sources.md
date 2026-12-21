@@ -29,3 +29,8 @@ Notes:
 
 Owner action left: board-level limits in boards/*/constraints.yaml (10, "skewgate triage screen"
 and Lattice values) and the DDR3 pair-skew / impedance-tolerance rows above.
+
+zynq-ps-ddr3 (phase-27/01d, D-141): UG933 v1.13.1 (2019-03-14) read in the scratchpad; Table 5-9
+(p. 65) DDR3/3L DQ/DM to DQS +/-10 ps and address/control to CK +/-10 ps, both including package
+delay; p. 65 "Route the CK traces to be equal to or longer than the DQS traces per byte lane" is
+used as CK minus DQS delay >= 0 (a length rule read as delay). No P-N pair value in UG933.

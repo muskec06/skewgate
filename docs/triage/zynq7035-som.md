@@ -25,7 +25,8 @@ Board: https://github.com/yangbrea/zynq7035-hardware `som/XC7Z035.kicad_pcb` at 
 ## Screen (phase-27/01c, D-140)
 
 Run: `uv run skewgate check boards/zynq7035-som/XC7Z035.kicad_pcb --tier 2 --constraints boards/zynq7035-som/constraints.yaml`
-Constraints: hand-made, 22 groups per DRAM (PL: UG586 values as in rules/ddr3.yaml; PS: UG933
+Constraints: hand-made in 01c, `constraints init` output since 01d (D-141; 23 groups, same 14
+findings), per DRAM (PL: UG586 values as in rules/ddr3.yaml; PS: UG933
 v1.13.1 Table 5-9, p. 65, +/-10 ps including package delay, and CK not shorter than DQS per
 lane). Package delay: the board's own KiCad 10 pad `die_delay` on U1 (236 pads, D-140); without
 it the run gave 94 findings, with it 14. Machine-readable verdicts: zynq7035-som.yaml.

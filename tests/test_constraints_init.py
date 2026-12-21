@@ -24,9 +24,15 @@ BOARDS = {
     "butterstick": "ButterStick.kicad_pcb",
     "hdi-fixture": "hdi-fixture.kicad_pcb",
     "flyby-fixture": "flyby-fixture.kicad_pcb",
+    "zynq7035-som": "XC7Z035.kicad_pcb",
 }
 # boards whose committed constraints use the packs: init must find the same groups, layers, endpoints
-PACKED = {"artix-dc-scm": ["ddr3", "artix7"], "data-center-dram-tester": ["ddr4"], "flyby-fixture": ["ddr3"]}
+PACKED = {
+    "artix-dc-scm": ["ddr3", "artix7"],
+    "data-center-dram-tester": ["ddr4"],
+    "flyby-fixture": ["ddr3"],
+    "zynq7035-som": ["ddr3", "zynq-ps-ddr3"],  # PL bus (MIG) and PS bus, trunks cut by net ties (D-141)
+}
 
 
 @pytest.mark.parametrize("name", sorted(BOARDS))
@@ -140,3 +146,18 @@ def test_group_lines_clock_and_own_sources() -> None:
     assert g.max_pair_skew is not None and "D-062" in g.max_pair_skew.source.section
     bare = "\n".join(_group_lines(template, "DQS0_pair_R1", ["DQS0_P", "DQS0_N"], None))
     assert "clock" not in bare
+
+
+def test_two_buses_with_net_ties() -> None:
+    """phase-27/01d (D-141): the Zynq PS bus gets the UG933 pack, the PL bus ddr3; tie-cut trunks are
+    written per DRAM with the chain net reaching it, strobes with that DRAM's clock net."""
+    path = ROOT / "boards" / "zynq7035-som" / "XC7Z035.kicad_pcb"
+    if not path.is_file():
+        pytest.skip(f"{path.name} missing; run bash scripts/fetch_boards.sh")
+    result = build(load_board(path), path.name)
+    assert 'prefixes: {ddr3: "PL_DDR_", zynq-ps-ddr3: "PS_DDR_"}' in result.text
+    assert '"PS_ADDR_CMD_U9": [U1, U9]' in result.text and '"DQ_lane2": [U1, U13]' in result.text
+    assert '"PS_DDR_A0_TAP1"' in result.text and 'relative_to: "PS_DDR_CLK_TAP1"' in result.text
+    assert 'clock: "PL_DDR_CLK_TAP0"' in result.text  # DQS0_pair at U12
+    assert any(n.startswith("net ties: 52 chains") for n in result.notes)
+    assert not any("has no PS_DDR_CK" in n for n in result.notes)

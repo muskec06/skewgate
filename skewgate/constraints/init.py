@@ -16,6 +16,9 @@ What it decides from the board model alone:
 - fly-by: when lanes go to different DRAMs that all sit on the address/command bus, each further
   DRAM n gets `<name>_D<n>` copies of the non-lane groups and each lane is measured to its own
   DRAM (D-134);
+- several buses / net ties: when a bus is on Zynq PS_DDR pins (pack zynq-ps-ddr3) or its trunk is
+  cut by net-tie footprints, every bus gets its pack and prefix, lane groups their own DRAM, and
+  each non-lane group `<name>_<refdes>` per DRAM on the chain nets reaching it (D-141);
 - layer roles: an inner layer is a plane where one net's zones cover at least PLANE_COVER of the
   copper's bounding box; "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
 Everything it guesses is written with `verified: false` and an init source; limits come only from
@@ -41,7 +44,7 @@ NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as p
 MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
 RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3")
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "zynq-ps-ddr3")
 
 
 @dataclass(frozen=True)
@@ -60,7 +63,9 @@ FAMILIES = {
     "ecp5": Family(
         "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
     ),
+    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), None, {}),
 }
+PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq PS controller, D-141)
 IGNORED_NETS = {"", "NC"}
 
 
@@ -309,6 +314,115 @@ def _flyby(
     return endpoints, lines, notes
 
 
+def buses(nets: list[str]) -> list[str]:
+    """Net-name prefixes with at least MIN_DQ DQ nets, most first (several memory buses, D-141)."""
+    counts = _dq_prefixes("ddr3", nets)
+    return [p for p, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if n >= MIN_DQ]
+
+
+def _common(names: list[str]) -> str:
+    """Longest common leading characters of `names`."""
+    lo, hi = min(names), max(names)
+    k = next((i for i, (a, b) in enumerate(zip(lo, hi, strict=False)) if a != b), min(len(lo), len(hi)))
+    return lo[:k]
+
+
+def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
+    """Base name -> nets of each net-tie chain (D-139): the chain's common name, e.g. PS_DDR_A0 for
+    PS_DDR_A0_S0/_TAP0/_S1/_TAP1/_TERM, PS_DDR_CLK_P for PS_DDR_CLK_S0_P/... (common _P/_N kept)."""
+    out: dict[str, tuple[str, ...]] = {}
+    names = {n.name for n in board.nets}
+    for chain in sorted(set(board.tie_chains().values())):
+        tail = next((s for s in ("_P", "_N") if all(n.endswith(s) for n in chain)), "")
+        stems = [n[: len(n) - len(tail)] for n in chain]
+        base = _common(stems).rstrip("_") + tail
+        if base and base not in names and base not in out:
+            out[base] = chain
+    return out
+
+
+def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: dict[str, set[str]]) -> str | None:
+    """The net of `base` that reaches `ref`: the chain net with a pad on it, or `base` itself; for a
+    pair base X (X_P, X_N chains) the tap pair's base."""
+    if base is None:
+        return None
+    if base in chains:
+        return next((n for n in chains[base] if ref in refs[n]), None)
+    if f"{base}_P" in chains:
+        p = _tap(f"{base}_P", ref, chains, refs)
+        return p[:-2] if p and p.endswith("_P") else None
+    return base
+
+
+def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, default: str) -> str:
+    """zynq-ps-ddr3 when the FPGA's pads on the bus's DQ nets are PS_DDR pins, else ddr4 when the
+    bus has BG<n>/ACT nets, else `default` (the pack chosen for the first bus)."""
+    rx = re.compile(re.escape(prefix) + r"DQ\d+")
+    if fpga_ref and any(
+        p.refdes == fpga_ref and p.net and rx.fullmatch(p.net) and (p.pin_function or "").startswith("PS_DDR")
+        for p in board.pads
+    ):
+        return PS_PACK
+    ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N)?)\}?.*")
+    return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ("ddr3" if default == PS_PACK else default)
+
+
+def _tied_buses(
+    board: Board, packs: list[tuple[str, str]], first: str
+) -> tuple[dict[str, tuple[str, str]], list[str], list[str]]:
+    """(endpoints by group name, group lines, notes) for several buses and/or fly-by trunks cut by
+    net ties (D-141): lane groups come from the packs at load and are measured to their own DRAM;
+    every non-lane group is written per DRAM as `<name>_<refdes>` on the chain nets reaching that
+    DRAM; strobe groups with a clock are written with the clock net reaching their DRAM."""
+    chains = _chain_bases(board)
+    in_chain = {n for c in chains.values() for n in c}
+    refs = _refs_by_net(board)
+    for base, chain in chains.items():
+        refs[base] = set().union(*(refs[n] for n in chain))
+    names = sorted({n.name for n in board.nets if n.name not in in_chain} | set(chains))
+    endpoints: dict[str, tuple[str, str]] = {}
+    lines: list[str] = []
+    notes: list[str] = []
+    for pack, prefix in packs:
+        p = load_pack(find_pack(pack))
+        lane_groups: list[tuple[Group, Group, list[str]]] = []  # template, derived, nets
+        shared: list[tuple[Group, Group, list[str]]] = []
+        for d in p.derive:
+            template = next(t for t in p.templates if t.name == d.template)
+            groups, _ = derive_groups(p, d, names, prefix)
+            for g in groups:
+                raw = [n for n in names if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
+                (lane_groups if any(m.lane_from for m in d.members) else shared).append((template, g, raw))
+        lane_refs = {r for _, _, raw in lane_groups for n in raw for r in refs[n]} - {first}
+        owner = {
+            g.name: max(sorted(lane_refs), key=lambda r: sum(r in refs[n] for n in raw)) for _, g, raw in lane_groups
+        }
+        drams = sorted(set(owner.values()), key=_natural)
+        for _, g, _ in lane_groups:
+            endpoints[g.name] = (first, owner[g.name])
+        for template, g, raw in lane_groups:
+            if g.clock and _tap(g.clock, owner[g.name], chains, refs) != g.clock:
+                clock = _tap(g.clock, owner[g.name], chains, refs)
+                lines += _group_lines(template, g.name, raw, g.relative_to, clock)
+        for template, g, raw in shared:
+            for ref in drams:
+                reach = [
+                    m for m in (_tap(n, ref, chains, refs) for n in raw) if m and {first, ref} <= refs[m] | {first}
+                ]
+                if not reach:
+                    continue
+                name = f"{g.name}_{ref}"
+                endpoints[name] = (first, ref)
+                lines += _group_lines(template, name, sorted(reach), _tap(g.relative_to, ref, chains, refs))
+        shown = ", ".join(drams)
+        notes.append(f"bus {prefix} ({pack}): DRAMs {shown}; non-lane groups written per DRAM as <name>_<refdes>")
+    if chains:
+        notes.append(
+            f"net ties: {len(chains)} chains named by their common name; each DRAM's group lists the net reaching it"
+        )
+    return endpoints, lines, notes
+
+
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
@@ -328,8 +442,18 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
                 f"memory pack {vendor}: {family.label} {fpga[1].refdes} found ({mem[0]} holds other vendors' values)"
             )
             mem = (vendor, mem[1])
+    bus_packs: list[tuple[str, str]] = []  # several buses or tie-cut trunks (D-141)
+    if mem and not forced:
+        prefixes = buses(nets)
+        tied = {n for n in board.tie_chains() if any(x and n.startswith(x) for x in prefixes)}
+        ref = fpga[1].refdes if fpga else None
+        packs_of = [(_bus_pack(board, x, nets, ref, mem[0]), x) for x in prefixes]
+        if tied or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
+            bus_packs = packs_of
     includes: list[str] = []
-    if mem:
+    if bus_packs:
+        includes += list(dict.fromkeys(pk for pk, _ in bus_packs))
+    elif mem:
         includes.append(mem[0])
     else:
         notes.append(f"no memory pack: fewer than {MIN_DQ} nets fit the DQ<n> lane pattern; write groups by hand")
@@ -355,22 +479,28 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     lane: set[str] = set()
     rank_lines: list[str] = []
     if mem:
-        lines.append(f"prefixes: {{{mem[0]}: {_q(mem[1])}}}")
-        lane = _lane_nets(mem[0], mem[1], nets)
-        left = [n[len(mem[1]) :] for n in nets if mem[1] and n.startswith(mem[1]) and n not in lane]
-        if left:
-            shown = ", ".join(left[:LEFT_SHOWN]) + (
-                f", +{len(left) - LEFT_SHOWN} more" if len(left) > LEFT_SHOWN else ""
-            )
-            notes.append(
-                f"{len(left)} nets under prefix {mem[1]} fit no {mem[0]} pattern ({shown}); group them by hand"
-            )
+        each = bus_packs or [mem]
+        lines.append(f"prefixes: {{{', '.join(f'{pk}: {_q(x)}' for pk, x in each)}}}")
+        in_chain: set[str] = {n for c in _chain_bases(board).values() for n in c} if bus_packs else set()
+        for pk, x in each:
+            mine = _lane_nets(pk, x, nets)
+            lane |= mine
+            left = [n[len(x) :] for n in nets if x and n.startswith(x) and n not in mine and n not in in_chain]
+            if left:
+                shown = ", ".join(left[:LEFT_SHOWN]) + (
+                    f", +{len(left) - LEFT_SHOWN} more" if len(left) > LEFT_SHOWN else ""
+                )
+                notes.append(f"{len(left)} nets under prefix {x} fit no {pk} pattern ({shown}); group them by hand")
     pads = Counter(p.refdes for p in board.pads if p.net in lane)
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else pads.most_common(1)[0][0]
         second = next(r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r != first)
-        ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads) if mem else None
-        if ranks:
+        ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads) if mem and not bus_packs else None
+        if bus_packs:
+            tied_ends, rank_lines, tied_notes = _tied_buses(board, bus_packs, first)
+            notes += tied_notes
+            lines.append(f"endpoints: {{{', '.join(f'{_q(k)}: [{a}, {b}]' for k, (a, b) in tied_ends.items())}}}")
+        elif ranks:
             rank_lines = ranks[1]
             notes += ranks[2]
             lines.append(f'endpoints: {{"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
