@@ -108,3 +108,29 @@ def test_per_device_findings(monkeypatch: pytest.MonkeyPatch) -> None:
         ("t1.clock_lag", "DDR3_DQS3_P", "group DQS3_pair"),
         ("t1.skew", "DDR3_A2", "group ADDR_CMD_D2"),
     ]
+
+
+def test_device_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-27/03: one row per DRAM from what t1.skew measured; U5 shows the CK-before-DQS3 lag."""
+    from skewgate.board import kicad_drc
+    from skewgate.pipeline import run_pipeline
+    from skewgate.report.html import render_html
+    from skewgate.report.write import summary, write_report
+
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
+    report = run_pipeline(BOARD, 1, BOARD.parent / "constraints.yaml")
+    rows = {d.refdes: d for d in report.devices}
+    assert list(rows) == ["U2", "U3", "U4", "U5"] and {d.driver for d in report.devices} == {"U1"}
+    u5 = rows["U5"]
+    assert u5.groups == ("ADDR_CMD_D3", "CK_pair_D3", "DQS3_pair", "DQ_lane3")
+    assert u5.clock_lag_min is not None and u5.clock_lag_min < 0 and u5.clock_lag_window == "0 to 1600 ps"
+    assert u5.findings == 2 and u5.addr_cmd_group == "ADDR_CMD_D3"
+    u4 = rows["U4"]
+    assert u4.findings == 1 and u4.addr_cmd_skew is not None and u4.addr_cmd_limit == 25.0 and u4.addr_cmd_skew > 25
+    text = summary(report)
+    assert "  U5 from U1: 4 groups, addr/cmd" in text and "window 0 to 1600 ps, 2 findings" in text
+    assert "<h2>Per device</h2>" in render_html(report)
+    write_report(report, tmp_path)
+    data = json.loads((tmp_path / "findings.json").read_text())
+    assert [d["refdes"] for d in data["devices"]] == ["U2", "U3", "U4", "U5"]
+    assert all("devices" not in c for c in data["checks"])

@@ -88,3 +88,18 @@ def test_rank1_measured_and_triaged(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in triage}
     assert all(verdicts.get((f["rule_id"], f["subject"])) == "true" for f in rank1)
     assert ("t1.pair_skew", "/FPGA-DDR3L/CK1_P") in verdicts
+
+
+def test_device_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-27/03: rows for rank 0 (U11) and rank 1 (U12) in findings.json; U11 lag has no limit."""
+    if not BOARD.is_file():
+        pytest.skip("ButterStick.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
+    _findings(NEW, tmp_path / "d")
+    rows = {d["refdes"]: d for d in json.loads((tmp_path / "d" / "findings.json").read_text())["devices"]}
+    assert list(rows) == ["U11", "U12"] and {d["driver"] for d in rows.values()} == {"U4"}
+    assert rows["U11"]["clock_lag_window"] == "no limit" and rows["U11"]["addr_cmd_group"] == "ADDR_CMD"
+    assert rows["U12"]["clock_lag_min"] is None and rows["U12"]["addr_cmd_group"] == "ADDR_CMD_R1"
+    assert rows["U11"]["findings"] > 0 and rows["U12"]["findings"] > 0
+    summary = (tmp_path / "d" / "summary.txt").read_text()
+    assert "  U11 from U4: " in summary and "(no limit)" in summary and "  U12 from U4: " in summary

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints
-from skewgate.report.model import CheckRun, Finding
+from skewgate.report.model import CheckRun, DeviceRow, Finding
 
 
 @dataclass(frozen=True)
@@ -23,6 +23,7 @@ class CheckResult:
     findings: list[Finding]
     note: str | None = None
     not_checked: tuple[str, ...] = ()  # what the check left out, one line each (phase-20/01)
+    devices: tuple[DeviceRow, ...] = ()  # per-DRAM summary rows (t1.skew, phase-27/03)
 
 
 type CheckFn = Callable[[Board, Constraints], list[Finding] | CheckResult]
@@ -122,6 +123,7 @@ def _outcome(spec: CheckSpec, call: Callable[[], list[Finding] | CheckResult]) -
         findings=len(found),
         note=note,
         not_checked=gaps,
+        devices=result.devices if isinstance(result, CheckResult) else (),
     )
     return list(found), run
 

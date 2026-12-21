@@ -21,6 +21,15 @@ Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is th
 with the same `--out` takes unchanged sections from `out/a/cache/t3` ("N from cache" in the
 field-solve line, D-104); `--no-cache` solves them all again.
 
+With `endpoints` in the constraints, summary.txt, report.html and findings.json (`devices`) also
+hold one row per receiving device (DRAM): its groups, the worst address/command skew against its
+limit, the CK minus DQS lag against its window (or "no limit") and its t1.skew findings. The rows
+come from what t1.skew measured; they add no check (D-143). Example (flyby-fixture):
+
+```
+  U5 from U1: 4 groups, addr/cmd 11.3 of 25 ps (ADDR_CMD_D3), lag -32.0 ps, window 0 to 1600 ps, 2 findings
+```
+
 ## 2. Start a triage file
 
 ```bash

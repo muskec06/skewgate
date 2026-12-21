@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Severity(StrEnum):
@@ -57,6 +57,24 @@ class Finding(BaseModel):
         return abs(self.measured - self.limit) / abs(self.limit)
 
 
+class DeviceRow(BaseModel):
+    """Per-DRAM summary of the delay groups measured to it (phase-27/03): no new check, only what
+    t1.skew measured. Delays in ps; `findings` counts t1.skew/t1.pair_skew/t1.clock_lag findings."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    refdes: str
+    driver: str
+    groups: tuple[str, ...]
+    addr_cmd_group: str | None = None  # the address/command group with the worst skew
+    addr_cmd_skew: float | None = None
+    addr_cmd_limit: float | None = None
+    clock_lag_min: float | None = None  # clock minus strobe/member delay
+    clock_lag_max: float | None = None
+    clock_lag_window: str | None = None  # e.g. "-149 to 1796 ps", "no limit"
+    findings: int = 0
+
+
 class CheckRun(BaseModel):
     """What happened to one check: ok, skipped (with reason) or failed (crashed)."""
 
@@ -70,6 +88,7 @@ class CheckRun(BaseModel):
     reason: str | None = None
     note: str | None = None
     not_checked: tuple[str, ...] = ()
+    devices: tuple[DeviceRow, ...] = Field(default=(), exclude=True)  # moved to Report.devices
 
 
 class Report(BaseModel):
@@ -84,6 +103,7 @@ class Report(BaseModel):
     findings: tuple[Finding, ...] = ()
     notes: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
+    devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)
 
     def counts(self) -> dict[Severity, int]:
         out = dict.fromkeys(Severity, 0)

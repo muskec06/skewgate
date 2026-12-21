@@ -8,10 +8,11 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from skewgate.report.model import Finding, Report, Severity
+from skewgate.report.model import DeviceRow, Finding, Report, Severity
 
 MAX_LINES = 30
 NOT_CHECKED_LINES = 8
+DEVICE_LINES = 8
 
 
 def sort_findings(findings: list[Finding]) -> tuple[Finding, ...]:
@@ -52,6 +53,34 @@ def describe(f: Finding) -> str:
     return f"{f.severity.value} {f.rule_id} {f.subject}{loc}{measured}{method} [{f.source}]"
 
 
+def device_parts(d: DeviceRow) -> list[str]:
+    """The cells of one per-device row as text: device, groups, address/command, clock lag, findings."""
+    addr = "-"
+    if d.addr_cmd_skew is not None and d.addr_cmd_limit is not None:
+        addr = f"{d.addr_cmd_skew:.1f} of {d.addr_cmd_limit:g} ps ({d.addr_cmd_group})"
+    lag = "-"
+    if d.clock_lag_min is not None and d.clock_lag_max is not None:
+        lo, hi = f"{d.clock_lag_min:+.1f}", f"{d.clock_lag_max:+.1f}"
+        lag = f"{lo} ps" if lo == hi else f"{lo} to {hi} ps"
+        lag += f" ({d.clock_lag_window})" if d.clock_lag_window == "no limit" else f", window {d.clock_lag_window}"
+    return [f"{d.refdes} from {d.driver}", str(len(d.groups)), addr, lag, str(d.findings)]
+
+
+def device_lines(report: Report) -> list[str]:
+    """Per-device block of the summary (phase-27/03): at most DEVICE_LINES rows."""
+    if not report.devices:
+        return []
+    lines = ["per device (t1.skew; groups, worst address/command skew, CK minus DQS lag, findings):"]
+    for d in report.devices[:DEVICE_LINES]:
+        dev, groups, addr, lag, count = device_parts(d)
+        lines.append(
+            f"  {dev}: {groups} groups, addr/cmd {addr}, lag {lag}, {count} finding{'' if count == '1' else 's'}"
+        )
+    if len(report.devices) > DEVICE_LINES:
+        lines.append(f"  ... {len(report.devices) - DEVICE_LINES} more in findings.json")
+    return lines
+
+
 def summary(report: Report) -> str:
     """Text summary of at most MAX_LINES lines."""
     counts = report.counts()
@@ -74,6 +103,7 @@ def summary(report: Report) -> str:
         for rule_id in sorted(per_rule):
             c = per_rule[rule_id]
             lines.append(f"  {rule_id}: " + ", ".join(f"{c[s]} {s.value}" for s in Severity if c[s]))
+    lines.extend(device_lines(report))
     if report.findings:
         lines.append("worst:")
         worst = sorted(report.findings, key=lambda f: (f.severity.rank, -f.excess(), f.sort_key()))[:5]

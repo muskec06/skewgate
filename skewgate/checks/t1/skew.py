@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import fnmatch
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -15,7 +16,7 @@ from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
-from skewgate.report.model import Finding, Severity
+from skewgate.report.model import DeviceRow, Finding, Severity
 
 NOTE = "package (pad-to-die) delay not included"
 PKG_NOTE = "FPGA package delay included"
@@ -152,22 +153,26 @@ def _ref_delay(group: Group, refs: dict[str, float]) -> float:
     return found
 
 
-def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> tuple[list[Finding], str | None]:
-    """t1.clock_lag findings and a note part: clock delay minus each member's (D-135).
+type _Lag = tuple[list[Finding], str | None, tuple[float, float] | None]
+
+
+def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
+    """t1.clock_lag findings, a note part and the lag range: clock delay minus each member's (D-135).
 
     A group with a clock and no lag limit is reported in the note only ("no limit").
     """
     if g.clock is None or not ms:
-        return [], None
+        return [], None, None
     ck = _named_delay(g, g.clock, refs)
     if ck is None:
-        return [], f"{g.name} {g.clock} not measured"
+        return [], f"{g.name} {g.clock} not measured", None
     lags = [ck - m.delay for m in ms]
-    lo_text, hi_text = f"{min(lags):+.1f}", f"{max(lags):+.1f}"
+    span = (min(lags), max(lags))
+    lo_text, hi_text = f"{span[0]:+.1f}", f"{span[1]:+.1f}"
     text = f"{g.name} {lo_text}" if lo_text == hi_text else f"{g.name} {lo_text} to {hi_text}"
     lo, hi = g.min_clock_lag, g.max_clock_lag
     if lo is None and hi is None:
-        return [], f"{text} (no limit)"
+        return [], f"{text} (no limit)", span
     out: list[Finding] = []
     for m, lag in zip(ms, lags, strict=True):
         if lo is not None and lag < lo.value - 1e-9:
@@ -178,7 +183,69 @@ def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> tuple[list
             continue
         what = f"{g.clock} minus {m.net} {lag:+.1f} ps, limit {bound}"
         out.append(_finding("t1.clock_lag", g, m, lag, limit, offset, what))
-    return out, text
+    return out, text, span
+
+
+def lag_window(g: Group) -> str:
+    """The clock-lag limits of a group as text: "a to b ps", "at least a ps", ... or "no limit"."""
+    lo, hi = g.min_clock_lag, g.max_clock_lag
+    if lo is not None and hi is not None:
+        return f"{lo.value:g} to {hi.value:g} ps"
+    if lo is not None:
+        return f"at least {lo.value:g} ps"
+    return f"at most {hi.value:g} ps" if hi is not None else "no limit"
+
+
+def _natural(ref: str) -> tuple[str, int, str]:
+    m = re.fullmatch(r"([A-Za-z_]*)(\d+)(.*)", ref)
+    return (m.group(1), int(m.group(2)), m.group(3)) if m else (ref, -1, "")
+
+
+@dataclass
+class _GroupResult:
+    """What t1.skew measured for one group, for the per-device rows."""
+
+    worst: float | None = None  # largest skew (relative) or spread (window), ps
+    lags: tuple[float, float] | None = None
+    findings: int = 0
+
+
+ADDR_MARK = "ADDR"  # address/command groups as the packs and init name them (ADDR_CMD, PS_ADDR_CMD_D1, ...)
+
+
+def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> tuple[DeviceRow, ...]:
+    """One row per receiving device (second endpoint) of the measured groups, ordered by refdes."""
+    spec = constraints.spec
+    by_dev: dict[tuple[str, str], list[Group]] = {}
+    for g in spec.groups:
+        ends = spec.endpoints_for(g.name)
+        if ends is not None and g.name in results:
+            by_dev.setdefault((ends[1], ends[0]), []).append(g)
+    rows: list[DeviceRow] = []
+    for (dev, driver), groups in sorted(by_dev.items(), key=lambda kv: (_natural(kv[0][0]), kv[0][1])):
+        addr = [
+            (w / g.max_skew.value if g.max_skew.value else w, g.name, w, g.max_skew.value)
+            for g in groups
+            if ADDR_MARK in g.name.upper() and g.max_skew is not None and (w := results[g.name].worst) is not None
+        ]
+        worst = max(addr, default=None)  # by fraction of the limit, then name
+        spans = [s for g in groups if (s := results[g.name].lags) is not None]
+        windows = sorted({lag_window(g) for g in groups if g.clock is not None and results[g.name].lags is not None})
+        rows.append(
+            DeviceRow(
+                refdes=dev,
+                driver=driver,
+                groups=tuple(sorted(g.name for g in groups)),
+                addr_cmd_group=worst[1] if worst else None,
+                addr_cmd_skew=round(worst[2], 3) if worst else None,
+                addr_cmd_limit=worst[3] if worst else None,
+                clock_lag_min=round(min(s[0] for s in spans), 3) if spans else None,
+                clock_lag_max=round(max(s[1] for s in spans), 3) if spans else None,
+                clock_lag_window=", ".join(windows) if windows else None,
+                findings=sum(results[g.name].findings for g in groups),
+            )
+        )
+    return tuple(rows)
 
 
 def best_window(delays: list[float], width: float) -> tuple[float, float]:
@@ -225,14 +292,18 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     members, refs = _members(board, constraints, skipped)
     findings: list[Finding] = []
     lags: list[str] = []
+    results: dict[str, _GroupResult] = {}
     for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
             findings.append(_empty(g))
             continue
+        res = results[g.name] = _GroupResult()
+        before = len(findings)
         lim = g.max_skew
         if lim is not None and g.relative_to is not None:
             ref = _ref_delay(g, refs)
+            res.worst = max(abs(m.delay - ref) for m in ms)
             for m in ms:
                 diff = m.delay - ref
                 if abs(diff) > lim.value + 1e-9:
@@ -241,6 +312,7 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
                     findings.append(_finding("t1.skew", g, m, abs(diff), lim, offset, text))
         elif lim is not None:
             lo, hi = best_window([m.delay for m in ms], lim.value)
+            res.worst = max(m.delay for m in ms) - min(m.delay for m in ms)
             for m in ms:
                 if m.delay > hi + 1e-9 or m.delay < lo - 1e-9:
                     offset = m.delay - hi if m.delay > hi else m.delay - lo
@@ -249,10 +321,11 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
                     findings.append(_finding("t1.skew", g, m, spread, lim, offset, text))
         if g.pairs:
             findings.extend(_pair_findings(g, ms))
-        lag_found, lag_text = _clock_lag(g, ms, refs)
+        lag_found, lag_text, res.lags = _clock_lag(g, ms, refs)
         findings.extend(lag_found)
         if lag_text:
             lags.append(lag_text)
+        res.findings = len(findings) - before
     groups = len(members)
     used = any(m.package_ps is not None for ms in members.values() for m in ms)
     pkg_text = (
@@ -270,7 +343,8 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     if branches:
         note += "; " + "; ".join(branches)
     unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
-    return CheckResult(findings, note=note, not_checked=unlimited)
+    devices = device_rows(constraints, results)
+    return CheckResult(findings, note=note, not_checked=unlimited, devices=devices)
 
 
 RANK_SUFFIX = "_R1"  # second-rank groups as init writes them (D-130)

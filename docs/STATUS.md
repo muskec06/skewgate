@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-27/03-per-device-summary](steps/phase-27/03-per-device-summary.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-27/04-phase27-gate](steps/phase-27/04-phase27-gate.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-21-phase-27-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
 
@@ -50,7 +50,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | done | hand-made constraints; 14 findings, all undecided (model spread) |
 | [01d-init-tie-chains](steps/phase-27/01d-init-tie-chains.md) | done | zynq init: compare 0 differences, same 14 findings |
 | [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | done | ddr4 DQS vs CK -149..1796 ps; 16 findings true |
-| [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | pending | |
+| [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | done | Report.devices: rows in summary, HTML, JSON |
 | [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | pending | |
 
 ## Open items
@@ -67,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-per-device-summary — done (HASH)
+- What exists: report/model.py DeviceRow + Report.devices, skew.device_rows()/_GroupResult/lag_window(), CheckResult.devices, write.device_lines()/device_parts(), HTML "Per device" table
+- Next step will use: scripts/gate_phase26.py as the template for gate_phase27.py; run_gates.py 5 8..27; tests test_flyby_fixture::test_device_rows, test_butterstick_pack::test_device_rows
+- Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_butterstick_pack.py -k device_rows
+- Decision: D-143 (address/command = group name holds ADDR)
+- Open/problem: butterstick summary now reaches the 30-line cap (last not-checked lines go to findings.json)
+
 ### 02-ddr4-ck-to-dqs — done (9bcf1fb)
 - What exists: rules/ddr4.yaml template dqs_pair (clock CK|CK0|CLK|CLK0, -149..1796 ps, UG583 Table 26 p. 54), derive DQS{lane}_pair uses it; 16 t1.clock_lag findings in docs/triage/data-center-dram-tester.yaml (true)
 - Next step will use: skew notes "clock lag (clock minus group, ps)", Member/endpoints per group (checks/t1/skew.py), summary.txt / report.html writers, fixtures flyby-fixture (U5) and butterstick (U11, U12)
@@ -80,10 +87,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_constraints_init.py tests/test_zynq7035_som.py
 - Decision: D-141
 - Open/problem: the one-bus path is unchanged (multi-bus only with a PS bus or tie-cut trunk); DDR4 tester has buses '' and HR_ that buses() would see
-
-### 01c-flyby-board-screen — done (97fec3d)
-- What exists: Pad.die_delay (load.py), skew.package_delays uses it, boards/zynq7035-som/constraints.yaml (22 groups, endpoints per DRAM, hand-made), docs/triage/zynq7035-som.md/.yaml (14 findings undecided), tests test_die_delay.py, test_zynq7035_som.py::test_screen_is_triaged, step 01d
-- Next step will use: init build/_flyby/derive_groups, Board.tie_chains(), the committed zynq constraints as the compare target
-- Run: uv run pytest -q tests/test_zynq7035_som.py tests/test_die_delay.py
-- Decision: D-140; model vs designer KiCad segment readings -2.5 ps mean, 4.2 ps s.d.
-- Open/problem: no limit or verdict can be firmer than that spread; +1V5_DDR_2 C259.1 open in our model, KiCad 10 DRC not available

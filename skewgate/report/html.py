@@ -15,7 +15,7 @@ from skewgate.report.baseline import compare
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
-from skewgate.report.write import sort_findings
+from skewgate.report.write import device_parts, sort_findings
 
 type Triage = dict[tuple[str, str], str]
 
@@ -109,6 +109,10 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
     notes = [*report.notes, *(r.note for r in report.checks if r.note)]
     if notes:
         out += ["<h2>Notes</h2>", "<ul>", *(f"<li>{_e(n)}</li>" for n in notes), "</ul>"]
+    if report.devices:
+        out += ["<h2>Per device</h2>", "<p>From what t1.skew measured to each device; no extra check.</p>"]
+        head = ["device", "groups", "worst address/command skew", "clock minus DQS lag", "findings"]
+        out += _table(head, [[_e(c) for c in device_parts(d)] for d in report.devices], {1, 4})
     by_rule: dict[str, list[Finding]] = {}
     for f in sort_findings(list(report.findings)):
         by_rule.setdefault(f.rule_id, []).append(f)

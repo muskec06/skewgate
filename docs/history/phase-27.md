@@ -15,3 +15,10 @@
 - Run: uv run pytest -q tests/test_net_ties.py tests/test_zynq7035_som.py
 - Decision: D-139; zynq A0: U10 41.6 / U9 56.9 mm (PS), U12 46.0 / U13 61.3 mm (PL)
 - Open/problem: data-center-dram-tester has 32 tie-chain nets (supply sense), findings unchanged (231)
+
+### 01c-flyby-board-screen — done (97fec3d)
+- What exists: Pad.die_delay (load.py), skew.package_delays uses it, boards/zynq7035-som/constraints.yaml (22 groups, endpoints per DRAM, hand-made), docs/triage/zynq7035-som.md/.yaml (14 findings undecided), tests test_die_delay.py, test_zynq7035_som.py::test_screen_is_triaged, step 01d
+- Next step will use: init build/_flyby/derive_groups, Board.tie_chains(), the committed zynq constraints as the compare target
+- Run: uv run pytest -q tests/test_zynq7035_som.py tests/test_die_delay.py
+- Decision: D-140; model vs designer KiCad segment readings -2.5 ps mean, 4.2 ps s.d.
+- Open/problem: no limit or verdict can be firmer than that spread; +1V5_DDR_2 C259.1 open in our model, KiCad 10 DRC not available

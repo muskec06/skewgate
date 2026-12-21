@@ -5,6 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Per-device rows (one per DRAM: groups, worst address/command skew, CK-DQS lag vs window, findings) in
+  summary.txt, report.html and findings.json; findings.json format: new top-level key `devices`, older
+  files read without it (D-143).
 - ddr4 pack: DQS pairs judged against CK, -149 to +1796 ps (UG583 Table 26, t1.clock_lag); 16 findings on
   data-center-dram-tester triaged true (D-142).
 - `constraints init` on Zynq boards with several buses and net-tie trunks: pack zynq-ps-ddr3 (UG933) for
