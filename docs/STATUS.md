@@ -66,7 +66,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01b-net-tie-chains — done (HASH)
+### 01b-net-tie-chains — done (0939c57)
 - What exists: model Footprint.net_tie_groups + Board.tie_chains(), load._tie_groups, length._chain_length/_stacked (NetLength.ties), skew Member.note names ties, tests/fixtures/builder.py tie(), tests/test_net_ties.py
 - Next step will use: net_lengths(board, nets, (driver, dram)) measures `*_TAP0/_TAP1` through ties; init (_flyby, derive regex) must map `PS_DDR_A0_TAP0` etc. to ADDR_CMD per DRAM, both prefixes PS_/PL_
 - Run: uv run pytest -q tests/test_net_ties.py tests/test_zynq7035_som.py
