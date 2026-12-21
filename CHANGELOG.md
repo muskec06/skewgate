@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- ddr4 pack: DQS pairs judged against CK, -149 to +1796 ps (UG583 Table 26, t1.clock_lag); 16 findings on
+  data-center-dram-tester triaged true (D-142).
 - `constraints init` on Zynq boards with several buses and net-tie trunks: pack zynq-ps-ddr3 (UG933) for
   the PS bus, ddr3 for PL, per-DRAM groups on the chain nets; zynq7035-som constraints from init (D-141).
 - KiCad 10 pad `die_delay` read and used as package delay in t1.skew; zynq7035-som screened per DRAM

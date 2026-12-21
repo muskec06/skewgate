@@ -171,7 +171,8 @@ groups:
 `clock` (with `min_clock_lag` / `max_clock_lag`, delays) names a net or `_P`/`_N` pair whose delay,
 measured between the group's endpoints, minus each member's delay must lie in the window
 (rule `t1.clock_lag`). The ddr3 pack sets it on `DQS<n>_pair` to the board's CK: 0 to 1600 ps
-(UG586 p. 178, CK after DQS at each DRAM). A lag limit without `clock` is refused.
+(UG586 p. 178, CK after DQS at each DRAM); the ddr4 pack to CK0/CK: -149 to +1796 ps (UG583
+Table 26, p. 54, component interfaces). A lag limit without `clock` is refused.
 
 ## spacing
 

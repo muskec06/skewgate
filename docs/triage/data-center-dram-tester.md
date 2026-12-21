@@ -30,6 +30,12 @@ Notes
 - The RDIMM register re-drives address/command, so ADDR_CMD is measured FPGA to slot only.
 - Lanes 4-7 pass: there DQS and DQ match in total length.
 
+## CK to DQS (2026-12-21, phase-27/02, D-142)
+The ddr4 pack now checks CK0 minus DQS delay (t1.clock_lag), -149 to +1796 ps (UG583 Table 26,
+component window). Lanes 0, 1, 6, 7, 9, 10, 15 and 16 measure -170 to -241 ps FPGA to slot: 16
+findings (P and N), triaged true. They also miss the DIMM window of UG583 Table 43 (+/-150 ps,
+device to DIMM, p. 68). The other 10 lanes measure -48 to -107 ps.
+
 ## Pack correction (2026-12-09, D-061)
 The ddr4 pack now follows UG583 v1.29 verbatim: data to DQS +/-10 ps (was 5), pairs 2 ps (was 1),
 impedance 39 / 76 ohm (was 40 / 80). The 39 DQ/CB lane findings measured between 5 and 10 ps are

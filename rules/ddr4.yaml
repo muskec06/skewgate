@@ -31,6 +31,16 @@ templates:
     max_pair_skew: 2 ps     # dqs_p to dqs_n and ck_p to ck_n
     verified: true
     source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS), Tables 26 and 27 (dqs_p and dqs_n, ck_p and ck_n), pp. 53-54"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    # CK minus DQS delay, FPGA to the DRAM of the lane (write leveling); the pair-skew value is diff_pair's
+    clock: "<template>"  # set by derive
+    max_pair_skew: {value: 2 ps, source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 26 DDR4 SDRAM Data Group Skew Constraints (dqs_p and dqs_n), p. 54"}}
+    min_clock_lag: -149 ps
+    max_clock_lag: 1796 ps
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 26 DDR4 SDRAM Data Group Skew Constraints, CK to DQS -149 to 1,796 ps, p. 54 (component interfaces; General Memory Routing Guidelines item 5, Table 12, p. 28)"}
 
 derive:
   - template: dq_lane
@@ -50,8 +60,9 @@ derive:
     relative_to: "{prefix}DQS8"
     members:
       - {regex: '(?P<prefix>(?:.*?_)?)CB\d+', lane_from: null}
-  - template: diff_pair
+  - template: dqs_pair
     name: "DQS{lane}_pair"
+    clock: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0"
     members:
       - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_(?:[PN]|T|C)'}
   - template: diff_pair

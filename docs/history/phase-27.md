@@ -8,3 +8,10 @@
 - Run: uv run pytest -q tests/test_zynq7035_som.py
 - Decision: D-138 (board chosen; step 01 split into 01a/01b/01c)
 - Open/problem: kicad-cli 9 cannot load the KiCad 10 file (DRC skipped); PL DQ lanes 0-1 +15..+18 ps vs 5 ps without package delay (untriaged until 01c)
+
+### 01b-net-tie-chains — done (0939c57)
+- What exists: model Footprint.net_tie_groups + Board.tie_chains(), load._tie_groups, length._chain_length/_stacked (NetLength.ties), skew Member.note names ties, tests/fixtures/builder.py tie(), tests/test_net_ties.py
+- Next step will use: net_lengths(board, nets, (driver, dram)) measures `*_TAP0/_TAP1` through ties; init (_flyby, derive regex) must map `PS_DDR_A0_TAP0` etc. to ADDR_CMD per DRAM, both prefixes PS_/PL_
+- Run: uv run pytest -q tests/test_net_ties.py tests/test_zynq7035_som.py
+- Decision: D-139; zynq A0: U10 41.6 / U9 56.9 mm (PS), U12 46.0 / U13 61.3 mm (PL)
+- Open/problem: data-center-dram-tester has 32 tie-chain nets (supply sense), findings unchanged (231)

@@ -14,6 +14,7 @@ UG471 v1.10 (2018-05-08). `verified: true` = the number is on the cited page.
 | ddr4 | data group to DQS | +/-10 ps (was 5) | UG583 Ch. 2 Table 26, pp. 53-54 ("Data to DQS ±10") | verified, corrected |
 | ddr4 | address/command/control to CK | +/-8 ps | UG583 Table 27, p. 54 | verified |
 | ddr4 | dqs_p/dqs_n and ck_p/ck_n | 2 ps (was 1) | UG583 Tables 26 and 27 | verified, corrected |
+| ddr4 | CK to DQS (clock lag) | -149 to +1,796 ps | UG583 Table 26 (cont'd), p. 54; item 5 and Table 12, p. 28 (component interfaces) | verified (phase-27/02) |
 | ddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 % (was 40 / 80) | UG583 Table 24, p. 53 (data L1); address L1 36 ohm and breakouts 50 / 86 ohm not modelled | verified, corrected |
 | artix7 | VCCO per IOSTANDARD | 28 standards | UG471 Table 1-55, Output column, pp. 98-100 (compared by script, all match; all HR or Both) | verified |
 
@@ -26,6 +27,10 @@ Notes:
   (`t1.clock_lag`, ddr3 pack `dqs_pair`, D-135); the recommended 150-1,600 ps (components/UDIMMs)
   and 450-750 ps (RDIMMs) are not used. Not checked: relaxed DQ-DQS limits at lower rates
   (Table 68); package delay via Vivado `write_csv`.
+- UG583 CK to DQS (phase-27/02, D-142): the ddr4 pack `dqs_pair` carries the component window
+  -149 to +1,796 ps (Table 26, p. 54: no less than -149 ps to the first DRAM, no more than 1,796 ps to
+  the last). DIMM interfaces have +/-150 ps, device to DIMM (Table 43, p. 68); not in the pack (module
+  rules are out of scope); data-center-dram-tester's 16 findings miss both windows.
 
 Owner action left: board-level limits in boards/*/constraints.yaml (10, "skewgate triage screen"
 and Lattice values) and the DDR3 pair-skew / impedance-tolerance rows above.

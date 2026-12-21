@@ -133,6 +133,10 @@ def test_ddr4_derivation() -> None:
     assert sorted(groups) == ["ADDR_CMD", "CK_pair", "DQS0_pair", "DQS1_pair", "DQ_lane0", "DQ_lane1"]
     assert groups["DQ_lane1"].relative_to == "DDR4_DQS1" and "DDR4_DM_DBI1" in groups["DQ_lane1"].nets
     assert len(groups["DQ_lane0"].nets) == 9
+    dqs = groups["DQS0_pair"]  # phase-27/02 (D-142): CK to DQS window from UG583 Table 26
+    assert dqs.clock == "DDR4_CK0" and dqs.min_clock_lag is not None and dqs.max_clock_lag is not None
+    assert (dqs.min_clock_lag.value, dqs.max_clock_lag.value) == (-149.0, 1796.0)
+    assert "Table 26" in dqs.max_clock_lag.source.section and dqs.max_pair_skew is not None
     addr = groups["ADDR_CMD"]
     assert addr.relative_to == "DDR4_CK0" and "DDR4_ALERT_N" not in addr.nets and "DDR4_RESET_N" not in addr.nets
     assert set(addr.nets) == {
