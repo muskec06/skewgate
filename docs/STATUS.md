@@ -65,7 +65,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase27-gate — done (HASH)
+### 04-phase27-gate — done (7da69a5)
 - What exists: scripts/gate_phase27.py (public_board, ddr4, per_device, gates) -> evals/phase27_gate.json PASS; phase-28 step files; report docs/reports/2026-12-21-phase-27-phase-end.md
 - Next step will use: packs.resolve pick(), skew _refs/_named_delay/_pair_findings (only `_P`/`_N` today), tests/fixtures/builder.py
 - Run: cd scripts && uv run python3 gate_phase27.py

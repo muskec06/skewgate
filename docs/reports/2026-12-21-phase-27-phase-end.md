@@ -12,7 +12,7 @@ UG583's cited window, and every report lists one row per DRAM. Gates 5 and 8-26 
 | --- | --- | --- |
 | 27/02 ddr4-ck-to-dqs | 9bcf1fb | ddr4 dqs_pair: -149 to +1796 ps (UG583 Table 26); 16 findings true |
 | 27/03 per-device-summary | b5c1e7e | Report.devices: rows in summary.txt, report.html, findings.json |
-| 27/04 phase27-gate | see STATUS | gate PASS; phase 28 written |
+| 27/04 phase27-gate | 7da69a5 | gate PASS; phase 28 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
