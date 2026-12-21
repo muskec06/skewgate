@@ -35,6 +35,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board, Point
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
+from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
 from skewgate.constraints.schema import Group, Source
 
 MIN_DQ = 8
@@ -205,7 +206,7 @@ def _rank1(base: str | None, names: set[str]) -> str | None:
     if not base or not base.endswith("0"):
         return None
     cand = base[:-1] + "1"
-    return cand if cand in names or {f"{cand}_P", f"{cand}_N"} <= names else None
+    return cand if is_net_or_pair(cand, names) else None
 
 
 def _ranks(
@@ -329,11 +330,11 @@ def _common(names: list[str]) -> str:
 
 def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
     """Base name -> nets of each net-tie chain (D-139): the chain's common name, e.g. PS_DDR_A0 for
-    PS_DDR_A0_S0/_TAP0/_S1/_TAP1/_TERM, PS_DDR_CLK_P for PS_DDR_CLK_S0_P/... (common _P/_N kept)."""
+    PS_DDR_A0_S0/_TAP0/_S1/_TAP1/_TERM, PS_DDR_CLK_P for PS_DDR_CLK_S0_P/... (a common pair suffix kept)."""
     out: dict[str, tuple[str, ...]] = {}
     names = {n.name for n in board.nets}
     for chain in sorted(set(board.tie_chains().values())):
-        tail = next((s for s in ("_P", "_N") if all(n.endswith(s) for n in chain)), "")
+        tail = next((s for pair in PAIR_SUFFIXES for s in pair if all(n.endswith(s) for n in chain)), "")
         stems = [n[: len(n) - len(tail)] for n in chain]
         base = _common(stems).rstrip("_") + tail
         if base and base not in names and base not in out:
@@ -343,14 +344,15 @@ def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
 
 def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: dict[str, set[str]]) -> str | None:
     """The net of `base` that reaches `ref`: the chain net with a pad on it, or `base` itself; for a
-    pair base X (X_P, X_N chains) the tap pair's base."""
+    pair base X (chains X_P, X_N or X_T, X_C) the tap pair's base."""
     if base is None:
         return None
     if base in chains:
         return next((n for n in chains[base] if ref in refs[n]), None)
-    if f"{base}_P" in chains:
-        p = _tap(f"{base}_P", ref, chains, refs)
-        return p[:-2] if p and p.endswith("_P") else None
+    for true, _ in pair_names(base):
+        if true in chains:
+            p = _tap(true, ref, chains, refs)
+            return p[:-2] if p and complement(p) else None
     return base
 
 

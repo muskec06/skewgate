@@ -17,6 +17,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
+from skewgate.constraints.pairs import is_net_or_pair
 from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 
 # Installed wheel: skewgate/rules; source checkout: <repo>/rules (D-051).
@@ -103,9 +104,9 @@ def derive_groups(
         fields = {"lane": lane, "lane_name": lane_name, "prefix": pre[0]}
 
         def pick(spec: str, fields: Mapping[str, object] = fields) -> tuple[str | None, list[str]]:
-            """First `a|b` option that is a net or a _P/_N pair on the board, and all options."""
+            """First `a|b` option that is a net or a pair (_P/_N, _T/_C) on the board, and all options."""
             options = [o.format(**fields) for o in spec.split("|")]
-            return next((o for o in options if o in names or {f"{o}_P", f"{o}_N"} <= names), None), options
+            return next((o for o in options if is_net_or_pair(o, names)), None), options
 
         rel = None
         if derive.relative_to:

@@ -30,9 +30,10 @@ from dataclasses import dataclass
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
-from skewgate.checks.t1.spacing import parallel_overlap, same_diff_pair
+from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.pairs import same_pair
 from skewgate.constraints.schema import Group
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
@@ -138,7 +139,7 @@ def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
                 seen.add(key)
                 a, b = segs[key[0]], segs[key[1]]
                 assert a.net is not None and b.net is not None
-                if a.net == b.net or same_diff_pair(a.net, b.net):
+                if a.net == b.net or same_pair(a.net, b.net):
                     continue
                 if abs(copper.index(a.layer) - copper.index(b.layer)) > 1:
                     continue

@@ -20,6 +20,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import connectivity
 from skewgate.board.model import Board, Point, Segment, Via, Zone
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.pairs import pair_names
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ def _group_nets(board: Board, constraints: Constraints, with_field: str) -> list
     for g in constraints.spec.groups:
         if getattr(g, with_field) is None:
             continue
-        refs: set[str] = {g.relative_to, f"{g.relative_to}_P", f"{g.relative_to}_N"} if g.relative_to else set()
+        refs: set[str] = {g.relative_to, *(n for p in pair_names(g.relative_to) for n in p)} if g.relative_to else set()
         out |= {n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets) and n not in refs}
     return sorted(out)
 

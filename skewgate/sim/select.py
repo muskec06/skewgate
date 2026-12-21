@@ -26,6 +26,7 @@ from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs, sum_parts
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import ImpedanceTarget
 from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_extrapolated
 from skewgate.sim.openems import Microstrip, microstrip_from_board
@@ -203,7 +204,7 @@ def _pair_nets(board: Board, constraints: Constraints) -> list[tuple[str, str]]:
     names = {n.name for n in board.nets}
     pats = [p for g in constraints.spec.groups if g.pairs for p in g.nets]
     members = {n for n in names if any(fnmatch.fnmatchcase(n, p) for p in pats)}
-    return [(n, n[:-2] + "_N") for n in sorted(members) if n.endswith("_P") and n[:-2] + "_N" in members]
+    return [(n, c) for n in sorted(members) if (c := complement(n)) is not None and c in members]
 
 
 PAIR_GAP_MAX_H = 4.0  # side-by-side runs farther apart than 4 dielectric heights are not treated as a pair

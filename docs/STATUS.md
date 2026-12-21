@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-28/01-tc-pair-names](steps/phase-28/01-tc-pair-names.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-28/02-dimm-windows](steps/phase-28/02-dimm-windows.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-21-phase-27-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
 
@@ -46,7 +46,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-tc-pair-names](steps/phase-28/01-tc-pair-names.md) | pending | |
+| [01-tc-pair-names](steps/phase-28/01-tc-pair-names.md) | done | `_T`/`_C` judged as `_P`/`_N`; board findings unchanged |
 | [02-dimm-windows](steps/phase-28/02-dimm-windows.md) | pending | |
 | [03-zynq-verdicts](steps/phase-28/03-zynq-verdicts.md) | pending | |
 | [04-phase28-gate](steps/phase-28/04-phase28-gate.md) | pending | |
@@ -65,6 +65,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-tc-pair-names — done (HASH)
+- What exists: skewgate/constraints/pairs.py (PAIR_SUFFIXES, pair_names, find_pair, is_net_or_pair, complement, same_pair), used by packs, init, t1.skew, spacing, crosstalk, sim/select, eval/seed
+- Next step will use: rules/ddr4.yaml and ddr3.yaml dqs_pair templates, packs.resolve/derive_groups, ConstraintSet (schema.py) for the topology choice, docs/triage/data-center-dram-tester.yaml (16 clock_lag rows)
+- Run: uv run pytest -q tests/test_skew.py
+- Decision: D-145
+- Open/problem: ddr3-family pack regexes match only `_P`/`_N`; no committed board uses `_T`/`_C`, proven on a builder board
+
 ### 04-phase27-gate — done (7da69a5)
 - What exists: scripts/gate_phase27.py (public_board, ddr4, per_device, gates) -> evals/phase27_gate.json PASS; phase-28 step files; report docs/reports/2026-12-21-phase-27-phase-end.md
 - Next step will use: packs.resolve pick(), skew _refs/_named_delay/_pair_findings (only `_P`/`_N` today), tests/fixtures/builder.py
@@ -78,10 +85,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_butterstick_pack.py -k device_rows
 - Decision: D-143 (address/command = group name holds ADDR)
 - Open/problem: butterstick summary now reaches the 30-line cap (last not-checked lines go to findings.json)
-
-### 02-ddr4-ck-to-dqs — done (9bcf1fb)
-- What exists: rules/ddr4.yaml template dqs_pair (clock CK|CK0|CLK|CLK0, -149..1796 ps, UG583 Table 26 p. 54), derive DQS{lane}_pair uses it; 16 t1.clock_lag findings in docs/triage/data-center-dram-tester.yaml (true)
-- Next step will use: skew notes "clock lag (clock minus group, ps)", Member/endpoints per group (checks/t1/skew.py), summary.txt / report.html writers, fixtures flyby-fixture (U5) and butterstick (U11, U12)
-- Run: uv run pytest -q tests/test_packs.py -k ddr4
-- Decision: D-142 (DIMM window +/-150 ps, Table 43, not in the pack)
-- Open/problem: clock pick matches only `_P`/`_N` pairs; `CK_T`/`CK_C` boards get the "clock lag not checked" note

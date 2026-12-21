@@ -10,6 +10,8 @@ import pytest
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.skew import best_window, delay_range, skew
 from skewgate.constraints import Constraints, ConstraintsError, constraints_from_data, load_constraints
+from skewgate.constraints.packs import resolve
+from skewgate.constraints.pairs import same_pair
 from skewgate.pipeline import run_pipeline
 from skewgate.report import Finding
 from tests.fixtures.boards import FIXTURES
@@ -106,6 +108,41 @@ def test_clock_lag() -> None:
     assert "clock lag (clock minus group, ps): S0 +28.5, S1 -11.4" in (result.note or "")
     with pytest.raises(ConstraintsError, match="need clock"):
         _c({"name": "S0", "nets": ["S0_*"], "pairs": True, "min_clock_lag": "0 ps"})
+
+
+def test_t_c_pair_names() -> None:
+    """phase-28/01 (D-145): a DDR4 board with _T/_C names is judged through the pack like a _P/_N one."""
+
+    def run(true: str, comp: str) -> CheckResult:
+        b = BoardBuilder()
+        nets = (("CK0", 0.0, 10.0, 10.0), ("DQS0", 3.0, 60.0, 61.0), ("DQS1", 6.0, 12.0, 12.0))
+        for name, y0, true_mm, comp_mm in nets:
+            for net, y, length in ((name + true, y0, true_mm), (name + comp, y0 + 0.5, comp_mm)):
+                b.pad("U1", net, net, (0, y)).pad("U2", net, net, (length, y)).track(net, [(0, y), (length, y)])
+        board = b.build()
+        c, notes = resolve(constraints_from_data({"includes": ["ddr4"], "endpoints": {"*": ["U1", "U2"]}}), board)
+        assert not [n for n in notes if "not checked" in n]
+        result = skew(board, c)
+        assert isinstance(result, CheckResult)
+        return result
+
+    tc, pn = run("_T", "_C"), run("_P", "_N")
+    # DQS0: C is 1 mm (5.7 ps) longer than T, limit 2 ps; CK0 - DQS0 is about -285 ps, limit -149 ps
+    assert [(f.rule_id, f.subject) for f in tc.findings] == [
+        ("t1.pair_skew", "DQS0_C"),
+        ("t1.clock_lag", "DQS0_C"),
+        ("t1.clock_lag", "DQS0_T"),
+    ]
+    assert "pair DQS0 T-C -5.7 ps" in tc.findings[0].message
+    as_pn = {"DQS0_T": "DQS0_P", "DQS0_C": "DQS0_N"}
+    assert sorted((f.rule_id, as_pn[f.subject], f.measured) for f in tc.findings) == sorted(
+        (f.rule_id, f.subject, f.measured) for f in pn.findings
+    )
+
+
+def test_same_pair_names() -> None:
+    assert same_pair("CK_T", "CK_C") and same_pair("CK_N", "CK_P")
+    assert not same_pair("CK_T", "CK_N") and not same_pair("CK_P", "CK_P") and not same_pair("A_C", "B_T")
 
 
 def test_empty_group_and_bad_constraints() -> None:

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.pairs import same_pair
 from skewgate.constraints.schema import SpacingRule
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
@@ -27,15 +28,6 @@ class Coupling:
     worst_at: tuple[float, float, str] = (0.0, 0.0, "")
     rule: SpacingRule | None = None
     required: float = 0.0
-
-
-def _pair_base(net: str) -> str | None:
-    return net[:-2] if net.endswith(("_P", "_N")) else None
-
-
-def same_diff_pair(a: str, b: str) -> bool:
-    base = _pair_base(a)
-    return base is not None and base == _pair_base(b) and a != b
 
 
 def parallel_overlap(a: Segment, b: Segment) -> tuple[float, float, tuple[float, float]] | None:
@@ -105,7 +97,7 @@ def parallel_spacing(board: Board, constraints: Constraints) -> CheckResult:
                 seen.add(key)
                 a, b = segs[key[0]], segs[key[1]]
                 assert a.net is not None and b.net is not None
-                if a.net == b.net or same_diff_pair(a.net, b.net):
+                if a.net == b.net or same_pair(a.net, b.net):
                     continue
                 hit = _rule_for(a.net, b.net, rules, a.width, b.width)
                 if hit is None:

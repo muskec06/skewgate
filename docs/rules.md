@@ -10,7 +10,7 @@ model described here, not sign-off.
 | t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone outlines; overlap counts) | 1 island | zone fills and thermal spokes not modelled: isolated pads in a zone can show as open |
 | t1.delay_range | 1 | routed delay per net | group `min_delay` / `max_delay` | delay per layer from the stackup (closed form); package delay only with `fpga` data |
 | t1.skew | 1 | delay spread in a group, or offset from `relative_to` | `max_skew` | pad-to-pad between `endpoints`; package delay from `fpga.package_delays` or die lengths; groups `G` and `G_R1` (two ranks): branch delay rank 1 minus rank 0 on shared nets in the note, not judged (no limit) |
-| t1.pair_skew | 1 | P to N delay difference (`_P`/`_N` names) | `max_pair_skew` | `_T`/`_C` pairs are not paired |
+| t1.pair_skew | 1 | P to N delay difference (`_P`/`_N` or `_T`/`_C` names) | `max_pair_skew` | other pair names (`+`/`-`, `#`) are not paired |
 | t1.clock_lag | 1 | `clock` delay minus each member's delay, both between the group's endpoints (pair: mean of P and N) | `min_clock_lag`, `max_clock_lag` | judged only where the clock is routed to the same DRAM; ddr3 pack: CK after DQS at each DRAM, 0 to 1600 ps (UG586 p. 178, D-135) |
 | t1.parallel_spacing | 1 | gap of parallel runs longer than `min_run` | `min_gap` or `gap_factor` x width | straight segments; arcs are not screened |
 | t2.layer_role | 2 | track length of other nets on a plane layer | 0 (or `max_escape`) | layer roles come from constraints |

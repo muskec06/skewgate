@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Pairs named `_T`/`_C` (DDR4 CK_T/CK_C, DQS0_T/DQS0_C) get pair skew, clock lag, relative skew, T3 pair
+  sections and the same-pair exemption of spacing/crosstalk, as `_P`/`_N` pairs do (D-145).
 - Per-device rows (one per DRAM: groups, worst address/command skew, CK-DQS lag vs window, findings) in
   summary.txt, report.html and findings.json; findings.json format: new top-level key `devices`, older
   files read without it (D-143).

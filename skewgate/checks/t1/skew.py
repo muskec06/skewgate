@@ -14,6 +14,7 @@ from skewgate.board.model import Board
 from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
+from skewgate.constraints.pairs import complement, find_pair
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
 from skewgate.report.model import DeviceRow, Finding, Severity
@@ -132,7 +133,7 @@ def _refs(groups: list[Group], names: set[str]) -> set[str]:
     for g in groups:
         for base in (g.relative_to, g.clock):
             if base:
-                refs |= {n for n in (base, f"{base}_P", f"{base}_N") if n in names}
+                refs |= {n for n in (base, *(find_pair(base, names) or ())) if n in names}
     return refs
 
 
@@ -141,8 +142,8 @@ def _named_delay(group: Group, name: str, refs: dict[str, float]) -> float | Non
     key = f"{group.name}\0{name}"
     if key in refs:
         return refs[key]
-    p, n = refs.get(f"{key}_P"), refs.get(f"{key}_N")
-    return (p + n) / 2 if p is not None and n is not None else None
+    pair = find_pair(key, refs)
+    return (refs[pair[0]] + refs[pair[1]]) / 2 if pair else None
 
 
 def _ref_delay(group: Group, refs: dict[str, float]) -> float:
@@ -379,14 +380,15 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
     out: list[Finding] = []
     for net in sorted(by_net):
         lim = g.max_pair_skew
-        if not net.endswith("_P") or f"{net[:-2]}_N" not in by_net or lim is None:
+        other = complement(net)
+        if other is None or other not in by_net or lim is None:
             continue
-        p, n = by_net[net], by_net[f"{net[:-2]}_N"]
+        p, n = by_net[net], by_net[other]
         diff = p.delay - n.delay
         if abs(diff) > lim.value + 1e-9:
             longer = p if diff > 0 else n
             offset = abs(diff) - lim.value
-            text = f"pair {net[:-2]} P-N {diff:+.1f} ps, limit {lim} ({lim.given})"
+            text = f"pair {net[:-2]} {net[-1]}-{other[-1]} {diff:+.1f} ps, limit {lim} ({lim.given})"
             out.append(_finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text))
     return out
 
