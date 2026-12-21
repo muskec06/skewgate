@@ -38,7 +38,8 @@ class Member:
 
 def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str, float]]:
     """FPGA refdes -> pin -> package delay (ps), from the fpga entries: the mid of min/max of a
-    package_delays file, else the pads' die length times die_length_ps_per_mm (D-045)."""
+    package_delays file, else the pads' die length times die_length_ps_per_mm (D-045); for other
+    footprints whose pads carry a KiCad 10 die_delay, that delay (D-140)."""
     base = Path(constraints.source).parent if constraints.source else Path()
     out: dict[str, dict[str, float]] = {}
     for f in constraints.spec.fpga:
@@ -55,6 +56,9 @@ def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str
         except (OSError, PackageDelayError) as exc:
             raise ConstraintsError(f"fpga {f.name}: cannot read package delays {f.package_delays}: {exc}") from exc
         out[f.refdes] = {pin: (lo + hi) / 2 for pin, (lo, hi) in table.items()}
+    for fp in board.footprints:  # KiCad 10 pad die_delay: the designer's package delays (D-140)
+        if fp.refdes not in out and any(p.die_delay is not None for p in fp.pads):
+            out[fp.refdes] = {p.pin: p.die_delay or 0.0 for p in fp.pads}
     return out
 
 

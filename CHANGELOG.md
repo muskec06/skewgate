@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- KiCad 10 pad `die_delay` read and used as package delay in t1.skew; zynq7035-som screened per DRAM
+  (22 groups, PL UG586 / PS UG933), 14 findings triaged (D-140).
 - Delay through net ties: KiCad `net_tie_pad_groups` read; a net split by net-tie footprints is measured
   from the driver through the ties to the receiver, and the finding names the ties (D-139).
 - boards/zynq7035-som: public DDR3L fly-by board (XC7Z035 + 4 DRAMs, CERN-OHL-W-2.0) fetched by

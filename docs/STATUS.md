@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-27/01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-27/01d-init-tie-chains](steps/phase-27/01d-init-tie-chains.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-20-phase-26-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26
 
@@ -39,7 +39,7 @@ Rules: CLAUDE.md → "Session routine".
 | 24 | ECP5 pins | 5 | done (gate PASS) |
 | 25 | Two ranks | 4 | done (gate PASS) |
 | 26 | Fly-by | 4 | done (gate PASS) |
-| 27 | Fly-by II | 6 | active |
+| 27 | Fly-by II | 7 | active |
 
 ## Phase 27 — Fly-by II
 
@@ -47,7 +47,8 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01a-public-flyby-board](steps/phase-27/01a-public-flyby-board.md) | done | zynq7035-som: 4 DRAMs, 2 buses, net-tie split |
 | [01b-net-tie-chains](steps/phase-27/01b-net-tie-chains.md) | done | zynq7035-som fly-by measured through ties |
-| [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | pending | |
+| [01c-flyby-board-screen](steps/phase-27/01c-flyby-board-screen.md) | done | hand-made constraints; 14 findings, all undecided (model spread) |
+| [01d-init-tie-chains](steps/phase-27/01d-init-tie-chains.md) | pending | |
 | [02-ddr4-ck-to-dqs](steps/phase-27/02-ddr4-ck-to-dqs.md) | pending | |
 | [03-per-device-summary](steps/phase-27/03-per-device-summary.md) | pending | |
 | [04-phase27-gate](steps/phase-27/04-phase27-gate.md) | pending | |
@@ -66,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01c-flyby-board-screen — done (HASH)
+- What exists: Pad.die_delay (load.py), skew.package_delays uses it, boards/zynq7035-som/constraints.yaml (22 groups, endpoints per DRAM, hand-made), docs/triage/zynq7035-som.md/.yaml (14 findings undecided), tests test_die_delay.py, test_zynq7035_som.py::test_screen_is_triaged, step 01d
+- Next step will use: init build/_flyby/derive_groups, Board.tie_chains(), the committed zynq constraints as the compare target
+- Run: uv run pytest -q tests/test_zynq7035_som.py tests/test_die_delay.py
+- Decision: D-140; model vs designer KiCad segment readings -2.5 ps mean, 4.2 ps s.d.
+- Open/problem: no limit or verdict can be firmer than that spread; +1V5_DDR_2 C259.1 open in our model, KiCad 10 DRC not available
+
 ### 01b-net-tie-chains — done (0939c57)
 - What exists: model Footprint.net_tie_groups + Board.tie_chains(), load._tie_groups, length._chain_length/_stacked (NetLength.ties), skew Member.note names ties, tests/fixtures/builder.py tie(), tests/test_net_ties.py
 - Next step will use: net_lengths(board, nets, (driver, dram)) measures `*_TAP0/_TAP1` through ties; init (_flyby, derive regex) must map `PS_DDR_A0_TAP0` etc. to ADDR_CMD per DRAM, both prefixes PS_/PL_
@@ -79,10 +87,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_zynq7035_som.py
 - Decision: D-138 (board chosen; step 01 split into 01a/01b/01c)
 - Open/problem: kicad-cli 9 cannot load the KiCad 10 file (DRC skipped); PL DQ lanes 0-1 +15..+18 ps vs 5 ps without package delay (untriaged until 01c)
-
-### 04-phase26-gate — done (a3fd972)
-- What exists: scripts/gate_phase26.py -> evals/phase26_gate.json (fixture --check, init per-device groups + compare clean, 3 seeded findings true, butterstick rank 1 unchanged, gates 5/8-25 fresh), report docs/reports/2026-12-20-phase-26-phase-end.md, docs/steps/phase-27/
-- Next step will use: scripts/fetch_boards.sh (pinned fetch pattern), boards/README.md, constraints init, docs/triage/<board>.md/.yaml
-- Run: uv run python scripts/run_gates.py 26
-- Decision: D-136 (phase 27 = fly-by II), D-137 (flyby-fixture guesses verified against the script; gate 8)
-- Open/problem: none

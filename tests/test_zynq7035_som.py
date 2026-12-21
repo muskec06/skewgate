@@ -48,3 +48,23 @@ def test_flyby_measured_through_net_ties() -> None:
         ("U12", "PL_DDR_A0_TAP0"): (("NT2001",), 46.0),
         ("U13", "PL_DDR_A0_TAP1"): (("NT2001", "NT2002"), 61.3),
     }
+
+
+def test_screen_is_triaged(monkeypatch: pytest.MonkeyPatch) -> None:
+    """phase-27/01c (D-140): with the board's die_delay, 14 findings, each with a verdict."""
+    if not BOARD.is_file():
+        pytest.skip("XC7Z035.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    import yaml
+
+    from skewgate.board import kicad_drc
+    from skewgate.pipeline import run_pipeline
+
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
+    report = run_pipeline(BOARD, 2, BOARD.parent / "constraints.yaml")
+    triage = Path(__file__).resolve().parent.parent / "docs" / "triage" / "zynq7035-som.yaml"
+    rows = yaml.safe_load(triage.read_text(encoding="utf-8"))["findings"]
+    verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in rows}
+    found = [(f.rule_id, f.subject) for f in report.findings]
+    assert len(found) == 14 and all(k in verdicts for k in found)
+    note = next(c.note for c in report.checks if c.rule_id == "t1.skew") or ""
+    assert "FPGA package delay included for U1" in note and "PS_DQS0_pair +292.0 to +292.4" in note

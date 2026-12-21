@@ -199,6 +199,8 @@ decoupling:
 `io_standards` usually comes from a pack (artix7, ecp5). `fpga` names the FPGA, its pin file
 for t2.fpga_pins (`xdc:` for Xilinx or `lpf:` for Lattice, not both) and its package delays: a
 Vivado `write_csv` file or, when the board stores pad die lengths, `die_length_ps_per_mm`.
+A footprint without an fpga entry whose pads carry a KiCad 10 `die_delay` (ps) gets that delay as
+its package delay in t1.skew, no entry needed (D-140).
 From an LPF, skewgate reads `LOCATE COMP "port" SITE "pin"`, `IOBUF PORT|GROUP ... IO_TYPE=`,
 `DEFINE PORT GROUP` and `FREQUENCY PORT` (clock ports); statements it does not know are listed
 in the check's note by line, not fatal (D-125).

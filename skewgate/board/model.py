@@ -102,6 +102,7 @@ class Pad(_Frozen):
     drill: float | None = None
     pin_function: str | None = None
     die_length: float | None = None
+    die_delay: float | None = None  # ps, KiCad 10 pad-to-die delay (package delay given in the board, D-140)
 
 
 class Footprint(_Frozen):

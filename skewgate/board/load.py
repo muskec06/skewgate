@@ -221,6 +221,7 @@ class _Reader:
                     drill=float(drill_args[0]) if drill_args else None,
                     pin_function=value(pad, "pinfunction"),
                     die_length=number(pad, "die_length"),
+                    die_delay=number(pad, "die_delay"),
                 )
             )
         return Footprint(
