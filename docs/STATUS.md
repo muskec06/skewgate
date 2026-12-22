@@ -68,7 +68,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase30-gate — done (HASH)
+### 04-phase30-gate — done (3bc870a)
 - What exists: scripts/gate_phase30.py (t1_wall, key, tolerance, one_speed, verdicts, gates) -> evals/phase30_gate.json PASS; phase-31 step files; report docs/reports/2026-12-22-phase-30-phase-end.md
 - Next step will use: rules/ddr3.yaml, rules/ddr4.yaml (groups[].rise_time, max_crosstalk), docs/triage/pack-sources.md, checks/t2/crosstalk.py
 - Run: cd scripts && uv run python3 gate_phase30.py

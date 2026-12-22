@@ -13,7 +13,7 @@ output now uses the same outer-layer speed. Main finding: on zynq7035-som 26 of 
 | 30/01 mask-from-constraints | 9b2ea3c | `solder_mask` key with source, replaces the stackup value by value |
 | 30/02 stackup-tolerance | 5a76ef8 | delay checks judged at the ends of the mask range |
 | 30/03 remaining-closed-form | d3e8340 | lengths, tuning profiles and crosstalk saturation use the solved speed |
-| 30/04 phase30-gate | HASH | gate PASS; phase 31 written |
+| 30/04 phase30-gate | 3bc870a | gate PASS; phase 31 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
