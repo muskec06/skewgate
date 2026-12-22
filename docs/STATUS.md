@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-30/04-phase30-gate](steps/phase-30/04-phase30-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-22-phase-29-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
+**Next step:** [phase-31/01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-22-phase-30-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
 
 ## Phases
 
@@ -42,20 +42,21 @@ Rules: CLAUDE.md → "Session routine".
 | 27 | Fly-by II | 7 | done (gate PASS) |
 | 28 | DIMM and naming | 4 | done (gate PASS) |
 | 29 | Outer-layer delay | 4 | done (gate PASS) |
-| 30 | Stackup tolerance | 4 | active |
+| 30 | Stackup tolerance | 4 | done (gate PASS) |
+| 31 | Release 0.4.0 | 4 | active |
 
-## Phase 30 — Stackup tolerance
+## Phase 31 — Release 0.4.0
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md) | done | `solder_mask` key; artix-dc-scm with the key = the same value in its stackup (34 T1 findings) |
-| [02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md) | done | mask range judged at its ends; zynq7035-som 10 steady, 26 warnings (trial range, not committed) |
-| [03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md) | done | lengths, tuning profiles, crosstalk saturation solved; T2 findings of the six boards unchanged |
-| [04-phase30-gate](steps/phase-30/04-phase30-gate.md) | pending | |
+| [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | pending | |
+| [02-docs-pass](steps/phase-31/02-docs-pass.md) | pending | |
+| [03-release-0-4](steps/phase-31/03-release-0-4.md) | pending | |
+| [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | pending | |
 
 ## Open items
 
-- T1 budget: met since kicad.drc is a tier-2 check (D-148); the reference board's T1 wall time is 5.9 s, 6.6 s with the outer-layer solver at work (gate 29).
+- T1 budget: met; reference board 6.4 s, 8.0 s with a mask range in both values, zynq7035-som 6.5 s with a thickness range (gate 30). The margin depends on the container: 6.4 to 8.0 s on the same code in one alternating run.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -66,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase30-gate — done (HASH)
+- What exists: scripts/gate_phase30.py (t1_wall, key, tolerance, one_speed, verdicts, gates) -> evals/phase30_gate.json PASS; phase-31 step files; report docs/reports/2026-12-22-phase-30-phase-end.md
+- Next step will use: rules/ddr3.yaml, rules/ddr4.yaml (groups[].rise_time, max_crosstalk), docs/triage/pack-sources.md, checks/t2/crosstalk.py
+- Run: cd scripts && uv run python3 gate_phase30.py
+- Decision: D-157 (phase 31 = release 0.4.0)
+- Open/problem: t2.crosstalk is skipped on all six committed boards (no cited rise time)
 
 ### 03-remaining-closed-form — done (d3e8340)
 - What exists: SolvedDelays.line_ps_per_mm(layer, width, gap=None); used by constraints/kicad_pro.py (_profiles), checks/t2/crosstalk.py (_screen), cli `lengths --constraints`
@@ -80,10 +88,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_mask_tolerance.py
 - Decision: D-155 (flipping finding = warning)
 - Open/problem: added T1 time about 1.2 s for four ends on artix-dc-scm, 0.8 s for two on zynq7035-som. No committed board carries a range: the 0.0254 mm figure of zynq7035-som is inferred, not a fab tolerance
-
-### 01-mask-from-constraints — done (9b2ea3c)
-- What exists: SolderMask in constraints/schema.py (`spec.solder_mask`: thickness limit, eps_r number, source), SolvedDelays(board, mask) with solder_mask() override and the origin text in sources(); init hint (_mask_hint); docs/constraints.md "solder_mask"
-- Next step will use: SolderMask for min/max, SolvedDelays(board, constraints.spec.solder_mask) in checks/t1/skew.py (skew and delay_range), _speed's per-process cache
-- Run: uv run pytest -q tests/test_outer_speed.py
-- Decision: D-154 (board file only, replaces value by value)
-- Open/problem: no committed board carries the key (no citable fab source); on artix-dc-scm a trial eps_r of 3.5 takes T1 from 37 to 34 findings. `skewgate length` still uses the closed form (added to 30/03)
