@@ -50,7 +50,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | 8276a18; reason recorded, screen stays off (D-158) |
-| [02-docs-pass](steps/phase-31/02-docs-pass.md) | done | HASH |
+| [02-docs-pass](steps/phase-31/02-docs-pass.md) | done | b82efba |
 | [03-release-0-4](steps/phase-31/03-release-0-4.md) | pending | |
 | [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | pending | |
 
@@ -70,7 +70,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-docs-pass — done (HASH)
+### 02-docs-pass — done (b82efba)
 - What exists: tests/test_review_page.py (runs docs/review.md, compares excerpts and version), tests/test_docs.py (commands and options of six documents exist); README, review, workflows, rules and t3 corrected
 - Next step will use: docs/review.md line "excerpts from skewgate 0.3.0;" (the test fails until it says the new version), pyproject.toml, CHANGELOG.md, tests/data/golden/*.html
 - Run: uv run pytest -q tests/test_docs.py tests/test_review_page.py tests/test_quickstart.py
