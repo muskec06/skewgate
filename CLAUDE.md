@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 28 — DIMM and naming.
+Phase 29 — Outer-layer delay.

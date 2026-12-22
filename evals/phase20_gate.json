@@ -8,21 +8,16 @@
       "phase13": true,
       "phase14": true,
       "phase15": true,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
-      "phase19": false,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase16",
-      "phase17",
-      "phase18",
-      "phase19"
-    ]
+    "pass": true,
+    "stale": []
   },
   "methods": {
     "boards": {
@@ -85,11 +80,11 @@
       "t3.field_solve: 44 of 48 impedance section(s) not solved (over the T3 budget)"
     ]
   },
-  "pass": false,
+  "pass": true,
   "runtimes": {
     "fresh": true,
     "pass": true,
-    "reference_t3_s": 440.5,
+    "reference_t3_s": 426.7,
     "within_t1_t2": true
   }
 }

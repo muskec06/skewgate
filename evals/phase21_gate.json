@@ -15,23 +15,17 @@
       "phase13": true,
       "phase14": true,
       "phase15": true,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
-      "phase19": false,
-      "phase20": false,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase16",
-      "phase17",
-      "phase18",
-      "phase19",
-      "phase20"
-    ]
+    "pass": true,
+    "stale": []
   },
   "init": {
     "boards": {
@@ -77,7 +71,7 @@
     "boards_with_matching_groups": 3,
     "pass": true
   },
-  "pass": false,
+  "pass": true,
   "quickstart": {
     "commands": [
       {
