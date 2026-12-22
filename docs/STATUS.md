@@ -49,7 +49,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | HASH; reason recorded, screen stays off (D-158) |
+| [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | 8276a18; reason recorded, screen stays off (D-158) |
 | [02-docs-pass](steps/phase-31/02-docs-pass.md) | pending | |
 | [03-release-0-4](steps/phase-31/03-release-0-4.md) | pending | |
 | [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | pending | |
@@ -69,7 +69,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-crosstalk-in-use — done (HASH)
+### 01-crosstalk-in-use — done (8276a18)
 - What exists: search and trial in docs/triage/pack-sources.md; "Values for the crosstalk screen" in docs/constraints.md; new skip reason (checks/t2/crosstalk.py, report/explain.py) and `constraints init` note
 - Next step will use: docs/constraints.md, docs/rules.md, docs/t3.md, README.md, tests/test_docs.py
 - Run: uv run pytest -q tests/test_explain.py tests/test_not_checked.py tests/test_constraints_init.py
