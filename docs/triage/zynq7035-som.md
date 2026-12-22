@@ -26,21 +26,38 @@ Board: https://github.com/yangbrea/zynq7035-hardware `som/XC7Z035.kicad_pcb` at 
 
 Run: `uv run skewgate check boards/zynq7035-som/XC7Z035.kicad_pcb --tier 2 --constraints boards/zynq7035-som/constraints.yaml`
 Constraints: hand-made in 01c, `constraints init` output since 01d (D-141; 23 groups, same 14
-findings), per DRAM (PL: UG586 values as in rules/ddr3.yaml; PS: UG933
+findings then), per DRAM (PL: UG586 values as in rules/ddr3.yaml; PS: UG933
 v1.13.1 Table 5-9, p. 65, +/-10 ps including package delay, and CK not shorter than DQS per
 lane). Package delay: the board's own KiCad 10 pad `die_delay` on U1 (236 pads, D-140); without
 it the run gave 94 findings, with it 14. Machine-readable verdicts: zynq7035-som.yaml.
 
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
-| t1.skew PS address/control vs CK (U9, U10) | 10 | undecided | +0.3 to +3.8 ps over +/-10 ps; below the model-vs-KiCad spread |
-| t1.skew PL_DQ_lane1 vs DQS1 (U12) | 3 | undecided | +0.7 to +1.6 ps over +/-5 ps; same |
-| t1.open_net +1V5_DDR_2 (C259.1) | 1 | undecided | no track or zone outline reaches it in our model; KiCad DRC not run |
+| t1.skew PS CAS_B (U9, U10), CS_B, ODT, WE_B (U10), RAS_B (U9) vs CK | 6 | true | 12.3 to 13.8 ps vs +/-10 ps; over the limit with all three layer speeds below |
+| t1.skew PS BA2 (U9, U10), ODT (U9), RAS_B (U10) vs CK | 4 | undecided | 10.3 to 11.4 ps; within the limit with the designer's speeds, over it with the solved ones |
+| t1.skew PS A10 (U9) vs CK | 1 | undecided | 12.1 ps short; within the limit with the designer's and the solved speeds |
+| t1.skew PL DQ8, DQ12 vs DQS1 (U12) | 2 | undecided | 5.8, 5.9 ps vs +/-5 ps; same as A10 |
+| t1.open_net +1V5_DDR_2 (C111.1) | 1 | undecided | no track; the net's via overlaps the pad edge by a nominal 0.003 mm. The phase-27 note named C259.1 by mistake; that pad is connected |
 
-Model check: skewgate's delay of the 104 trunk segments (S0/S1, with U1 die_delay) against the
-designer's KiCad readings in the source repo (som/docs/ddr_rules/ segment CSV, "current_ps"):
--2.5 ps mean, 4.2 ps s.d. (-18.3 to +13.8 ps; the CSV says readings may predate the last routing).
-Every finding exceeds its limit by less than that spread, so none is called true or false here.
+## Where the spread came from (phase-28/03, D-147)
+
+Our delay of the 104 trunk segments (S0/S1, U1 die_delay included) minus the designer's KiCad readings
+(source repo som/docs/ddr_rules/ segment CSV, "current_ps"):
+
+| Our model | Mean | S.d. | Within 0.3 ps |
+| --- | --- | --- | --- |
+| before | -2.5 ps | 4.2 ps | - |
+| length fix (overlapping tuning arcs were shortcuts, up to 7.5 ps on one net) | -2.2 ps | 4.2 ps | - |
+| length fix and the designer's layer speeds | -0.1 ps | 2.6 ps | 88 of 104 |
+
+- Outer-layer speed is the rest: the board's KiCad 10 tuning profiles use 6.188 ps/mm (DQ, address) and 5.971
+  (pairs) on F.Cu/B.Cu; ours are 6.008 and 5.939 (Hammerstad, no solder mask). Inner layers agree (6.836).
+- Of the 16 segments still off, WE_B S0/S1 (-13.9/+13.8) cancel out and A2_S1 (-15.2) stands alone; the others are
+  within 4 ps. Likely readings older than the last routing (the CSV says so); not proven.
+- Check by a 2D electrostatic solve with the 0.0127 mm mask: 6.04 ps/mm for a 0.149 mm trace, about 5.70 for
+  the CK pair in odd mode (0.112 mm, 0.100 mm gap). So neither set of speeds is exact for CK.
+- Verdict rule: true when over the limit with our speeds, the designer's and the solved ones; else undecided.
+
 Clock lag (CK minus DQS, ps): PS +182.8 to +292.8 (UG933: at least 0), PL +153.4 to +310.5
 (UG586: 0 to 1600): no finding. All 16 address/CK chains are measured through their ties.
 

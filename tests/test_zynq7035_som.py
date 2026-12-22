@@ -46,7 +46,7 @@ def test_flyby_measured_through_net_ties() -> None:
         ("U10", "PS_DDR_A0_TAP0"): (("NT1001",), 41.6),
         ("U9", "PS_DDR_A0_TAP1"): (("NT1001", "NT1002"), 56.9),
         ("U12", "PL_DDR_A0_TAP0"): (("NT2001",), 46.0),
-        ("U13", "PL_DDR_A0_TAP1"): (("NT2001", "NT2002"), 61.3),
+        ("U13", "PL_DDR_A0_TAP1"): (("NT2001", "NT2002"), 61.4),
     }
 
 
@@ -67,4 +67,4 @@ def test_screen_is_triaged(monkeypatch: pytest.MonkeyPatch) -> None:
     found = [(f.rule_id, f.subject) for f in report.findings]
     assert len(found) == 14 and all(k in verdicts for k in found)
     note = next(c.note for c in report.checks if c.rule_id == "t1.skew") or ""
-    assert "FPGA package delay included for U1" in note and "PS_DQS0_pair +292.0 to +292.4" in note
+    assert "FPGA package delay included for U1" in note and "PS_DQS0_pair +292.1 to +292.2," in note

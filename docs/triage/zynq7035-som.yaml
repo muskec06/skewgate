@@ -1,60 +1,60 @@
-# Machine-readable triage for phase-27/01c; human notes in zynq7035-som.md.
+# Machine-readable triage for phase-28/03; human notes in zynq7035-som.md.
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: zynq7035-som
 findings:
 - rule: t1.open_net
   subject: +1V5_DDR_2
-  verdict: undecided
-  reason: "C259.1 (U21 feedback cap, F.Cu) touches no +1V5_DDR_2 track and lies outside both F.Cu zone outlines in skewgate's model; kicad-cli 9 cannot load the KiCad 10 file, so KiCad's connectivity was not compared; not a DDR signal"
-- rule: t1.skew
-  subject: PL_DDR_DQ10
-  verdict: undecided
-  reason: "6.6 ps vs 5 ps (excess 1.6 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "C111.1 (100 nF decoupling cap, B.Cu, 152.105/72.475) has no track; the net's nearest via (152.125/72.982, 0.4 mm) overlaps the pad edge by a nominal 0.003 mm, less than any fabrication tolerance, so geometry alone cannot call it connected or open; look at it in KiCad 10 (the phase-27 note named C259.1, which is connected)"
 - rule: t1.skew
   subject: PL_DDR_DQ12
-  verdict: undecided
-  reason: "5.7 ps vs 5 ps (excess 0.7 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "5.8 ps vs 5 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
 - rule: t1.skew
   subject: PL_DDR_DQ8
-  verdict: undecided
-  reason: "5.7 ps vs 5 ps (excess 0.7 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "5.9 ps vs 5 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_A10_TAP1
-  verdict: undecided
-  reason: "12.0 ps vs 10 ps (excess 2.0 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "12.1 ps vs 10 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP0
-  verdict: undecided
-  reason: "10.3 ps vs 10 ps (excess 0.3 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "10.3 ps vs 10 ps; 21.9 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP1
-  verdict: undecided
-  reason: "11.5 ps vs 10 ps (excess 1.5 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "11.4 ps vs 10 ps; 27.2 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP0
-  verdict: undecided
-  reason: "13.8 ps vs 10 ps (excess 3.8 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'true'
+  reason: "13.8 ps vs 10 ps; still 12.3 ps with the designer's own KiCad layer speeds and 25.4 ps with a solved coupled-pair speed for CK (D-147)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP1
-  verdict: undecided
-  reason: "12.8 ps vs 10 ps (excess 2.8 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'true'
+  reason: "12.7 ps vs 10 ps; still 10.6 ps with the designer's own KiCad layer speeds and 28.5 ps with a solved coupled-pair speed for CK (D-147)"
 - rule: t1.skew
   subject: PS_DDR_CS_B_TAP0
-  verdict: undecided
-  reason: "12.3 ps vs 10 ps (excess 2.3 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'true'
+  reason: "12.3 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 23.9 ps with a solved coupled-pair speed for CK (D-147)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP0
-  verdict: undecided
-  reason: "12.3 ps vs 10 ps (excess 2.3 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'true'
+  reason: "12.3 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 23.9 ps with a solved coupled-pair speed for CK (D-147)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP1
-  verdict: undecided
-  reason: "10.8 ps vs 10 ps (excess 0.8 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "11.3 ps vs 10 ps; 27.1 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP0
-  verdict: undecided
-  reason: "10.3 ps vs 10 ps (excess 0.3 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'undecided'
+  reason: "10.5 ps vs 10 ps; 22.1 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP1
-  verdict: undecided
-  reason: "12.7 ps vs 10 ps (excess 2.7 ps); model uncertainty: skewgate's routed delay (stackup eps_eff, plus the board's pad die_delay) differs from the designer's KiCad readings (source repo som/docs/ddr_rules/ segment CSV, 104 trunk segments S0/S1) by -2.5 ps mean, 4.2 ps s.d.; this excess is smaller, so re-measure in KiCad 10 before acting"
+  verdict: 'true'
+  reason: "12.8 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 28.6 ps with a solved coupled-pair speed for CK (D-147)"
+- rule: t1.skew
+  subject: PS_DDR_WE_B_TAP0
+  verdict: 'true'
+  reason: "13.5 ps vs 10 ps; still 12.0 ps with the designer's own KiCad layer speeds and 25.1 ps with a solved coupled-pair speed for CK (D-147)"

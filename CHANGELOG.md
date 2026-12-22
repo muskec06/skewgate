@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Routed length: neighbouring legs of a tight tuning pattern that overlap in copper are no longer a shortcut;
+  t1.skew values move by up to 1.4 ps on the public boards, more on tightly tuned nets (D-147).
 - `topology: {<pack>: dimm}`: cited limits for an FPGA routed to a DIMM socket (ddr4: UG583 Tables 43/44; ddr3:
   lag reported, no limit); written by init, shown by `--compare`; data-center-dram-tester uses it (D-146).
 - Pairs named `_T`/`_C` (DDR4 CK_T/CK_C, DQS0_T/DQS0_C) get pair skew, clock lag, relative skew, T3 pair

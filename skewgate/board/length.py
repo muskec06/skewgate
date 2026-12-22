@@ -6,7 +6,9 @@ Conventions:
 - Track length is centerline length; arcs use their true arc length.
 - Copper inside pads is not counted: a track end inside a pad joins it at 0 mm.
 - Where items meet off-center (track end on another track or via), the offset
-  counts as track length with no delay (small by construction).
+  counts as track length (small by construction). Such a join is made only
+  between items no centerline contact connects: copper that merely overlaps
+  (tight tuning arcs) is no shortcut (D-147).
 - A via adds the vertical distance between the layers the path enters and
   leaves (skewgate.board.delay); via stubs are not counted here.
 - Pad-to-die length is added to the path length. Its delay is not known from
@@ -150,10 +152,11 @@ def build_length_graph(
         def ps(length: float) -> float | None:  # a join is copper of track i
             return None if per_mm is None else length * per_mm
 
-        for k, e in enumerate(t.ends):
-            if math.dist(p, e) <= t.width / 2 + EPS:
-                g.link(end_key(i, k), node, math.dist(p, e), ps(math.dist(p, e)), "join")
-                return
+        k = min(range(len(t.ends)), key=lambda n: math.dist(p, t.ends[n]))  # nearest: both can be in reach
+        if math.dist(p, t.ends[k]) <= t.width / 2 + EPS:
+            off = math.dist(p, t.ends[k])
+            g.link(end_key(i, k), node, off, ps(off), "join")
+            return
         if len(t.path) == 2:  # T-junction on a straight segment: split it there
             a, b = t.path
             u = _project(p, a, b)
@@ -161,7 +164,6 @@ def build_length_graph(
             splits[i].append((u, ("split", len(split_nodes), next(iter(t.layers)))))
             split_nodes.append((node, math.dist(p, foot), ps(math.dist(p, foot))))
         else:  # arcs are not split: join the nearer end
-            k = 0 if math.dist(p, t.ends[0]) <= math.dist(p, t.ends[1]) else 1
             g.link(end_key(i, k), node, math.dist(p, t.ends[k]), ps(math.dist(p, t.ends[k])), "join")
 
     for idx, it in enumerate(items):
@@ -171,6 +173,24 @@ def build_length_graph(
             span = [la for la in copper if la in it.layers]
             for a, b in pairwise(span):
                 g.link(via_key(idx, a), via_key(idx, b), delays.via_length(a, b) or 0.0, delays.via_ps(a, b), "via")
+
+    # item-level union-find; joins off the centerline wait in `late` until every exact contact is made
+    parent = list(range(len(items)))
+    late: list[tuple[float, int, int, XY, Key]] = []  # (offset, track item, other item, point, node)
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def join_track(t: int, other: int, p: XY, node: Key) -> None:
+        off = path_dist(p, items[t].path)
+        if off <= EPS:
+            track_end_join(t, p, node)
+            parent[root(t)] = root(other)
+        else:
+            late.append((off, t, other, p, node))
 
     for i, j in touching_pairs(items):
         a, b = items[i], items[j]
@@ -182,37 +202,48 @@ def build_length_graph(
         if a.kind == "track" and b.kind == "track":
             # An end on the other track's centerline copper joins there. Only when no end
             # does (copper merely overlaps, as graph.touches allows) is the nearest end joined.
-            joins = [(j, e, end_key(i, k)) for k, e in enumerate(a.ends) if path_dist(e, b.path) <= b.width / 2 + EPS]
-            joins += [(i, e, end_key(j, k)) for k, e in enumerate(b.ends) if path_dist(e, a.path) <= a.width / 2 + EPS]
+            joins = [
+                (j, i, e, end_key(i, k)) for k, e in enumerate(a.ends) if path_dist(e, b.path) <= b.width / 2 + EPS
+            ]
+            joins += [
+                (i, j, e, end_key(j, k)) for k, e in enumerate(b.ends) if path_dist(e, a.path) <= a.width / 2 + EPS
+            ]
             if not joins:
-                cand = [(path_dist(e, b.path), j, e, end_key(i, k)) for k, e in enumerate(a.ends)]
-                cand += [(path_dist(e, a.path), i, e, end_key(j, k)) for k, e in enumerate(b.ends)]
-                _, t, e, key = min(cand, key=lambda c: c[0])
-                joins = [(t, e, key)]
-            for t, e, key in joins:
-                track_end_join(t, e, key)
+                cand = [(path_dist(e, b.path), j, i, e, end_key(i, k)) for k, e in enumerate(a.ends)]
+                cand += [(path_dist(e, a.path), i, j, e, end_key(j, k)) for k, e in enumerate(b.ends)]
+                joins = [min(cand, key=lambda c: c[0])[1:]]
+            for t, other, e, key in joins:
+                join_track(t, other, e, key)
         elif a.kind == "track":
             layer = shared[0]
             node: Key = via_key(j, layer) if b.kind == "via" else ("pad", j, "")
             if b.kind == "via":
                 assert b.center is not None
-                track_end_join(i, b.center, node)
+                join_track(i, j, b.center, node)
             else:
                 inside = [k for k, e in enumerate(a.ends) if in_pad(e, b)]
                 for k in inside:
                     g.link(end_key(i, k), node, 0.0, 0.0, "join")
+                    parent[root(i)] = root(j)
                 if not inside:  # the track only passes over or beside the pad
                     assert b.center is not None
-                    track_end_join(i, b.center, node)
+                    join_track(i, j, b.center, node)
         elif a.kind == "via" and b.kind == "via":
             assert a.center is not None and b.center is not None
             for layer in shared:
                 g.link(via_key(i, layer), via_key(j, layer), math.dist(a.center, b.center), 0.0, "join")
+                parent[root(i)] = root(j)
         elif "via" in (a.kind, b.kind):
             vi = i if a.kind == "via" else j
             pi = j if a.kind == "via" else i
             for layer in shared:
                 g.link(via_key(vi, layer), ("pad", pi, ""), 0.0, 0.0, "join")
+                parent[root(vi)] = root(pi)
+
+    for _, t, other, p, node in sorted(late, key=lambda x: x[0]):  # nearest first; ties keep pair order
+        if root(t) != root(other):
+            track_end_join(t, p, node)
+            parent[root(t)] = root(other)
 
     for i, it in enumerate(items):
         if it.kind != "track":

@@ -3,6 +3,7 @@
 """Length and delay against hand-calculated values."""
 
 import math
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -112,3 +113,14 @@ def test_path_through_two_t_junctions() -> None:
     b.track("N", [(3, -2), (3, 0)]).track("N", [(7, -2), (7, 0)])
     (row,) = net_lengths(b.build(), ["N"])
     assert row.length_mm == pytest.approx(8.0) and row.layers == ("F.Cu",)
+
+
+def test_overlapping_meander_is_no_shortcut() -> None:
+    """Neighbouring legs of a tight meander overlap in copper (0.15 mm pitch, 0.2 mm wide) while the
+    centerline is one chain: the path follows the chain (regression: zynq7035-som arcs, D-147)."""
+    b = BoardBuilder().pad("U1", "1", "N", (0, 0)).pad("U2", "1", "N", (0.45, 5))
+    chain = [(0.0, 0.0), (0.0, 4.0), (0.15, 4.0), (0.15, 1.0), (0.3, 1.0), (0.3, 4.0), (0.45, 4.0), (0.45, 5.0)]
+    for p, q in pairwise(chain):
+        b.track("N", [p, q], width=0.2)
+    (row,) = net_lengths(b.build(), ["N"])
+    assert row.length_mm == pytest.approx(sum(math.dist(p, q) for p, q in pairwise(chain)))

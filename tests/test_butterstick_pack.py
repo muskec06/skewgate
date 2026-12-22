@@ -82,7 +82,7 @@ def test_rank1_measured_and_triaged(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     checks = json.loads((tmp_path / "r1" / "findings.json").read_text())["checks"]
     note = next(c["note"] for c in checks if c["rule_id"] == "t1.skew")
     assert "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +81.9 to +123.3 ps" in note  # D-131
-    assert "clock lag (clock minus group, ps): DQS_pairs -28.9 to -13.3 (no limit)" in note  # D-135, not judged
+    assert "clock lag (clock minus group, ps): DQS_pairs -28.6 to -13.7 (no limit)" in note  # D-135, not judged
     assert sorted({f["rule_id"] for f in rank1}) == ["t1.pair_skew", "t1.skew"]
     triage = yaml.safe_load((ROOT / "docs" / "triage" / "butterstick.yaml").read_text())["findings"]
     verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in triage}
