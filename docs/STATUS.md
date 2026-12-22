@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-29/01-mask-in-solver](steps/phase-29/01-mask-in-solver.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-29/02-outer-layer-speed](steps/phase-29/02-outer-layer-speed.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-28-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
 
@@ -47,7 +47,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-mask-in-solver](steps/phase-29/01-mask-in-solver.md) | pending | |
+| [01-mask-in-solver](steps/phase-29/01-mask-in-solver.md) | done | sim/microstrip.py: masked single, odd and even speed; no check uses it yet |
 | [02-outer-layer-speed](steps/phase-29/02-outer-layer-speed.md) | pending | |
 | [03-rescreen](steps/phase-29/03-rescreen.md) | pending | |
 | [04-phase29-gate](steps/phase-29/04-phase29-gate.md) | pending | |
@@ -56,7 +56,7 @@ Rules: CLAUDE.md → "Session routine".
 
 - T1 budget: met since kicad.drc is a tier-2 check (D-148); the reference board's T1 wall time is 5.0 s.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094, met: D-097).
+- Decided (owner delegated): no package-index release for now (D-093).
 
 States: pending · partial · done · skipped · deferred
 
@@ -65,6 +65,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 01-mask-in-solver — done (HASH)
+- What exists: skewgate/sim/microstrip.py (OuterSection, solve_speed -> OuterSpeed single/odd/even, outer_section(delays, layer, width, gap) -> section + note), StackupDelays.solder_mask/copper_thickness
+- Next step will use: outer_section + solve_speed (0.03 s single, 0.1 s pair), StackupDelays.track_ps_per_mm (the place Hammerstad is used today), sim/cache.py; zynq7035-som: 6.057 single, 5.699 odd
+- Run: uv run pytest -q tests/test_microstrip.py
+- Decision: D-150 (own module, coupled.py untouched)
+- Open/problem: only zynq7035-som gives a mask eps_r; artix-dc-scm, butterstick and the DDR4 tester have mask thickness only. Solving those without mask is worse than today: artix 0.149 mm is 5.77 bare, 5.96 Hammerstad, 5.93 with a 0.01 mm mask at eps_r 3.3. So 02 must fall back to Hammerstad or use a cited default eps_r, never the bare solve
 
 ### 04-phase28-gate — done (03a53eb)
 - What exists: scripts/gate_phase28.py (naming, dimm, verdicts, gates) -> evals/phase28_gate.json PASS; phase-29 step files; report docs/reports/2026-12-22-phase-28-phase-end.md
@@ -79,10 +86,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_length_delay.py tests/test_zynq7035_som.py
 - Decision: D-147
 - Open/problem: outer-layer speed ignores solder mask and pair coupling: CK on zynq7035-som is 5.94 ps/mm here, about 5.70 solved, 5.97 in the designer's profile; this alone keeps 7 skew findings undecided (candidate for phase 29). C111.1 needs a look in KiCad 10
-
-### 02-dimm-windows — done (3318c26)
-- What exists: ConstraintSet.topology, PackFile.topologies/for_topology (schema.py), rules/ddr3+ddr4.yaml `topologies.dimm`, init _is_dimm, compare "topology" line, data-center-dram-tester on `topology: {ddr4: dimm}`
-- Next step will use: docs/triage/zynq7035-som.md/.yaml (14 undecided), board/length.py net_lengths, Pad.die_delay
-- Run: uv run pytest -q tests/test_packs.py -k dimm
-- Decision: D-146 (ddr3 DIMM: lag reported, no limit)
-- Open/problem: DIMM impedance (UG583 Table 38: DQS 66 ohm vs 76 in the pack) not swapped, it would change T3 findings; init on multi-bus boards does not look for a DIMM socket

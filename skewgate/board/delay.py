@@ -95,6 +95,24 @@ class StackupDelays:
             return None
         return _weighted(above or below)
 
+    def copper_thickness(self, layer: str) -> float | None:
+        i = self._copper_index(layer)
+        return None if i is None else self._stack()[i].thickness
+
+    def solder_mask(self, layer: str) -> StackupLayer | None:
+        """The solder mask on an outer copper layer: the mask row with no copper in between."""
+        stack = self._stack()
+        i = self._copper_index(layer)
+        if i is None:
+            return None
+        for side in (reversed(stack[:i]), stack[i + 1 :]):
+            for la in side:
+                if la.type == "copper":
+                    break
+                if "mask" in la.type.lower():
+                    return la
+        return None
+
     def dielectric_sides(self, layer: str) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
         """(height mm, eps_r) of the dielectric toward the next copper on each side (below, above);
         None on a side with no copper (outer layer)."""

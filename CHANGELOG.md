@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- 2D solve of the outer-layer trace speed under solder mask, single and pair (sim/microstrip.py); no check
+  uses it yet, findings unchanged (D-150).
 - Changed: KiCad's DRC (kicad.drc, kicad-cli) is a tier-2 check; `--tier 1` no longer runs it. Run `--tier 2`
   for DRC findings (D-148).
 - Routed length: neighbouring legs of a tight tuning pattern that overlap in copper are no longer a shortcut;
