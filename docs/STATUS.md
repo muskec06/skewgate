@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-remaining-closed-form — done (HASH)
+### 03-remaining-closed-form — done (d3e8340)
 - What exists: SolvedDelays.line_ps_per_mm(layer, width, gap=None); used by constraints/kicad_pro.py (_profiles), checks/t2/crosstalk.py (_screen), cli `lengths --constraints`
 - Next step will use: scripts/gate_phase29.py as the model; tests/test_mask_tolerance.py (zynq range 0.0127 to 0.0254 mm: 10 errors, 26 warnings); build_patch(constraints, board)["tuning_profiles"]
 - Run: uv run pytest -q tests/test_mask_tolerance.py tests/test_kicad_pro.py tests/test_crosstalk.py
