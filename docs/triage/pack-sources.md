@@ -45,3 +45,37 @@ zynq-ps-ddr3 (phase-27/01d, D-141): UG933 v1.13.1 (2019-03-14) read in the scrat
 (p. 65) DDR3/3L DQ/DM to DQS +/-10 ps and address/control to CK +/-10 ps, both including package
 delay; p. 65 "Route the CK traces to be equal to or longer than the DQS traces per byte lane" is
 used as CK minus DQS delay >= 0 (a length rule read as delay). No P-N pair value in UG933.
+
+## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
+
+Searched 2026-12-22 for values that t2.crosstalk can cite on DDR3/DDR4 lanes. Edge rate: found. Coupled-noise
+ratio for DDR lanes: not found. Nothing goes into a pack or a committed board.
+
+| Document | What it says | Usable |
+| --- | --- | --- |
+| Micron 1Gb DDR3 (Rev. L 03/13), Table 47, p. 69 | SRQse max 6 V/ns between VREF -/+ 0.1 x VDDQ (5 V/ns when other DQ of the lane switch along) | edge: 0.2 x 1.5 V / 6 V/ns = 50 ps |
+| Micron automotive 4Gb DDR3L (Rev. J 06/2022), Table 46, p. 66 | same maximum, window -/+ 0.09 x VDDQ | edge: 0.18 x 1.35 V / 6 V/ns = 40 ps |
+| Micron TN-41-13 (DDR3 point to point) | crosstalk as time in the budget example (47 ps / 42 ps) | no: not a noise ratio |
+| UG583 v1.29, UG586 v4.2, UG933 v1.13.1 | spacing and ground vias; no ratio | no |
+| Lattice FPGA-TN-02038 rev 2.1 | 2W spacing; no ratio. FPGA-TN-02032: slew rate varies, no value | no |
+| TI SPRAD06C (AM62x) | FEXT/NEXT "recommended to be under 25dB" up to 3x Nyquist, "not pass or fail tests" | no: S-parameter in frequency, not a share of the swing in time |
+| Intel EMIF pages (search results only; the Agilex 5 crosstalk page does not open) | spacing 3 x H; length rules without crosstalk margin | no |
+| E. Bogatin, EDN Rule of Thumb #19 (2014-11-19) | "as a rough starting point, keep the crosstalk from all sources to less than 5% the signal swing" | general rule for single-ended nets, not DDR |
+
+Not looked up: the DDR4 output slew rate in a DDR4 data sheet, and IBIS edges of the FPGAs.
+
+Trial with 50 ps and 5 % on the DQ/DM lanes (nothing committed). The DDR4 tester got the
+DDR3 edge too. "Solved": each net's summed aggressors with the 2D cross-section solve, as tier 3 does.
+
+| Board | Findings | Nets over 5 %, screen | Nets over 5 %, solved | Largest solved | Closest gap held for less than Lsat |
+| --- | --- | --- | --- | --- | --- |
+| artix-dc-scm | 72 | 18 of 18 | 15 | 28.0 % | 18 of 18 pairs |
+| butterstick | 73 | 18 of 18 | 18 | 25.6 % | 13 of 17 pairs |
+| data-center-dram-tester | 93 | 63 of 64 | 13 | 12.2 % | 56 of 64 pairs |
+| zynq7035-som | 119 | 69 of 72 | not finished (stopped after 16 min) | - | not measured |
+
+(Last column: each net's strongest same-layer pair; length with a distance within 1.2 x of the smallest one.)
+The screen and the solve take a pair's smallest gap for its whole coupled length. Where that gap is held for
+less than the saturation length the figure is too high, so these rows could be called neither true nor false.
+Needed before a board can use the screen: noise added up along the route at the gap of each piece, and a
+limit from the board's own noise budget.

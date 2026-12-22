@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t2.crosstalk names what it needs when it skips, and `constraints init` says where the two values come from;
+  docs/constraints.md has a section on them. No pack sets them: no DDR noise ratio was found to cite (D-158).
 - One outer-layer speed everywhere: `skewgate lengths` (new `--constraints` option for solder_mask), the tuning
   profiles of `constraints kicad-pro` (new "(pair)" profile at the class's pair width and gap) and the
   saturation length of t2.crosstalk use the solved speed and name its source (D-156).

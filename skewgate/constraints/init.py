@@ -589,7 +589,11 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             "    verified: false",
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]
-        notes.append(f"group {name}: no max_stub or max_crosstalk (need a cited value); t2.via_stub may skip")
+        notes.append(f"group {name}: no max_stub (needs a cited value); t2.via_stub may skip")
+        notes.append(
+            f"group {name}: no rise_time and max_crosstalk; t2.crosstalk skips until both are set: fastest edge "
+            "from the memory data sheet's output slew rate, noise limit from your guideline (docs/constraints.md)"
+        )
     if rank_lines:
         if "groups:" not in lines:
             lines += ["", "groups:"]

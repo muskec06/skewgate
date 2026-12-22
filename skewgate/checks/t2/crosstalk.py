@@ -115,7 +115,9 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
     """The couplings, and where the outer-layer speeds behind their saturation lengths come from."""
     groups = [g for g in constraints.spec.groups if g.rise_time is not None]
     if not groups:
-        raise SkipCheck("no group has rise_time and max_crosstalk")
+        raise SkipCheck(
+            "no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)"
+        )
     delays = SolvedDelays(board, constraints.spec.solder_mask)
     copper = list(board.copper_layers)
     segs = [s for s in board.segments if s.net and s.layer in copper]

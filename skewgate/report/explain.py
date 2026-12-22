@@ -122,7 +122,7 @@ EXPLAIN: dict[str, Explanation] = {
         "coupled-noise screen of group nets against their neighbours",
         (m.CROSSTALK_SCREEN,),
         ("groups[].rise_time", "groups[].max_crosstalk", "solder_mask"),
-        ("no group has rise_time and max_crosstalk",),
+        ("no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)",),
         "docs/rules.md",
     ),
     "t2.decoupling": Explanation(

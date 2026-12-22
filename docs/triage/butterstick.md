@@ -17,7 +17,7 @@ Paths: FPGA U4 to the first DRAM U11; rank-1 groups (`*_R1`) FPGA U4 to the seco
 
 Not run: t3.field_solve (no impedance target: FPGA-TN-02038 gives none), t2.via_stub (Lattice gives
 a 600 mil termination stub, not a via stub), t2.crosstalk (spacing rules 2W/3W are not a
-crosstalk ratio). Fixed while triaging: t1.open_net P_1.35_DRAM was a false alarm (a via ring
+crosstalk ratio; search and trial: pack-sources.md, D-158). Fixed while triaging: t1.open_net P_1.35_DRAM was a false alarm (a via ring
 overlapping C36.1 and C89.1 was not joined; D-058); KiCad DRC reports 0 unconnected.
 
 phase-23/03 (D-122): the lane, DQS and CK-pair limits now come from the ecp5-ddr3 pack; the

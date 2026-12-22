@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-stackup-tolerance — done (5a76ef8)
+- What exists: SolderMask.thickness_range/eps_r_range, SolvedDelays.corners()/tolerance(), at_speeds(row, old, new) in board/length.py (NetLength.runs: copper on the path), _with_tolerance in checks/t1/skew.py; delay_range returns CheckResult now
+- Next step will use: SolvedDelays(board) in constraints/kicad_pro.py, checks/t2/crosstalk.py and cli.py `length`; pair_speed / _speed for a class width and gap
+- Run: uv run pytest -q tests/test_mask_tolerance.py
+- Decision: D-155 (flipping finding = warning)
+- Open/problem: added T1 time about 1.2 s for four ends on artix-dc-scm, 0.8 s for two on zynq7035-som. No committed board carries a range: the 0.0254 mm figure of zynq7035-som is inferred, not a fab tolerance
+
 ### 01-mask-from-constraints — done (9b2ea3c)
 - What exists: SolderMask in constraints/schema.py (`spec.solder_mask`: thickness limit, eps_r number, source), SolvedDelays(board, mask) with solder_mask() override and the origin text in sources(); init hint (_mask_hint); docs/constraints.md "solder_mask"
 - Next step will use: SolderMask for min/max, SolvedDelays(board, constraints.spec.solder_mask) in checks/t1/skew.py (skew and delay_range), _speed's per-process cache

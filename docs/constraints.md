@@ -180,6 +180,33 @@ ddr3: the lag is reported without a limit, because UG586 p. 178 bounds it at the
 module. Impedance targets do not change. `constraints init` writes the line when the memory end is a
 footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.
 
+### Values for the crosstalk screen
+
+`t2.crosstalk` runs when a group sets `rise_time` and `max_crosstalk`. No pack sets them: the memory and FPGA
+documents searched give an edge rate but no coupled-noise ratio (docs/triage/pack-sources.md, D-158).
+
+- `rise_time`: the fastest edge of the aggressors. From the memory data sheet: the voltage window of the output
+  slew rate divided by its maximum. DDR3 at 1.5 V: 0.2 x 1.5 V / 6 V/ns = 50 ps (Micron 1Gb DDR3, Table 47). A
+  whole edge takes longer than that window, so the value keeps the screen an upper bound for DRAM-driven edges;
+  for the FPGA's own edges use its IBIS model.
+- `max_crosstalk`: your guideline or noise budget. A general starting point is 5 % of the swing from all sources
+  (E. Bogatin, EDN Rule of Thumb #19, 2014). It is not a DDR limit.
+
+```yaml
+version: 1
+groups:
+  - name: DQ_noise
+    nets: ["DDR_DQ[0-9]*", "DDR_DM[0-9]"]
+    rise_time: {value: 50 ps, source: {document: Micron 1Gb DDR3 SDRAM data sheet, revision: "Rev. L 03/13", section: "Table 47, p. 69: SRQse max 6 V/ns over 0.2 x VDDQ"}}
+    max_crosstalk: {value: 5 %, source: {document: your noise budget, revision: "1.0", section: "coupled noise"}}
+    verified: false
+    source: {document: your noise budget, revision: "1.0", section: "coupled noise"}
+```
+
+Read the result with care: the screen and the tier-3 solve apply the smallest gap of a pair to its whole coupled
+length, but on the public boards that gap is mostly held for a short piece only. With these two values the screen
+flags nearly every data net of the four real boards (docs/triage/pack-sources.md), so no committed board sets them.
+
 ## spacing
 
 ```yaml
