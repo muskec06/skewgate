@@ -84,7 +84,7 @@
   "runtimes": {
     "fresh": true,
     "pass": true,
-    "reference_t3_s": 426.7,
+    "reference_t3_s": 622.6,
     "within_t1_t2": true
   }
 }

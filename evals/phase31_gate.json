@@ -1,0 +1,97 @@
+{
+  "crosstalk": {
+    "pass": true,
+    "ran_on": [],
+    "reason_names_needs": true,
+    "search_recorded": true,
+    "status": {
+      "artix-dc-scm": "skipped",
+      "butterstick": "skipped",
+      "data-center-dram-tester": "skipped",
+      "flyby-fixture": "skipped",
+      "hdi-fixture": "skipped",
+      "zynq7035-som": "skipped"
+    }
+  },
+  "documents": {
+    "pass": true,
+    "pytest": "43 passed in 12.26s"
+  },
+  "gate": "phase31",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.4.0",
+    "entry_0_4_0": true,
+    "pass": true,
+    "pyproject": "0.4.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 4.10s"
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 62,
+        "true": 62,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}
