@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Documents checked against the current output: warnings from the mask tolerance explained (docs/review.md), and
+  docs/workflows.md says which limits `emit-kicad` / `emit-altium` leave out (pack-derived groups among them).
 - t2.crosstalk names what it needs when it skips, and `constraints init` says where the two values come from;
   docs/constraints.md has a section on them. No pack sets them: no DDR noise ratio was found to cite (D-158).
 - One outer-layer speed everywhere: `skewgate lengths` (new `--constraints` option for solder_mask), the tuning

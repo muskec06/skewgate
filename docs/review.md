@@ -2,18 +2,20 @@
 
 skewgate is screening, not sign-off: every finding names what was measured, the limit and the
 source of the limit. This page walks the review loop on the committed HDI fixture
-(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.3.0.
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.3.0;
+tests/test_review_page.py runs the commands and compares.
 
 ## 1. Run the checks
 
 ```bash
+# exit 1: error findings
 uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
   --constraints boards/hdi-fixture/constraints.yaml --out out/a
 ```
 
 ```
 findings: 9 error, 10 warning, 0 info
-  error t1.skew DQ3 at (0, 2.4, F.Cu): measured 20.098 ps, limit 10 ps [skewgate HDI fixture targets 1, ...]
+  error t1.skew DQ3 at (0, 2.4, F.Cu): measured 20.098 ps, limit 10 ps (routed-delay) [skewgate HDI fixture targets 1, ...]
 ```
 
 Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is the fast loop
@@ -30,14 +32,30 @@ come from what t1.skew measured; they add no check (D-143). Example (flyby-fixtu
   U5 from U1: 4 groups, addr/cmd 11.3 of 25 ps (ADDR_CMD_D3), lag -32.0 ps, window 0 to 1600 ps, 2 findings
 ```
 
+### Warnings from the mask tolerance
+
+When constraints.yaml gives the solder mask as a range (docs/constraints.md, `solder_mask`), a delay finding that
+does not hold at every end of the range is a warning, and its message ends with the values over the range.
+Example (zynq7035-som with a trial range of 0.0127 to 0.0254 mm, not a fab value):
+
+```
+PS_DDR_A0_TAP0: +12.8 ps against PS_DDR_CLK_TAP0, limit +/-10 ps; within the limit for part of the mask tolerance (2.5 to 12.8 ps)
+```
+
+Read it as "undecided", not as "minor": with one mask the net is over the limit, with the other it is not.
+Ask the fab for the measured mask thickness, or shorten the net until the whole range is inside. Warnings do
+not set exit code 1, so look at the warning count as well as the exit code. Nets that go over the limit only
+at an end of the range are named in the t1.skew note and are not findings.
+
 ## 2. Start a triage file
 
 ```bash
-uv run skewgate triage init out/a/findings.json --out triage.yaml
+# exit 0
+uv run skewgate triage init out/a/findings.json --out out/triage.yaml
 ```
 
 ```
-triage.yaml: 6 finding(s) as undecided rows
+out/triage.yaml: 6 finding(s) as undecided rows
 ```
 
 Set each `verdict` to `true` (real finding by the rule), `false` (false alarm) or keep
@@ -48,6 +66,7 @@ example.
 ## 3. Check against the triage
 
 ```bash
+# exit 0: every finding has a verdict
 uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
   --constraints boards/hdi-fixture/constraints.yaml --out out/b --baseline docs/triage/hdi-fixture.yaml
 ```
@@ -66,7 +85,12 @@ appends new findings as `undecided` and keeps every verdict (D-090).
 Keep the findings.json of the run before the change and compare:
 
 ```bash
+# exit 0
 uv run skewgate diff out/a/findings.json out/b/findings.json --out out/diff.md
+```
+
+```
+hdi-fixture.kicad_pcb -> hdi-fixture.kicad_pcb: 0 new, 0 gone, 0 changed, 19 same
 ```
 
 With DQ0 made 10 mm longer (phase-16 gate, evals/phase16_gate.json) the markdown reads:
@@ -75,6 +99,7 @@ With DQ0 made 10 mm longer (phase-16 gate, evals/phase16_gate.json) the markdown
 1 new, 0 gone, 0 changed, 19 same
 
 | Change | Rule | Subject | Layer | Before | After |
+| --- | --- | --- | --- | --- | --- |
 | new | t1.skew | DQ0 | F.Cu | | 68.516 ps (limit 10 ps), error |
 ```
 
@@ -87,6 +112,7 @@ new/gone/changed lines after every save (full summary on the first run, `--full`
 ## 5. One page for the reviewer
 
 ```bash
+# exit 0
 uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
   --constraints boards/hdi-fixture/constraints.yaml --out out/b \
   --html out/report.html --baseline docs/triage/hdi-fixture.yaml --previous out/a/findings.json

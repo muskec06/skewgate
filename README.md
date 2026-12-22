@@ -9,9 +9,15 @@ edits a board.
 
 | Tier | Typical time | Checks |
 | --- | --- | --- |
-| T1 | seconds | open nets, delay windows, skew groups, pair skew, parallel spacing |
-| T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
+| T1 | seconds | open nets, delay windows, skew groups, pair skew, clock-to-strobe lag, parallel spacing |
+| T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, return vias, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
 | T3 | minutes to hours | section solves of the worst sections: impedance (outer layers: openEMS, skipped when missing; inner layers, differential impedance and crosstalk: own 2D solver), via-stub resonance |
+
+Delays on outer layers depend on the solder mask. When the mask's thickness and eps_r are known (board
+stackup or `solder_mask` in constraints.yaml), tier 1 solves the speed of each outer-layer section in 2D, pairs
+at their routed gap; otherwise it uses a closed form without mask, and the report says which. With a mask
+tolerance in constraints.yaml, a delay finding that holds for only part of the range is a warning, not an
+error: the board may or may not meet the limit, and the fab's measured mask decides.
 
 ## Install
 

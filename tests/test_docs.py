@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Docs stay true: every `skewgate` command in the docs exists, every YAML example validates."""
+"""Docs stay true: every `skewgate` command and option in the docs exists, every YAML example validates."""
 
 import re
 import shlex
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
+from typer.main import get_command
 from typer.testing import CliRunner
 
 from skewgate.cli import app
@@ -19,6 +21,9 @@ DOCS = [
     ROOT / "docs" / "constraints.md",
     ROOT / "docs" / "rules.md",
     ROOT / "docs" / "workflows.md",
+    ROOT / "docs" / "quickstart.md",
+    ROOT / "docs" / "review.md",
+    ROOT / "docs" / "t3.md",
 ]
 FENCE = re.compile(r"```(\w+)\n(.*?)```", re.S)
 
@@ -30,23 +35,33 @@ def _blocks(lang: str) -> list[tuple[str, str]]:
 def _commands() -> list[list[str]]:
     out: list[list[str]] = []
     for _, body in _blocks("bash"):
-        for line in body.splitlines():
+        for line in body.replace("\\\n", " ").splitlines():
             if line.startswith("uv run skewgate "):
-                words = shlex.split(line)[3:]
-                out.append([w for w in words if not w.startswith("-")][:2])
+                out.append(shlex.split(line)[3:])
     return out
 
 
-@pytest.mark.parametrize("words", _commands(), ids=lambda w: " ".join(w))
-def test_commands_exist(words: list[str]) -> None:
-    path = words[:2] if words[0] == "constraints" else words[:1]
-    res = CliRunner().invoke(app, [*path, "--help"])
-    assert res.exit_code == 0, res.output
+@pytest.mark.parametrize("words", _commands(), ids=lambda w: " ".join(w)[:60])
+def test_commands_and_options_exist(words: list[str]) -> None:
+    n = 2 if words[0] in ("constraints", "triage") else 1
+    cmd: Any = get_command(app)
+    for name in words[:n]:
+        assert name in cmd.commands, words
+        cmd = cmd.commands[name]
+    known = {o for p in cmd.params for o in p.opts + p.secondary_opts}
+    assert [w for w in words[n:] if w.startswith("--") and w not in known] == []
 
 
 @pytest.mark.parametrize("body", [b for name, b in _blocks("yaml") if name == "constraints.md"])
 def test_constraint_examples_validate(body: str) -> None:
     constraints_from_data(yaml.safe_load(body))
+
+
+def test_emit_kicad_limits_as_documented(tmp_path: Path) -> None:
+    """workflows.md: a file whose limits come only from packs gives no KiCad rule."""
+    cons = ROOT / "boards" / "artix-dc-scm" / "constraints.yaml"
+    res = CliRunner().invoke(app, ["constraints", "emit-kicad", str(cons), "--out", str(tmp_path / "b.kicad_dru")])
+    assert res.exit_code == 0 and res.output.rstrip().endswith(": 0 rules")
 
 
 def test_rules_table_covers_every_rule() -> None:

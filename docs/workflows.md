@@ -7,8 +7,8 @@ Results are screening against the limits in constraints.yaml, not sign-off.
 
 | Tier | Typical time | Needs | Gives |
 | --- | --- | --- | --- |
-| 1 | seconds | board file | open nets, delay windows, skew, pair skew, parallel spacing |
-| 2 | under 5 min | tier 1 + stackup and plane nets in constraints.yaml; `kicad-cli` optional (adds KiCad DRC) | KiCad DRC, reference planes, layer roles, via stubs, decoupling, crosstalk screen, FPGA pins (with an XDC) |
+| 1 | seconds | board file | open nets, delay windows, skew, pair skew, clock-to-strobe lag, parallel spacing |
+| 2 | under 5 min | tier 1 + stackup and plane nets in constraints.yaml; `kicad-cli` optional (adds KiCad DRC) | KiCad DRC, reference planes, layer roles, return vias, via stubs, decoupling, crosstalk screen, FPGA pins (with an XDC or LPF) |
 | 3 | minutes to hours | tier 2; `openEMS` on PATH for outer-layer impedance sections | section solves: impedance (openEMS), differential impedance, crosstalk, via-stub resonance; see [t3.md](t3.md) |
 
 Output of every run: `out/summary.txt` and `out/findings.json` (rule, net or refdes, x/y/layer,
@@ -27,11 +27,16 @@ N changed, N same`, then one line per new, gone or changed finding, as `skewgate
 `--full` prints the full summary on every run as well; out/ always holds the full report.
 At `--tier 3`, unchanged sections come from `out/cache/t3` (`--no-cache` solves all again).
 Jump to the x/y/layer of a finding, fix, save.
-To let KiCad's own DRC enforce the same limits while routing:
+To let KiCad's own DRC enforce part of the limits while routing:
 
 ```bash
 uv run skewgate constraints emit-kicad constraints.yaml --out board.kicad_dru
 ```
+
+Written as rules: net-class widths, clearances, vias and pair gaps, `min_gap`, delay windows, and `max_skew` of
+groups without `relative_to`. Limits KiCad rules cannot hold (skew against a strobe or clock, pair skew, impedance)
+become comments. Groups that a rule pack derives from the board's nets are not in the output, because this
+command does not read the board: a file that only includes packs gives `0 rules`. Keep `skewgate watch` for those.
 
 ## Altium, Cadence, Xpedition and others (IPC-2581)
 
@@ -56,7 +61,7 @@ uv run skewgate constraints emit-altium constraints.yaml --out board.RUL --ps-pe
 `--ps-per-mm` converts delay limits into the lengths Altium rules take; use the value of
 the board's routing layers (`skewgate lengths` prints delay and length per net; add `--constraints` when the file sets solder_mask). The .RUL
 output is experimental until confirmed by an Altium import (D-048); its header lists the
-limits it cannot express.
+limits it cannot express. Pack-derived groups are missing here too.
 
 ## CI
 

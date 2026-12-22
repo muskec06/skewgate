@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-remaining-closed-form — done (d3e8340)
+- What exists: SolvedDelays.line_ps_per_mm(layer, width, gap=None); used by constraints/kicad_pro.py (_profiles), checks/t2/crosstalk.py (_screen), cli `lengths --constraints`
+- Next step will use: scripts/gate_phase29.py as the model; tests/test_mask_tolerance.py (zynq range 0.0127 to 0.0254 mm: 10 errors, 26 warnings); build_patch(constraints, board)["tuning_profiles"]
+- Run: uv run pytest -q tests/test_mask_tolerance.py tests/test_kicad_pro.py tests/test_crosstalk.py
+- Decision: D-156 (one speed everywhere; pair profiles)
+- Open/problem: no committed board sets rise_time/max_crosstalk, so t2.crosstalk is skipped on all six; checked with trial values only (docs/t3.md)
+
 ### 02-stackup-tolerance — done (5a76ef8)
 - What exists: SolderMask.thickness_range/eps_r_range, SolvedDelays.corners()/tolerance(), at_speeds(row, old, new) in board/length.py (NetLength.runs: copper on the path), _with_tolerance in checks/t1/skew.py; delay_range returns CheckResult now
 - Next step will use: SolvedDelays(board) in constraints/kicad_pro.py, checks/t2/crosstalk.py and cli.py `length`; pair_speed / _speed for a class width and gap

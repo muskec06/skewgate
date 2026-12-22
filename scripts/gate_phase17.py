@@ -63,20 +63,20 @@ def release() -> dict[str, object]:
     return {"pyproject": ver, "cli": cli, "stale_goldens": stale, "changelog": changelog, "wheel": wheel, "pass": ok}
 
 
-EXPECTED = {"check": (0, 1), "triage": (0,), "diff": (0,)}
-
-
 def review_guide() -> dict[str, object]:
     text = (ROOT / "docs" / "review.md").read_text()
     blocks = re.findall(r"```bash\n(.*?)```", text, re.S)
     results: list[dict[str, object]] = []
     for block in blocks:
-        cmd = block.replace("\\\n", " ").strip()
-        cmd = cmd.replace("out/", f"{OUT}/").replace("--out triage.yaml", f"--out {OUT}/triage.yaml --force")
+        stated = re.search(r"^# exit (\d+)", block, re.M)  # the page names the exit code (phase-31/02)
+        lines = [ln for ln in block.replace("\\\n", " ").splitlines() if not ln.startswith("#")]
+        cmd = " ".join(lines).strip().replace("out/", f"{OUT}/")
+        if " triage init " in cmd:
+            cmd += " --force"
         code = subprocess.run(["bash", "-c", cmd], cwd=ROOT, capture_output=True, text=True).returncode
         verb = cmd.split()[3]
-        want = (0,) if "--baseline" in cmd else EXPECTED.get(verb, (0,))
-        results.append({"command": f"skewgate {verb}", "exit": code, "ok": code in want})
+        ok = stated is not None and code == int(stated.group(1))
+        results.append({"command": f"skewgate {verb}", "exit": code, "ok": ok})
     ok = len(blocks) == 5 and all(r["ok"] for r in results)
     return {"commands": results, "pass": ok}
 
