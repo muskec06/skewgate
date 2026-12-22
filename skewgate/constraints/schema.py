@@ -330,6 +330,25 @@ class FpgaSpec(_Entry):
         return self
 
 
+class SolderMask(_Entry):
+    """The board's solder mask, both sides (phase-30/01): each value given replaces the stackup's in the
+    outer-layer speed solve. The entry's source covers `eps_r`, a plain number as in the stackup."""
+
+    name: str = "solder_mask"
+    thickness: Length | None = None  # over the copper
+    eps_r: float | None = Field(default=None, ge=1)
+
+    @model_validator(mode="after")
+    def _check(self) -> SolderMask:
+        if self.thickness is None and self.eps_r is None:
+            raise ValueError("solder_mask needs thickness or eps_r")
+        if self.thickness is not None and self.thickness.value <= 0:
+            raise ValueError("solder_mask thickness must be above 0")
+        if self.eps_r is not None and self.source is None:
+            raise ValueError("solder_mask eps_r needs a source (D-007)")
+        return self
+
+
 class T3Budget(_Model):
     """Tier-3 run budget (D-043): sections solved per run and wall time."""
 
@@ -380,6 +399,7 @@ class ConstraintSet(_Model):
     decoupling: tuple[DecouplingRule, ...] = ()
     io_standards: tuple[IoStandards, ...] = ()
     fpga: tuple[FpgaSpec, ...] = ()
+    solder_mask: SolderMask | None = None
     t3: T3Budget = T3Budget()
 
     @model_validator(mode="after")
@@ -416,6 +436,9 @@ class ConstraintSet(_Model):
         for section, entry in self.entries():
             for key, limit in entry.limits():
                 yield f"{section}.{entry.name}.{key}", limit
+        if self.solder_mask is not None:
+            for key, limit in self.solder_mask.limits():
+                yield f"solder_mask.{key}", limit
 
 
 class PackInfo(_Model):

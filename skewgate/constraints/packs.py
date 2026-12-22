@@ -169,6 +169,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "prefixes": spec.prefixes,
                 "topology": spec.topology,
                 "endpoints": spec.endpoints,
+                "solder_mask": spec.solder_mask,
                 "t3": spec.t3,
                 **{section: tuple(merged[section].values()) for section in _SECTIONS},
             }
@@ -179,5 +180,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
 
 
 def unverified(constraints: Constraints) -> list[str]:
-    """Paths of limits marked verified: false."""
-    return [path for path, lim in constraints.spec.limits() if not lim.verified]
+    """Paths of limits, and of the solder mask's eps_r, marked verified: false."""
+    out = [path for path, lim in constraints.spec.limits() if not lim.verified]
+    mask = constraints.spec.solder_mask
+    return [*out, "solder_mask.eps_r"] if mask is not None and mask.eps_r and not mask.verified else out

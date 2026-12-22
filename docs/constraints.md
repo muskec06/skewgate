@@ -243,6 +243,23 @@ fpga:
     source: {document: package note, revision: "1", section: "assumed substrate"}
 ```
 
+## solder_mask
+
+```yaml
+version: 1
+solder_mask:
+  thickness: 0.02 mm
+  eps_r: 3.5
+  source: {document: fab stackup sheet, revision: "2", section: "solder mask"}
+```
+
+The tier-1 delay checks solve outer-layer speeds in 2D when copper thickness, mask thickness and mask
+eps_r are known (docs/t3.md). Each value given here replaces the one in the board's stackup, on both
+sides; a missing one still comes from the stackup. The t1.skew note names the source and, when the value
+differs, the stackup value it replaces. No default is assumed (D-151): without data the layer keeps the
+closed form. eps_r is a plain number of at least 1; a source is required. `constraints init` writes the entry
+commented out when the board lacks a value. Rule packs cannot set it: the mask belongs to the board (D-154).
+
 ## t3
 
 Budget of the field-solver tier.

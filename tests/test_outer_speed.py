@@ -14,8 +14,13 @@ from skewgate.board.length import net_lengths
 from skewgate.board.model import Board, Stackup, StackupLayer
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t1.skew import skew
-from skewgate.constraints import load_constraints
+from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.constraints.init import build
+from skewgate.constraints.model import Constraints, ConstraintsError
+from skewgate.constraints.packs import resolve, unverified
 from skewgate.constraints.pairs import partner
+from skewgate.constraints.schema import ConstraintSet
+from skewgate.report.model import Finding
 from skewgate.sim.microstrip import OuterSection, eps_eff, eps_eff_fast
 from skewgate.sim.outer_speed import COUPLED_HEIGHTS, SolvedDelays, pair_speed, polyline
 from tests.fixtures.boards import FIXTURES
@@ -42,13 +47,13 @@ def _speed(section: OuterSection) -> float:
     return ps_per_mm(eps_eff(section, odd=section.gap is not None))
 
 
-def _pair_board() -> Board:
+def _pair_board(eps_r: float | None = 3.5) -> Board:
     """CK_P 20 mm straight; CK_N beside it at a 0.1 mm gap for the first 10 mm, then 5 mm away."""
     b = BoardBuilder().net("CK_P", "CK_N", "DQ0")
     b.track("CK_P", [(0, 0), (10, 0)], width=0.1).track("CK_P", [(10, 0), (20, 0)], width=0.1)
     b.track("CK_N", [(0, 0.2), (10, 0.2), (10, 5), (20, 5)], width=0.1)
     b.track("DQ0", [(0, -0.2), (20, -0.2)], width=0.1)
-    return _masked(b.build())
+    return _masked(b.build(), eps_r)
 
 
 def test_partner_from_either_side() -> None:
@@ -126,3 +131,74 @@ def test_skew_uses_solved_speed_and_says_so() -> None:
     closed = {r.net: r.delay_ps for r in net_lengths(board, nets)}
     solved = {r.net: r.delay_ps for r in net_lengths(board, nets, delays=SolvedDelays(board))}
     assert closed.keys() == solved.keys() and closed != solved
+
+
+SOURCE = {"document": "fab sheet", "revision": "2", "section": "mask"}
+
+
+def _with_mask(**mask: object) -> Constraints:
+    base = load_constraints(BUS)
+    spec = base.spec.model_dump() | {"solder_mask": {"source": SOURCE, **mask}}
+    return base.model_copy(update={"spec": ConstraintSet.model_validate(spec)})
+
+
+def _skew(board: Board, constraints: Constraints) -> tuple[list[Finding], str]:
+    result = skew(board, constraints)
+    assert isinstance(result, CheckResult) and result.note is not None
+    return result.findings, result.note
+
+
+def test_mask_from_constraints_equals_stackup() -> None:
+    plain = FIXTURES["bus_skewed"]().build()
+    full = _masked(plain)
+    want, _ = _skew(full, load_constraints(BUS))
+    got, note = _skew(_masked(plain, None), _with_mask(eps_r=3.5))
+    assert got == want
+    assert "mask 0.0127 mm eps_r 3.5 (eps_r from constraints: fab sheet 2, mask)" in note
+    # no mask rows in the stackup at all: both values from the constraints
+    stack = full.stackup
+    assert stack is not None
+    bare = full.model_copy(update={"stackup": Stackup(layers=stack.layers[1:-1])})
+    assert _skew(bare, _with_mask(thickness="12.7 um", eps_r=3.5))[0] == want
+
+
+def test_mask_override_is_named() -> None:
+    board = _masked(FIXTURES["bus_skewed"]().build())
+    want, _ = _skew(_masked(FIXTURES["bus_skewed"]().build(), 4.0), load_constraints(BUS))
+    got, note = _skew(board, _with_mask(eps_r=4.0, verified=False))
+    assert got == want
+    assert "eps_r from constraints instead of the stackup's 3.5: fab sheet 2, mask, not verified" in note
+
+
+def test_mask_leaves_inner_layers_and_partial_data_alone() -> None:
+    board = _pair_board(None)
+    mask = _with_mask(thickness="0.02 mm").spec.solder_mask
+    delays = SolvedDelays(board, mask)
+    assert delays.solder_mask(board.copper_layers[1]) == StackupDelays(board).solder_mask(board.copper_layers[1])
+    path = ((0.0, 0.0), (1.0, 0.0))
+    assert delays.segment_ps_per_mm("DQ0", "F.Cu", 0.1, path) == StackupDelays(board).track_ps_per_mm("F.Cu", 0.1)
+    assert "solder mask has no eps_r" in (delays.sources() or "")
+
+
+@pytest.mark.parametrize(
+    "mask",
+    [{}, {"source": SOURCE}, {"eps_r": 3.5}, {"thickness": "0.02 mm"}, {"eps_r": 0.5, "source": SOURCE},
+     {"thickness": "0 mm", "source": SOURCE}, {"thickness": "3 ps", "source": SOURCE}],
+)  # fmt: skip
+def test_bad_mask_is_refused(mask: dict[str, object]) -> None:
+    with pytest.raises(ConstraintsError):
+        constraints_from_data({"version": 1, "solder_mask": mask})
+
+
+def test_mask_survives_packs_and_unverified_is_listed() -> None:
+    raw = {"version": 1, "includes": ["ddr3"], "solder_mask": {"eps_r": 3.5, "source": SOURCE, "verified": False}}
+    merged, _ = resolve(constraints_from_data(raw), FIXTURES["bus_skewed"]().build())
+    assert merged.spec.solder_mask is not None and merged.spec.solder_mask.eps_r == 3.5
+    assert "solder_mask.eps_r" in unverified(merged)
+
+
+def test_init_hints_at_missing_mask_values() -> None:
+    plain = FIXTURES["bus_skewed"]().build()
+    assert "# solder_mask: {eps_r: ...," in build(_masked(plain, None), "b.kicad_pcb").text
+    assert "# solder_mask: {thickness: ... mm, eps_r: ...," in build(plain, "b.kicad_pcb").text
+    assert "solder_mask" not in build(_masked(plain), "b.kicad_pcb").text

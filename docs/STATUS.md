@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-30/01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-30/02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-29-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
 
@@ -48,7 +48,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md) | pending | |
+| [01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md) | done | `solder_mask` key; artix-dc-scm with the key = the same value in its stackup (34 T1 findings) |
 | [02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md) | pending | |
 | [03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md) | pending | |
 | [04-phase30-gate](steps/phase-30/04-phase30-gate.md) | pending | |
@@ -67,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-mask-from-constraints — done (HASH)
+- What exists: SolderMask in constraints/schema.py (`spec.solder_mask`: thickness limit, eps_r number, source), SolvedDelays(board, mask) with solder_mask() override and the origin text in sources(); init hint (_mask_hint); docs/constraints.md "solder_mask"
+- Next step will use: SolderMask for min/max, SolvedDelays(board, constraints.spec.solder_mask) in checks/t1/skew.py (skew and delay_range), _speed's per-process cache
+- Run: uv run pytest -q tests/test_outer_speed.py
+- Decision: D-154 (board file only, replaces value by value)
+- Open/problem: no committed board carries the key (no citable fab source); on artix-dc-scm a trial eps_r of 3.5 takes T1 from 37 to 34 findings. `skewgate length` still uses the closed form (added to 30/03)
+
 ### 04-phase29-gate — done (371de44)
 - What exists: scripts/gate_phase29.py (t1_wall, solver, sources, verdicts, gates) -> evals/phase29_gate.json PASS; phase-30 step files; report docs/reports/2026-12-22-phase-29-phase-end.md
 - Next step will use: StackupDelays.solder_mask (board/delay.py), outer_section (sim/microstrip.py), SolvedDelays(board) in checks/t1/skew.py, ConstraintSet (constraints/schema.py), `topology` key as a model for a new board-level key
@@ -80,10 +87,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_microstrip.py tests/test_zynq7035_som.py
 - Decision: D-152 (verdict rule: every mask figure of the project, pairs as routed)
 - Open/problem: the mask decides (0.0127 mm: 36 t1.skew findings, 0.0254 mm: 10, 0.0254 mm at eps_r 4.3: 0); a check that says "flips within the mask tolerance" is a candidate for phase 30. The mask is modelled equally thick on substrate and copper
-
-### 02-outer-layer-speed — done (4af6ae2)
-- What exists: skewgate/sim/outer_speed.py (SolvedDelays.segment_ps_per_mm/sources, pair_speed), eps_eff_fast, pairs.partner, net_lengths(..., delays=), StackupDelays.segment_ps_per_mm; source per layer in the t1.skew note
-- Next step will use: docs/triage/zynq7035-som.yaml (6 true, 31 undecided, provisional by the D-147 rule); a StackupDelays subclass with the designer's speeds (6.188 single, 5.971 pair) in place of SolvedDelays in checks/t1/skew.py
-- Run: uv run pytest -q tests/test_outer_speed.py tests/test_zynq7035_som.py
-- Decision: D-151 (no default mask eps_r, Hammerstad stays without mask data)
-- Open/problem: only zynq7035-som moved; the CK pair on B.Cu (5.72-5.74 solved, 5.97 designer) alone decides the 31. With an assumed mask eps_r 3.5 artix-dc-scm goes from 37 to 34 T1 findings, butterstick 62 to 63. t2.crosstalk and the kicad-pro tuning profiles still use the closed form

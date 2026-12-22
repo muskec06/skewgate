@@ -11,7 +11,8 @@ stackup row set is complete (copper thickness, solder mask thickness and eps_r):
   trace counts as alone.
 Other nets nearby, and a tuning pattern's own legs, are not coupled. The odd mode takes both traces
 of the pair as wide as the measured one. Layers with incomplete data keep the closed form, never a
-solve without mask: that is further off than the closed form (docs/t3.md).
+solve without mask: that is further off than the closed form (docs/t3.md). Mask values given in the
+constraints (`solder_mask`, D-154) replace the stackup's.
 """
 
 from __future__ import annotations
@@ -25,8 +26,9 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skewgate.board.delay import MICROSTRIP_SOURCE, StackupDelays, ps_per_mm
-from skewgate.board.model import Board
+from skewgate.board.model import Board, StackupLayer
 from skewgate.constraints.pairs import partner
+from skewgate.constraints.schema import SolderMask
 from skewgate.sim.microstrip import OuterSection, eps_eff_fast, outer_section
 
 type XY = tuple[float, float]
@@ -100,13 +102,41 @@ class SolvedDelays(StackupDelays):
     """StackupDelays with solved outer-layer speeds. Keep one per board and run: it remembers the
     speed of each measured track."""
 
-    def __init__(self, board: Board) -> None:
+    def __init__(self, board: Board, mask: SolderMask | None = None) -> None:
         super().__init__(board)
+        self._mask = mask
         self._names = {n.name for n in board.nets}
         self._sections: dict[tuple[str, float], tuple[OuterSection, str | None] | None] = {}
         self._tracks: dict[tuple[str, str], Floats] | None = None  # (net, layer) -> x1 y1 x2 y2 half-width rows
         self._known: dict[tuple[str, str, float, tuple[XY, ...]], float | None] = {}
         self._used: dict[str, str] = {}  # outer layer -> speed source
+
+    def solder_mask(self, layer: str) -> StackupLayer | None:
+        """The stackup's mask on an outer layer with the values of the constraints put in."""
+        found, given = super().solder_mask(layer), self._mask
+        if given is None or not self.is_outer(layer):
+            return found
+        found = found or StackupLayer(name="solder_mask", type="Solder Mask")
+        update: dict[str, float] = {}
+        if given.thickness is not None:
+            update["thickness"] = given.thickness.value
+        if given.eps_r is not None:
+            update["epsilon_r"] = given.eps_r
+        return found.model_copy(update=update)
+
+    def _mask_origin(self, layer: str) -> str:
+        """Which mask values come from the constraints, what they replace, and their source."""
+        given, found = self._mask, super().solder_mask(layer)
+        if given is None:
+            return ""
+        parts: list[str] = []
+        if given.thickness is not None:
+            old = found.thickness if found else None
+            parts.append(_origin("thickness", given.thickness.value, old, " mm", str(given.thickness.source)))
+        if given.eps_r is not None:
+            parts.append(_origin("eps_r", given.eps_r, found.epsilon_r if found else None, "", str(given.source)))
+        unverified = not given.verified or (given.thickness is not None and not given.thickness.verified)
+        return f" ({', '.join(parts)}{', not verified' if unverified else ''})"
 
     def _section(self, layer: str, width: float) -> tuple[OuterSection, str | None] | None:
         key = (layer, width)
@@ -144,7 +174,7 @@ class SolvedDelays(StackupDelays):
         if missing is not None:
             self._used[layer] = f"{MICROSTRIP_SOURCE}: {missing.split(': ', 1)[1].split(', solved')[0]}"
             return self.track_ps_per_mm(layer, width)
-        self._used[layer] = f"2D solve, mask {section.mask:g} mm eps_r {section.mask_eps_r:g}"
+        self._used[layer] = f"2D solve, mask {section.mask:g} mm eps_r {section.mask_eps_r:g}{self._mask_origin(layer)}"
         alone = _speed(section)
         other = partner(net, self._names)
         copper = self._copper(other, layer) if other else None
@@ -165,6 +195,11 @@ class SolvedDelays(StackupDelays):
         for layer in sorted(self._used, key=order.index):
             by_text[self._used[layer]].append(layer)
         return "outer-layer speed: " + "; ".join(f"{', '.join(las)} {text}" for text, las in by_text.items())
+
+
+def _origin(what: str, value: float, old: float | None, unit: str, source: str) -> str:
+    instead = f" instead of the stackup's {old:g}{unit}" if old and abs(old - value) > 1e-9 else ""
+    return f"{what} from constraints{instead}: {source}"
 
 
 def _distance(points: Floats, rows: Floats) -> Floats:

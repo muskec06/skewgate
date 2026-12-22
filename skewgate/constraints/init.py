@@ -33,6 +33,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board, Point
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
@@ -445,6 +446,23 @@ def _tied_buses(
     return endpoints, lines, notes
 
 
+def _mask_hint(board: Board) -> list[str]:
+    """A commented solder_mask entry with the values an outer layer's stackup rows lack."""
+    delays = StackupDelays(board)
+    masks = [delays.solder_mask(la) for la in board.copper_layers if delays.is_outer(la)]
+    keys: list[str] = []
+    if any(m is None or not m.thickness for m in masks):
+        keys.append("thickness: ... mm")
+    if any(m is None or not m.epsilon_r for m in masks):
+        keys.append("eps_r: ...")
+    if not keys:
+        return []
+    return [
+        "# The board file lacks these solder mask values; with them (cited) outer-layer speeds are solved in 2D.",
+        f"# solder_mask: {{{', '.join(keys)}, source: {{document: ..., revision: ..., section: ...}}}}",
+    ]
+
+
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
@@ -591,4 +609,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             f"fpga {fp.refdes}: no package_delays or {family.pin_files}; "
             "add them for t1.skew die delay and t2.fpga_pins"
         )
+    if mask_lines := _mask_hint(board):
+        lines += ["", *mask_lines]
+        notes.append("solder mask: the board gives no thickness or no eps_r; fill solder_mask for solved outer speeds")
     return InitResult("\n".join(lines) + "\n", includes, notes)

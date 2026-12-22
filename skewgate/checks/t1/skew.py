@@ -291,7 +291,7 @@ def _unverified(limit: Limit) -> str:
 @check("t1.skew", 1)
 def skew(board: Board, constraints: Constraints) -> CheckResult:
     skipped: list[str] = []
-    delays = SolvedDelays(board)
+    delays = SolvedDelays(board, constraints.spec.solder_mask)
     members, refs = _members(board, constraints, delays, skipped)
     findings: list[Finding] = []
     lags: list[str] = []
@@ -414,7 +414,7 @@ def delay_range(board: Board, constraints: Constraints) -> list[Finding]:
     groups = [g for g in constraints.spec.groups if g.min_delay is not None or g.max_delay is not None]
     if not groups:
         raise SkipCheck("no group has min_delay or max_delay")
-    members, _ = _members(board, constraints, SolvedDelays(board))
+    members, _ = _members(board, constraints, SolvedDelays(board, constraints.spec.solder_mask))
     findings: list[Finding] = []
     for g in groups:
         for m in members[g.name]:
