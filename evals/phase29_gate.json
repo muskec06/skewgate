@@ -1,0 +1,123 @@
+{
+  "gate": "phase29",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": false,
+    "stale": [
+      "phase5",
+      "phase8",
+      "phase9",
+      "phase10",
+      "phase11",
+      "phase12",
+      "phase13",
+      "phase14",
+      "phase15",
+      "phase16",
+      "phase17",
+      "phase18",
+      "phase19",
+      "phase20",
+      "phase21",
+      "phase22",
+      "phase23",
+      "phase24",
+      "phase25",
+      "phase26",
+      "phase27",
+      "phase28"
+    ]
+  },
+  "pass": false,
+  "solver": {
+    "pair_eps_error": 0.0052,
+    "pass": true,
+    "profile_speed_error": 0.0009,
+    "single_eps_error": 0.0015
+  },
+  "sources": {
+    "boards": {
+      "artix-dc-scm": "F.Cu, B.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): solder mask has no eps_r in the stackup",
+      "butterstick": "F.Cu, B.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): solder mask has no eps_r in the stackup",
+      "data-center-dram-tester": "F.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): solder mask has no eps_r in the stackup",
+      "flyby-fixture": "F.Cu, B.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): no solder mask thickness in the stackup",
+      "hdi-fixture": "F.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): no solder mask thickness in the stackup",
+      "zynq7035-som": "F.Cu, B.Cu 2D solve, mask 0.0127 mm eps_r 3.5"
+    },
+    "pass": true,
+    "solved_boards": 1
+  },
+  "t1_wall": {
+    "budget_s": 10.0,
+    "pass": true,
+    "solved": {
+      "reference": false,
+      "reference_with_mask_eps_r": true,
+      "zynq7035-som": true
+    },
+    "wall_s": {
+      "reference": 7.6,
+      "reference_with_mask_eps_r": 7.8,
+      "zynq7035-som": 5.5
+    }
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 62,
+        "true": 62,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}
