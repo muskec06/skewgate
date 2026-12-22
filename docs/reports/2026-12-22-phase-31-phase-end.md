@@ -13,7 +13,7 @@ ratio could be cited and because the model takes a pair's smallest gap for its w
 | 31/01 crosstalk-in-use | 8276a18 | edge rate found, noise ratio not found; trial on the real boards recorded |
 | 31/02 docs-pass | b82efba | five documents corrected; review page run and compared by a test |
 | 31/03 release-0-4 | 31827ef | version 0.4.0, changelog with behaviour changes first |
-| 31/04 phase31-gate | HASH | gate PASS; run times renewed; phase 32 written |
+| 31/04 phase31-gate | 6454def | gate PASS; run times renewed; phase 32 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

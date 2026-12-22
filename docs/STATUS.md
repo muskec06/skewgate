@@ -71,7 +71,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase31-gate — done (HASH)
+### 04-phase31-gate — done (6454def)
 - What exists: scripts/gate_phase31.py (release, documents, crosstalk, verdicts, gates) -> evals/phase31_gate.json PASS; evals/runtimes.json and the table in docs/t3.md renewed; phase-32 step files; report docs/reports/2026-12-22-phase-31-phase-end.md
 - Next step will use: checks/t2/crosstalk.py (Coupling, _add, sum_parts), checks/t1/spacing.py parallel_overlap, tests/test_crosstalk.py, tests/test_crosstalk_sum.py, trial table in docs/triage/pack-sources.md
 - Run: cd scripts && uv run python3 gate_phase31.py
