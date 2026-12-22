@@ -36,10 +36,36 @@ def test_patch_content() -> None:
         "via_drill": 0.2, "diff_pair_width": 0.1, "diff_pair_gap": 0.15,
     }  # fmt: skip
     assert patch["net_settings"]["netclass_patterns"] == [{"netclass": "DDR", "pattern": "DDR_*"}]
-    (prof,) = patch["tuning_profiles"]
+    prof, pair = patch["tuning_profiles"]
     # In1.Cu: (0.2104*4.4 + 1.065*4.6) / 1.2754 = 4.567 -> sqrt / c = 7.1285 ps/mm
     assert prof["ps_per_mm"]["In1.Cu"] == pytest.approx(7.1285, rel=1e-4)
     assert prof["ps_per_mm"]["F.Cu"] < prof["ps_per_mm"]["In1.Cu"]
+    assert "pair_gap_mm" not in prof
+    assert (pair["name"], pair["track_width_mm"], pair["pair_gap_mm"]) == ("DDR (pair)", 0.1, 0.15)
+    assert pair["ps_per_mm"]["In1.Cu"] == prof["ps_per_mm"]["In1.Cu"]  # same dielectric all round
+
+
+def test_profiles_equal_the_designers() -> None:
+    """The committed zynq7035-som with the mask its designer's calculator used: his 6.188 (single)
+    and 5.971 ps/mm (pair) from XC7Z035.kicad_pro (docs/triage/zynq7035-som.md)."""
+    path = Path(__file__).resolve().parent.parent / "boards" / "zynq7035-som" / "XC7Z035.kicad_pcb"
+    if not path.is_file():
+        pytest.skip("XC7Z035.kicad_pcb missing; run bash scripts/fetch_boards.sh")
+    pair = {"diff_pair_width": "0.1273 mm", "diff_pair_gap": "0.15 mm"}
+    c = constraints_from_data(
+        {
+            "solder_mask": {"thickness": "0.0254 mm", "source": SRC},
+            "net_classes": [
+                {"name": "SE40", "nets": ["A*"], "track_width": "0.1493 mm", "source": SRC},
+                {"name": "DIFF80", "nets": ["C*"], "source": SRC, **pair},
+            ],
+        }
+    )
+    patch = build_patch(c, load_board(path))
+    got = {p["name"]: p["ps_per_mm"]["F.Cu"] for p in patch["tuning_profiles"]}
+    assert got == {"SE40": pytest.approx(6.188, rel=0.002), "DIFF80 (pair)": pytest.approx(5.971, rel=0.002)}
+    _, diff = patch_project({}, patch)
+    assert sum("2D solve, mask 0.0254 mm" in line for line in diff) == 1
 
 
 def test_round_trip_through_reader(board_copy: Path) -> None:

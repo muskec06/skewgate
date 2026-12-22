@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase29-gate — done (371de44)
+- What exists: scripts/gate_phase29.py (t1_wall, solver, sources, verdicts, gates) -> evals/phase29_gate.json PASS; phase-30 step files; report docs/reports/2026-12-22-phase-29-phase-end.md
+- Next step will use: StackupDelays.solder_mask (board/delay.py), outer_section (sim/microstrip.py), SolvedDelays(board) in checks/t1/skew.py, ConstraintSet (constraints/schema.py), `topology` key as a model for a new board-level key
+- Run: cd scripts && uv run python3 gate_phase29.py
+- Decision: D-153 (phase 30 = stackup tolerance)
+- Open/problem: three of four real boards have no mask eps_r in the file and still use the closed form
+
 ### 03-rescreen — done (968d6fe)
 - What exists: docs/triage/zynq7035-som.md/.yaml (verdicts, mask table, before/after table of six boards), test_designer_profile_speeds (five speeds of another calculator within 0.1 %), artix DDR3_DQ15 reason
 - Next step will use: scripts/gate_phase28.py as the model; tests/test_microstrip.py closed forms; SolvedDelays.sources() text in the t1.skew note; the T1 wall part of gate_phase16.py

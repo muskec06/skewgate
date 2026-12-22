@@ -7,7 +7,8 @@ Same-layer pairs (calibrated, D-064, per cell D-078): estimate = K * KB / (1 + (
 - KB: from KB_TABLE (crosstalk_table.py) for the victim's kind (outer layer: microstrip, else
   stripline) and the grid cell of w/H and S/H: the largest Kb * (1 + (S/H)^2) of the 2D
   coupled-line solve (D-060) on the cell's corners + 15 % (evals/crosstalk_calibration.json);
-- K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2.
+- K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2, v the
+  speed of the victim trace alone, solved with the solder mask on outer layers (D-156).
 Adjacent-layer pairs and pairs outside the calibrated range keep the uncalibrated bound
 K / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
 Several aggressors (phase-14/02, D-085): per victim the two largest same-layer estimates (on
@@ -27,7 +28,6 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass
 
-from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap
@@ -37,6 +37,7 @@ from skewgate.constraints.pairs import same_pair
 from skewgate.constraints.schema import Group
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
+from skewgate.sim.outer_speed import SolvedDelays
 
 SOURCE = (
     "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10; "
@@ -97,7 +98,7 @@ def kb_bound(outer: bool, w_h: float, s_h: float) -> float:
     return KB_TABLE["microstrip" if outer else "stripline"][_cell(W_H, w_h)][_cell(S_H, s_h)]
 
 
-def _height(board: Board, delays: StackupDelays, layer: str) -> float | None:
+def _height(board: Board, delays: SolvedDelays, layer: str) -> float | None:
     copper = list(board.copper_layers)
     i = copper.index(layer)
     hs = [delays.via_length(layer, copper[j]) for j in (i - 1, i + 1) if 0 <= j < len(copper)]
@@ -107,10 +108,15 @@ def _height(board: Board, delays: StackupDelays, layer: str) -> float | None:
 
 def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
     """Victim/aggressor couplings for every group with a rise time, worst first."""
+    return _screen(board, constraints)[0]
+
+
+def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str | None]:
+    """The couplings, and where the outer-layer speeds behind their saturation lengths come from."""
     groups = [g for g in constraints.spec.groups if g.rise_time is not None]
     if not groups:
         raise SkipCheck("no group has rise_time and max_crosstalk")
-    delays = StackupDelays(board)
+    delays = SolvedDelays(board, constraints.spec.solder_mask)
     copper = list(board.copper_layers)
     segs = [s for s in board.segments if s.net and s.layer in copper]
     heights = {la: _height(board, delays, la) for la in copper}
@@ -148,7 +154,7 @@ def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
                     g = victim_group.get(victim.net)
                     if g is not None:
                         _add(out, g, victim, aggressor, board, delays, heights)
-    return sorted(out.values(), key=lambda c: (-c.estimate_pct, c.victim, c.aggressor))
+    return sorted(out.values(), key=lambda c: (-c.estimate_pct, c.victim, c.aggressor)), delays.sources()
 
 
 def _add(
@@ -157,7 +163,7 @@ def _add(
     victim: Segment,
     aggressor: Segment,
     board: Board,
-    delays: StackupDelays,
+    delays: SolvedDelays,
     heights: dict[str, float | None],
 ) -> None:
     over = parallel_overlap(victim, aggressor)
@@ -172,7 +178,7 @@ def _add(
     assert victim.net is not None and aggressor.net is not None and g.rise_time is not None
     c = out.setdefault((victim.net, aggressor.net), Coupling(victim.net, aggressor.net, g.name))
     c.length += length
-    per_mm = delays.track_ps_per_mm(victim.layer, victim.width)
+    per_mm = delays.line_ps_per_mm(victim.layer, victim.width)
     if per_mm:
         c.lsat = min(c.lsat, g.rise_time.value / per_mm / 2)
     if d < c.d_min:
@@ -204,7 +210,7 @@ def sum_parts(pairs: list[Coupling]) -> dict[str, list[Coupling]]:
 
 @check("t2.crosstalk", 2)
 def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
-    pairs = crosstalk_pairs(board, constraints)
+    pairs, speeds = _screen(board, constraints)
     limits = {g.name: g for g in constraints.spec.groups}
     findings: list[Finding] = []
     flagged: set[str] = set()  # victims with a single pair over the limit
@@ -266,4 +272,5 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
             )
         )
     top = f"; worst {pairs[0].victim} <- {pairs[0].aggressor} {pairs[0].estimate_pct:.1f} %" if pairs else ""
-    return CheckResult(findings, note=f"crosstalk screen: {len(pairs)} victim/aggressor pairs{top}")
+    source = f"; {speeds}" if speeds else ""
+    return CheckResult(findings, note=f"crosstalk screen: {len(pairs)} victim/aggressor pairs{top}{source}")

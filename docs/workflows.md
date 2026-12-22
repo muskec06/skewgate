@@ -54,7 +54,7 @@ uv run skewgate constraints emit-altium constraints.yaml --out board.RUL --ps-pe
 ```
 
 `--ps-per-mm` converts delay limits into the lengths Altium rules take; use the value of
-the board's routing layers (`skewgate lengths` prints delay and length per net). The .RUL
+the board's routing layers (`skewgate lengths` prints delay and length per net; add `--constraints` when the file sets solder_mask). The .RUL
 output is experimental until confirmed by an Altium import (D-048); its header lists the
 limits it cannot express.
 

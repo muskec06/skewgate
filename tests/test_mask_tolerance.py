@@ -8,12 +8,15 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from skewgate.board import load_board
 from skewgate.board.length import at_speeds, net_lengths
-from skewgate.board.model import Board, Stackup, StackupLayer
+from skewgate.board.model import Board, Point, Stackup, StackupLayer
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t1.skew import delay_range, skew
+from skewgate.checks.t2.crosstalk import crosstalk, crosstalk_pairs
+from skewgate.cli import app
 from skewgate.constraints import constraints_from_data, load_constraints
 from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.packs import resolve
@@ -167,3 +170,49 @@ def test_zynq_flips_between_the_two_mask_figures() -> None:
     spec = ConstraintSet.model_validate(base.spec.model_dump() | {"solder_mask": mask})
     result = _skew(board, base.model_copy(update={"spec": spec}))
     assert Counter(f.severity for f in result.findings) == {Severity.ERROR: 10, Severity.WARNING: 26}
+
+
+def test_crosstalk_saturation_uses_the_solved_speed() -> None:
+    board = _board()
+    raw = {"name": "A", "nets": ["A*"], "rise_time": "100 ps", "max_crosstalk": "5 %", "source": SOURCE}
+    c = constraints_from_data({"version": 1, "groups": [raw]})
+    speed = SolvedDelays(board).line_ps_per_mm("F.Cu", 0.1)
+    assert speed is not None
+    pairs = crosstalk_pairs(_near(board), c)
+    assert pairs and all(p.lsat == pytest.approx(100 / speed / 2) for p in pairs)
+    result = crosstalk(_near(board), c)
+    assert result.note is not None and "outer-layer speed: F.Cu 2D solve, mask 0.02 mm" in result.note
+
+
+def _near(board: Board) -> Board:
+    """A1 moved to 0.2 mm beside A0."""
+    segs = tuple(
+        s.model_copy(update={"start": Point(x=s.start.x, y=5.2), "end": Point(x=s.end.x, y=5.2)})
+        if s.net == "A1"
+        else s
+        for s in board.segments
+    )
+    return board.model_copy(update={"segments": segs})
+
+
+def test_line_speed_matches_the_routed_one() -> None:
+    delays = SolvedDelays(_board())
+    path = ((0.0, 0.0), (40.0, 0.0))
+    assert delays.line_ps_per_mm("F.Cu", 0.1, 0.1) == pytest.approx(
+        delays.segment_ps_per_mm("CLK_P", "F.Cu", 0.1, path), rel=1e-6
+    )
+    assert delays.line_ps_per_mm("F.Cu", 0.1, 50.0) == delays.line_ps_per_mm("F.Cu", 0.1)
+    inner = delays.board.copper_layers[1]
+    assert delays.line_ps_per_mm(inner, 0.1, 0.1) == delays.track_ps_per_mm(inner, 0.1)
+
+
+def test_lengths_command_uses_the_mask(tmp_path: Path) -> None:
+    board = ROOT / "tests" / "data" / "four_layer.kicad_pcb"
+    cons = tmp_path / "c.yaml"
+    source = '{document: fab sheet, revision: "2", section: mask}'
+    cons.write_text(f"version: 1\nsolder_mask: {{thickness: 0.02 mm, eps_r: 3.5, source: {source}}}\n")
+    plain = CliRunner().invoke(app, ["lengths", str(board)])
+    solved = CliRunner().invoke(app, ["lengths", str(board), "--constraints", str(cons)])
+    assert plain.exit_code == solved.exit_code == 0, solved.output
+    assert "Hammerstad" in plain.output and "2D solve, mask 0.02 mm eps_r 3.5" in solved.output
+    assert CliRunner().invoke(app, ["lengths", str(board), "--constraints", str(tmp_path / "no.yaml")]).exit_code == 2

@@ -207,7 +207,14 @@ class SolvedDelays(StackupDelays):
             self._known[key] = self._solve(net, layer, width, path)
         return self._known[key]
 
-    def _solve(self, net: str, layer: str, width: float, path: tuple[XY, ...]) -> float | None:
+    def _solvable(self, layer: str, width: float) -> OuterSection | None:
+        """The section of a trace whose speed is solved; None: inner layer or incomplete stackup."""
+        got = self._section(layer, width) if self.is_outer(layer) else None
+        return None if got is None or got[1] is not None else got[0]
+
+    def line_ps_per_mm(self, layer: str, width: float, gap: float | None = None) -> float | None:
+        """Speed of a trace of this width alone, or beside its pair partner at `gap` (odd mode); inner
+        layers and layers without mask data: the closed form."""
         got = self._section(layer, width) if self.is_outer(layer) else None
         if got is None:
             return self.track_ps_per_mm(layer, width)
@@ -215,9 +222,19 @@ class SolvedDelays(StackupDelays):
         if missing is not None:
             self._used[layer] = f"{MICROSTRIP_SOURCE}: {missing.split(': ', 1)[1].split(', solved')[0]}"
             return self.track_ps_per_mm(layer, width)
+        if layer not in self._used:
+            mask = f"mask {section.mask:g} mm eps_r {section.mask_eps_r:g}{self._mask_origin(layer)}"
+            self._used[layer] = f"2D solve, {mask}"
         self._solved = True
-        self._used[layer] = f"2D solve, mask {section.mask:g} mm eps_r {section.mask_eps_r:g}{self._mask_origin(layer)}"
-        alone = _speed(section)
+        if gap is None or gap >= COUPLED_HEIGHTS * section.height:
+            return _speed(section)
+        return pair_speed(section, gap)
+
+    def _solve(self, net: str, layer: str, width: float, path: tuple[XY, ...]) -> float | None:
+        alone = self.line_ps_per_mm(layer, width)
+        section = self._solvable(layer, width)
+        if section is None or alone is None:
+            return alone
         measured = self._partner_gaps(net, layer, width, path)
         if measured is None:
             return alone

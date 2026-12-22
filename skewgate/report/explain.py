@@ -121,7 +121,7 @@ EXPLAIN: dict[str, Explanation] = {
         2,
         "coupled-noise screen of group nets against their neighbours",
         (m.CROSSTALK_SCREEN,),
-        ("groups[].rise_time", "groups[].max_crosstalk"),
+        ("groups[].rise_time", "groups[].max_crosstalk", "solder_mask"),
         ("no group has rise_time and max_crosstalk",),
         "docs/rules.md",
     ),

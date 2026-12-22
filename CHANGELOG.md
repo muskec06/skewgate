@@ -5,6 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- One outer-layer speed everywhere: `skewgate lengths` (new `--constraints` option for solder_mask), the tuning
+  profiles of `constraints kicad-pro` (new "(pair)" profile at the class's pair width and gap) and the
+  saturation length of t2.crosstalk use the solved speed and name its source (D-156).
 - `solder_mask` takes a tolerance (min/max thickness and eps_r): the tier-1 delay checks also judge at its ends;
   a finding that does not hold at every end becomes a warning with its value range, nets over the limit
   only at an end are named in the note. No range: output unchanged (D-155).

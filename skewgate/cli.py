@@ -22,6 +22,7 @@ from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 from skewgate.report.model import Report
 from skewgate.sim.cache import set_cache_dir
+from skewgate.sim.outer_speed import SolvedDelays
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help="Tiered board checks.")
 constraints_app = typer.Typer(no_args_is_help=True, help="Work with constraints.yaml files.")
@@ -163,19 +164,29 @@ def info(board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file."
 def lengths(
     board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file.")],
     net_pattern: Annotated[str, typer.Option("--net-pattern", help="Glob on net names.")] = "*",
+    constraints: Annotated[
+        Path | None, typer.Option("--constraints", help="constraints.yaml; only its solder_mask is used.")
+    ] = None,
 ) -> None:
-    """Print routed length and delay per net (pad-to-pad for 2-pad nets)."""
+    """Print routed length and delay per net (pad-to-pad for 2-pad nets), at the speeds of the tier-1 checks."""
     try:
         b = load_board(board)
+        delays = SolvedDelays(b, load_constraints(constraints).spec.solder_mask if constraints else None)
+        nets = sorted(n.name for n in b.nets if fnmatch.fnmatchcase(n.name, net_pattern))
+        rows = net_lengths(b, nets, delays=delays)
+    except ConstraintsError as exc:
+        for line in exc.errors:
+            typer.echo(f"error: {line}", err=True)
+        raise typer.Exit(2) from exc
     except (BoardFormatError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
-    nets = sorted(n.name for n in b.nets if fnmatch.fnmatchcase(n.name, net_pattern))
-    rows = net_lengths(b, nets)
     typer.echo(f"{'net':<20} {'path':<16} {'length mm':>10} {'delay ps':>9} {'vias':>4}  layers")
     for r in rows:
         delay = f"{r.delay_ps:9.1f}" if r.delay_ps is not None else f"{'-':>9}"
         typer.echo(f"{r.net:<20} {r.path:<16} {r.length_mm:10.3f} {delay} {r.vias:>4}  {','.join(r.layers)}")
+    if sources := delays.sources():
+        typer.echo(sources)
     typer.echo("delay excludes pad-to-die (package) delay; length includes pad-to-die length")
 
 
@@ -322,6 +333,7 @@ def constraints_kicad_pro(
     try:
         c = load_constraints(path)
         b = load_board(board)
+        patch = build_patch(c, b)
     except ConstraintsError as exc:
         for line in exc.errors:
             typer.echo(f"error: {line}", err=True)
@@ -329,7 +341,6 @@ def constraints_kicad_pro(
     except (BoardFormatError, OSError) as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
-    patch = build_patch(c, b)
     if out is not None:
         out.write_text(json.dumps(patch, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         typer.echo(f"wrote {out}")

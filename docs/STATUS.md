@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-30/03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-30/04-phase30-gate](steps/phase-30/04-phase30-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-29-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
 
@@ -50,7 +50,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md) | done | `solder_mask` key; artix-dc-scm with the key = the same value in its stackup (34 T1 findings) |
 | [02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md) | done | mask range judged at its ends; zynq7035-som 10 steady, 26 warnings (trial range, not committed) |
-| [03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md) | pending | |
+| [03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md) | done | lengths, tuning profiles, crosstalk saturation solved; T2 findings of the six boards unchanged |
 | [04-phase30-gate](steps/phase-30/04-phase30-gate.md) | pending | |
 
 ## Open items
@@ -67,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-remaining-closed-form — done (HASH)
+- What exists: SolvedDelays.line_ps_per_mm(layer, width, gap=None); used by constraints/kicad_pro.py (_profiles), checks/t2/crosstalk.py (_screen), cli `lengths --constraints`
+- Next step will use: scripts/gate_phase29.py as the model; tests/test_mask_tolerance.py (zynq range 0.0127 to 0.0254 mm: 10 errors, 26 warnings); build_patch(constraints, board)["tuning_profiles"]
+- Run: uv run pytest -q tests/test_mask_tolerance.py tests/test_kicad_pro.py tests/test_crosstalk.py
+- Decision: D-156 (one speed everywhere; pair profiles)
+- Open/problem: no committed board sets rise_time/max_crosstalk, so t2.crosstalk is skipped on all six; checked with trial values only (docs/t3.md)
+
 ### 02-stackup-tolerance — done (5a76ef8)
 - What exists: SolderMask.thickness_range/eps_r_range, SolvedDelays.corners()/tolerance(), at_speeds(row, old, new) in board/length.py (NetLength.runs: copper on the path), _with_tolerance in checks/t1/skew.py; delay_range returns CheckResult now
 - Next step will use: SolvedDelays(board) in constraints/kicad_pro.py, checks/t2/crosstalk.py and cli.py `length`; pair_speed / _speed for a class width and gap
@@ -80,10 +87,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_outer_speed.py
 - Decision: D-154 (board file only, replaces value by value)
 - Open/problem: no committed board carries the key (no citable fab source); on artix-dc-scm a trial eps_r of 3.5 takes T1 from 37 to 34 findings. `skewgate length` still uses the closed form (added to 30/03)
-
-### 04-phase29-gate — done (371de44)
-- What exists: scripts/gate_phase29.py (t1_wall, solver, sources, verdicts, gates) -> evals/phase29_gate.json PASS; phase-30 step files; report docs/reports/2026-12-22-phase-29-phase-end.md
-- Next step will use: StackupDelays.solder_mask (board/delay.py), outer_section (sim/microstrip.py), SolvedDelays(board) in checks/t1/skew.py, ConstraintSet (constraints/schema.py), `topology` key as a model for a new board-level key
-- Run: cd scripts && uv run python3 gate_phase29.py
-- Decision: D-153 (phase 30 = stackup tolerance)
-- Open/problem: three of four real boards have no mask eps_r in the file and still use the closed form
