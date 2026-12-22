@@ -99,6 +99,7 @@ step files of the next phase from this list.
 | 27 | Fly-by II | a public fly-by board (or the recorded search); CK-to-DQS for the ddr4 pack (cited or note only); per-device summary in the report; gate |
 | 28 | DIMM and naming | `_T`/`_C` pair names in pair skew and clock lag; cited DIMM windows chosen per board (init from the socket); verdicts on zynq7035-som (length-reading spread explained); gate |
 | 29 | Outer-layer delay | solder mask in the 2D solver; solved single and pair speeds on outer layers in the delay model within the T1 budget; public boards re-screened; gate |
+| 30 | Stackup tolerance | mask data from constraints.yaml; delay findings that flip within the mask tolerance marked; solved speed in KiCad tuning profiles and the crosstalk screen; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

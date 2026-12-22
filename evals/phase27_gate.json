@@ -61,13 +61,13 @@
   },
   "public_board": {
     "compare_lines": [],
-    "findings": 14,
+    "findings": 37,
     "kicad_drc": null,
     "pass": true,
     "untriaged": [],
     "verdicts": {
-      "true": 6,
-      "undecided": 8
+      "true": 10,
+      "undecided": 27
     }
   }
 }
