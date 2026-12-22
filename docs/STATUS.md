@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-31/03-release-0-4](steps/phase-31/03-release-0-4.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-31/04-phase31-gate](steps/phase-31/04-phase31-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-30-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
 
@@ -51,7 +51,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | 8276a18; reason recorded, screen stays off (D-158) |
 | [02-docs-pass](steps/phase-31/02-docs-pass.md) | done | b82efba |
-| [03-release-0-4](steps/phase-31/03-release-0-4.md) | pending | |
+| [03-release-0-4](steps/phase-31/03-release-0-4.md) | done | HASH |
 | [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | pending | |
 
 ## Open items
@@ -70,6 +70,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0-4 — done (HASH)
+- What exists: version 0.4.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.4.0" in Changed / Added / Fixed; a findings.json written by the 0.3.0 code reads in `diff` and `--previous`
+- Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md
+- Run: uv run pytest -q -m package
+- Open/problem: gates 5 and 8-30 are stale (code and version changed); no git tag set and nothing uploaded (D-093)
+
 ### 02-docs-pass — done (b82efba)
 - What exists: tests/test_review_page.py (runs docs/review.md, compares excerpts and version), tests/test_docs.py (commands and options of six documents exist); README, review, workflows, rules and t3 corrected
 - Next step will use: docs/review.md line "excerpts from skewgate 0.3.0;" (the test fails until it says the new version), pyproject.toml, CHANGELOG.md, tests/data/golden/*.html
@@ -82,10 +88,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_explain.py tests/test_not_checked.py tests/test_constraints_init.py
 - Decision: D-158 (no pack or board sets rise_time/max_crosstalk)
 - Open/problem: skewgate/ and tests changed, so gates 5 and 8-30 are stale until 31/04; the smallest-gap assumption also holds for the T3 crosstalk solve
-
-### 04-phase30-gate — done (3bc870a)
-- What exists: scripts/gate_phase30.py (t1_wall, key, tolerance, one_speed, verdicts, gates) -> evals/phase30_gate.json PASS; phase-31 step files; report docs/reports/2026-12-22-phase-30-phase-end.md
-- Next step will use: rules/ddr3.yaml, rules/ddr4.yaml (groups[].rise_time, max_crosstalk), docs/triage/pack-sources.md, checks/t2/crosstalk.py
-- Run: cd scripts && uv run python3 gate_phase30.py
-- Decision: D-157 (phase 31 = release 0.4.0)
-- Open/problem: t2.crosstalk is skipped on all six committed boards (no cited rise time)

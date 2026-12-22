@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase30-gate — done (3bc870a)
+- What exists: scripts/gate_phase30.py (t1_wall, key, tolerance, one_speed, verdicts, gates) -> evals/phase30_gate.json PASS; phase-31 step files; report docs/reports/2026-12-22-phase-30-phase-end.md
+- Next step will use: rules/ddr3.yaml, rules/ddr4.yaml (groups[].rise_time, max_crosstalk), docs/triage/pack-sources.md, checks/t2/crosstalk.py
+- Run: cd scripts && uv run python3 gate_phase30.py
+- Decision: D-157 (phase 31 = release 0.4.0)
+- Open/problem: t2.crosstalk is skipped on all six committed boards (no cited rise time)
+
 ### 03-remaining-closed-form — done (d3e8340)
 - What exists: SolvedDelays.line_ps_per_mm(layer, width, gap=None); used by constraints/kicad_pro.py (_profiles), checks/t2/crosstalk.py (_screen), cli `lengths --constraints`
 - Next step will use: scripts/gate_phase29.py as the model; tests/test_mask_tolerance.py (zynq range 0.0127 to 0.0254 mm: 10 errors, 26 warnings); build_patch(constraints, board)["tuning_profiles"]
