@@ -65,7 +65,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase28-gate — partial (HASH)
+### 04-phase28-gate — partial (6f644db)
 - What exists: scripts/gate_phase28.py; naming, dimm and verdicts pass; gates 5, 8-15 pass; phase-29 step files drafted
 - Run: cd scripts && uv run python3 gate_phase28.py
 - Open/problem: gate 16 FAIL, T1 wall 10.8 s vs 10 s; gates 17-27 fail only because they require gate 16. Not caused by phase 28 (see Open items); kicad-cli DRC sets the time
