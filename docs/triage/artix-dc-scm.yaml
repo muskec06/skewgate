@@ -109,7 +109,7 @@ findings:
 - rule: t1.skew
   subject: DDR3_DQ15
   verdict: undecided
-  reason: 5.1 ps vs 5 ps with Vivado package delays; 0.1 ps over, less than the delay model can resolve (new since D-147)
+  reason: 5.1 ps vs 5 ps; the outer-layer speed does not matter (1.31 mm on F.Cu for DQ15 and DQS1 alike, 5.1 to 5.3 ps with any mask); the Vivado min/max range of the two pins alone is about +/-1 ps, so 0.1 ps over stays open (phase-29/03)
 - rule: t1.skew
   subject: DDR3_DQ2
   verdict: 'true'

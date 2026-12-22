@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase28-gate — done (03a53eb)
+- What exists: scripts/gate_phase28.py (naming, dimm, verdicts, gates) -> evals/phase28_gate.json PASS; phase-29 step files; report docs/reports/2026-12-22-phase-28-phase-end.md
+- Next step will use: skewgate/sim/coupled.py (CoupledLine, CoupledResult, solve_extrapolated; no mask today), StackupDelays (board/delay.py), the F.Mask/B.Mask rows of Board.stackup
+- Run: cd scripts && uv run python3 gate_phase28.py
+- Decision: D-148 (kicad.drc is a tier-2 check, owner's choice); D-149 (phase 29 = outer-layer delay)
+- Open/problem: step 29/02 must keep the solve out of the T1 hot path (T1 is own checks only now)
+
 ### 03-zynq-verdicts — done (5531eaf)
 - What exists: length.py build_length_graph `late` joins (no shortcut through overlapping copper), test_overlapping_meander_is_no_shortcut; docs/triage/zynq7035-som.md "Where the spread came from"
 - Next step will use: scripts/gate_phase27.py as the model for gate_phase28.py; docs/triage/zynq7035-som.yaml (6 true, 8 undecided); artix-dc-scm now has 63 findings

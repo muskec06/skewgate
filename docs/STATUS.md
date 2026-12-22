@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-29/03-rescreen](steps/phase-29/03-rescreen.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-29/04-phase29-gate](steps/phase-29/04-phase29-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-28-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
 
@@ -49,7 +49,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-mask-in-solver](steps/phase-29/01-mask-in-solver.md) | done | sim/microstrip.py: masked single, odd and even speed; no check uses it yet |
 | [02-outer-layer-speed](steps/phase-29/02-outer-layer-speed.md) | done | delay checks use the solved speed where the stackup has mask data; zynq7035-som 14 -> 37 findings |
-| [03-rescreen](steps/phase-29/03-rescreen.md) | pending | |
+| [03-rescreen](steps/phase-29/03-rescreen.md) | done | six boards re-screened, only zynq7035-som moved: 10 true, 27 undecided (mask thickness) |
 | [04-phase29-gate](steps/phase-29/04-phase29-gate.md) | pending | |
 
 ## Open items
@@ -66,6 +66,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-rescreen — done (HASH)
+- What exists: docs/triage/zynq7035-som.md/.yaml (verdicts, mask table, before/after table of six boards), test_designer_profile_speeds (five speeds of another calculator within 0.1 %), artix DDR3_DQ15 reason
+- Next step will use: scripts/gate_phase28.py as the model; tests/test_microstrip.py closed forms; SolvedDelays.sources() text in the t1.skew note; the T1 wall part of gate_phase16.py
+- Run: uv run pytest -q tests/test_microstrip.py tests/test_zynq7035_som.py
+- Decision: D-152 (verdict rule: every mask figure of the project, pairs as routed)
+- Open/problem: the mask decides (0.0127 mm: 36 t1.skew findings, 0.0254 mm: 10, 0.0254 mm at eps_r 4.3: 0); a check that says "flips within the mask tolerance" is a candidate for phase 30. The mask is modelled equally thick on substrate and copper
+
 ### 02-outer-layer-speed — done (4af6ae2)
 - What exists: skewgate/sim/outer_speed.py (SolvedDelays.segment_ps_per_mm/sources, pair_speed), eps_eff_fast, pairs.partner, net_lengths(..., delays=), StackupDelays.segment_ps_per_mm; source per layer in the t1.skew note
 - Next step will use: docs/triage/zynq7035-som.yaml (6 true, 31 undecided, provisional by the D-147 rule); a StackupDelays subclass with the designer's speeds (6.188 single, 5.971 pair) in place of SolvedDelays in checks/t1/skew.py
@@ -79,10 +86,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_microstrip.py
 - Decision: D-150 (own module, coupled.py untouched)
 - Open/problem: only zynq7035-som gives a mask eps_r; artix-dc-scm, butterstick and the DDR4 tester have mask thickness only. Solving those without mask is worse than today: artix 0.149 mm is 5.77 bare, 5.96 Hammerstad, 5.93 with a 0.01 mm mask at eps_r 3.3. So 02 must fall back to Hammerstad or use a cited default eps_r, never the bare solve
-
-### 04-phase28-gate — done (03a53eb)
-- What exists: scripts/gate_phase28.py (naming, dimm, verdicts, gates) -> evals/phase28_gate.json PASS; phase-29 step files; report docs/reports/2026-12-22-phase-28-phase-end.md
-- Next step will use: skewgate/sim/coupled.py (CoupledLine, CoupledResult, solve_extrapolated; no mask today), StackupDelays (board/delay.py), the F.Mask/B.Mask rows of Board.stackup
-- Run: cd scripts && uv run python3 gate_phase28.py
-- Decision: D-148 (kicad.drc is a tier-2 check, owner's choice); D-149 (phase 29 = outer-layer delay)
-- Open/problem: step 29/02 must keep the solve out of the T1 hot path (T1 is own checks only now)

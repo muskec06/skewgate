@@ -102,6 +102,17 @@ def test_zynq_reference_points() -> None:
     assert pair.odd == pytest.approx(5.70, rel=0.005)
 
 
+@pytest.mark.parametrize(
+    ("width", "gap", "speed"),
+    [(0.1493, None, 6.188), (0.1, None, 6.129), (0.1273, 0.15, 5.971), (0.09, 0.3, 6.012), (0.09, 0.18, 5.948)],
+)
+def test_designer_profile_speeds(width: float, gap: float | None, speed: float) -> None:
+    """The five F.Cu speeds in the tuning profiles of zynq7035-som (XC7Z035.kicad_pro), from the designer's own
+    calculator: all match at a 0.0254 mm mask, twice the board's stackup (docs/triage/zynq7035-som.md)."""
+    result = solve_speed(replace(ZYNQ, width=width, gap=gap, mask=0.0254))
+    assert (result.single if gap is None else result.odd) == pytest.approx(speed, rel=0.002)
+
+
 def _delays(mask: StackupLayer | None, copper: float | None = 0.035) -> StackupDelays:
     layers = [
         StackupLayer(name="F.Cu", type="copper", thickness=copper),

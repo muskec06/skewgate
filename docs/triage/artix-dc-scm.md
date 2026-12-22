@@ -19,7 +19,7 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
 | t1.skew DQ/DM vs DQS (lanes 0, 1), with Vivado package delays | 16 | true | 6.7–45.4 ps against the ±5 ps limit. The package delay does not offset the board lengths (DQ3: longest trace 31.8 mm and 108 ps package, 40 ps over DQS0), so the earlier "compensated package" guess is wrong (D-096). |
-| t1.skew DDR3_DQ15 vs DQS1 | 1 | undecided | 5.1 ps against ±5 ps: 0.1 ps over, less than the delay model can resolve; new since the length fix of D-147. |
+| t1.skew DDR3_DQ15 vs DQS1 | 1 | undecided | 5.1 ps against ±5 ps. The outer-layer speed does not matter: DQ15 and DQS1 both have 1.31 mm on F.Cu, so 5.1 to 5.3 ps with any mask. The Vivado min/max range of the two pins alone is about ±1 ps, more than the 0.1 ps over; new since the length fix of D-147, looked at again in phase-29/03. |
 | t1.skew ADDR/CMD vs CLK, with Vivado package delays | 18 | true | 26.7–84.3 ps short of CLK against ±25 ps. |
 | t1.pair_skew DDR3_CLK P−N 19.5 ps, DDR3_DQS0 P−N 3.4 ps | 2 | true | Board P/N difference plus the package P/N difference, against 2 ps. |
 | t2.reference_plane on B.Cu (25 DDR3 nets, 37 mm in total) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |

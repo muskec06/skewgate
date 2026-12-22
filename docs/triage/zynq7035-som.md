@@ -3,13 +3,55 @@
 Board: https://github.com/yangbrea/zynq7035-hardware `som/XC7Z035.kicad_pcb` at 793bfe36
 (CERN-OHL-W-2.0; fetched by scripts/fetch_boards.sh, not committed; boards/README.md).
 
-## Since phase-29/02 (solved outer-layer speeds, D-151)
+## Verdicts with solved outer-layer speeds (phase-29/03, D-151, D-152)
 
-37 findings: 6 true, 31 undecided (zynq7035-som.yaml). DQ8, DQ12 (PL) and A10_TAP1 (PS) are within the
-limit now. 26 PS address/command findings are new: CK runs on B.Cu, on average 5.74 ps/mm to the
-first tie and 5.72 after it (closed form 5.94, designer's profile 5.97), so it arrives 9 to 14 ps
-earlier against its address nets. With the designer's speeds these nets are within +/-10 ps; the speed of
-the CK pair alone decides them. Judged in phase-29/03.
+37 findings (14 before): 10 true, 27 undecided (zynq7035-som.yaml). 26 are new, 3 gone (PL DQ8, DQ12; PS
+A10_TAP1). All new ones are PS address/command against CK, limit +/-10 ps (UG933): CK runs beside its
+partner on B.Cu and is 3 to 4 % faster than the closed form.
+
+**Why the designer's tuning-profile speeds differ from ours.** Two causes, both found by solving the
+profiles' own cross-sections (width, gap) with our solver:
+
+| Profile (F.Cu/B.Cu) | Width / gap, mm | Profile, ps/mm | Ours, 0.0127 mm mask | Ours, 0.0254 mm mask |
+| --- | --- | --- | --- | --- |
+| DDR_SE40 | 0.1493 | 6.188 | 6.057 | 6.191 |
+| 50 ohm single (STORAGE_SE50, FREE_IO_SE50) | 0.1000 | 6.129 | 5.966 | 6.130 |
+| DDR_DIFF80 (CK, DQS) | 0.1273 / 0.150 | 5.971 | 5.795 | 5.976 |
+| DDR_REF100 | 0.0900 / 0.300 | 6.012 | 5.837 | 6.014 |
+| FREE_IO_DIFF100 | 0.0900 / 0.180 | 5.948 | 5.752 | 5.950 |
+
+1. Mask: all five match within 0.1 % at 0.0254 mm (1 mil), eps_r 3.5. The board's stackup says 0.0127 mm
+   (0.5 mil), eps_r 3.5. The two figures in the same project disagree; which one the made board has is not known.
+2. CK geometry: the profile is for 0.1273 mm traces 0.150 mm apart. CK is routed 0.1121 mm wide, 0.100 mm apart on
+   57 % (S0) and 85 % (S1) of its length, which is faster again (5.70 against 5.80 ps/mm at the same mask).
+
+**Findings against the mask assumption** (t1.skew only, CK solved as routed):
+
+| Mask, mm / eps_r | 0.0127 / 3.3 | 0.0127 / 3.5 (stackup) | 0.0254 / 3.5 (profiles) | 0.0254 / 4.3 |
+| --- | --- | --- | --- | --- |
+| Findings | 39 | 36 | 10 | 0 |
+
+- True: over the limit with both mask figures of the project: CAS_B, CS_B, ODT, WE_B (U10 and U9), BA2 and RAS_B (U9);
+  10.3 to 12.9 ps with the thicker mask. This holds for eps_r 3.5 as the project states it, not for 4.3.
+- Undecided (26): within the limit with the thicker mask. The mask of the made board decides (fab data or a cross-section).
+- The profile speeds themselves no longer count in the verdict rule: they belong to a CK geometry that is not on the board.
+- The board's README reports error-free runs at 1333 MT/s (PS) and 1866 MT/s (PL). That does not contradict a
+  +/-10 ps guideline exceeded by 0 to 16 ps, and it does not settle the verdicts either.
+
+## Re-screen of the committed boards (phase-29/03)
+
+Own checks, tier 2, code of phase 28 (3a95256) against phase 29/02:
+
+| Board | Before | After | New | Gone | Changed value |
+| --- | --- | --- | --- | --- | --- |
+| zynq7035-som | 14 | 37 | 26 | 3 | 10 |
+| artix-dc-scm | 63 | 63 | 0 | 0 | 0 |
+| butterstick | 62 | 62 | 0 | 0 | 0 |
+| data-center-dram-tester | 24 | 24 | 0 | 0 | 0 |
+| flyby-fixture | 3 | 3 | 0 | 0 | 0 |
+| hdi-fixture | 4 | 4 | 0 | 0 | 0 |
+
+Only zynq7035-som gives a mask eps_r; the others keep the closed form.
 
 ## Search for a public fly-by board (phase-27/01a, 2026-12-20)
 
@@ -30,7 +72,7 @@ the CK pair alone decides them. Judged in phase-29/03.
   tie 1), `_TAP0` (tie 1 to first DRAM), `_S1` (tie 1 to tie 2), `_TAP1` (tie 2 to second DRAM),
   `_TERM` (tie 2 to termination); 108 ties NT1001-NT1052 (PS) and NT2001-NT2052 (PL).
 
-## Screen (phase-27/01c, D-140)
+## Screen (phase-27/01c, D-140; verdicts of phase-28/03, replaced above)
 
 Run: `uv run skewgate check boards/zynq7035-som/XC7Z035.kicad_pcb --tier 2 --constraints boards/zynq7035-som/constraints.yaml`
 Constraints: hand-made in 01c, `constraints init` output since 01d (D-141; 23 groups, same 14

@@ -1,4 +1,4 @@
-# Machine-readable triage for phase-29/02; human notes in zynq7035-som.md.
+# Machine-readable triage for phase-29/03; human notes in zynq7035-som.md.
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: zynq7035-som
 findings:
@@ -9,144 +9,144 @@ findings:
 - rule: t1.skew
   subject: PS_DDR_A0_TAP0
   verdict: 'undecided'
-  reason: "12.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.8 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A0_TAP1
   verdict: 'undecided'
-  reason: "16.6 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "16.6 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A11_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A11_TAP1
   verdict: 'undecided'
-  reason: "12.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.8 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A14_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A14_TAP1
   verdict: 'undecided'
-  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "17.5 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A1_TAP0
   verdict: 'undecided'
-  reason: "10.7 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "10.7 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A1_TAP1
   verdict: 'undecided'
-  reason: "15.2 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "15.2 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A2_TAP0
   verdict: 'undecided'
-  reason: "10.3 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "10.3 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A2_TAP1
   verdict: 'undecided'
-  reason: "11.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "11.8 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A3_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A3_TAP1
   verdict: 'undecided'
-  reason: "15.2 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "15.2 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A4_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A4_TAP1
   verdict: 'undecided'
-  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "17.5 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A5_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A5_TAP1
   verdict: 'undecided'
-  reason: "11.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "11.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A6_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A6_TAP1
   verdict: 'undecided'
-  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "17.5 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A7_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A7_TAP1
   verdict: 'undecided'
-  reason: "14.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "14.5 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A8_TAP0
   verdict: 'undecided'
-  reason: "15.4 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "15.4 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_A8_TAP1
   verdict: 'undecided'
-  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "17.5 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP0
   verdict: 'undecided'
-  reason: "19.8 ps vs 10 ps with solved outer-layer speeds, 10.3 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "19.8 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP1
-  verdict: 'undecided'
-  reason: "25.0 ps vs 10 ps with solved outer-layer speeds, 11.4 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  verdict: 'true'
+  reason: "25.0 ps vs 10 ps with the stackup's 0.0127 mm mask, still 10.5 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP0
   verdict: 'true'
-  reason: "23.3 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (13.8) and the designer's KiCad layer speeds (12.3) (D-147, D-151)"
+  reason: "23.3 ps vs 10 ps with the stackup's 0.0127 mm mask, still 12.9 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP1
   verdict: 'true'
-  reason: "26.3 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.7) and the designer's KiCad layer speeds (10.6) (D-147, D-151)"
+  reason: "26.3 ps vs 10 ps with the stackup's 0.0127 mm mask, still 11.8 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CKE_TAP0
   verdict: 'undecided'
-  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "12.9 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CKE_TAP1
   verdict: 'undecided'
-  reason: "16.6 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "16.6 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CS_B_TAP0
   verdict: 'true'
-  reason: "21.8 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.3) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
+  reason: "21.8 ps vs 10 ps with the stackup's 0.0127 mm mask, still 11.4 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_CS_B_TAP1
-  verdict: 'undecided'
-  reason: "22.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  verdict: 'true'
+  reason: "22.5 ps vs 10 ps with the stackup's 0.0127 mm mask, still 10.3 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP0
   verdict: 'true'
-  reason: "21.8 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.3) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
+  reason: "21.8 ps vs 10 ps with the stackup's 0.0127 mm mask, still 11.4 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP1
-  verdict: 'undecided'
-  reason: "24.9 ps vs 10 ps with solved outer-layer speeds, 11.3 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  verdict: 'true'
+  reason: "24.9 ps vs 10 ps with the stackup's 0.0127 mm mask, still 10.4 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP0
   verdict: 'undecided'
-  reason: "20.0 ps vs 10 ps with solved outer-layer speeds, 10.5 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  reason: "20.0 ps vs 10 ps with the stackup's 0.0127 mm mask, within the limit with the 0.0254 mm mask the designer's own trace speeds imply; the mask thickness on the made board decides (D-152)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP1
   verdict: 'true'
-  reason: "26.4 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.8) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
+  reason: "26.4 ps vs 10 ps with the stackup's 0.0127 mm mask, still 12.0 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_WE_B_TAP0
   verdict: 'true'
-  reason: "23.0 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (13.5) and the designer's KiCad layer speeds (11.9) (D-147, D-151)"
+  reason: "23.0 ps vs 10 ps with the stackup's 0.0127 mm mask, still 12.6 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"
 - rule: t1.skew
   subject: PS_DDR_WE_B_TAP1
-  verdict: 'undecided'
-  reason: "22.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+  verdict: 'true'
+  reason: "22.5 ps vs 10 ps with the stackup's 0.0127 mm mask, still 10.3 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)"

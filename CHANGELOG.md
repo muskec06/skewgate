@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- zynq7035-som re-triaged with solved outer-layer speeds: 10 true, 27 undecided until the made board's mask
+  thickness is known; the solver gives the designer's five tuning-profile speeds within 0.1 % (D-152).
 - Outer-layer delay in the tier-1 delay checks comes from a 2D solve with solder mask, pairs in odd mode at
   the gap measured along the route, when the stackup gives the mask's thickness and eps_r; else the closed
   form as before. The note of t1.skew names the source per layer. zynq7035-som: 14 -> 37 findings, because
