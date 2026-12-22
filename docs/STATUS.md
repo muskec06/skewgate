@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-stackup-tolerance — done (HASH)
+### 02-stackup-tolerance — done (5a76ef8)
 - What exists: SolderMask.thickness_range/eps_r_range, SolvedDelays.corners()/tolerance(), at_speeds(row, old, new) in board/length.py (NetLength.runs: copper on the path), _with_tolerance in checks/t1/skew.py; delay_range returns CheckResult now
 - Next step will use: SolvedDelays(board) in constraints/kicad_pro.py, checks/t2/crosstalk.py and cli.py `length`; pair_speed / _speed for a class width and gap
 - Run: uv run pytest -q tests/test_mask_tolerance.py
