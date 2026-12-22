@@ -86,6 +86,8 @@ def test_device_row_excerpt(tmp_path: Path) -> None:
 def test_mask_warning_excerpt(tmp_path: Path) -> None:
     row = next(ln for ln in PAGE.read_text().splitlines() if ln.startswith("PS_DDR_A0_TAP0: "))
     som = ROOT / "boards" / "zynq7035-som"
+    if not (som / "XC7Z035.kicad_pcb").exists():
+        pytest.skip("board not fetched (scripts/fetch_boards.sh)")
     data = yaml.safe_load((som / "constraints.yaml").read_text())
     trial = {"document": "trial range", "revision": "1", "section": "not a fab value"}
     data["solder_mask"] = {"min_thickness": "0.0127 mm", "max_thickness": "0.0254 mm", "source": trial}
