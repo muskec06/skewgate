@@ -13,7 +13,7 @@ zynq7035-som the mask thickness decides most skew verdicts, and the project itse
 | 29/01 mask-in-solver | b9a0c3a | outer-layer speed solve with mask, single and pair, 0.01 to 0.1 s per section |
 | 29/02 outer-layer-speed | 4af6ae2 | delay checks use it, pair gap measured along the route |
 | 29/03 rescreen | 968d6fe | six boards re-screened; designer's speeds explained |
-| 29/04 phase29-gate | HASH | gate PASS; phase 30 written |
+| 29/04 phase29-gate | 371de44 | gate PASS; phase 30 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

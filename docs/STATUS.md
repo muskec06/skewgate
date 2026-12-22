@@ -67,7 +67,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase29-gate — done (HASH)
+### 04-phase29-gate — done (371de44)
 - What exists: scripts/gate_phase29.py (t1_wall, solver, sources, verdicts, gates) -> evals/phase29_gate.json PASS; phase-30 step files; report docs/reports/2026-12-22-phase-29-phase-end.md
 - Next step will use: StackupDelays.solder_mask (board/delay.py), outer_section (sim/microstrip.py), SolvedDelays(board) in checks/t1/skew.py, ConstraintSet (constraints/schema.py), `topology` key as a model for a new board-level key
 - Run: cd scripts && uv run python3 gate_phase29.py
