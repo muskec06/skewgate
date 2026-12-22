@@ -8,22 +8,27 @@
       "phase13": true,
       "phase14": true,
       "phase15": true,
-      "phase16": true,
-      "phase17": true,
-      "phase18": true,
-      "phase19": true,
+      "phase16": false,
+      "phase17": false,
+      "phase18": false,
+      "phase19": false,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
-    "pass": true,
-    "stale": []
+    "pass": false,
+    "stale": [
+      "phase16",
+      "phase17",
+      "phase18",
+      "phase19"
+    ]
   },
   "methods": {
     "boards": {
       "artix-dc-scm": {
         "exit": 1,
-        "findings": 278,
+        "findings": 279,
         "methods": [
           "2d-solver-coupled",
           "kicad-cli-drc",
@@ -80,7 +85,7 @@
       "t3.field_solve: 44 of 48 impedance section(s) not solved (over the T3 budget)"
     ]
   },
-  "pass": true,
+  "pass": false,
   "runtimes": {
     "fresh": true,
     "pass": true,

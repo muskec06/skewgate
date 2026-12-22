@@ -1,0 +1,73 @@
+{
+  "dimm": {
+    "clock_lag_findings": 16,
+    "limits_outside_window": [],
+    "open_rows": [],
+    "own_findings": 24,
+    "pass": true,
+    "topology": "dimm",
+    "window_ps": [
+      -150.0,
+      150.0
+    ]
+  },
+  "gate": "phase28",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": false,
+      "phase17": false,
+      "phase18": false,
+      "phase19": false,
+      "phase20": false,
+      "phase21": false,
+      "phase22": false,
+      "phase23": false,
+      "phase24": false,
+      "phase25": false,
+      "phase26": false,
+      "phase27": false,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": false,
+    "stale": [
+      "phase16",
+      "phase17",
+      "phase18",
+      "phase19",
+      "phase20",
+      "phase21",
+      "phase22",
+      "phase23",
+      "phase24",
+      "phase25",
+      "phase26",
+      "phase27"
+    ]
+  },
+  "naming": {
+    "clock_lag_tc": 16,
+    "differences": [],
+    "findings_pn": 21,
+    "findings_tc": 21,
+    "pass": true,
+    "renamed": 120
+  },
+  "pass": false,
+  "verdicts": {
+    "findings": 14,
+    "open_rows": [],
+    "pass": true,
+    "verdicts": {
+      "true": 6,
+      "undecided": 8
+    }
+  }
+}

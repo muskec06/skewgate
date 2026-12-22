@@ -49,11 +49,11 @@ Rules: CLAUDE.md → "Session routine".
 | [01-tc-pair-names](steps/phase-28/01-tc-pair-names.md) | done | `_T`/`_C` judged as `_P`/`_N`; board findings unchanged |
 | [02-dimm-windows](steps/phase-28/02-dimm-windows.md) | done | `topology: dimm`; ddr4 +/-150 ps at the socket; 16 findings re-triaged true |
 | [03-zynq-verdicts](steps/phase-28/03-zynq-verdicts.md) | done | length fix (overlapping arcs); 14 findings: 6 true, 8 undecided with the reason |
-| [04-phase28-gate](steps/phase-28/04-phase28-gate.md) | pending | |
+| [04-phase28-gate](steps/phase-28/04-phase28-gate.md) | partial | gate FAIL: T1 wall time (gate 16) 10.8 s vs 10 s; needs an owner decision |
 
 ## Open items
 
-- T1 margin on the reference board is small (kicad-cli DRC about 8.5 s of 9.1-9.3 s); a gate-16 run under CPU load measured 10.4 s. Run gates 16+ on a quiet CPU.
+- T1 budget (10 s, D-094) is not met reliably on the reference board: 2026-12-22, idle container, 6 runs each, code of phase 27 9.3-11.2 s (mean 10.3), current code 9.5-12.2 s (mean 10.5); kicad-cli DRC alone 8.5-12.1 s, own checks without it 5.7-7.2 s.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - Decided (owner delegated): no package-index release for now (D-093); T1 budget counts wall time with kicad-cli DRC (D-094, met: D-097).
 
@@ -64,6 +64,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase28-gate — partial (HASH)
+- What exists: scripts/gate_phase28.py; naming, dimm and verdicts pass; gates 5, 8-15 pass; phase-29 step files drafted
+- Run: cd scripts && uv run python3 gate_phase28.py
+- Open/problem: gate 16 FAIL, T1 wall 10.8 s vs 10 s; gates 17-27 fail only because they require gate 16. Not caused by phase 28 (see Open items); kicad-cli DRC sets the time
+- Decision needed (owner): kicad.drc to tier 2 (the fallback written in D-094), or another T1 budget. Not rerun until it passes: that would pick a lucky run
+- Left: apply the decision; gates (all if skewgate/ changes, else 16-27); gate 28; phase-end report, history table, PROJECT.md row and STATUS table for phase 29
 
 ### 03-zynq-verdicts — done (5531eaf)
 - What exists: length.py build_length_graph `late` joins (no shortcut through overlapping copper), test_overlapping_meander_is_no_shortcut; docs/triage/zynq7035-som.md "Where the spread came from"
@@ -78,10 +85,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_packs.py -k dimm
 - Decision: D-146 (ddr3 DIMM: lag reported, no limit)
 - Open/problem: DIMM impedance (UG583 Table 38: DQS 66 ohm vs 76 in the pack) not swapped, it would change T3 findings; init on multi-bus boards does not look for a DIMM socket
-
-### 01-tc-pair-names — done (27daacd)
-- What exists: skewgate/constraints/pairs.py (PAIR_SUFFIXES, pair_names, find_pair, is_net_or_pair, complement, same_pair), used by packs, init, t1.skew, spacing, crosstalk, sim/select, eval/seed
-- Next step will use: rules/ddr4.yaml and ddr3.yaml dqs_pair templates, packs.resolve/derive_groups, ConstraintSet (schema.py) for the topology choice, docs/triage/data-center-dram-tester.yaml (16 clock_lag rows)
-- Run: uv run pytest -q tests/test_skew.py
-- Decision: D-145
-- Open/problem: ddr3-family pack regexes match only `_P`/`_N`; no committed board uses `_T`/`_C`, proven on a builder board
