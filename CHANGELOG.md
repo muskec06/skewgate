@@ -5,8 +5,10 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-- 2D solve of the outer-layer trace speed under solder mask, single and pair (sim/microstrip.py); no check
-  uses it yet, findings unchanged (D-150).
+- Outer-layer delay in the tier-1 delay checks comes from a 2D solve with solder mask, pairs in odd mode at
+  the gap measured along the route, when the stackup gives the mask's thickness and eps_r; else the closed
+  form as before. The note of t1.skew names the source per layer. zynq7035-som: 14 -> 37 findings, because
+  the CK pair is 3 to 4 % faster than the closed form (D-150, D-151).
 - Changed: KiCad's DRC (kicad.drc, kicad-cli) is a tier-2 check; `--tier 1` no longer runs it. Run `--tier 2`
   for DRC findings (D-148).
 - Routed length: neighbouring legs of a tight tuning pattern that overlap in copper are no longer a shortcut;

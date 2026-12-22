@@ -147,7 +147,7 @@ def build_length_graph(
         centerline, so overlapping copper cannot shorten a path.
         """
         t = items[i]
-        per_mm = delays.track_ps_per_mm(next(iter(t.layers)), t.width)
+        per_mm = delays.segment_ps_per_mm(net, next(iter(t.layers)), t.width, t.path)
 
         def ps(length: float) -> float | None:  # a join is copper of track i
             return None if per_mm is None else length * per_mm
@@ -249,7 +249,7 @@ def build_length_graph(
         if it.kind != "track":
             continue
         layer = next(iter(it.layers))
-        per_mm = delays.track_ps_per_mm(layer, it.width)
+        per_mm = delays.segment_ps_per_mm(net, layer, it.width, it.path)
         if len(it.path) == 3:
             length = arc_length(*it.path)
             g.link(end_key(i, 0), end_key(i, 1), length, None if per_mm is None else length * per_mm, "track")
@@ -337,11 +337,14 @@ def _endpoint_pads(g: NetLengthGraph, ends: tuple[str, str]) -> tuple[int, int] 
 
 
 def net_lengths(
-    board: Board, nets: list[str] | None = None, endpoints: tuple[str, str] | None = None
+    board: Board,
+    nets: list[str] | None = None,
+    endpoints: tuple[str, str] | None = None,
+    delays: StackupDelays | None = None,
 ) -> list[NetLength]:
     """Per-net lengths. With `endpoints` (refdes globs), each net is measured between a pad on
-    each endpoint; nets lacking one are left out."""
-    delays = StackupDelays(board)
+    each endpoint; nets lacking one are left out. `delays` gives the speeds (default: closed form)."""
+    delays = delays or StackupDelays(board)
     names = nets if nets is not None else sorted({n.name for n in board.nets})
     all_items = net_items(board)
     chains = board.tie_chains() if endpoints is not None else {}
@@ -386,7 +389,7 @@ def net_lengths(
         for it in tracks:
             layer = next(iter(it.layers))
             seg = arc_length(*it.path) if len(it.path) == 3 else math.dist(*it.path)
-            per_mm = delays.track_ps_per_mm(layer, it.width)
+            per_mm = delays.segment_ps_per_mm(net, layer, it.width, it.path)
             length += seg
             delay = None if delay is None or per_mm is None else delay + seg * per_mm
         layers = tuple(la for la in board.copper_layers if any(la in it.layers for it in tracks))

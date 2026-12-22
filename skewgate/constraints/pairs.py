@@ -29,5 +29,14 @@ def complement(net: str) -> str | None:
     return next((net[: -len(p)] + n for p, n in PAIR_SUFFIXES if net.endswith(p)), None)
 
 
+def partner(net: str, names: Container[str]) -> str | None:
+    """The other net of the pair, from either side, when it is in `names`."""
+    for p, n in PAIR_SUFFIXES:
+        for mine, other in ((p, n), (n, p)):
+            if net.endswith(mine) and net[: -len(mine)] + other in names:
+                return net[: -len(mine)] + other
+    return None
+
+
 def same_pair(a: str, b: str) -> bool:
     return complement(a) == b or complement(b) == a

@@ -134,6 +134,14 @@ class StackupDelays:
         eps = self.eps_eff(layer, width)
         return None if eps is None else ps_per_mm(eps)
 
+    def segment_ps_per_mm(
+        self, net: str, layer: str, width: float, path: tuple[tuple[float, float], ...]
+    ) -> float | None:
+        """Speed of one routed track. The closed form needs only layer and width; a subclass may use
+        the net and the centerline (sim/outer_speed.py: pair coupling along the route)."""
+        del net, path
+        return self.track_ps_per_mm(layer, width)
+
     def _between(self, a: str, b: str) -> list[StackupLayer] | None:
         ia, ib = self._copper_index(a), self._copper_index(b)
         if ia is None or ib is None:

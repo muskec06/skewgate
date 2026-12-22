@@ -1,4 +1,4 @@
-# Machine-readable triage for phase-28/03; human notes in zynq7035-som.md.
+# Machine-readable triage for phase-29/02; human notes in zynq7035-som.md.
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: zynq7035-som
 findings:
@@ -7,54 +7,146 @@ findings:
   verdict: 'undecided'
   reason: "C111.1 (100 nF decoupling cap, B.Cu, 152.105/72.475) has no track; the net's nearest via (152.125/72.982, 0.4 mm) overlaps the pad edge by a nominal 0.003 mm, less than any fabrication tolerance, so geometry alone cannot call it connected or open; look at it in KiCad 10 (the phase-27 note named C259.1, which is connected)"
 - rule: t1.skew
-  subject: PL_DDR_DQ12
+  subject: PS_DDR_A0_TAP0
   verdict: 'undecided'
-  reason: "5.8 ps vs 5 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
+  reason: "12.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
-  subject: PL_DDR_DQ8
+  subject: PS_DDR_A0_TAP1
   verdict: 'undecided'
-  reason: "5.9 ps vs 5 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
+  reason: "16.6 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
-  subject: PS_DDR_A10_TAP1
+  subject: PS_DDR_A11_TAP0
   verdict: 'undecided'
-  reason: "12.1 ps vs 10 ps; within the limit with the designer's KiCad layer speeds and with solved outer-layer speeds: the outer-layer speed decides (D-147)"
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A11_TAP1
+  verdict: 'undecided'
+  reason: "12.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A14_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A14_TAP1
+  verdict: 'undecided'
+  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A1_TAP0
+  verdict: 'undecided'
+  reason: "10.7 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A1_TAP1
+  verdict: 'undecided'
+  reason: "15.2 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A2_TAP0
+  verdict: 'undecided'
+  reason: "10.3 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A2_TAP1
+  verdict: 'undecided'
+  reason: "11.8 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A3_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A3_TAP1
+  verdict: 'undecided'
+  reason: "15.2 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A4_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A4_TAP1
+  verdict: 'undecided'
+  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A5_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A5_TAP1
+  verdict: 'undecided'
+  reason: "11.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A6_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A6_TAP1
+  verdict: 'undecided'
+  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A7_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A7_TAP1
+  verdict: 'undecided'
+  reason: "14.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A8_TAP0
+  verdict: 'undecided'
+  reason: "15.4 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_A8_TAP1
+  verdict: 'undecided'
+  reason: "17.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP0
   verdict: 'undecided'
-  reason: "10.3 ps vs 10 ps; 21.9 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
+  reason: "19.8 ps vs 10 ps with solved outer-layer speeds, 10.3 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_BA2_TAP1
   verdict: 'undecided'
-  reason: "11.4 ps vs 10 ps; 27.2 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
+  reason: "25.0 ps vs 10 ps with solved outer-layer speeds, 11.4 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP0
   verdict: 'true'
-  reason: "13.8 ps vs 10 ps; still 12.3 ps with the designer's own KiCad layer speeds and 25.4 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "23.3 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (13.8) and the designer's KiCad layer speeds (12.3) (D-147, D-151)"
 - rule: t1.skew
   subject: PS_DDR_CAS_B_TAP1
   verdict: 'true'
-  reason: "12.7 ps vs 10 ps; still 10.6 ps with the designer's own KiCad layer speeds and 28.5 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "26.3 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.7) and the designer's KiCad layer speeds (10.6) (D-147, D-151)"
+- rule: t1.skew
+  subject: PS_DDR_CKE_TAP0
+  verdict: 'undecided'
+  reason: "12.9 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
+- rule: t1.skew
+  subject: PS_DDR_CKE_TAP1
+  verdict: 'undecided'
+  reason: "16.6 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_CS_B_TAP0
   verdict: 'true'
-  reason: "12.3 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 23.9 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "21.8 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.3) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
+- rule: t1.skew
+  subject: PS_DDR_CS_B_TAP1
+  verdict: 'undecided'
+  reason: "22.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP0
   verdict: 'true'
-  reason: "12.3 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 23.9 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "21.8 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.3) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
 - rule: t1.skew
   subject: PS_DDR_ODT_TAP1
   verdict: 'undecided'
-  reason: "11.3 ps vs 10 ps; 27.1 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
+  reason: "24.9 ps vs 10 ps with solved outer-layer speeds, 11.3 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP0
   verdict: 'undecided'
-  reason: "10.5 ps vs 10 ps; 22.1 ps with a solved coupled-pair speed for CK, but within the limit with the designer's KiCad layer speeds: the B.Cu speed of CK decides (D-147)"
+  reason: "20.0 ps vs 10 ps with solved outer-layer speeds, 10.5 ps with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"
 - rule: t1.skew
   subject: PS_DDR_RAS_B_TAP1
   verdict: 'true'
-  reason: "12.8 ps vs 10 ps; still 10.8 ps with the designer's own KiCad layer speeds and 28.6 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "26.4 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (12.8) and the designer's KiCad layer speeds (10.8) (D-147, D-151)"
 - rule: t1.skew
   subject: PS_DDR_WE_B_TAP0
   verdict: 'true'
-  reason: "13.5 ps vs 10 ps; still 12.0 ps with the designer's own KiCad layer speeds and 25.1 ps with a solved coupled-pair speed for CK (D-147)"
+  reason: "23.0 ps vs 10 ps with solved outer-layer speeds; also over with the closed form (13.5) and the designer's KiCad layer speeds (11.9) (D-147, D-151)"
+- rule: t1.skew
+  subject: PS_DDR_WE_B_TAP1
+  verdict: 'undecided'
+  reason: "22.5 ps vs 10 ps with solved outer-layer speeds, within the limit with the closed form, within the limit with the designer's KiCad layer speeds: the B.Cu speed of the CK pair decides (D-147, D-151; judged in phase-29/03)"

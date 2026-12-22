@@ -18,6 +18,7 @@ from skewgate.constraints.pairs import complement, find_pair
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
 from skewgate.report.model import DeviceRow, Finding, Severity
+from skewgate.sim.outer_speed import SolvedDelays
 
 NOTE = "package (pad-to-die) delay not included"
 PKG_NOTE = "FPGA package delay included"
@@ -85,7 +86,7 @@ def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | No
 
 
 def _members(
-    board: Board, constraints: Constraints, skipped: list[str] | None = None
+    board: Board, constraints: Constraints, delays: SolvedDelays, skipped: list[str] | None = None
 ) -> tuple[dict[str, list[Member]], dict[str, float]]:
     """Members per group name, and delays of the relative_to reference nets (per group).
 
@@ -100,7 +101,7 @@ def _members(
     for ends in {spec.endpoints_for(g.name) for g in groups}:
         mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
         wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, set(names)))
-        by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends)}
+        by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends, delays)}
     pkg = package_delays(constraints, board)
     out: dict[str, list[Member]] = {}
     refs: dict[str, float] = {}
@@ -290,7 +291,8 @@ def _unverified(limit: Limit) -> str:
 @check("t1.skew", 1)
 def skew(board: Board, constraints: Constraints) -> CheckResult:
     skipped: list[str] = []
-    members, refs = _members(board, constraints, skipped)
+    delays = SolvedDelays(board)
+    members, refs = _members(board, constraints, delays, skipped)
     findings: list[Finding] = []
     lags: list[str] = []
     results: dict[str, _GroupResult] = {}
@@ -336,6 +338,8 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     if missing:
         pkg_text += f"; package delay file not found: {', '.join(missing)}"
     note = f"delay groups: {groups} checked ({pkg_text})"
+    if sources := delays.sources():
+        note += f"; {sources}"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
     if lags:
@@ -410,7 +414,7 @@ def delay_range(board: Board, constraints: Constraints) -> list[Finding]:
     groups = [g for g in constraints.spec.groups if g.min_delay is not None or g.max_delay is not None]
     if not groups:
         raise SkipCheck("no group has min_delay or max_delay")
-    members, _ = _members(board, constraints)
+    members, _ = _members(board, constraints, SolvedDelays(board))
     findings: list[Finding] = []
     for g in groups:
         for m in members[g.name]:

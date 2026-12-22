@@ -3,6 +3,14 @@
 Board: https://github.com/yangbrea/zynq7035-hardware `som/XC7Z035.kicad_pcb` at 793bfe36
 (CERN-OHL-W-2.0; fetched by scripts/fetch_boards.sh, not committed; boards/README.md).
 
+## Since phase-29/02 (solved outer-layer speeds, D-151)
+
+37 findings: 6 true, 31 undecided (zynq7035-som.yaml). DQ8, DQ12 (PL) and A10_TAP1 (PS) are within the
+limit now. 26 PS address/command findings are new: CK runs on B.Cu, on average 5.74 ps/mm to the
+first tie and 5.72 after it (closed form 5.94, designer's profile 5.97), so it arrives 9 to 14 ps
+earlier against its address nets. With the designer's speeds these nets are within +/-10 ps; the speed of
+the CK pair alone decides them. Judged in phase-29/03.
+
 ## Search for a public fly-by board (phase-27/01a, 2026-12-20)
 
 | Candidate | License | Result |
