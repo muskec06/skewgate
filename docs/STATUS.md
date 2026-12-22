@@ -51,7 +51,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | 8276a18; reason recorded, screen stays off (D-158) |
 | [02-docs-pass](steps/phase-31/02-docs-pass.md) | done | b82efba |
-| [03-release-0-4](steps/phase-31/03-release-0-4.md) | done | HASH |
+| [03-release-0-4](steps/phase-31/03-release-0-4.md) | done | 31827ef |
 | [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | pending | |
 
 ## Open items
@@ -70,7 +70,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-4 — done (HASH)
+### 03-release-0-4 — done (31827ef)
 - What exists: version 0.4.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.4.0" in Changed / Added / Fixed; a findings.json written by the 0.3.0 code reads in `diff` and `--previous`
 - Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md
 - Run: uv run pytest -q -m package
