@@ -260,6 +260,28 @@ differs, the stackup value it replaces. No default is assumed (D-151): without d
 closed form. eps_r is a plain number of at least 1; a source is required. `constraints init` writes the entry
 commented out when the board lacks a value. Rule packs cannot set it: the mask belongs to the board (D-154).
 
+Tolerance (D-155): `min_thickness`/`max_thickness` and `min_eps_r`/`max_eps_r`, each pair together, same source
+rules. t1.skew, t1.pair_skew, t1.clock_lag and t1.delay_range then also judge every net at the ends of the
+ranges (two ranges: all four combinations), the same mask on both sides:
+
+```yaml
+version: 1
+solder_mask:
+  eps_r: 3.5
+  min_thickness: 0.0127 mm
+  max_thickness: 0.0254 mm
+  source: {document: fab stackup sheet, revision: "2", section: "solder mask tolerance"}
+```
+
+- Over the limit at the nominal mask and at every end: reported as before (error).
+- Over the limit at the nominal mask but not at every end: a warning with the range of values. Warnings do
+  not set exit code 1; decide them with the fab's measured mask.
+- Over the limit only at an end: no finding; the check's note counts and names these nets.
+
+The nominal value is the one given here, else the stackup's, else the middle of the range. A stackup value
+outside the range is refused until the nominal is given here. Only the ends are judged, not the values
+between them. Without a range nothing changes.
+
 ## t3
 
 Budget of the field-solver tier.

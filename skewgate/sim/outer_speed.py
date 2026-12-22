@@ -12,7 +12,7 @@ stackup row set is complete (copper thickness, solder mask thickness and eps_r):
 Other nets nearby, and a tuning pattern's own legs, are not coupled. The odd mode takes both traces
 of the pair as wide as the measured one. Layers with incomplete data keep the closed form, never a
 solve without mask: that is further off than the closed form (docs/t3.md). Mask values given in the
-constraints (`solder_mask`, D-154) replace the stackup's.
+constraints (`solder_mask`, D-154) replace the stackup's; corners() gives the ends of their tolerance.
 """
 
 from __future__ import annotations
@@ -20,13 +20,14 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from functools import lru_cache
-from itertools import pairwise
+from itertools import pairwise, product
 
 import numpy as np
 from numpy.typing import NDArray
 
 from skewgate.board.delay import MICROSTRIP_SOURCE, StackupDelays, ps_per_mm
 from skewgate.board.model import Board, StackupLayer
+from skewgate.constraints.model import ConstraintsError
 from skewgate.constraints.pairs import partner
 from skewgate.constraints.schema import SolderMask
 from skewgate.sim.microstrip import OuterSection, eps_eff_fast, outer_section
@@ -102,9 +103,22 @@ class SolvedDelays(StackupDelays):
     """StackupDelays with solved outer-layer speeds. Keep one per board and run: it remembers the
     speed of each measured track."""
 
-    def __init__(self, board: Board, mask: SolderMask | None = None) -> None:
+    def __init__(
+        self,
+        board: Board,
+        mask: SolderMask | None = None,
+        at: dict[str, float] | None = None,
+        shared: SolvedDelays | None = None,
+    ) -> None:
+        """`at` fixes mask thickness and/or eps_r (a corner of the tolerance); `shared` lends its
+        measured gaps, which do not depend on the mask."""
         super().__init__(board)
         self._mask = mask
+        self._at = at or {}
+        self._solved = False  # a layer used so far has a solved speed
+        self._gaps: dict[tuple[str, str, float, tuple[XY, ...]], tuple[Floats, Floats] | None] = (
+            shared._gaps if shared else {}
+        )
         self._names = {n.name for n in board.nets}
         self._sections: dict[tuple[str, float], tuple[OuterSection, str | None] | None] = {}
         self._tracks: dict[tuple[str, str], Floats] | None = None  # (net, layer) -> x1 y1 x2 y2 half-width rows
@@ -112,17 +126,39 @@ class SolvedDelays(StackupDelays):
         self._used: dict[str, str] = {}  # outer layer -> speed source
 
     def solder_mask(self, layer: str) -> StackupLayer | None:
-        """The stackup's mask on an outer layer with the values of the constraints put in."""
+        """The stackup's mask on an outer layer with the values of the constraints put in; the middle
+        of a range where neither gives a value."""
         found, given = super().solder_mask(layer), self._mask
         if given is None or not self.is_outer(layer):
             return found
         found = found or StackupLayer(name="solder_mask", type="Solder Mask")
-        update: dict[str, float] = {}
-        if given.thickness is not None:
-            update["thickness"] = given.thickness.value
-        if given.eps_r is not None:
-            update["epsilon_r"] = given.eps_r
-        return found.model_copy(update=update)
+        thickness = given.thickness.value if given.thickness else None
+        thickness = _nominal("thickness", thickness, found.thickness, given.thickness_range)
+        eps_r = _nominal("eps_r", given.eps_r, found.epsilon_r, given.eps_r_range)
+        return found.model_copy(
+            update={"thickness": self._at.get("thickness", thickness), "epsilon_r": self._at.get("eps_r", eps_r)}
+        )
+
+    def corners(self) -> list[SolvedDelays]:
+        """The same board at each end of the mask's tolerance, both sides alike; empty without a range
+        or when no layer used so far has a solved speed."""
+        if self._mask is None or not self._solved:
+            return []
+        spans = [("thickness", self._mask.thickness_range), ("eps_r", self._mask.eps_r_range)]
+        axes = [[(what, v) for v in dict.fromkeys(span)] for what, span in spans if span is not None]
+        if not axes:
+            return []
+        return [SolvedDelays(self.board, self._mask, dict(at), self) for at in product(*axes)]
+
+    def tolerance(self) -> str:
+        """The mask range in words, e.g. "thickness 0.0127 to 0.0254 mm"."""
+        given = self._mask
+        parts: list[str] = []
+        if given and (t := given.thickness_range):
+            parts.append(f"thickness {t[0]:g} to {t[1]:g} mm")
+        if given and (e := given.eps_r_range):
+            parts.append(f"eps_r {e[0]:g} to {e[1]:g}")
+        return ", ".join(parts)
 
     def _mask_origin(self, layer: str) -> str:
         """Which mask values come from the constraints, what they replace, and their source."""
@@ -130,13 +166,18 @@ class SolvedDelays(StackupDelays):
         if given is None:
             return ""
         parts: list[str] = []
+        old_t, old_e = (found.thickness, found.epsilon_r) if found else (None, None)
         if given.thickness is not None:
-            old = found.thickness if found else None
-            parts.append(_origin("thickness", given.thickness.value, old, " mm", str(given.thickness.source)))
+            parts.append(_origin("thickness", given.thickness.value, old_t, " mm", str(given.thickness.source)))
+        elif given.min_thickness is not None and not old_t:
+            parts.append(f"thickness from the middle of its range: {given.min_thickness.source}")
         if given.eps_r is not None:
-            parts.append(_origin("eps_r", given.eps_r, found.epsilon_r if found else None, "", str(given.source)))
-        unverified = not given.verified or (given.thickness is not None and not given.thickness.verified)
-        return f" ({', '.join(parts)}{', not verified' if unverified else ''})"
+            parts.append(_origin("eps_r", given.eps_r, old_e, "", str(given.source)))
+        elif given.min_eps_r is not None and not old_e:
+            parts.append(f"eps_r from the middle of its range: {given.source}")
+        if not given.verified or any(not lim.verified for _, lim in given.limits()):
+            parts.append("not verified")
+        return f" ({', '.join(parts)})" if parts else ""
 
     def _section(self, layer: str, width: float) -> tuple[OuterSection, str | None] | None:
         key = (layer, width)
@@ -174,17 +215,29 @@ class SolvedDelays(StackupDelays):
         if missing is not None:
             self._used[layer] = f"{MICROSTRIP_SOURCE}: {missing.split(': ', 1)[1].split(', solved')[0]}"
             return self.track_ps_per_mm(layer, width)
+        self._solved = True
         self._used[layer] = f"2D solve, mask {section.mask:g} mm eps_r {section.mask_eps_r:g}{self._mask_origin(layer)}"
         alone = _speed(section)
-        other = partner(net, self._names)
-        copper = self._copper(other, layer) if other else None
-        if copper is None:
+        measured = self._partner_gaps(net, layer, width, path)
+        if measured is None:
             return alone
-        points, weights = _samples(polyline(path))
-        gaps = _distance(points, copper) - width / 2
+        gaps, weights = measured
         speeds = [pair_speed(section, float(g)) if g < COUPLED_HEIGHTS * section.height else alone for g in gaps]
         total = float(weights.sum())
         return alone if total <= 0 else float(np.dot(speeds, weights)) / total
+
+    def _partner_gaps(self, net: str, layer: str, width: float, path: tuple[XY, ...]) -> tuple[Floats, Floats] | None:
+        """Gap to the pair partner along the track and the length each sample stands for."""
+        key = (net, layer, width, path)
+        if key not in self._gaps:
+            other = partner(net, self._names)
+            copper = self._copper(other, layer) if other else None
+            if copper is None:
+                self._gaps[key] = None
+            else:
+                points, weights = _samples(polyline(path))
+                self._gaps[key] = (_distance(points, copper) - width / 2, weights)
+        return self._gaps[key]
 
     def sources(self) -> str | None:
         """Where the speeds of the outer layers used so far come from, for the report."""
@@ -195,6 +248,20 @@ class SolvedDelays(StackupDelays):
         for layer in sorted(self._used, key=order.index):
             by_text[self._used[layer]].append(layer)
         return "outer-layer speed: " + "; ".join(f"{', '.join(las)} {text}" for text, las in by_text.items())
+
+
+def _nominal(what: str, given: float | None, stackup: float | None, span: tuple[float, float] | None) -> float | None:
+    value = given or stackup
+    if span is None:
+        return value
+    if not value:
+        return (span[0] + span[1]) / 2
+    if not span[0] - 1e-9 <= value <= span[1] + 1e-9:
+        raise ConstraintsError(
+            f"solder_mask: the stackup's {what} {value:g} lies outside the range {span[0]:g} to {span[1]:g}; "
+            f"give {what} in solder_mask as well"
+        )
+    return value
 
 
 def _origin(what: str, value: float, old: float | None, unit: str, source: str) -> str:

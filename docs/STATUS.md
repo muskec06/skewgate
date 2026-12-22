@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-30/02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-30/03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-29-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
 
@@ -49,7 +49,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-mask-from-constraints](steps/phase-30/01-mask-from-constraints.md) | done | `solder_mask` key; artix-dc-scm with the key = the same value in its stackup (34 T1 findings) |
-| [02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md) | pending | |
+| [02-stackup-tolerance](steps/phase-30/02-stackup-tolerance.md) | done | mask range judged at its ends; zynq7035-som 10 steady, 26 warnings (trial range, not committed) |
 | [03-remaining-closed-form](steps/phase-30/03-remaining-closed-form.md) | pending | |
 | [04-phase30-gate](steps/phase-30/04-phase30-gate.md) | pending | |
 
@@ -67,6 +67,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-stackup-tolerance — done (HASH)
+- What exists: SolderMask.thickness_range/eps_r_range, SolvedDelays.corners()/tolerance(), at_speeds(row, old, new) in board/length.py (NetLength.runs: copper on the path), _with_tolerance in checks/t1/skew.py; delay_range returns CheckResult now
+- Next step will use: SolvedDelays(board) in constraints/kicad_pro.py, checks/t2/crosstalk.py and cli.py `length`; pair_speed / _speed for a class width and gap
+- Run: uv run pytest -q tests/test_mask_tolerance.py
+- Decision: D-155 (flipping finding = warning)
+- Open/problem: added T1 time about 1.2 s for four ends on artix-dc-scm, 0.8 s for two on zynq7035-som. No committed board carries a range: the 0.0254 mm figure of zynq7035-som is inferred, not a fab tolerance
+
 ### 01-mask-from-constraints — done (9b2ea3c)
 - What exists: SolderMask in constraints/schema.py (`spec.solder_mask`: thickness limit, eps_r number, source), SolvedDelays(board, mask) with solder_mask() override and the origin text in sources(); init hint (_mask_hint); docs/constraints.md "solder_mask"
 - Next step will use: SolderMask for min/max, SolvedDelays(board, constraints.spec.solder_mask) in checks/t1/skew.py (skew and delay_range), _speed's per-process cache
@@ -80,10 +87,3 @@ States: pending · partial · done · skipped · deferred
 - Run: cd scripts && uv run python3 gate_phase29.py
 - Decision: D-153 (phase 30 = stackup tolerance)
 - Open/problem: three of four real boards have no mask eps_r in the file and still use the closed form
-
-### 03-rescreen — done (968d6fe)
-- What exists: docs/triage/zynq7035-som.md/.yaml (verdicts, mask table, before/after table of six boards), test_designer_profile_speeds (five speeds of another calculator within 0.1 %), artix DDR3_DQ15 reason
-- Next step will use: scripts/gate_phase28.py as the model; tests/test_microstrip.py closed forms; SolvedDelays.sources() text in the t1.skew note; the T1 wall part of gate_phase16.py
-- Run: uv run pytest -q tests/test_microstrip.py tests/test_zynq7035_som.py
-- Decision: D-152 (verdict rule: every mask figure of the project, pairs as routed)
-- Open/problem: the mask decides (0.0127 mm: 36 t1.skew findings, 0.0254 mm: 10, 0.0254 mm at eps_r 4.3: 0); a check that says "flips within the mask tolerance" is a candidate for phase 30. The mask is modelled equally thick on substrate and copper

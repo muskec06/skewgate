@@ -22,7 +22,7 @@ import fnmatch
 import heapq
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 
 from skewgate.board.delay import StackupDelays
@@ -31,6 +31,7 @@ from skewgate.board.model import Board, Pad
 
 type XY = tuple[float, float]
 type Key = tuple[str, int, str]  # (kind, id, layer)
+type Run = tuple[str, Item, float]  # (net, track, mm of its copper on the measured path)
 
 
 def arc_length(start: XY, mid: XY, end: XY) -> float:
@@ -57,6 +58,7 @@ class Edge:
     length: float
     delay: float | None
     kind: str  # track | via | join
+    on: Item | None = None  # the track whose copper (and speed) it is
 
 
 @dataclass(frozen=True)
@@ -71,6 +73,7 @@ class PathResult:
     die_mm: float
     vias: int
     layers: tuple[str, ...]
+    runs: tuple[Run, ...] = field(default=(), compare=False, repr=False)
 
 
 @dataclass
@@ -83,9 +86,9 @@ class NetLengthGraph:
     edges: dict[Key, list[Edge]] = field(default_factory=lambda: defaultdict(list))
     pads: dict[int, Pad] = field(default_factory=dict[int, Pad])
 
-    def link(self, a: Key, b: Key, length: float, delay: float | None, kind: str) -> None:
-        self.edges[a].append(Edge(b, length, delay, kind))
-        self.edges[b].append(Edge(a, length, delay, kind))
+    def link(self, a: Key, b: Key, length: float, delay: float | None, kind: str, on: Item | None = None) -> None:
+        self.edges[a].append(Edge(b, length, delay, kind, on))
+        self.edges[b].append(Edge(a, length, delay, kind, on))
 
     def shortest(self, a: Key, b: Key) -> list[tuple[Key, Edge]] | None:
         """Dijkstra on length; returns the edges along the path."""
@@ -155,7 +158,7 @@ def build_length_graph(
         k = min(range(len(t.ends)), key=lambda n: math.dist(p, t.ends[n]))  # nearest: both can be in reach
         if math.dist(p, t.ends[k]) <= t.width / 2 + EPS:
             off = math.dist(p, t.ends[k])
-            g.link(end_key(i, k), node, off, ps(off), "join")
+            g.link(end_key(i, k), node, off, ps(off), "join", t)
             return
         if len(t.path) == 2:  # T-junction on a straight segment: split it there
             a, b = t.path
@@ -164,7 +167,7 @@ def build_length_graph(
             splits[i].append((u, ("split", len(split_nodes), next(iter(t.layers)))))
             split_nodes.append((node, math.dist(p, foot), ps(math.dist(p, foot))))
         else:  # arcs are not split: join the nearer end
-            g.link(end_key(i, k), node, math.dist(p, t.ends[k]), ps(math.dist(p, t.ends[k])), "join")
+            g.link(end_key(i, k), node, math.dist(p, t.ends[k]), ps(math.dist(p, t.ends[k])), "join", t)
 
     for idx, it in enumerate(items):
         if it.kind == "pad":
@@ -252,16 +255,16 @@ def build_length_graph(
         per_mm = delays.segment_ps_per_mm(net, layer, it.width, it.path)
         if len(it.path) == 3:
             length = arc_length(*it.path)
-            g.link(end_key(i, 0), end_key(i, 1), length, None if per_mm is None else length * per_mm, "track")
+            g.link(end_key(i, 0), end_key(i, 1), length, None if per_mm is None else length * per_mm, "track", it)
             continue
         chain: list[tuple[float, Key]] = [(0.0, end_key(i, 0)), *sorted(splits[i]), (1.0, end_key(i, 1))]
         for _, key in splits[i]:
             joined, join_len, join_ps = split_nodes[key[1]]
-            g.link(key, joined, join_len, join_ps, "join")
+            g.link(key, joined, join_len, join_ps, "join", it)
         full = math.dist(*it.path)
         for (t0, k0), (t1, k1) in pairwise(chain):
             length = (t1 - t0) * full
-            g.link(k0, k1, length, None if per_mm is None else length * per_mm, "track")
+            g.link(k0, k1, length, None if per_mm is None else length * per_mm, "track", it)
     return g
 
 
@@ -294,6 +297,7 @@ def path_between(g: NetLengthGraph, a: int, b: int) -> PathResult | None:
         die_mm=die,
         vias=len(vias),
         layers=tuple(layers),
+        runs=tuple((g.net, e.on, e.length) for _, e in edges if e.on is not None),
     )
 
 
@@ -320,6 +324,24 @@ class NetLength:
     at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
     ends: tuple[str, str] = ("", "")  # "REF.PIN" of both path ends; empty for totals
     ties: tuple[str, ...] = ()  # net-tie footprints crossed (chain measurement, D-139)
+    runs: tuple[Run, ...] = field(default=(), compare=False, repr=False)
+
+
+def at_speeds(row: NetLength, old: StackupDelays, new: StackupDelays) -> NetLength:
+    """`row`, measured with `old`, at the outer-layer speeds of `new` (same board and stackup): the
+    path is the shortest one by length, so only the delay of its tracks moves."""
+    if row.delay_ps is None:
+        return row
+    delay = row.delay_ps
+    for net, it, length in row.runs:
+        layer = next(iter(it.layers))
+        if new.is_outer(layer):
+            a = old.segment_ps_per_mm(net, layer, it.width, it.path)
+            b = new.segment_ps_per_mm(net, layer, it.width, it.path)
+            if a is None or b is None:
+                return replace(row, delay_ps=None)
+            delay += length * (b - a)
+    return replace(row, delay_ps=delay)
 
 
 def _endpoint_pads(g: NetLengthGraph, ends: tuple[str, str]) -> tuple[int, int] | None:
@@ -378,6 +400,7 @@ def net_lengths(
                     result.die_mm,
                     at,
                     (result.start, result.end),
+                    runs=result.runs,
                 )
             )
             continue
@@ -386,15 +409,17 @@ def net_lengths(
             continue
         length = 0.0
         delay: float | None = 0.0
+        runs: list[Run] = []
         for it in tracks:
             layer = next(iter(it.layers))
             seg = arc_length(*it.path) if len(it.path) == 3 else math.dist(*it.path)
             per_mm = delays.segment_ps_per_mm(net, layer, it.width, it.path)
             length += seg
+            runs.append((net, it, seg))
             delay = None if delay is None or per_mm is None else delay + seg * per_mm
         layers = tuple(la for la in board.copper_layers if any(la in it.layers for it in tracks))
         vias = sum(1 for it in g.items if it.kind == "via")
-        out.append(NetLength(net, "total", length, delay, layers, vias, 0.0, at))
+        out.append(NetLength(net, "total", length, delay, layers, vias, 0.0, at, runs=tuple(runs)))
     return out
 
 
@@ -503,4 +528,5 @@ def _chain_length(
         (sp.position.x, sp.position.y),
         (a, b),
         tuple(sorted(set(crossed))),
+        tuple(run for r in parts for run in r.runs),
     )

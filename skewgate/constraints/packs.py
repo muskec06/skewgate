@@ -183,4 +183,4 @@ def unverified(constraints: Constraints) -> list[str]:
     """Paths of limits, and of the solder mask's eps_r, marked verified: false."""
     out = [path for path, lim in constraints.spec.limits() if not lim.verified]
     mask = constraints.spec.solder_mask
-    return [*out, "solder_mask.eps_r"] if mask is not None and mask.eps_r and not mask.verified else out
+    return [*out, "solder_mask.eps_r"] if mask and (mask.eps_r or mask.max_eps_r) and not mask.verified else out

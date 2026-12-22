@@ -59,13 +59,13 @@ def test_relative_to_and_range() -> None:
     assert _skew("bus_matched", c) == []
     (f,) = _skew("bus_skewed", c)
     assert f.subject == "DQ7" and f.measured == pytest.approx(10.7 * MICRO_PS, rel=1e-3)
-    (r,) = delay_range(FIXTURES["bus_skewed"]().build(), c)
+    (r,) = delay_range(FIXTURES["bus_skewed"]().build(), c).findings
     assert (r.rule_id, r.subject, r.limit) == ("t1.delay_range", "DQ7", 200.0)
     assert r.measured == pytest.approx(40.7 * MICRO_PS, rel=1e-3)
     low = _c(
         {"name": "DQ", "nets": ["DQ*"], "min_delay": "172 ps"}
     )  # 30.0 mm = 171.1 ps, 30.1 mm = 171.7 ps, 30.2 mm = 172.3 ps
-    assert {f.subject for f in delay_range(FIXTURES["bus_matched"]().build(), low)} == {"DQ0", "DQ1"}
+    assert {f.subject for f in delay_range(FIXTURES["bus_matched"]().build(), low).findings} == {"DQ0", "DQ1"}
 
 
 def test_pair_skew_and_reference_pair() -> None:

@@ -66,5 +66,5 @@ def test_finding_names_the_ties() -> None:
     src = {"document": "test doc", "revision": "A", "section": "1"}
     group = {"name": "A_D1", "nets": ["A_*"], "max_delay": "1 ps", "source": src}
     c = constraints_from_data({"endpoints": {"*": ["U1", "U3"]}, "groups": [group]})
-    (f,) = delay_range(_chain().build(), c)
+    (f,) = delay_range(_chain().build(), c).findings
     assert f.subject == "A_TAP1" and "measured U1.1-U3.1 through net ties NT1, NT2" in f.message

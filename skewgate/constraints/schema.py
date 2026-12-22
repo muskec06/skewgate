@@ -332,21 +332,49 @@ class FpgaSpec(_Entry):
 
 class SolderMask(_Entry):
     """The board's solder mask, both sides (phase-30/01): each value given replaces the stackup's in the
-    outer-layer speed solve. The entry's source covers `eps_r`, a plain number as in the stackup."""
+    outer-layer speed solve. The entry's source covers `eps_r`, a plain number as in the stackup.
+    A min/max pair is the tolerance: the delay checks also judge at its ends (phase-30/02)."""
 
     name: str = "solder_mask"
     thickness: Length | None = None  # over the copper
     eps_r: float | None = Field(default=None, ge=1)
+    min_thickness: Length | None = None
+    max_thickness: Length | None = None
+    min_eps_r: float | None = Field(default=None, ge=1)
+    max_eps_r: float | None = Field(default=None, ge=1)
 
     @model_validator(mode="after")
     def _check(self) -> SolderMask:
-        if self.thickness is None and self.eps_r is None:
-            raise ValueError("solder_mask needs thickness or eps_r")
-        if self.thickness is not None and self.thickness.value <= 0:
+        values = (self.thickness, self.eps_r, self.min_thickness, self.max_thickness, self.min_eps_r, self.max_eps_r)
+        if all(v is None for v in values):
+            raise ValueError("solder_mask needs thickness or eps_r, or a range of one")
+        if any(v is not None and v.value <= 0 for v in (self.thickness, self.min_thickness, self.max_thickness)):
             raise ValueError("solder_mask thickness must be above 0")
-        if self.eps_r is not None and self.source is None:
+        if (self.min_thickness is None) != (self.max_thickness is None):
+            raise ValueError("min_thickness and max_thickness go together")
+        if (self.min_eps_r is None) != (self.max_eps_r is None):
+            raise ValueError("min_eps_r and max_eps_r go together")
+        if (self.eps_r is not None or self.min_eps_r is not None) and self.source is None:
             raise ValueError("solder_mask eps_r needs a source (D-007)")
+        nominal = {"thickness": self.thickness.value if self.thickness else None, "eps_r": self.eps_r}
+        for what, span in (("thickness", self.thickness_range), ("eps_r", self.eps_r_range)):
+            value = nominal[what]
+            if span is not None and span[0] > span[1]:
+                raise ValueError(f"min_{what} is larger than max_{what}")
+            if span is not None and value is not None and not span[0] <= value <= span[1]:
+                raise ValueError(f"solder_mask {what} lies outside its range")
         return self
+
+    @property
+    def thickness_range(self) -> tuple[float, float] | None:
+        """(min, max) in mm."""
+        lo, hi = self.min_thickness, self.max_thickness
+        return None if lo is None or hi is None else (lo.value, hi.value)
+
+    @property
+    def eps_r_range(self) -> tuple[float, float] | None:
+        lo, hi = self.min_eps_r, self.max_eps_r
+        return None if lo is None or hi is None else (lo, hi)
 
 
 class T3Budget(_Model):

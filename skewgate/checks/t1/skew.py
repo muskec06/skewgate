@@ -6,10 +6,11 @@ from __future__ import annotations
 
 import fnmatch
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from skewgate.board.length import NetLength, net_lengths
+from skewgate.board.length import NetLength, at_speeds, net_lengths
 from skewgate.board.model import Board
 from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
@@ -85,30 +86,47 @@ def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | No
     return total
 
 
+type _Lengths = dict[tuple[str, str] | None, dict[str, NetLength]]  # endpoints -> net -> its length
+
+
+def _matched(board: Board, constraints: Constraints) -> dict[str, list[str]]:
+    names = sorted(n.name for n in board.nets)
+    groups = constraints.spec.groups
+    return {g.name: [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)] for g in groups}
+
+
+def _measure(board: Board, constraints: Constraints, delays: SolvedDelays) -> _Lengths:
+    """The routed length and delay of every net the groups need."""
+    spec = constraints.spec
+    groups = list(spec.groups)
+    if not groups:
+        raise SkipCheck("no delay groups in constraints")
+    names = {n.name for n in board.nets}
+    matched = _matched(board, constraints)
+    by_ends: _Lengths = {}
+    for ends in {spec.endpoints_for(g.name) for g in groups}:
+        mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
+        wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, names))
+        by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends, delays)}
+    return by_ends
+
+
 def _members(
-    board: Board, constraints: Constraints, delays: SolvedDelays, skipped: list[str] | None = None
+    board: Board, constraints: Constraints, by_ends: _Lengths, skipped: list[str] | None = None
 ) -> tuple[dict[str, list[Member]], dict[str, float]]:
     """Members per group name, and delays of the relative_to reference nets (per group).
 
     Nets left out because they lack a pad on a group's endpoints are added to `skipped`."""
     spec = constraints.spec
-    groups = list(spec.groups)
-    if not groups:
-        raise SkipCheck("no delay groups in constraints")
-    names = sorted(n.name for n in board.nets)
-    matched = {g.name: [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)] for g in groups}
-    by_ends: dict[tuple[str, str] | None, dict[str, NetLength]] = {}
-    for ends in {spec.endpoints_for(g.name) for g in groups}:
-        mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
-        wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, set(names)))
-        by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends, delays)}
+    names = {n.name for n in board.nets}
+    matched = _matched(board, constraints)
     pkg = package_delays(constraints, board)
     out: dict[str, list[Member]] = {}
     refs: dict[str, float] = {}
-    for g in groups:
+    for g in spec.groups:
         ends = spec.endpoints_for(g.name)
         lengths = by_ends[ends]
-        for n in _refs([g], set(names)):
+        for n in _refs([g], names):
             r = lengths.get(n)
             if r is not None and r.delay_ps is not None:
                 refs[f"{g.name}\0{n}"] = r.delay_ps + (_package_ps(r, pkg) or 0.0)
@@ -155,7 +173,19 @@ def _ref_delay(group: Group, refs: dict[str, float]) -> float:
     return found
 
 
-type _Lag = tuple[list[Finding], str | None, tuple[float, float] | None]
+type _Key = tuple[str, str, str]  # rule, group, net (pair: its first net)
+
+
+@dataclass(frozen=True)
+class _Judged:
+    """One measured value and, when it is over its limit, the finding."""
+
+    key: _Key
+    measured: float
+    finding: Finding | None
+
+
+type _Lag = tuple[list[_Judged], str | None, tuple[float, float] | None]
 
 
 def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
@@ -175,16 +205,18 @@ def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
     lo, hi = g.min_clock_lag, g.max_clock_lag
     if lo is None and hi is None:
         return [], f"{text} (no limit)", span
-    out: list[Finding] = []
+    out: list[_Judged] = []
     for m, lag in zip(ms, lags, strict=True):
+        key = ("t1.clock_lag", g.name, m.net)
         if lo is not None and lag < lo.value - 1e-9:
             limit, offset, bound = lo, lo.value - lag, f"at least {lo.given}"
         elif hi is not None and lag > hi.value + 1e-9:
             limit, offset, bound = hi, -(lag - hi.value), f"at most {hi.given}"
         else:
+            out.append(_Judged(key, lag, None))
             continue
         what = f"{g.clock} minus {m.net} {lag:+.1f} ps, limit {bound}"
-        out.append(_finding("t1.clock_lag", g, m, lag, limit, offset, what))
+        out.append(_Judged(key, lag, _finding("t1.clock_lag", g, m, lag, limit, offset, what)))
     return out, text, span
 
 
@@ -288,47 +320,116 @@ def _unverified(limit: Limit) -> str:
     return "" if limit.verified else "; limit not verified against its source"
 
 
-@check("t1.skew", 1)
-def skew(board: Board, constraints: Constraints) -> CheckResult:
-    skipped: list[str] = []
-    delays = SolvedDelays(board, constraints.spec.solder_mask)
-    members, refs = _members(board, constraints, delays, skipped)
-    findings: list[Finding] = []
-    lags: list[str] = []
-    results: dict[str, _GroupResult] = {}
+@dataclass
+class _Verdicts:
+    """What the delay limits give for one set of delays."""
+
+    judged: list[_Judged]
+    empty: list[Finding]  # groups without a routed net
+    lags: list[str]
+    results: dict[str, _GroupResult]
+
+
+def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dict[str, float]) -> _Verdicts:
+    out = _Verdicts([], [], [], {})
     for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
-            findings.append(_empty(g))
+            out.empty.append(_empty(g))
             continue
-        res = results[g.name] = _GroupResult()
-        before = len(findings)
+        res = out.results[g.name] = _GroupResult()
+        mine: list[_Judged] = []
         lim = g.max_skew
         if lim is not None and g.relative_to is not None:
             ref = _ref_delay(g, refs)
             res.worst = max(abs(m.delay - ref) for m in ms)
             for m in ms:
                 diff = m.delay - ref
+                found = None
                 if abs(diff) > lim.value + 1e-9:
                     offset = diff - lim.value if diff > 0 else diff + lim.value
                     text = f"{diff:+.1f} ps against {g.relative_to}, limit +/-{lim} ({lim.given})"
-                    findings.append(_finding("t1.skew", g, m, abs(diff), lim, offset, text))
+                    found = _finding("t1.skew", g, m, abs(diff), lim, offset, text)
+                mine.append(_Judged(("t1.skew", g.name, m.net), abs(diff), found))
         elif lim is not None:
             lo, hi = best_window([m.delay for m in ms], lim.value)
             res.worst = max(m.delay for m in ms) - min(m.delay for m in ms)
             for m in ms:
+                spread = max(m.delay - lo, hi - m.delay)
+                found = None
                 if m.delay > hi + 1e-9 or m.delay < lo - 1e-9:
                     offset = m.delay - hi if m.delay > hi else m.delay - lo
                     text = f"delay {m.delay:.1f} ps outside window [{lo:.1f}, {hi:.1f}] ps (limit {lim.given})"
-                    spread = max(m.delay - lo, hi - m.delay)
-                    findings.append(_finding("t1.skew", g, m, spread, lim, offset, text))
+                    found = _finding("t1.skew", g, m, spread, lim, offset, text)
+                mine.append(_Judged(("t1.skew", g.name, m.net), spread, found))
         if g.pairs:
-            findings.extend(_pair_findings(g, ms))
+            mine.extend(_pair_findings(g, ms))
         lag_found, lag_text, res.lags = _clock_lag(g, ms, refs)
-        findings.extend(lag_found)
+        mine.extend(lag_found)
         if lag_text:
-            lags.append(lag_text)
-        res.findings = len(findings) - before
+            out.lags.append(lag_text)
+        res.findings = sum(j.finding is not None for j in mine)
+        out.judged += mine
+    return out
+
+
+CORNER_SHOWN = 5
+
+
+def _with_tolerance(
+    nominal: list[_Judged], lengths: _Lengths, delays: SolvedDelays, judge: Callable[[_Lengths], list[_Judged]]
+) -> tuple[list[Finding], str | None]:
+    """Findings, judged at the ends of the solder mask's tolerance as well (D-155), and a note part.
+
+    A finding that holds at every end stays as it is; one that does not becomes a warning with its
+    value range; a net over the limit only at an end is named in the note."""
+    corners = delays.corners()
+    if not corners:
+        return [j.finding for j in nominal if j.finding is not None], None
+    runs = [
+        {
+            j.key: j
+            for j in judge({e: {n: at_speeds(r, delays, c) for n, r in rows.items()} for e, rows in lengths.items()})
+        }
+        for c in corners
+    ]
+    findings: list[Finding] = []
+    flips = 0
+    hidden: list[str] = []
+    for j in nominal:
+        others = [run[j.key] for run in runs]
+        values = [j.measured, *(o.measured for o in others)]
+        span = f"{min(values):.1f} to {max(values):.1f} ps"
+        if j.finding is None:
+            if any(o.finding is not None for o in others):
+                hidden.append(f"{j.key[2]} {span}")
+        elif all(o.finding is not None for o in others):
+            findings.append(j.finding)
+        else:
+            flips += 1
+            text = f"{j.finding.message}; within the limit for part of the mask tolerance ({span})"
+            findings.append(j.finding.model_copy(update={"severity": Severity.WARNING, "message": text}))
+    note = (
+        f"mask tolerance {delays.tolerance()}: {len(findings) - flips} findings hold at every end, "
+        f"{flips} do not (warnings)"
+    )
+    if hidden:
+        more = f", +{len(hidden) - CORNER_SHOWN} more" if len(hidden) > CORNER_SHOWN else ""
+        note += f", {len(hidden)} more over the limit only at an end: {', '.join(hidden[:CORNER_SHOWN])}{more}"
+    return findings, note
+
+
+@check("t1.skew", 1)
+def skew(board: Board, constraints: Constraints) -> CheckResult:
+    skipped: list[str] = []
+    delays = SolvedDelays(board, constraints.spec.solder_mask)
+    lengths = _measure(board, constraints, delays)
+    members, refs = _members(board, constraints, lengths, skipped)
+    verdicts = _judge(constraints, members, refs)
+    findings, tolerance = _with_tolerance(
+        verdicts.judged, lengths, delays, lambda at: _judge(constraints, *_members(board, constraints, at)).judged
+    )
+    findings += verdicts.empty
     groups = len(members)
     used = any(m.package_ps is not None for ms in members.values() for m in ms)
     pkg_text = (
@@ -340,15 +441,17 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     note = f"delay groups: {groups} checked ({pkg_text})"
     if sources := delays.sources():
         note += f"; {sources}"
+    if tolerance:
+        note += f"; {tolerance}"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
-    if lags:
-        note += f"; clock lag (clock minus group, ps): {', '.join(lags)}"
+    if verdicts.lags:
+        note += f"; clock lag (clock minus group, ps): {', '.join(verdicts.lags)}"
     branches = rank_branches(constraints, members)
     if branches:
         note += "; " + "; ".join(branches)
     unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
-    devices = device_rows(constraints, results)
+    devices = device_rows(constraints, verdicts.results)
     return CheckResult(findings, note=note, not_checked=unlimited, devices=devices)
 
 
@@ -379,9 +482,9 @@ def rank_branches(constraints: Constraints, members: dict[str, list[Member]]) ->
     return out
 
 
-def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
+def _pair_findings(g: Group, ms: list[Member]) -> list[_Judged]:
     by_net = {m.net: m for m in ms}
-    out: list[Finding] = []
+    out: list[_Judged] = []
     for net in sorted(by_net):
         lim = g.max_pair_skew
         other = complement(net)
@@ -389,11 +492,13 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[Finding]:
             continue
         p, n = by_net[net], by_net[other]
         diff = p.delay - n.delay
+        found = None
         if abs(diff) > lim.value + 1e-9:
             longer = p if diff > 0 else n
             offset = abs(diff) - lim.value
             text = f"pair {net[:-2]} {net[-1]}-{other[-1]} {diff:+.1f} ps, limit {lim} ({lim.given})"
-            out.append(_finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text))
+            found = _finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text)
+        out.append(_Judged(("t1.pair_skew", g.name, net), abs(diff), found))
     return out
 
 
@@ -410,19 +515,31 @@ def _empty(g: Group) -> Finding:
 
 
 @check("t1.delay_range", 1)
-def delay_range(board: Board, constraints: Constraints) -> list[Finding]:
-    groups = [g for g in constraints.spec.groups if g.min_delay is not None or g.max_delay is not None]
-    if not groups:
+def delay_range(board: Board, constraints: Constraints) -> CheckResult:
+    if not any(g.min_delay is not None or g.max_delay is not None for g in constraints.spec.groups):
         raise SkipCheck("no group has min_delay or max_delay")
-    members, _ = _members(board, constraints, SolvedDelays(board, constraints.spec.solder_mask))
-    findings: list[Finding] = []
-    for g in groups:
+    delays = SolvedDelays(board, constraints.spec.solder_mask)
+    lengths = _measure(board, constraints, delays)
+    findings, tolerance = _with_tolerance(
+        _judge_range(board, constraints, lengths), lengths, delays, lambda at: _judge_range(board, constraints, at)
+    )
+    return CheckResult(findings, note=tolerance)
+
+
+def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> list[_Judged]:
+    members, _ = _members(board, constraints, lengths)
+    out: list[_Judged] = []
+    for g in constraints.spec.groups:
+        hi, lo = g.max_delay, g.min_delay
+        if hi is None and lo is None:
+            continue
         for m in members[g.name]:
-            hi, lo = g.max_delay, g.min_delay
+            found = None
             if hi is not None and m.delay > hi.value + 1e-9:
                 text = f"delay {m.delay:.1f} ps above max {hi} ({hi.given})"
-                findings.append(_finding("t1.delay_range", g, m, m.delay, hi, m.delay - hi.value, text))
+                found = _finding("t1.delay_range", g, m, m.delay, hi, m.delay - hi.value, text)
             elif lo is not None and m.delay < lo.value - 1e-9:
                 text = f"delay {m.delay:.1f} ps below min {lo} ({lo.given})"
-                findings.append(_finding("t1.delay_range", g, m, m.delay, lo, m.delay - lo.value, text))
-    return findings
+                found = _finding("t1.delay_range", g, m, m.delay, lo, m.delay - lo.value, text)
+            out.append(_Judged(("t1.delay_range", g.name, m.net), m.delay, found))
+    return out

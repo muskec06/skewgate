@@ -5,6 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `solder_mask` takes a tolerance (min/max thickness and eps_r): the tier-1 delay checks also judge at its ends;
+  a finding that does not hold at every end becomes a warning with its value range, nets over the limit
+  only at an end are named in the note. No range: output unchanged (D-155).
 - `solder_mask: {thickness, eps_r, source}` in constraints.yaml fills or replaces the stackup's mask values for
   the solved outer-layer speeds; the t1.skew note names the source; `constraints init` hints at it (D-154).
 - zynq7035-som re-triaged with solved outer-layer speeds: 10 true, 27 undecided until the made board's mask
