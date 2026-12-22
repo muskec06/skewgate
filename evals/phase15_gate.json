@@ -16,8 +16,8 @@
   },
   "parallel_t3": {
     "pass": true,
-    "pytest": "2 passed in 1.45s",
-    "reference_t3_s": 426.7
+    "pytest": "2 passed in 1.30s",
+    "reference_t3_s": 622.6
   },
   "pass": true,
   "return_vias": {
