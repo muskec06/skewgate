@@ -62,11 +62,13 @@ def _path(name: str) -> Path:
     return ROOT / "boards" / name / BOARDS[name]
 
 
-def _run(name: str, tier: int, out: Path, board: Path | None = None) -> tuple[float, dict[str, Any]]:
+def _run(
+    name: str, tier: int, out: Path, board: Path | None = None, constraints: Path | None = None
+) -> tuple[float, dict[str, Any]]:
     """(wall seconds, findings.json) of one fresh `skewgate check`."""
     path = out / "findings.json"
     path.unlink(missing_ok=True)  # never judge an earlier run
-    constraints = _path(name).parent / "constraints.yaml"
+    constraints = constraints or _path(name).parent / "constraints.yaml"
     start = time.perf_counter()
     _sk(["check", str(board or _path(name)), "--tier", str(tier), "--constraints", str(constraints), "--out", str(out)])
     wall = time.perf_counter() - start
