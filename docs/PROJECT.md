@@ -101,6 +101,7 @@ step files of the next phase from this list.
 | 29 | Outer-layer delay | solder mask in the 2D solver; solved single and pair speeds on outer layers in the delay model within the T1 budget; public boards re-screened; gate |
 | 30 | Stackup tolerance | mask data from constraints.yaml; delay findings that flip within the mask tolerance marked; solved speed in KiCad tuning profiles and the crosstalk screen; gate |
 | 31 | Release 0.4.0 | cited edge rate for the crosstalk screen or the recorded search; user documents against the current output; version 0.4.0; gate |
+| 32 | Crosstalk along the route | coupled noise per piece of the route in T2 and T3, trial on the real boards; pack limits in the emitted KiCad/Altium rules (`--board`); gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

@@ -1,0 +1,19 @@
+# Phase 31 history
+
+## Handoff notes
+
+### 01-crosstalk-in-use — done (8276a18)
+- What exists: search and trial in docs/triage/pack-sources.md; "Values for the crosstalk screen" in docs/constraints.md; new skip reason (checks/t2/crosstalk.py, report/explain.py) and `constraints init` note
+- Next step will use: docs/constraints.md, docs/rules.md, docs/t3.md, README.md, tests/test_docs.py
+- Run: uv run pytest -q tests/test_explain.py tests/test_not_checked.py tests/test_constraints_init.py
+- Decision: D-158 (no pack or board sets rise_time/max_crosstalk)
+- Open/problem: skewgate/ and tests changed, so gates 5 and 8-30 are stale until 31/04; the smallest-gap assumption also holds for the T3 crosstalk solve
+
+## Phase 31 — Release 0.4.0
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-crosstalk-in-use](steps/phase-31/01-crosstalk-in-use.md) | done | 8276a18; reason recorded, screen stays off (D-158) |
+| [02-docs-pass](steps/phase-31/02-docs-pass.md) | done | b82efba |
+| [03-release-0-4](steps/phase-31/03-release-0-4.md) | done | 31827ef |
+| [04-phase31-gate](steps/phase-31/04-phase31-gate.md) | done | gate PASS; gates 5, 8-30 fresh |
