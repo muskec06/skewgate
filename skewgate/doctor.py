@@ -71,7 +71,7 @@ def diagnose(constraints: Path | None = None, out: Path = Path("out")) -> list[I
             "kicad-cli",
             exe is not None,
             kicad_version(exe) if exe else "not on PATH",
-            "T1 and T2 run without kicad.drc (KiCad's own DRC); the report lists it as not checked",
+            "T2 and T3 run without kicad.drc (KiCad's own DRC); the report lists it as not checked",
         )
     )
     items.append(

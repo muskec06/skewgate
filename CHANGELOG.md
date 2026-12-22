@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Changed: KiCad's DRC (kicad.drc, kicad-cli) is a tier-2 check; `--tier 1` no longer runs it. Run `--tier 2`
+  for DRC findings (D-148).
 - Routed length: neighbouring legs of a tight tuning pattern that overlap in copper are no longer a shortcut;
   t1.skew values move by up to 1.4 ps on the public boards, more on tightly tuned nets (D-147).
 - `topology: {<pack>: dimm}`: cited limits for an FPGA routed to a DIMM socket (ddr4: UG583 Tables 43/44; ddr3:

@@ -28,7 +28,7 @@ def test_bus_tier_1() -> None:
     gaps = report.not_checked
     assert "tiers not run: 2, 3" in gaps
     assert "t1.delay_range (T1): skipped, no group has min_delay or max_delay" in gaps
-    assert any(g.startswith("kicad.drc (T1): skipped") for g in gaps)
+    assert not any(g.startswith("kicad.drc") for g in gaps)  # tier 2 (D-148)
     text = summary(report)
     assert "not checked (screening covers only what is listed above):" in text
     assert "  tiers not run: 2, 3" in text

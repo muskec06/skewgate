@@ -5,9 +5,9 @@
 
 Runs tiers 1-3 once per board and splits the time by tier from the per-check seconds:
 T1 = board load + tier-1 checks, T2 = T1 + tier-2 checks, T3 = T2 + tier-3 checks (the budgets
-are for `--tier N`, which runs tiers 1..N). "without kicad-cli" drops kicad.drc. `t1_wall` is
-the measured wall time of `--tier 1` (board load and kicad-cli DRC run at the same time, D-097).
-Budgets (reference board artix-dc-scm): T1 < 10 s wall time including kicad-cli DRC (D-094),
+are for `--tier N`, which runs tiers 1..N). "without kicad-cli" drops kicad.drc,
+a tier-2 check (D-148). `t1_wall` is the measured wall time of `--tier 1`.
+Budgets (reference board artix-dc-scm): T1 < 10 s wall time (D-094),
 T2 < 5 min, T3 hours.
 Writes evals/runtimes.json; exit 0 when the reference board's t1_wall and T2 are within budget.
 """
@@ -49,13 +49,14 @@ def measure(name: str, file: str) -> dict[str, object]:
     load_s = time.perf_counter() - start
     report = run_board(board, path.name, 3, constraints)
     per_tier = {t: sum(r.seconds for r in report.checks if r.tier == t) for t in (1, 2, 3)}
-    drc = sum(r.seconds for r in report.checks if r.rule_id == "kicad.drc" and r.status == "ok")
+    drc_runs = [r for r in report.checks if r.rule_id == "kicad.drc" and r.status == "ok"]
+    drc = sum(r.seconds for r in drc_runs)
     tiers: dict[str, float] = {"t1_wall": round(t1_wall, 1)}
     total = load_s
     for t in (1, 2, 3):
         total += per_tier[t]
         tiers[f"t{t}"] = round(total, 1)
-        tiers[f"t{t}_without_kicad"] = round(total - drc, 1)
+        tiers[f"t{t}_without_kicad"] = round(total - sum(r.seconds for r in drc_runs if r.tier <= t), 1)
     slow = sorted(report.checks, key=lambda r: -r.seconds)[:3]
     return {
         "status": "ran",

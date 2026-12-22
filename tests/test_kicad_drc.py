@@ -9,7 +9,7 @@ import pytest
 
 from skewgate.board import kicad_drc
 from skewgate.checks.registry import REGISTRY
-from skewgate.checks.t1.kicad_drc import kicad_drc_check, to_findings
+from skewgate.checks.t2.kicad_drc import kicad_drc_check, to_findings
 from skewgate.pipeline import run_pipeline
 from skewgate.report import Severity
 from tests.fixtures.boards import FIXTURES
@@ -59,7 +59,7 @@ def test_parse_errors(text: str) -> None:
 def test_skipped_without_kicad_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)
     path = FIXTURES["open_net"]().write(tmp_path / "open_net.kicad_pcb")
-    report = run_pipeline(path, 1, specs=SPEC)
+    report = run_pipeline(path, 2, specs=SPEC)
     assert report.checks[0].status == "skipped" and report.checks[0].reason == "kicad-cli not found"
     assert report.exit_code() == 0
 
@@ -76,7 +76,7 @@ def test_runs_tool_and_maps(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     fake.chmod(0o755)
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: str(fake))
     path = FIXTURES["tight_parallel"]().write(tmp_path / "tight_parallel.kicad_pcb")
-    report = run_pipeline(path, 1, specs=SPEC)
+    report = run_pipeline(path, 2, specs=SPEC)
     assert report.checks[0].status == "ok" and report.checks[0].findings == 5
     assert report.exit_code() == 1
 
@@ -87,7 +87,7 @@ def test_tool_failure_is_failed_check(tmp_path: Path, monkeypatch: pytest.Monkey
     fake.chmod(0o755)
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: str(fake))
     path = FIXTURES["open_net"]().write(tmp_path / "open_net.kicad_pcb")
-    report = run_pipeline(path, 1, specs=SPEC)
+    report = run_pipeline(path, 2, specs=SPEC)
     assert report.checks[0].status == "failed" and "cannot load board" in (report.checks[0].reason or "")
     assert report.exit_code() == 2
 

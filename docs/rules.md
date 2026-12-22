@@ -6,7 +6,7 @@ model described here, not sign-off.
 
 | Rule | Tier | Measures | Against | Known limits of the model |
 | --- | --- | --- | --- | --- |
-| kicad.drc | 1 | KiCad's own DRC (`kicad-cli`) | the board's KiCad rules | skipped without kicad-cli; KiCad files only |
+| kicad.drc | 2 | KiCad's own DRC (`kicad-cli`) | the board's KiCad rules | skipped without kicad-cli; KiCad files only |
 | t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone outlines; overlap counts) | 1 island | zone fills and thermal spokes not modelled: isolated pads in a zone can show as open |
 | t1.delay_range | 1 | routed delay per net | group `min_delay` / `max_delay` | delay per layer from the stackup (closed form); package delay only with `fpga` data |
 | t1.skew | 1 | delay spread in a group, or offset from `relative_to` | `max_skew` | pad-to-pad between `endpoints`; package delay from `fpga.package_delays` or die lengths; groups `G` and `G_R1` (two ranks): branch delay rank 1 minus rank 0 on shared nets in the note, not judged (no limit) |

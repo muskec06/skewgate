@@ -46,8 +46,8 @@ board+stackup┘   (constraints.yaml →        T2 ─┼─> findings.json + su
 
 | Tier | Budget | Runs | Checks |
 | --- | --- | --- | --- |
-| T1 | seconds | every edit | KiCad DRC, open connections, length/delay, skew groups, spacing |
-| T2 | minutes | every commit | layer role, reference-plane crossing, via stub, crosstalk screen, decoupling count, FPGA pin/bank/clock |
+| T1 | seconds | every edit | open connections, length/delay, skew groups, spacing |
+| T2 | minutes | every commit | KiCad DRC, layer role, reference-plane crossing, via stub, crosstalk screen, decoupling count, FPGA pin/bank/clock |
 | T3 | hours | before fabrication | field solver on selected nets (impedance, coupling) |
 
 ## 5. Modules

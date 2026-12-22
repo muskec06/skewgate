@@ -62,7 +62,7 @@ def stub_resonance() -> dict[str, object]:
 
 
 def kicad_drc_on_fixture() -> dict[str, object]:
-    report = run_pipeline(HDI / "hdi-fixture.kicad_pcb", 1, HDI / "constraints.yaml")
+    report = run_pipeline(HDI / "hdi-fixture.kicad_pcb", 2, HDI / "constraints.yaml")
     runs = [r for r in report.checks if r.rule_id == "kicad.drc"]
     status = runs[0].status if runs else "missing"
     count = sum(1 for f in report.findings if f.rule_id.startswith("kicad."))

@@ -26,7 +26,7 @@ def to_findings(report: kicad_drc.DrcReport) -> list[Finding]:
             Finding(
                 rule_id=f"kicad.{v.type}",
                 method=methods.KICAD_DRC,
-                tier=1,
+                tier=2,
                 severity=_SEVERITY.get(v.severity, Severity.INFO),
                 subject=subject,
                 x=first.position.x if first and first.position else None,
@@ -42,9 +42,11 @@ def to_findings(report: kicad_drc.DrcReport) -> list[Finding]:
     return findings
 
 
-@file_check("kicad.drc", 1)
+@file_check("kicad.drc", 2)
 def kicad_drc_check(path: Path) -> list[Finding]:
-    """KiCad DRC on the board file; runs in a background thread next to the own checks (D-097)."""
+    """KiCad DRC on the board file; runs in a background thread next to the own checks (D-097).
+
+    Tier 2: on a large board the DRC alone takes longer than the T1 budget (D-148)."""
     exe = kicad_drc.find_kicad_cli()
     if exe is None:
         raise SkipCheck("kicad-cli not found")

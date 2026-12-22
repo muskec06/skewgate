@@ -39,7 +39,7 @@ def test_rules_doc_lists_every_rule() -> None:
 def test_skip_reasons_match_the_code() -> None:
     """Every fixed SkipCheck text in a check appears in its entry (formatted ones by their start)."""
     files = {
-        "kicad.drc": "t1/kicad_drc.py",
+        "kicad.drc": "t2/kicad_drc.py",
         "t1.parallel_spacing": "t1/spacing.py",
         "t2.layer_role": "t2/reference.py",
         "t2.via_stub": "t2/via_stub.py",

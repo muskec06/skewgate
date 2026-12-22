@@ -17,7 +17,7 @@ findings: 9 error, 10 warning, 0 info
 ```
 
 Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is the fast loop
-(kicad-cli DRC runs next to the own checks, D-097); `--tier 3` adds the field solves. A rerun
+of own checks; tier 2 adds KiCad's DRC (kicad-cli, D-148); `--tier 3` adds the field solves. A rerun
 with the same `--out` takes unchanged sections from `out/a/cache/t3` ("N from cache" in the
 field-solve line, D-104); `--no-cache` solves them all again.
 

@@ -28,7 +28,7 @@ _FPGA = ("fpga[].package_delays", "fpga[].die_length_ps_per_mm")
 
 EXPLAIN: dict[str, Explanation] = {
     "kicad.drc": Explanation(
-        1,
+        2,
         "KiCad's own DRC on the board file, run as kicad-cli (subprocess)",
         (m.KICAD_DRC,),
         (),

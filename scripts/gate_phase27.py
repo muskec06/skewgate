@@ -7,7 +7,8 @@ Parts (all must pass):
 1. Public fly-by board (phase-27/01, D-138..D-141): boards/zynq7035-som is screened (T1) with the
    constraints `constraints init` writes (compare: no group or endpoint line), and every own
    finding has a row in docs/triage/zynq7035-som.yaml that is not `false`. kicad-cli 9 cannot load
-   this KiCad 10 board: a failed kicad.drc is recorded, not counted (D-140).
+   this KiCad 10 board: a failed kicad.drc is recorded, not counted (D-140); since D-148 it is
+   a tier-2 check and does not run here.
 2. ddr4 CK to DQS (phase-27/02, D-142): the ddr4 pack's dqs_pair template has a clock lag window
    whose source names document, revision and section (or no limit, note only); every t1.clock_lag
    finding on data-center-dram-tester is triaged true.

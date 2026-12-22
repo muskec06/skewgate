@@ -54,6 +54,6 @@ KICAD_EXPECTED = {
 @pytest.mark.kicad
 def test_kicad_drc_loads_fixture() -> None:
     """kicad-cli loads the fixture; only fixture artefacts remain (docs/triage/hdi-fixture.md)."""
-    report = run_pipeline(BOARD, 1, CONSTRAINTS)
+    report = run_pipeline(BOARD, 2, CONSTRAINTS)
     assert [r.status for r in report.checks if r.rule_id == "kicad.drc"] == ["ok"]
     assert {(f.rule_id, f.subject) for f in report.findings if f.rule_id.startswith("kicad.")} == KICAD_EXPECTED

@@ -9,8 +9,8 @@ edits a board.
 
 | Tier | Typical time | Checks |
 | --- | --- | --- |
-| T1 | seconds | KiCad DRC (optional), open nets, delay windows, skew groups, pair skew, parallel spacing |
-| T2 | minutes | layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
+| T1 | seconds | open nets, delay windows, skew groups, pair skew, parallel spacing |
+| T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
 | T3 | minutes to hours | section solves of the worst sections: impedance (outer layers: openEMS, skipped when missing; inner layers, differential impedance and crosstalk: own 2D solver), via-stub resonance |
 
 ## Install

@@ -2,9 +2,8 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Tier 1: fast checks (under 10 s on the reference board)."""
 
-from skewgate.checks.t1 import kicad_drc as kicad_drc
 from skewgate.checks.t1 import open_net as open_net
 from skewgate.checks.t1 import skew as skew
 from skewgate.checks.t1 import spacing as spacing
 
-__all__ = ["kicad_drc", "open_net", "skew", "spacing"]
+__all__ = ["open_net", "skew", "spacing"]

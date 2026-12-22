@@ -4,9 +4,10 @@
 """Phase 16 gate: the review-speed additions are measured.
 
 Parts (all must pass):
-1. T1 wall time: `skewgate check --tier 1` on the reference board (artix-dc-scm), kicad-cli DRC
-   included, runs under 10 s as a fresh process, and evals/runtimes.json `t1_wall` agrees (D-094).
-2. Concurrent DRC: tier 1 on the reference board gives the same findings and check order with
+1. T1 wall time: `skewgate check --tier 1` on the reference board (artix-dc-scm) runs
+   under 10 s as a fresh process, and evals/runtimes.json `t1_wall` agrees (D-094). kicad.drc is
+   a tier-2 check (D-148): it is not in the tier-1 report.
+2. Concurrent DRC: tier 2 on the reference board gives the same findings and check order with
    kicad.drc in a background thread as with every check run one after another (D-097).
 3. Diff: on the HDI fixture, one seeded skew fault (skewgate.eval lengthen) shows as a new
    t1.skew finding in `skewgate diff` and nothing is gone (D-098).
@@ -56,29 +57,36 @@ def t1_wall() -> dict[str, object]:
     wall = time.perf_counter() - start
     rt = json.loads((ROOT / "evals" / "runtimes.json").read_text())
     recorded = rt["boards"]["artix-dc-scm"]["tiers_s"].get("t1_wall")
-    drc_ran = '"rule_id":"kicad.drc"' in (OUT / "t1" / "findings.json").read_text().replace(" ", "")
+    drc_in_t1 = '"rule_id":"kicad.drc"' in (OUT / "t1" / "findings.json").read_text().replace(" ", "")
     ok = proc.returncode in (0, 1) and wall < BUDGET_S and recorded is not None and recorded < BUDGET_S
     return {
         "kicad_cli": find_kicad_cli() is not None,
-        "kicad_drc_in_report": drc_ran,
+        "kicad_drc_in_t1_report": drc_in_t1,
         "process_wall_s": round(wall, 1),
         "runtimes_t1_wall_s": recorded,
         "budget_s": BUDGET_S,
-        "pass": ok and drc_ran,
+        "pass": ok and not drc_in_t1,
     }
 
 
 def concurrent_same() -> dict[str, object]:
     board, cons = REF / "artix-dc-scm.kicad_pcb", REF / "constraints.yaml"
     load_builtin_checks()
-    threaded = run_pipeline(board, 1, cons)
-    sequential_specs = [CheckSpec(s.rule_id, s.tier, s.fn) for s in select(1)]  # no file_fn: no thread
-    sequential = run_pipeline(board, 1, cons, sequential_specs)
+    threaded = run_pipeline(board, 2, cons)
+    sequential_specs = [CheckSpec(s.rule_id, s.tier, s.fn) for s in select(2)]  # no file_fn: no thread
+    sequential = run_pipeline(board, 2, cons, sequential_specs)
     same = threaded.findings == sequential.findings
     order = [(c.rule_id, c.status, c.findings) for c in threaded.checks] == [
         (c.rule_id, c.status, c.findings) for c in sequential.checks
     ]
-    return {"findings": len(threaded.findings), "same_findings": same, "same_checks": order, "pass": same and order}
+    drc = next((c.status for c in threaded.checks if c.rule_id == "kicad.drc"), "missing")
+    return {
+        "findings": len(threaded.findings),
+        "kicad_drc": drc,
+        "same_findings": same,
+        "same_checks": order,
+        "pass": same and order and drc == "ok",
+    }
 
 
 def diff_seeded() -> dict[str, object]:
