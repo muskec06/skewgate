@@ -13,7 +13,7 @@ of the spread on zynq7035-som is the outer-layer speed, which phase 29 takes up.
 | 28/01 tc-pair-names | 27daacd | one list of pair suffixes for all checks |
 | 28/02 dimm-windows | 3318c26 | `topology: dimm`; ddr4 CK to DQS +/-150 ps at the socket (UG583 Table 43) |
 | 28/03 zynq-verdicts | 5531eaf | overlapping tuning arcs are no shortcut; 14 findings re-triaged |
-| 28/04 phase28-gate | HASH | gate PASS after moving KiCad DRC to tier 2; phase 29 written |
+| 28/04 phase28-gate | 03a53eb | gate PASS after moving KiCad DRC to tier 2; phase 29 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
