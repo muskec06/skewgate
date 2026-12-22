@@ -174,6 +174,12 @@ measured between the group's endpoints, minus each member's delay must lie in th
 (UG586 p. 178, CK after DQS at each DRAM); the ddr4 pack to CK0/CK: -149 to +1796 ps (UG583
 Table 26, p. 54, component interfaces). A lag limit without `clock` is refused.
 
+`topology: {ddr4: dimm}` (pack name -> `component`, the default, or `dimm`) takes a pack's limits for an
+FPGA routed to a DIMM socket (D-146). ddr4: CK to DQS +/-150 ps to the socket (UG583 Table 43, p. 68).
+ddr3: the lag is reported without a limit, because UG586 p. 178 bounds it at the memory components on the
+module. Impedance targets do not change. `constraints init` writes the line when the memory end is a
+footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.
+
 ## spacing
 
 ```yaml

@@ -37,6 +37,19 @@ templates:
     verified: true
     source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178 (CK/CK# must arrive at each memory device after DQS/DQS#, skew bounded between 0 and 1,600 ps)"}
 
+topologies:
+  dimm:  # FPGA to DIMM socket (phase-28/02, D-146); replaces the same-named template above
+    # UG586 p. 178: "For DIMM modules, the total CK/CK# and DQS/DQS# propagation delays from the FPGA to the
+    # memory components on the DIMM must be accounted for": the module's part is not on the board, so the
+    # lag at the socket is reported without a limit.
+    - name: dqs_pair
+      nets: ["<template>"]
+      pairs: true
+      clock: "<template>"  # set by derive
+      max_pair_skew: {value: 2 ps, source: {document: Xilinx UG586 7 Series FPGAs Memory Interface Solutions, revision: "v4.2 (2024-11-13)", section: "not in UG586 (searched Ch. 1 DDR3 PCB guidelines); screening value, see docs/triage/pack-sources.md; accepted as screening value 2026-12-09 (D-062)"}}
+      verified: true
+      source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178 (windows hold at the memory components on the DIMM, not at the socket)"}
+
 derive:
   - template: dq_lane
     name: "DQ_lane{lane}"

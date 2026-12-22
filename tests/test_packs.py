@@ -10,6 +10,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.skew import skew
 from skewgate.constraints import Constraints, ConstraintsError, constraints_from_data
+from skewgate.constraints.init import build
 from skewgate.constraints.packs import RULES_DIR, find_pack, load_pack, resolve, unverified
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary
@@ -151,3 +152,57 @@ def test_ddr4_derivation() -> None:
         "DDR4_ODT",
     }
     assert groups["CK_pair"].pairs and notes == []
+
+
+def _dimm_board(library: str, footprint: str) -> Board:
+    b = BoardBuilder()
+    nets = [f"DQ{i}" for i in range(8)] + ["DQS0_P", "DQS0_N", "CK0_P", "CK0_N", "A0"]
+    for k, net in enumerate(nets):
+        length = 50.0 if net.startswith("CK") else 10.0  # CK - DQS about +228 ps
+        b.pad("U1", net, net, (0, k)).pad("J1", net, net, (length, k)).track(net, [(0, k), (length, k)])
+    board = b.build()
+    fps = tuple(
+        fp.model_copy(update={"lib_id": f"{library}:{footprint if fp.refdes == 'J1' else 'FPGA'}"})
+        for fp in board.footprints
+    )
+    return board.model_copy(update={"footprints": fps})
+
+
+def _lag_limits(pack: str, topology: str | None) -> tuple[list[float | None], str, list[str]]:
+    data: dict[str, object] = {"includes": [pack], "endpoints": {"*": ["U1", "J1"]}}
+    if topology:
+        data["topology"] = {pack: topology}
+    board = _dimm_board("lib", "Socket_DIMM")
+    packed, notes = resolve(constraints_from_data(data), board)
+    result = skew(board, packed)
+    assert isinstance(result, CheckResult)
+    return [f.limit for f in result.findings if f.rule_id == "t1.clock_lag"], result.note or "", notes
+
+
+def test_dimm_topology() -> None:
+    """phase-28/02 (D-146): ddr4 swaps to UG583 Table 43; ddr3 reports the lag at the socket without a limit."""
+    assert _lag_limits("ddr4", None)[0] == [] and _lag_limits("ddr4", "component")[0] == []
+    limits, _, notes = _lag_limits("ddr4", "dimm")
+    assert limits == [150.0, 150.0] and any("topology dimm" in n for n in notes)
+    limits, note, _ = _lag_limits("ddr3", "dimm")
+    assert limits == [] and "DQS0_pair" in note and "(no limit)" in note
+    for name in ("ddr3", "ddr4"):
+        pack = load_pack(find_pack(name))
+        for t in pack.topologies["dimm"]:
+            assert all(lim.verified and lim.source.section for _, lim in t.limits())
+        assert [t.name for t in pack.for_topology("dimm").templates] == [t.name for t in pack.templates]
+
+
+def test_dimm_topology_errors() -> None:
+    with pytest.raises(ConstraintsError, match="not in includes"):
+        constraints_from_data({"includes": ["ddr3"], "topology": {"ddr4": "dimm"}})
+    with pytest.raises(ConstraintsError, match="topology"):
+        constraints_from_data({"includes": ["ddr4"], "topology": {"ddr4": "sodimm"}})
+    c = constraints_from_data({"includes": ["ecp5-ddr3"], "topology": {"ecp5-ddr3": "dimm"}})
+    with pytest.raises(ConstraintsError, match="ecp5-ddr3 has no limits for topology dimm"):
+        resolve(c, _dimm_board("lib", "x"))
+
+
+def test_init_finds_the_socket_by_its_own_name() -> None:
+    assert "topology: {ddr3: dimm}" in build(_dimm_board("lib", "Socket_DIMM"), "b.kicad_pcb").text
+    assert "topology" not in build(_dimm_board("my-rdimm-lib", "FBGA-78"), "b.kicad_pcb").text

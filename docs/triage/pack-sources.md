@@ -29,8 +29,14 @@ Notes:
   (Table 68); package delay via Vivado `write_csv`.
 - UG583 CK to DQS (phase-27/02, D-142): the ddr4 pack `dqs_pair` carries the component window
   -149 to +1,796 ps (Table 26, p. 54: no less than -149 ps to the first DRAM, no more than 1,796 ps to
-  the last). DIMM interfaces have +/-150 ps, device to DIMM (Table 43, p. 68); not in the pack (module
-  rules are out of scope); data-center-dram-tester's 16 findings miss both windows.
+  the last). DIMM interfaces have +/-150 ps, device to DIMM (Table 43, p. 68).
+- DIMM topology (phase-28/02, D-146), read verbatim: UG583 Table 43 (p. 68) data to DQS +/-10, dqs_p/n 2,
+  CK to DQS +/-150 ps, "from the UltraScale device to the DIMM"; Table 44 (p. 68) address to CK +/-8, ck_p/n
+  2 ps: ddr4 pack `topologies.dimm`. Tables 40/41 (DDR3 DIMM, p. 67) have the same numbers but cover
+  UltraScale; the ddr3 pack is 7 series. UG586 p. 178: RDIMM recommended 450-750 ps, allowed 0-1,600 ps, and
+  "the total ... propagation delays from the FPGA to the memory components on the DIMM must be accounted
+  for": it cannot be judged at the socket, so ddr3 `topologies.dimm` reports the lag without a limit.
+  Not modelled: DIMM impedance (Table 38, p. 66: DQS 66 ohm) and total lengths (Table 42, pp. 67-68).
 
 Owner action left: board-level limits in boards/*/constraints.yaml (10, "skewgate triage screen"
 and Lattice values) and the DDR3 pair-skew / impedance-tolerance rows above.

@@ -352,11 +352,16 @@ def _unique[T: _Entry](entries: tuple[T, ...], what: str) -> tuple[T, ...]:
     return entries
 
 
+Topology = Literal["component", "dimm"]
+
+
 class ConstraintSet(_Model):
     version: Literal[1] = 1
     board: BoardInfo | None = None
     includes: tuple[str, ...] = ()
     prefixes: dict[str, str] = {}  # pack name -> the only net-name prefix its derivation accepts, e.g. "DDR3_"
+    # pack name -> what the FPGA is routed to: memory devices on the board (default) or a DIMM socket (D-146)
+    topology: dict[str, Topology] = {}
     # group-name glob -> (driver, receiver) refdes globs: delay-group nets are measured pad to pad
     # between them (other pads, e.g. terminations, are stubs); nets without both are not checked
     endpoints: dict[str, tuple[str, str]] = {}
@@ -387,6 +392,9 @@ class ConstraintSet(_Model):
         _unique(self.decoupling, "decoupling")
         _unique(self.io_standards, "io_standards")
         _unique(self.fpga, "fpga")
+        stray = sorted(set(self.topology) - set(self.includes))
+        if stray:
+            raise ValueError(f"topology names pack(s) not in includes: {', '.join(stray)}")
         return self
 
     def entries(self) -> Iterator[tuple[str, _Entry]]:
@@ -442,6 +450,7 @@ class PackFile(ConstraintSet):
     pack: PackInfo
     templates: tuple[Group, ...] = ()
     derive: tuple[Derive, ...] = ()
+    topologies: dict[Topology, tuple[Group, ...]] = {}  # templates that replace the same-named ones (D-146)
 
     @model_validator(mode="after")
     def _templates(self) -> PackFile:
@@ -449,4 +458,18 @@ class PackFile(ConstraintSet):
         missing = sorted({d.template for d in self.derive} - names)
         if missing:
             raise ValueError(f"derive uses unknown template(s): {', '.join(missing)}")
+        for topology, templates in self.topologies.items():
+            _unique(templates, f"topology {topology} template")
+            unknown = sorted({t.name for t in templates} - names)
+            if unknown:
+                raise ValueError(f"topology {topology} replaces unknown template(s): {', '.join(unknown)}")
         return self
+
+    def for_topology(self, topology: Topology) -> PackFile:
+        """The pack with the templates of `topology`; ValueError when it has none for it."""
+        if topology == "component":
+            return self
+        if topology not in self.topologies:
+            raise ValueError(f"pack {self.pack.name} has no limits for topology {topology}")
+        new = {t.name: t for t in self.topologies[topology]}
+        return self.model_copy(update={"templates": tuple(new.get(t.name, t) for t in self.templates)})

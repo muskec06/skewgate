@@ -36,7 +36,7 @@ from pathlib import Path
 from skewgate.board.model import Board, Point
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
-from skewgate.constraints.schema import Group, Source
+from skewgate.constraints.schema import Group, Source, Topology
 
 MIN_DQ = 8
 LEFT_SHOWN = 8  # nets named in the "fit no pattern" note
@@ -170,6 +170,14 @@ LIMITS = (
 )
 
 
+def _is_dimm(board: Board, ref: str) -> bool:
+    """The footprint is a DIMM socket by its own name or value (the library nickname does not count:
+    data-center-dram-tester's is `...-rdimm-...` for every part)."""
+    return any(
+        "DIMM" in f"{fp.lib_id.rsplit(':', 1)[-1]} {fp.value}".upper() for fp in board.footprints if fp.refdes == ref
+    )
+
+
 def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, clock: str | None = None) -> list[str]:
     """A board group with the pack template's limits as written and the template's source.
 
@@ -210,7 +218,13 @@ def _rank1(base: str | None, names: set[str]) -> str | None:
 
 
 def _ranks(
-    board: Board, pack: str, prefix: str, nets: list[str], ends: tuple[str, str], pads: Counter[str]
+    board: Board,
+    pack: str,
+    prefix: str,
+    nets: list[str],
+    ends: tuple[str, str],
+    pads: Counter[str],
+    topology: Topology = "component",
 ) -> tuple[str, list[str], list[str]] | None:
     """(second DRAM, group lines, notes) when the lane nets reach a second rank, else None."""
     first, dram = ends
@@ -223,7 +237,7 @@ def _ranks(
         if p.net:
             refs[p.net].add(p.refdes)
     names = set(nets)
-    p = load_pack(find_pack(pack))
+    p = load_pack(find_pack(pack)).for_topology(topology)
     lines: list[str] = []
     notes: list[str] = []
     for d in p.derive:
@@ -267,14 +281,20 @@ def _natural(ref: str) -> tuple[str, int]:
 
 
 def _flyby(
-    board: Board, pack: str, prefix: str, nets: list[str], ends: tuple[str, str], lane: set[str]
+    board: Board,
+    pack: str,
+    prefix: str,
+    nets: list[str],
+    ends: tuple[str, str],
+    lane: set[str],
+    topology: Topology = "component",
 ) -> tuple[dict[str, tuple[str, str]], list[str], list[str]] | None:
     """(endpoints before "*", group lines, notes) when lanes go to different DRAMs that share the
     address/command bus (fly-by), else None. Groups of the pack measure to the first DRAM; each
     further DRAM n gets `<name>_D<n>` copies of the non-lane groups (D-134)."""
     first, dram = ends
     refs = _refs_by_net(board)
-    p = load_pack(find_pack(pack))
+    p = load_pack(find_pack(pack)).for_topology(topology)
     shared: list[tuple[Group, list[str], str | None]] = []  # template, nets, relative_to
     lane_groups: list[tuple[str, list[str]]] = []
     for d in p.derive:
@@ -497,7 +517,15 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else pads.most_common(1)[0][0]
         second = next(r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r != first)
-        ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads) if mem and not bus_packs else None
+        topology: Topology = "component"
+        if mem and not bus_packs and _is_dimm(board, second):
+            if "dimm" in load_pack(find_pack(mem[0])).topologies:
+                topology = "dimm"
+                lines.append(f"topology: {{{mem[0]}: dimm}}")
+                notes.append(f"topology: {second} is a DIMM socket; {mem[0]} limits for FPGA to DIMM used")
+            else:
+                notes.append(f"topology: {second} is a DIMM socket, but {mem[0]} has only component limits")
+        ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads, topology) if mem and not bus_packs else None
         if bus_packs:
             tied_ends, rank_lines, tied_notes = _tied_buses(board, bus_packs, first)
             notes += tied_notes
@@ -508,7 +536,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             lines.append(f'endpoints: {{"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
             notes.append(f"ranks: {second} (rank 0) and {ranks[0]} (rank 1, groups *_R1) share the lane nets")
         else:
-            flyby = _flyby(board, mem[0], mem[1], nets, (first, second), lane) if mem else None
+            flyby = _flyby(board, mem[0], mem[1], nets, (first, second), lane, topology) if mem else None
             extra = ""
             if flyby:
                 rank_lines = flyby[1]

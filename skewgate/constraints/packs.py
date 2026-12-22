@@ -138,6 +138,13 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
     nets = sorted(n.name for n in board.nets)
     for name in spec.includes:
         pack = load_pack(find_pack(name, base))
+        topology = spec.topology.get(name, "component")
+        try:
+            pack = pack.for_topology(topology)
+        except ValueError as exc:
+            raise ConstraintsError(f"topology: {exc}") from exc
+        if topology != "component":
+            notes.append(f"{name}: topology {topology}, the pack's limits for an FPGA routed to a DIMM socket")
         for section in _SECTIONS:
             for entry in getattr(pack, section):
                 merged[section][entry.name] = entry
@@ -160,6 +167,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "board": spec.board,
                 "includes": spec.includes,
                 "prefixes": spec.prefixes,
+                "topology": spec.topology,
                 "endpoints": spec.endpoints,
                 "t3": spec.t3,
                 **{section: tuple(merged[section].values()) for section in _SECTIONS},

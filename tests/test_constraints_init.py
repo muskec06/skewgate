@@ -58,6 +58,9 @@ def test_init_validates(name: str, tmp_path: Path) -> None:
         assert {g.name for g in ours.spec.groups} == {g.name for g in committed.spec.groups}
         assert {layer.name for layer in ours.spec.layers} == {layer.name for layer in committed.spec.layers}
         assert ours.spec.endpoints == committed.spec.endpoints
+        assert ours.spec.topology == committed.spec.topology
+    dimm = "topology: {ddr4: dimm}" in result.text  # the socket's footprint name, not the library's (D-146)
+    assert dimm == (name == "data-center-dram-tester")
     if name == "butterstick":  # sheet-path nets (/FPGA-DDR3L/DQ0) on a Lattice ECP5 board (D-116, D-121)
         assert result.packs == ["ecp5-ddr3", "ecp5"] and 'prefixes: {ecp5-ddr3: "/FPGA-DDR3L/"}' in result.text
         assert any(n.startswith("memory pack ecp5-ddr3: Lattice ECP5 U4") for n in result.notes)

@@ -37,6 +37,13 @@
 - Decision: D-142 (DIMM window +/-150 ps, Table 43, not in the pack)
 - Open/problem: clock pick matches only `_P`/`_N` pairs; `CK_T`/`CK_C` boards get the "clock lag not checked" note
 
+### 03-per-device-summary — done (b5c1e7e)
+- What exists: report/model.py DeviceRow + Report.devices, skew.device_rows()/_GroupResult/lag_window(), CheckResult.devices, write.device_lines()/device_parts(), HTML "Per device" table
+- Next step will use: scripts/gate_phase26.py as the template for gate_phase27.py; run_gates.py 5 8..27; tests test_flyby_fixture::test_device_rows, test_butterstick_pack::test_device_rows
+- Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_butterstick_pack.py -k device_rows
+- Decision: D-143 (address/command = group name holds ADDR)
+- Open/problem: butterstick summary now reaches the 30-line cap (last not-checked lines go to findings.json)
+
 ## Phase 27 — Fly-by II
 
 | Step | State | Commit |

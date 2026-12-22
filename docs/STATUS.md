@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-28/02-dimm-windows](steps/phase-28/02-dimm-windows.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-28/03-zynq-verdicts](steps/phase-28/03-zynq-verdicts.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-21-phase-27-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
 
@@ -47,7 +47,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-tc-pair-names](steps/phase-28/01-tc-pair-names.md) | done | `_T`/`_C` judged as `_P`/`_N`; board findings unchanged |
-| [02-dimm-windows](steps/phase-28/02-dimm-windows.md) | pending | |
+| [02-dimm-windows](steps/phase-28/02-dimm-windows.md) | done | `topology: dimm`; ddr4 +/-150 ps at the socket; 16 findings re-triaged true |
 | [03-zynq-verdicts](steps/phase-28/03-zynq-verdicts.md) | pending | |
 | [04-phase28-gate](steps/phase-28/04-phase28-gate.md) | pending | |
 
@@ -65,6 +65,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-dimm-windows — done (HASH)
+- What exists: ConstraintSet.topology, PackFile.topologies/for_topology (schema.py), rules/ddr3+ddr4.yaml `topologies.dimm`, init _is_dimm, compare "topology" line, data-center-dram-tester on `topology: {ddr4: dimm}`
+- Next step will use: docs/triage/zynq7035-som.md/.yaml (14 undecided), board/length.py net_lengths, Pad.die_delay
+- Run: uv run pytest -q tests/test_packs.py -k dimm
+- Decision: D-146 (ddr3 DIMM: lag reported, no limit)
+- Open/problem: DIMM impedance (UG583 Table 38: DQS 66 ohm vs 76 in the pack) not swapped, it would change T3 findings; init on multi-bus boards does not look for a DIMM socket
+
 ### 01-tc-pair-names — done (27daacd)
 - What exists: skewgate/constraints/pairs.py (PAIR_SUFFIXES, pair_names, find_pair, is_net_or_pair, complement, same_pair), used by packs, init, t1.skew, spacing, crosstalk, sim/select, eval/seed
 - Next step will use: rules/ddr4.yaml and ddr3.yaml dqs_pair templates, packs.resolve/derive_groups, ConstraintSet (schema.py) for the topology choice, docs/triage/data-center-dram-tester.yaml (16 clock_lag rows)
@@ -78,10 +85,3 @@ States: pending · partial · done · skipped · deferred
 - Run: cd scripts && uv run python3 gate_phase27.py
 - Decision: D-144 (phase 28 = DIMM and naming)
 - Open/problem: run gates with `uv run` (compare_triage imports skewgate); gate 16 passed at 9.4 s only on an idle CPU (kicad-cli DRC alone 9.1 s here); kicad-cli 9 cannot load zynq7035-som (KiCad 10)
-
-### 03-per-device-summary — done (b5c1e7e)
-- What exists: report/model.py DeviceRow + Report.devices, skew.device_rows()/_GroupResult/lag_window(), CheckResult.devices, write.device_lines()/device_parts(), HTML "Per device" table
-- Next step will use: scripts/gate_phase26.py as the template for gate_phase27.py; run_gates.py 5 8..27; tests test_flyby_fixture::test_device_rows, test_butterstick_pack::test_device_rows
-- Run: uv run pytest -q tests/test_flyby_fixture.py tests/test_butterstick_pack.py -k device_rows
-- Decision: D-143 (address/command = group name holds ADDR)
-- Open/problem: butterstick summary now reaches the 30-line cap (last not-checked lines go to findings.json)

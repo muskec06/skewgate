@@ -36,6 +36,13 @@ component window). Lanes 0, 1, 6, 7, 9, 10, 15 and 16 measure -170 to -241 ps FP
 findings (P and N), triaged true. They also miss the DIMM window of UG583 Table 43 (+/-150 ps,
 device to DIMM, p. 68). The other 10 lanes measure -48 to -107 ps.
 
+## DIMM topology (2026-12-22, phase-28/02, D-146)
+The board is now judged with `topology: {ddr4: dimm}`: CK to DQS +/-150 ps, FPGA to socket (UG583
+Table 43, p. 68), instead of the component window. The same 16 findings remain (re-triaged true) and
+nothing else changes: data +/-10 ps, address +/-8 ps and pairs 2 ps are equal in both table sets.
+Not swapped: impedance. UG583 Table 38 (p. 66) gives DQS 66 ohm differential on DIMM boards; the pack
+still judges against the component 76 ohm. UG583 covers UltraScale; the board's FPGA is a Kintex-7.
+
 ## Pack correction (2026-12-09, D-061)
 The ddr4 pack now follows UG583 v1.29 verbatim: data to DQS +/-10 ps (was 5), pairs 2 ps (was 1),
 impedance 39 / 76 ohm (was 40 / 80). The 39 DQ/CB lane findings measured between 5 and 10 ps are

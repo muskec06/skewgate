@@ -62,12 +62,16 @@ def _entries[E: Group | LayerRole](
 
 
 def compare(ours: ConstraintSet, theirs: ConstraintSet, nets: Sequence[str]) -> list[str]:
-    """Differences, one line each, in a fixed order (groups, layers, endpoints); empty when equal.
+    """Differences, one line each, in a fixed order (groups, layers, topology, endpoints); empty when equal.
 
     `nets` are the board's net names: group net globs are compared by the nets they match.
     """
     out = _entries("group", ours.groups, theirs.groups, GROUP_FIELDS, sorted(nets))
     out += _entries("layer", ours.layers, theirs.layers, LAYER_FIELDS)
+    for key in sorted(ours.topology.keys() | theirs.topology.keys()):
+        a, b = ours.topology.get(key, "component"), theirs.topology.get(key, "component")
+        if a != b:
+            out.append(f"topology {key}: skeleton {a}, file {b}")
     for key in sorted(ours.endpoints.keys() | theirs.endpoints.keys()):
         x, y = ours.endpoints.get(key), theirs.endpoints.get(key)
         if x != y:

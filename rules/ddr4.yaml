@@ -8,7 +8,7 @@ pack:
   title: DDR4 SDRAM (fly-by topology), UltraScale-class FPGA memory interface
   notes:
     - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>/DBI<lane>/DM_DBI<lane>, DQS<lane>_P/_N (or _T/_C), CK|CLK<n>_P/_N (or _T/_C); set `prefixes: {ddr4: <prefix>}` when other buses share the names."
-    - "P/N pair skew is measured only for _P/_N names; _T/_C pairs are grouped but not pair-checked (skewgate pairs by _P/_N)."
+    - "`topology: {ddr4: dimm}` takes the DIMM tables (43, 44) for a board routed to a DIMM socket, measured FPGA to socket; the impedance targets stay the component ones (Tables 20 and 24)."
     - "Fly-by: address/command/control is checked against CK between the board's `endpoints` (FPGA and one memory device); per-device checks for several devices are not modelled yet."
     - "ECC check bits CB<n> form CB_lane against DQS8. On x4 DIMMs each byte has two strobes (DQS<n> and DQS<n+9>); the lane is checked against DQS<n> only, a screening simplification."
     - "ALERT_N (open drain, memory to FPGA) and RESET_N are not timed and stay out of ADDR_CMD."
@@ -41,6 +41,34 @@ templates:
     max_clock_lag: 1796 ps
     verified: true
     source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 26 DDR4 SDRAM Data Group Skew Constraints, CK to DQS -149 to 1,796 ps, p. 54 (component interfaces; General Memory Routing Guidelines item 5, Table 12, p. 28)"}
+
+topologies:
+  dimm:  # FPGA to DIMM socket (phase-28/02, D-146); replaces the same-named templates above
+    - name: dq_lane
+      nets: ["<template>"]
+      max_skew: 10 ps
+      verified: true
+      source: &t43 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, DDR4 UDIMM/RDIMM/SODIMM/LRDIMM Routing Constraints, Table 43 DDR4 DIMM Skew Constraints, p. 68"}
+    - name: addr_cmd
+      nets: ["<template>"]
+      max_skew: 8 ps
+      verified: true
+      source: &t44 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, DDR4 UDIMM/RDIMM/SODIMM/LRDIMM Routing Constraints, Table 44 DDR4 DIMM Address, Command, and Control Skew Constraints, p. 68"}
+    - name: diff_pair
+      nets: ["<template>"]
+      pairs: true
+      max_pair_skew: 2 ps
+      verified: true
+      source: *t44
+    - name: dqs_pair
+      nets: ["<template>"]
+      pairs: true
+      clock: "<template>"  # set by derive
+      max_pair_skew: 2 ps
+      min_clock_lag: -150 ps  # CK to DQS +/-150 ps, "from the UltraScale device to the DIMM" (note 2)
+      max_clock_lag: 150 ps
+      verified: true
+      source: *t43
 
 derive:
   - template: dq_lane

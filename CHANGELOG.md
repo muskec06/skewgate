@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `topology: {<pack>: dimm}`: cited limits for an FPGA routed to a DIMM socket (ddr4: UG583 Tables 43/44; ddr3:
+  lag reported, no limit); written by init, shown by `--compare`; data-center-dram-tester uses it (D-146).
 - Pairs named `_T`/`_C` (DDR4 CK_T/CK_C, DQS0_T/DQS0_C) get pair skew, clock lag, relative skew, T3 pair
   sections and the same-pair exemption of spacing/crosstalk, as `_P`/`_N` pairs do (D-145).
 - Per-device rows (one per DRAM: groups, worst address/command skew, CK-DQS lag vs window, findings) in
