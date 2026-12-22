@@ -9,7 +9,7 @@
     "pass": true
   },
   "packs": {
-    "limits": 62,
+    "limits": 67,
     "pass": true,
     "unverified": {}
   },
@@ -23,7 +23,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 5.1,
+    "seconds": 5.6,
     "status": "ran"
   }
 }
