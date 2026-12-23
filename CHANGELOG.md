@@ -19,6 +19,10 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   that are only comments.
 - `emit-kicad` says when its rules are in ps: KiCad applies those only to nets whose net class has a tuning profile,
   and KiCad 9 ignores a file that holds them (D-162).
+- `constraints kicad-pro --apply` writes the tuning profiles into the project and names them in the net classes, so
+  emitted rules in ps act in KiCad 10 (D-165).
+- `constraints kicad-pro` gives new net classes a priority by how specific their patterns are; with equal priorities
+  KiCad took the first class by name (D-165).
 - KiCad 10: scripts/install_tools.sh installs it, and kicad.drc waits up to 300 s instead of 120 s, because KiCad 10
   is slower on some boards (D-164).
 

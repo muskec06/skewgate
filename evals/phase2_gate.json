@@ -2,37 +2,58 @@
   "fixtures": {
     "bus_matched": {
       "findings_match": true,
-      "kicad_drc": "skipped (kicad-cli not found)",
+      "kicad_drc": "ok",
       "kicad_pro_changes": 0,
       "kicad_rules": 2,
       "ok": true
     },
     "bus_skewed": {
       "findings_match": true,
-      "kicad_drc": "skipped (kicad-cli not found)",
+      "kicad_drc": "ok",
       "kicad_pro_changes": 0,
       "kicad_rules": 2,
       "ok": true
     },
+    "decoupling": {
+      "findings_match": true,
+      "kicad_drc": "ok",
+      "kicad_pro_changes": 0,
+      "kicad_rules": 0,
+      "ok": true
+    },
+    "fpga_pins": {
+      "findings_match": true,
+      "kicad_drc": "ok",
+      "kicad_pro_changes": 0,
+      "kicad_rules": 0,
+      "ok": true
+    },
     "open_net": {
       "findings_match": true,
-      "kicad_drc": "skipped (kicad-cli not found)",
+      "kicad_drc": "ok",
       "kicad_pro_changes": 0,
       "kicad_rules": 1,
       "ok": true
     },
     "plane_split": {
       "findings_match": true,
-      "kicad_drc": "skipped (kicad-cli not found)",
+      "kicad_drc": "ok",
       "kicad_pro_changes": 0,
       "kicad_rules": 1,
       "ok": true
     },
     "tight_parallel": {
       "findings_match": true,
-      "kicad_drc": "skipped (kicad-cli not found)",
+      "kicad_drc": "ok",
       "kicad_pro_changes": 0,
       "kicad_rules": 1,
+      "ok": true
+    },
+    "via_stub": {
+      "findings_match": true,
+      "kicad_drc": "ok",
+      "kicad_pro_changes": 0,
+      "kicad_rules": 0,
       "ok": true
     }
   },
@@ -44,9 +65,29 @@
       "with_source": 0
     },
     "ddr3": {
-      "limits": 7,
-      "unverified": 7,
-      "with_source": 7
+      "limits": 10,
+      "unverified": 0,
+      "with_source": 10
+    },
+    "ddr4": {
+      "limits": 18,
+      "unverified": 0,
+      "with_source": 18
+    },
+    "ecp5": {
+      "limits": 0,
+      "unverified": 0,
+      "with_source": 0
+    },
+    "ecp5-ddr3": {
+      "limits": 5,
+      "unverified": 0,
+      "with_source": 5
+    },
+    "zynq-ps-ddr3": {
+      "limits": 3,
+      "unverified": 0,
+      "with_source": 3
     }
   },
   "pass": true

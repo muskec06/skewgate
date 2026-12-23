@@ -42,8 +42,22 @@ comments. Keep `skewgate watch` for those.
 
 Delay and skew limits are written in ps. KiCad 10 applies a rule in ps only to nets whose net class has a tuning
 profile with time-domain tuning (Board Setup); on other nets the rule does nothing, and KiCad does not say so
-(tried with kicad-cli 10.0.9, D-162). KiCad 9 ignores the whole file when it holds a limit in ps. `constraints kicad-pro` does not write these profiles yet. KiCad also ignores a
+(D-162). KiCad 9 ignores the whole file when it holds a limit in ps. KiCad also ignores a
 rules file with a syntax error without a message: after editing the file by hand, check it in Board Setup.
+
+`skewgate constraints kicad-pro constraints.yaml --board board.kicad_pcb` writes those profiles for the net classes of
+constraints.yaml: dry run by default, `--apply` changes the .kicad_pro and keeps a .bak. Close the project in KiCad
+first. The profiles are named "skewgate <class>"; your own profiles, and classes that name one, stay as they are.
+What to know (D-165):
+
+- The project must have been saved once in KiCad 10. In an older file KiCad drops the profiles without a message, so
+  they are not written and the output says so.
+- A profile holds one speed per layer, for the class's track width (or pair width and gap); traces of another width
+  are timed with that same speed. With matching widths KiCad and skewgate agreed within 0.21 ps on 20 DDR3 nets of
+  artix-dc-scm (153 to 219 ps).
+- Where several patterns match a net, KiCad takes the class with the lowest priority number. New classes go in front of
+  yours, the most specific pattern first; the order of your own classes stays.
+- A class has one profile: give pairs a class of their own.
 
 Keep the project's `.kicad_pro` and `.kicad_dru` next to the board file: `kicad.drc` judges by them. Without its rules
 file zynq7035-som gives 1278 DRC findings instead of 507 (docs/triage/kicad-10.md).

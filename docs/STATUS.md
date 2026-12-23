@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-33/02-tuning-profiles](steps/phase-33/02-tuning-profiles.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-33/03-skew-rules](steps/phase-33/03-skew-rules.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-32-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32
 
@@ -52,7 +52,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
-| [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | pending | |
+| [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | HASH |
 | [03-skew-rules](steps/phase-33/03-skew-rules.md) | pending | |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
 
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 - T1 budget: met; reference board 6.4 s, 6.5 s with a mask range in both values (gate 30 rerun in 32/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Nets with three pads (butterstick DQ) count all pieces as if in one place.
-- KiCad rules in ps do nothing without a tuning profile (D-162); profiles, pair skew and strobe skew are steps 33/02 and 33/03.
+- Board reader: a net matched by several class patterns gets the first one; KiCad goes by class priority (D-165). No net differs on the four public boards.
 - Gates 5 and 8-32 are stale since 33/01 (timeout in board/kicad_drc.py); they rerun in 33/04. The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -72,6 +72,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 02-tuning-profiles — done (HASH)
+- What exists: constraints/kicad_pro.py (_kicad_profile, _blocked, _apply_profiles, _prioritize); tests/test_kicad_pro.py with `_measured(board, nets)` = the delays KiCad prints; KiCad and skewgate within 0.21 ps on 20 artix-dc-scm nets
+- Next step will use: constraints/kicad_dru.py (group section, comments), `_measured`, build_patch/apply_patch, tests/fixtures/boards.py bus_skewed
+- Run: uv run pytest -q tests/test_kicad_pro.py
+- Decision: D-165
+- Open/problem: a test project needs net_settings.meta.version 5 (or no meta), else KiCad drops the profiles
 
 ### 01-kicad-10 — done (c5bbef3)
 - What exists: scripts/install_tools.sh (KiCad 10.0.9, replaces 9), scripts/fetch_boards.sh (copies .kicad_dru), scripts/setup.sh (warns below 10), kicad.drc limit 300 s; comparison in docs/triage/kicad-10.md
@@ -86,10 +93,3 @@ States: pending · partial · done · skipped · deferred
 - Run: cd scripts && uv run python3 gate_phase32.py
 - Decision: D-163 (phase 33 = rules in KiCad)
 - Open/problem: t2.crosstalk stays off on the committed boards until a cited or own noise limit exists (D-158, D-161)
-
-### 03-emit-with-board — done (bde0c4c)
-- What exists: cli.py `_emit_input`, `--board` for emit-kicad / emit-altium; tests/test_emit_board.py, tests/kicad_probe.py (drc_reads_rules); docs/workflows.md. Altium gets 6-29 rules on the four public boards, KiCad 0 or 1 (the rest is skew against a strobe or pair skew: comments)
-- Next step will use: scripts/gate_phase31.py as the model, scripts/run_gates.py 5 8..32, scripts/gate_phase5.py (changed in 32/02), the trial table in docs/triage/pack-sources.md
-- Run: uv run pytest -q tests/test_emit_board.py tests/test_kicad_dru.py
-- Decision: D-162
-- Open/problem: the emitted files were read by kicad-cli 10.0.9 (unpacked by hand outside the repo); with 9.0.9 the files in ps are skipped

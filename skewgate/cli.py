@@ -326,8 +326,8 @@ def constraints_emit_kicad(
     typer.echo(f"wrote {out}: {rules} rules{kept}{tail}")
     if any("ps)" in line for line in text.splitlines() if line.startswith("  (constraint ")):
         typer.echo(
-            "note: KiCad applies rules in ps only to nets whose net class has a tuning profile, "
-            "and reports nothing for the others (docs/workflows.md)"
+            "note: KiCad applies rules in ps only to nets whose net class has a tuning profile, and reports nothing "
+            "for the others; `constraints kicad-pro --apply` writes the profiles (docs/workflows.md)"
         )
 
 
