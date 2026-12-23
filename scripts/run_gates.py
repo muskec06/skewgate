@@ -32,6 +32,8 @@ CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
 TOGETHER = range(21, 29)  # gates without a time limit of their own: JOBS at once (D-174)
 JOBS = 3
+VENV = ROOT / ".venv" / "bin" / "python"
+PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
 
 
 def code_hash() -> str:
@@ -85,7 +87,7 @@ def main(argv: list[str]) -> int:
     def run(n: int) -> bool:
         start = time.time()
         before = code_hash()
-        code = subprocess.run([sys.executable, f"scripts/gate_phase{n}.py"], cwd=ROOT, capture_output=True).returncode
+        code = subprocess.run([str(PYTHON), f"scripts/gate_phase{n}.py"], cwd=ROOT, capture_output=True).returncode
         end = time.time()
         row = {"code": before, "exit": code, "seconds": round(end - start, 1), "start": round(start, 1)}
         with lock:
