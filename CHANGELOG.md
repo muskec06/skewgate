@@ -5,6 +5,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Tier 3 waits for its worker processes to close; it could print "Bad file descriptor" when the program ended.
 - t2.crosstalk reports the solved noise instead of an upper bound: it solves the victims whose bound is over the limit
   (one finding per victim). With trial limits it flags 7 of 18 data nets on artix-dc-scm and 5 of 64 on the DDR4 tester,
   before 18 and 54. Tier 3 no longer solves crosstalk; triage entries of such findings need `triage update` (D-185).

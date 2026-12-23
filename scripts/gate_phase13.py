@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-KINDS = ("impedance", "diff_impedance", "crosstalk", "via_stub")
+KINDS = ("impedance", "diff_impedance", "via_stub")  # crosstalk is solved in tier 2 (D-185)
 BANNED = re.compile(r"ddr works|signal integrity ok", re.IGNORECASE)
 
 

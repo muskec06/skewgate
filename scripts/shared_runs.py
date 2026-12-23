@@ -122,6 +122,6 @@ def solved[T](kind: str, items: list[T], solve: Callable[[list[T]], Iterable[Any
 
 
 def normalised(text: str) -> str:
-    """findings.json without times and cache counts."""
+    """findings.json without times, cache counts and the number of worker processes (none when all is cached)."""
     text = re.sub(r'"seconds": [0-9.eE+-]+', '"seconds": 0', text)
-    return re.sub(r"; \d+ from cache", "", text)
+    return re.sub(r"; \d+ (from cache|worker processes)", "", text)

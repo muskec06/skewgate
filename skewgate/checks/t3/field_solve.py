@@ -295,7 +295,8 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                 threads.shutdown(wait=True, cancel_futures=True)
     finally:
         if pool is not None:
-            pool.shutdown(wait=False, cancel_futures=True)
+            # wait, or the interpreter may exit while the pool closes; not on solves the time budget gave up
+            pool.shutdown(wait=not left, cancel_futures=True)
         if threads is not None:
             threads.shutdown(wait=True, cancel_futures=True)  # running openEMS runs finish first
     total = Counter(s.kind for s in sections)

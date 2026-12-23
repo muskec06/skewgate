@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -53,3 +54,24 @@ def test_openems_runs_in_threads_when_asked(monkeypatch: pytest.MonkeyPatch) -> 
         results.append(res)
     assert results[0].findings == results[1].findings and [f.subject for f in results[1].findings] == ["B"]
     assert results[1].note is not None and "2 openEMS runs at a time" in results[1].note
+
+
+def test_pool_is_closed_before_the_check_returns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Left closing in the background, it could print "Bad file descriptor" when the program ends."""
+    waits: list[bool] = []
+    real = fs._pool  # pyright: ignore[reportPrivateUsage]
+
+    def pool(workers: int) -> ProcessPoolExecutor:
+        made = real(workers)
+        shutdown = made.shutdown
+
+        def spy(wait: bool = True, *, cancel_futures: bool = False) -> None:
+            waits.append(wait)
+            shutdown(wait=wait, cancel_futures=cancel_futures)
+
+        monkeypatch.setattr(made, "shutdown", spy)
+        return made
+
+    monkeypatch.setattr(fs, "_pool", pool)
+    _run(2)
+    assert waits == [True]
