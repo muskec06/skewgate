@@ -58,7 +58,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
-| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | HASH |
+| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | f210274 |
 | [03-release-0-7](steps/phase-39/03-release-0-7.md) | pending | |
 | [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
 
@@ -78,7 +78,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-pair-impedance-under-mask — done (HASH)
+### 02-pair-impedance-under-mask — done (f210274)
 - What exists: sim/microstrip.py `pair_zdiff(OuterSection, level=1)`, `ZDIFF_OUTER_SOURCE`; sim/select.py `mask_note`, `Section.outer` also for pairs; three-way comparison in docs/t3.md
 - Next step will use: CHANGELOG "Unreleased"; pyproject, uv.lock, tests/golden, docs/review.md for the version; tests/test_package.py
 - Run: uv run pytest -q tests/test_microstrip.py tests/test_diff_impedance.py
