@@ -86,7 +86,7 @@ def diagnose(constraints: Path | None = None, out: Path = Path("out")) -> list[I
             "openEMS",
             ems is not None or not _wants_openems(constraints),
             "found" if ems is not None else "not on PATH, not needed (only `t3: {openems: true}` uses it)",
-            "constraints ask for it (`t3.openems`); t3.field_solve uses the own 2D solve instead",
+            "constraints ask for it (`t3.openems`); t2.impedance uses the own 2D solve instead",
         )
     )
     items.append(_cache(out))

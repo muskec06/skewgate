@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from skewgate.board import load_board  # noqa: E402
-from skewgate.checks.t3.field_solve import _solvable  # pyright: ignore[reportPrivateUsage]  # noqa: E402
 from skewgate.constraints import load_constraints  # noqa: E402
 from skewgate.constraints.packs import resolve  # noqa: E402
 from skewgate.pipeline import run_pipeline  # noqa: E402
@@ -42,8 +41,8 @@ def budget_per_kind() -> dict[str, object]:
     board = load_board(board_path)
     constraints, _ = resolve(load_constraints(DDR4 / "constraints.yaml"), board)
     sections = select_sections(board, constraints)
-    solvable = sorted({s.kind for s in sections if _solvable(s)})
-    chosen = [s for s in sections if _solvable(s)]  # all of them since phase-39/01 (D-188)
+    solvable = sorted({s.kind for s in sections})  # each has a solver, all are solved (D-188)
+    chosen = [s for s in sections if s.kind != "via_stub" or s.eps_r > 0]
     taken = sorted({s.kind for s in chosen})
     return {
         "candidates": len(sections),

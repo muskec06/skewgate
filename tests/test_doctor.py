@@ -59,7 +59,7 @@ def test_missing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, kicad: bool, o
     if not kicad:
         assert any(line.startswith("kicad-cli: missing") and "without kicad.drc" in line for line in lines)
     if not openems:
-        assert any(line.startswith("openEMS: missing") and "t3.field_solve" in line for line in lines)
+        assert any(line.startswith("openEMS: missing") and "t2.impedance" in line for line in lines)
     names = [n for n, ok in (("kicad-cli", kicad), ("openEMS", openems)) if not ok]
     assert lines[-1] == f"doctor: not ready: {', '.join(names)}"
 

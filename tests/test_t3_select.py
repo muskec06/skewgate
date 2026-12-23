@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from skewgate.checks.registry import CheckResult
+from skewgate.checks.registry import CheckResult, SkipCheck
+from skewgate.checks.t2 import impedance as t2
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import constraints_from_data, load_constraints
 from skewgate.sim.openems import Microstrip, SimResult
@@ -53,12 +54,17 @@ def test_other_kinds() -> None:
 @pytest.mark.parametrize("asked", [False, True])
 def test_outer_impedance_needs_no_openems(monkeypatch: pytest.MonkeyPatch, asked: bool) -> None:
     monkeypatch.setattr(fs, "find_openems", lambda: None)
-    res = fs.field_solve(_board().build(), constraints_from_data(_c(openems=asked)))
-    assert isinstance(res, CheckResult) and res.note is not None
+    monkeypatch.setattr(t2, "find_openems", lambda: None)
+    constraints = constraints_from_data(_c(openems=asked))
+    res = t2.impedance(_board().build(), constraints)
+    assert isinstance(res, CheckResult) and res.note is not None and res.not_checked == ()
     assert [f.subject for f in res.findings] == ["B F.Cu 0.2 mm (se)"]  # A is within 10 % of 50 ohm
     f = res.findings[0]
-    assert f.method == "2d-solver" and f.measured == pytest.approx(98.6, abs=0.5) and "without solder mask" in f.message
-    assert ("openEMS not found" in res.note) == asked
+    assert (f.rule_id, f.tier, f.method) == ("t2.impedance", 2, "2d-solver")
+    assert f.measured == pytest.approx(98.6, abs=0.5) and "without solder mask" in f.message
+    with pytest.raises(SkipCheck) as skipped:
+        fs.field_solve(_board().build(), constraints)
+    assert ("openEMS not found" in skipped.value.reason) == asked
 
 
 def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -104,13 +110,13 @@ def test_openems_takes_only_the_worst_sections(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(fs, "run", fake_run)
     b = _board()
     b.track("A", [(0, 9), (10, 9)], width=0.3)
-    res = fs.field_solve(b.build(), constraints_from_data(_c(budget=1, openems=True)))
-    assert isinstance(res, CheckResult) and res.note is not None
-    assert {f.subject: f.method for f in res.findings} == {
-        "B F.Cu 0.2 mm (se)": "openems-fdtd",
-        "A F.Cu 0.3 mm (se)": "2d-solver",
-    }
-    assert "3 section(s) solved of 3" in res.note and res.not_checked == ()
+    monkeypatch.setattr(t2, "find_openems", lambda: "openEMS")
+    constraints = constraints_from_data(_c(budget=1, openems=True))
+    own, ems = t2.impedance(b.build(), constraints), fs.field_solve(b.build(), constraints)
+    assert isinstance(own, CheckResult) and isinstance(ems, CheckResult)
+    assert [(f.subject, f.method) for f in own.findings] == [("A F.Cu 0.3 mm (se)", "2d-solver")]
+    assert [(f.subject, f.method) for f in ems.findings] == [("B F.Cu 0.2 mm (se)", "openems-fdtd")]
+    assert own.not_checked == ("t2.impedance: 1 outer-layer section(s) left to openEMS in tier 3",)
 
 
 def test_nets_with_one_cross_section_share_a_finding() -> None:
@@ -119,7 +125,7 @@ def test_nets_with_one_cross_section_share_a_finding() -> None:
     b = BoardBuilder()
     for k, (net, end) in enumerate((("DQ10", 20), ("DQ2", 8), ("DQ1", 9))):
         b.track(net, [(0, 5 * k), (end, 5 * k)], width=0.2)
-    res = fs.field_solve(b.build(), constraints_from_data(data))
+    res = t2.impedance(b.build(), constraints_from_data(data))
     assert isinstance(res, CheckResult) and len(res.findings) == 1
     f = res.findings[0]
     assert f.subject == "DQ1 F.Cu 0.2 mm (se)" and (f.x, f.y) == (4.5, 10.0)
@@ -130,9 +136,9 @@ def test_every_section_is_solved() -> None:
     b = BoardBuilder()
     for k in range(8):
         b.track("A", [(0, 5 * k), (10, 5 * k)], width=0.2 + 0.05 * k)
-    res = fs.field_solve(b.build(), constraints_from_data(_c(budget=1)))
+    res = t2.impedance(b.build(), constraints_from_data(_c(budget=1)))
     assert isinstance(res, CheckResult) and res.note is not None
-    assert "8 section(s) solved of 8" in res.note and res.not_checked == ()
+    assert "8 trace and 0 pair" in res.note and res.not_checked == ()
 
 
 def test_pair_nets_are_not_judged_alone_where_the_pair_is_solved() -> None:

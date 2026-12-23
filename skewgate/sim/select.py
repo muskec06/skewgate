@@ -330,16 +330,31 @@ def _merge(sections: list[Section]) -> list[Section]:
     return out
 
 
-def select_sections(board: Board, constraints: Constraints) -> list[Section]:
-    """All sections in solve order, worst first; via stubs with the worst one per net. Crosstalk is solved in
-    tier 2 (D-185)."""
-    stubs: dict[str, Section] = {}
-    for s in via_stub_candidates(board, constraints):
-        if s.net not in stubs or s.score > stubs[s.net].score:
-            stubs[s.net] = s
+def impedance_sections(board: Board, constraints: Constraints) -> list[Section]:
+    """Traces and pairs with an impedance target, one section per layer, cross-section and target, worst first."""
     pairs = differential_candidates(board, constraints)
     # a trace solved with its partner is not judged again alone: Z0 of one trace leaves the partner out (D-188)
     as_pair = {(n, s.layer, s.width) for s in pairs for n in (s.net, complement(s.net))}
     alone = [s for s in impedance_candidates(board, constraints) if (s.net, s.layer, s.width) not in as_pair]
-    found = _merge(alone + pairs)
-    return sorted([*found, *stubs.values()], key=lambda s: (-s.score, s.kind, s.net, s.x, s.y))
+    return sorted(_merge(alone + pairs), key=_worst_first)
+
+
+def via_stub_sections(board: Board, constraints: Constraints) -> list[Section]:
+    """The longest via stub of every net that has one over its limit, worst first."""
+    stubs: dict[str, Section] = {}
+    for s in via_stub_candidates(board, constraints):
+        if s.net not in stubs or s.score > stubs[s.net].score:
+            stubs[s.net] = s
+    return sorted(stubs.values(), key=_worst_first)
+
+
+def _worst_first(s: Section) -> tuple[float, str, str, float, float]:
+    return -s.score, s.kind, s.net, s.x, s.y
+
+
+def select_sections(board: Board, constraints: Constraints) -> list[Section]:
+    """Every section of t2.impedance and t3.field_solve; crosstalk takes its own way (D-185)."""
+    return sorted(
+        impedance_sections(board, constraints) + via_stub_sections(board, constraints),
+        key=_worst_first,
+    )

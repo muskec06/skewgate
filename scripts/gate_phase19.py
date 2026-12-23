@@ -50,7 +50,7 @@ def repeatability() -> dict[str, object]:
     runs: list[dict[str, object]] = []
     for r in rows:
         report = json.loads(r["findings"])
-        values = [(f["subject"], f["measured"]) for f in report["findings"] if f["rule_id"] == "t3.field_solve"]
+        values = [(f["subject"], f["measured"]) for f in report["findings"] if f["rule_id"] == "t2.impedance"]
         runs.append({"exit": r["exit"], "seconds": r["seconds"], "field_solve": values})
     same = shared_runs.normalised(rows[0]["findings"]) == shared_runs.normalised(rows[1]["findings"])
     openems = openems_twice()

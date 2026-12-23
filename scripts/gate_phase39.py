@@ -6,8 +6,8 @@
 Parts (all must pass):
 1. Release (phase-39/03): version 0.7.0 or later in pyproject, `skewgate --version` and the goldens; CHANGELOG has the
    0.7.0 entry and the current one; the wheel installs and runs.
-2. Every section (phase-39/01, D-188): a tier-3 run on each of the seven boards leaves no section out, and every
-   t3.field_solve finding has a true or undecided verdict in docs/triage/.
+2. Every section (phase-39/01, D-188): t2.impedance and t3.field_solve on each of the seven boards leave no section
+   out, and every finding has a true or undecided verdict in docs/triage/.
 3. Pair impedance (phase-39/01 and 39/02, D-189, D-190): thin outer pairs within 1 % of Kirschning/Jansen 1984; on
    random pairs the two own solvers agree within 1 %, and another cell count moves Zdiff by less than 1 %.
 4. The tests of this phase pass, none skipped.
@@ -32,7 +32,8 @@ from gate_phase29 import BOARDS, _path, tier2_runs, verdicts  # pyright: ignore[
 from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
-from skewgate.checks.registry import SkipCheck
+from skewgate.checks.registry import CheckResult, SkipCheck
+from skewgate.checks.t2.impedance import impedance
 from skewgate.checks.t3.field_solve import field_solve
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve
@@ -63,16 +64,22 @@ def _sections(name: str) -> dict[str, object]:
     board = load_board(_path(name))
     constraints, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
     count = len(select_sections(board, constraints))
-    try:
-        result = field_solve(board, constraints)
-    except SkipCheck as exc:
-        return {"sections": count, "skipped": str(exc), "pass": count == 0}
+    results: list[CheckResult] = []
+    skipped: list[str] = []
+    for check in (impedance, field_solve):
+        try:
+            results.append(check(board, constraints))
+        except SkipCheck as exc:
+            skipped.append(str(exc))
+    if not results:
+        return {"sections": count, "skipped": skipped, "pass": count == 0}
     triage = ROOT / "docs" / "triage" / f"{name}.yaml"
     verdict = {(r["rule"], r["subject"]): r["verdict"] for r in yaml.safe_load(triage.read_text())["findings"]}
-    found = [verdict.get((f.rule_id, f.subject), "untriaged") for f in result.findings]
+    found = [verdict.get((f.rule_id, f.subject), "untriaged") for r in results for f in r.findings]
     counts = {v: found.count(v) for v in ("true", "undecided", "false", "untriaged")}
-    ok = not result.not_checked and not counts["false"] and not counts["untriaged"]
-    return {"sections": count, "findings": counts, "left_out": list(result.not_checked), "pass": ok}
+    left = [g for r in results for g in r.not_checked]
+    ok = not left and not counts["false"] and not counts["untriaged"]
+    return {"sections": count, "findings": counts, "left_out": left, "pass": ok}
 
 
 def every_section() -> dict[str, object]:

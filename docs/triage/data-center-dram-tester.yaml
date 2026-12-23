@@ -258,107 +258,107 @@ findings:
   subject: DQS9_P
   verdict: 'true'
   reason: CK0 minus DQS9_P -224.8 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: A0 F.Cu 0.2 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 39.5 ohm against 50 ohm +/- 10 %, Hammerstad/Jensen 1980 39.4 ohm: both outside the limit; longest straight piece 1.30 mm, the same on 100 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: A0 In9.Cu 0.1 mm (ddr4-addr-cmd)
   verdict: 'true'
   reason: 'solved 46.4 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.75 mm, the same on 16 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: A0 In9.Cu 0.16 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 37.2 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 35.1 ohm: both outside the limit; longest straight piece 9.40 mm, the same on 20 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: BA0 In5.Cu 0.09 mm (ddr4-addr-cmd)
   verdict: 'true'
   reason: 'solved 44.9 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 1.08 mm, the same on 4 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: BA0 In5.Cu 0.09 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 44.9 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 5.49 mm, the same on 35 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: BA0 In5.Cu 0.146 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 36.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 34.4 ohm: both outside the limit; longest straight piece 9.23 mm, the same on 28 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: BA1 In2.Cu 0.1 mm (ddr4-addr-cmd)
   verdict: 'true'
   reason: 'solved 46.4 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.00 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: BA1 In2.Cu 0.16 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 37.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 35.1 ohm: both outside the limit; longest straight piece 9.88 mm, the same on 15 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB0 In7.Cu 0.127 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 43.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 42.5 ohm: both outside the limit; longest straight piece 8.82 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB0 In7.Cu 0.127 mm (ddr4-single-ended)
   verdict: undecided
   reason: 'solved 43.1 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 42.5 ohm: the second method is inside, the solve just outside; longest straight piece 1.24 mm, the same on 5 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB0 In7.Cu 0.196 mm (ddr4-single-ended)
   verdict: 'true'
   reason: 'solved 34.9 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 32.6 ohm: both outside the limit; longest straight piece 18.70 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB2 In7.Cu 0.196 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 34.9 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 32.6 ohm: both outside the limit; longest straight piece 7.59 mm, the same on 2 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB3 F.Cu 0.1 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 57.3 ohm against 50 ohm +/- 10 %, Hammerstad/Jensen 1980 57.1 ohm: both outside the limit; longest straight piece 1.30 mm, the same on 29 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CB6 In7.Cu 0.2 mm (ddr4-single-ended)
   verdict: 'true'
   reason: 'solved 34.5 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 32.1 ohm: both outside the limit; longest straight piece 3.42 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: CK0 pair In2.Cu 0.143/0.16 mm (ddr4-differential-breakout)
   verdict: 'true'
   reason: 'solved 73.2 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.6 ohm: both outside the limit; longest run side by side 3.52 mm, the same on 2 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQ16 In2.Cu 0.1 mm (ddr4-single-ended)
   verdict: 'true'
   reason: 'solved 46.4 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.62 mm, the same on 11 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQ3 In9.Cu 0.1 mm (ddr4-single-ended)
   verdict: 'true'
   reason: 'solved 46.4 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.35 mm, the same on 8 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQ4 In9.Cu 0.127 mm (ddr4-breakout)
   verdict: 'true'
   reason: 'solved 41.7 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 40.4 ohm: both outside the limit; longest straight piece 0.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQ8 In5.Cu 0.09 mm (ddr4-single-ended)
   verdict: 'true'
   reason: 'solved 44.9 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 5.50 mm, the same on 25 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS10 pair In5.Cu 0.127/0.16 mm (ddr4-differential-breakout)
   verdict: 'true'
   reason: 'solved 71.8 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.2 ohm: both outside the limit; longest run side by side 7.08 mm, the same on 3 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS17 pair In7.Cu 0.166/0.22 mm (ddr4-differential-breakout)
   verdict: 'true'
   reason: 'solved 71.9 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 68.9 ohm: both outside the limit; longest run side by side 2.47 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS2 pair In2.Cu 0.1/0.17 mm (ddr4-differential)
   verdict: 'true'
   reason: 'solved 86.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 86.1 ohm: both outside the limit; longest run side by side 1.49 mm, the same on 1 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS3 pair In5.Cu 0.09/0.2 mm (ddr4-differential)
   verdict: 'true'
   reason: 'solved 85.3 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 85.2 ohm: both outside the limit; longest run side by side 1.14 mm, the same on 2 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS7 pair In9.Cu 0.1/0.17 mm (ddr4-differential)
   verdict: 'true'
   reason: 'solved 86.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 86.2 ohm: both outside the limit; longest run side by side 1.08 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS9 pair In9.Cu 0.1/0.2 mm (ddr4-differential)
   verdict: 'true'
   reason: 'solved 88.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 87.6 ohm: both outside the limit; longest run side by side 1.34 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DQS9 pair In9.Cu 0.143/0.16 mm (ddr4-differential-breakout)
   verdict: 'true'
   reason: 'solved 73.3 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.7 ohm: both outside the limit; longest run side by side 2.96 mm, the same on 1 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'

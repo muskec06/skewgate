@@ -8,7 +8,7 @@ Parts (all must pass):
    (select_sections) and the t2.return_via findings are identical with the shared net items and
    with the phase-17 per-net path (via_stubs(board, net) rebuilding net items per net). Equal
    candidates give equal tier-3 solve inputs; solving them again is part 2's run.
-2. T3 cache (phase-18/02, D-104): the reference board's tier-3 run, repeated with the same
+2. T3 cache (phase-18/02, D-104): the HDI fixture's tier-3 run (artix has no T3 section, D-192), repeated with the same
    --out, takes under 30 s and gives the same findings as the first (timings and the
    "N from cache" note aside); the second run's note names the cached sections.
 3. Watch diff (phase-18/03): tests/test_watch.py passes (seeded change: new, gone, changed,
@@ -21,10 +21,12 @@ bash scripts/fetch_boards.sh.
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import shared_runs
 from gate_phase13 import gates
@@ -99,19 +101,22 @@ def shared_items() -> dict[str, object]:
 
 
 def t3_cache() -> dict[str, object]:
-    first = shared_runs.run("cold-cache")  # empty cache; gate 19 compares it with a --no-cache run
-    d = ROOT / "boards" / REF
-    out = Path(str(first["out"]))
-    cmd = ["uv", "run", "skewgate", "check", str(d / BOARDS[REF]), "--tier", "3"]
+    d, out = ROOT / "boards" / "hdi-fixture", ROOT / "out" / "gate18"
+    shutil.rmtree(out, ignore_errors=True)  # empty cache
+    cmd = ["uv", "run", "skewgate", "check", str(d / "hdi-fixture.kicad_pcb"), "--tier", "3"]
     cmd += ["--constraints", str(d / "constraints.yaml"), "--out", str(out)]
-    start = time.perf_counter()
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-    second = {"exit": proc.returncode, "seconds": round(time.perf_counter() - start, 1), "stdout": proc.stdout}
+    made: list[dict[str, Any]] = []
+    for _ in range(2):
+        start = time.perf_counter()
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        row = {"exit": proc.returncode, "seconds": round(time.perf_counter() - start, 1), "stdout": proc.stdout}
+        made.append(row | {"findings": (out / "findings.json").read_text(encoding="utf-8")})
+    first, second = made
     runs: list[dict[str, object]] = []
     for r in (first, second):
         note = next((line.strip() for line in r["stdout"].splitlines() if "field solve:" in line), "")
         runs.append({"exit": r["exit"], "seconds": r["seconds"], "note": note})
-    texts = [first["findings"], (out / "findings.json").read_text(encoding="utf-8")]
+    texts = [first["findings"], second["findings"]]
     same = shared_runs.normalised(texts[0]) == shared_runs.normalised(texts[1])
     ok = (
         second["seconds"] < CACHED_RUN_S

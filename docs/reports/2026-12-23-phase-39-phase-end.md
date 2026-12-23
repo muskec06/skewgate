@@ -24,7 +24,7 @@ at wide gaps. Both are fixed and checked against two independent references. Rel
 | Sections solved, seven boards | 75 of 75 distinct (reference 9 of 9) | reference 5 of 51 nets | all |
 | Pair Zdiff against the second solver, 40 random pairs | within 0.41 % | up to 5.9 % (24 pairs) | < 1 % |
 | Outer-layer crosstalk coefficient, 24 random pairs | within 3 % | up to 43 % low | - |
-| Own T3 findings, four boards | 40 true, 1 undecided | not all triaged | none open |
+| Own T3 findings, four boards | 42: 41 true, 1 undecided | not all triaged | none open |
 | Own T2 findings, seven boards | 217: 187 true, 30 undecided | same | none open |
 | Gate reruns (5, 8-39) | 25 min | 23 min | < 45 min |
 

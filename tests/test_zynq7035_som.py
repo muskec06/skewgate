@@ -52,7 +52,7 @@ def test_flyby_measured_through_net_ties() -> None:
 
 def test_screen_is_triaged(monkeypatch: pytest.MonkeyPatch) -> None:
     """phase-27/01c (D-140): with the board's die_delay, each finding has a verdict; 37 with
-    solved outer-layer speeds (phase-29/02, D-151)."""
+    solved outer-layer speeds (phase-29/02, D-151), 3 more from solved impedance (D-192)."""
     if not BOARD.is_file():
         pytest.skip("XC7Z035.kicad_pcb missing; run bash scripts/fetch_boards.sh")
     import yaml
@@ -66,7 +66,7 @@ def test_screen_is_triaged(monkeypatch: pytest.MonkeyPatch) -> None:
     rows = yaml.safe_load(triage.read_text(encoding="utf-8"))["findings"]
     verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in rows}
     found = [(f.rule_id, f.subject) for f in report.findings]
-    assert len(found) == 37 and all(k in verdicts for k in found)
+    assert len(found) == 40 and all(k in verdicts for k in found)
     note = next(c.note for c in report.checks if c.rule_id == "t1.skew") or ""
     assert "outer-layer speed: F.Cu, B.Cu 2D solve, mask 0.0127 mm eps_r 3.5" in note
     assert "FPGA package delay included for U1" in note and "PS_DQS0_pair +278.5 to +278.6," in note

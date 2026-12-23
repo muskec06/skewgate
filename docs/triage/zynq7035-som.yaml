@@ -150,15 +150,15 @@ findings:
   subject: PS_DDR_WE_B_TAP1
   verdict: 'true'
   reason: 22.5 ps vs 10 ps with the stackup's 0.0127 mm mask, still 10.3 ps with the 0.0254 mm mask the designer's own trace speeds imply; CK solved as routed (D-152)
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: PL_DDR_CLK_S0_N In2.Cu 0.1164 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 49.8 ohm against 40 ohm +/- 10 %, IPC-2141 stripline 50.7 ohm: both outside the limit; longest straight piece 6.25 mm, the same on 5 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: PS_DDR_DQS0_N F.Cu 0.1121 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 46.3 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 48.3 ohm: both outside the limit; longest straight piece 0.54 mm, the same on 1 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: PS_DDR_DQS1_N F.Cu 0.09 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 51.2 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 53.7 ohm: both outside the limit; longest straight piece 0.54 mm, the same on 3 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'

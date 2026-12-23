@@ -14,23 +14,23 @@ findings:
   subject: DDR3_DQS3_P
   verdict: 'true'
   reason: seeded fault 2, lane 3 routed 12 mm longer; CK minus DQS3 at U5 -32.0 ps, below the 0 ps UG586 p.178 bound
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 87.1 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 87.1 ohm: both outside the limit; longest straight piece 58.00 mm, the same on 54 other net(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DDR3_A0 F.Cu 0.1 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 87.1 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 87.1 ohm: both outside the limit; longest straight piece 80.00 mm, the same on 54 other net(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DDR3_CK pair B.Cu 0.1/0.5 mm (ddr3-differential)
   verdict: 'true'
   reason: 'solved 163.9 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 164.1 ohm: both outside the limit; longest run side by side 6.00 mm; generated fixture, trace widths chosen without an impedance target (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DDR3_CK pair F.Cu 0.1/0.4 mm (ddr3-differential)
   verdict: 'true'
   reason: 'solved 159.7 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 159.9 ohm: both outside the limit; longest run side by side 80.00 mm, the same on 4 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
-- rule: t3.field_solve
+- rule: t2.impedance
   subject: DDR3_DQS0 pair B.Cu 0.1/0.4 mm (ddr3-differential)
   verdict: 'true'
   reason: 'solved 159.7 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 159.9 ohm: both outside the limit; longest run side by side 81.00 mm, the same on 3 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'

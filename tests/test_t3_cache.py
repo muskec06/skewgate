@@ -22,7 +22,6 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.packs import resolve
 from skewgate.eval.seed import via_stub as seed_via_stub
 from skewgate.sim import cache
-from skewgate.sim.select import select_sections
 from skewgate.watch import watch
 
 HDI = Path(__file__).resolve().parent.parent / "boards" / "hdi-fixture"
@@ -50,23 +49,22 @@ def _run(board: Board, constraints: Constraints) -> CheckResult:
 def test_second_run_from_cache(hdi: tuple[Board, Constraints], cache_dir: Path) -> None:
     first = _run(*hdi)
     assert first.note is not None and "from cache" not in first.note
-    assert len(list(cache_dir.glob("*.json"))) == 2
+    assert len(list(cache_dir.glob("*.json"))) == 1
     second = _run(*hdi)
-    assert second.note is not None and "2 from cache" in second.note
+    assert second.note is not None and "1 from cache" in second.note
     assert second.findings == first.findings
 
 
 def test_changed_section_is_solved_again(hdi: tuple[Board, Constraints], cache_dir: Path) -> None:
     board, constraints = hdi
     _run(board, constraints)
-    pair = next(s for s in select_sections(board, constraints) if s.kind == "diff_impedance")
-    nets = {n for n in pair.net.replace(" pair", "").split(" / ")} | {pair.net}
-    segs = tuple(
-        s.model_copy(update={"width": s.width + 0.02}) if any((s.net or "").startswith(n) for n in nets) else s
-        for s in board.segments
+    assert board.stackup is not None
+    layers = tuple(
+        la.model_copy(update={"epsilon_r": la.epsilon_r + 0.1}) if la.epsilon_r else la for la in board.stackup.layers
     )
-    res = _run(board.model_copy(update={"segments": segs}), constraints)
-    assert res.note is not None and "1 from cache" in res.note  # the via-stub section only
+    changed = board.model_copy(update={"stackup": board.stackup.model_copy(update={"layers": layers})})
+    res = _run(changed, constraints)
+    assert res.note is not None and "1 section(s) solved" in res.note and "from cache" not in res.note
 
 
 def test_new_section_beside_cached(hdi: tuple[Board, Constraints], cache_dir: Path) -> None:
@@ -74,7 +72,7 @@ def test_new_section_beside_cached(hdi: tuple[Board, Constraints], cache_dir: Pa
     _run(board, constraints)
     (variant,) = seed_via_stub(board, constraints, set(), 1)
     res = _run(variant.board, constraints)
-    assert res.note is not None and "3 section(s) solved" in res.note and "2 from cache" in res.note
+    assert res.note is not None and "2 section(s) solved" in res.note and "1 from cache" in res.note
 
 
 def test_off_by_default_and_bad_file(hdi: tuple[Board, Constraints], tmp_path: Path) -> None:
@@ -94,7 +92,7 @@ def test_cli_cache_and_no_cache(tmp_path: Path) -> None:
     args += ["--constraints", str(HDI / "constraints.yaml"), "--out", str(tmp_path / "o")]
     runner = CliRunner()
     assert "from cache" not in runner.invoke(app, args).output
-    assert "2 from cache" in runner.invoke(app, args).output
+    assert "1 from cache" in runner.invoke(app, args).output
     assert "from cache" not in runner.invoke(app, [*args, "--no-cache"]).output
     assert cache.cache_dir() is None
 
@@ -113,9 +111,9 @@ def test_watch_second_run_from_cache(tmp_path: Path) -> None:
     out: list[str] = []
     watch(board, 3, HDI / "constraints.yaml", tmp_path / "o", 0.01, 2, out.append, sleep, use_cache=True)
     second = out[next(i for i, line in enumerate(out) if line.startswith("--- run 2")) :]
-    assert any("field solve:" in line and "2 from cache" in line for line in second)
+    assert any("field solve:" in line and "1 from cache" in line for line in second)
     assert cache.cache_dir() is None
-    assert len(list((tmp_path / "o" / "cache" / "t3").glob("*.json"))) == 2
+    assert len(list((tmp_path / "o" / "cache" / "t3").glob("*.json"))) == 1
 
 
 def test_prune_old_files_and_touch_on_hit(tmp_path: Path) -> None:

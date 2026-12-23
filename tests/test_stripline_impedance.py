@@ -14,7 +14,7 @@ import math
 import pytest
 
 from skewgate.checks.registry import CheckResult
-from skewgate.checks.t3 import field_solve as fs
+from skewgate.checks.t2.impedance import impedance
 from skewgate.constraints import constraints_from_data
 from skewgate.sim.coupled import ETA0, single_line, solve_extrapolated
 from skewgate.sim.select import select_sections
@@ -57,17 +57,16 @@ def _c() -> dict[str, object]:
     }
 
 
-def test_inner_section_and_finding(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_inner_section_and_finding() -> None:
     secs = select_sections(_board().build(), constraints_from_data(_c()))
     assert [(s.kind, s.net) for s in secs] == [("impedance", "B"), ("impedance", "A")]
     s = secs[0]
     assert s.microstrip is None and s.coupled is not None and s.coupled.top is not None
     assert "coarse stripline Z0" in s.detail
-    monkeypatch.setattr(fs, "find_openems", lambda: None)  # inner sections need no openEMS
-    res = fs.field_solve(_board().build(), constraints_from_data(_c()))
+    res = impedance(_board().build(), constraints_from_data(_c()))
     assert isinstance(res, CheckResult)
     assert [f.subject for f in res.findings] == ["B In1.Cu 0.5 mm (se)"]
     f = res.findings[0]
     assert f.unit == "ohm" and f.limit == 50.0 and f.measured is not None and f.measured < 45
     assert "stripline" in f.message and "Cohn" in f.message and "not sign-off" in f.message
-    assert res.note is not None and "impedance 2/2" in res.note
+    assert res.note is not None and "2 trace and 0 pair" in res.note

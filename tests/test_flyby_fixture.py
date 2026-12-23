@@ -102,12 +102,13 @@ def test_per_device_findings(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: None)  # own checks only
     report = run_pipeline(BOARD, 2, BOARD.parent / "constraints.yaml")
-    found = [(f.rule_id, f.subject, f.message.split(":")[0]) for f in report.findings]
+    found = [(f.rule_id, f.subject, f.message.split(":")[0]) for f in report.findings if f.rule_id != "t2.impedance"]
     assert found == [
         ("t1.clock_lag", "DDR3_DQS3_N", "group DQS3_pair"),
         ("t1.clock_lag", "DDR3_DQS3_P", "group DQS3_pair"),
         ("t1.skew", "DDR3_A2", "group ADDR_CMD_D2"),
     ]
+    assert len(report.findings) == 8  # and five cross-sections drawn without an impedance target (D-192)
 
 
 def test_device_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-pair-impedance-under-mask — done (f210274)
+- What exists: sim/microstrip.py `pair_zdiff(OuterSection, level=1)`, `ZDIFF_OUTER_SOURCE`; sim/select.py `mask_note`, `Section.outer` also for pairs; three-way comparison in docs/t3.md
+- Next step will use: CHANGELOG "Unreleased"; pyproject, uv.lock, tests/golden, docs/review.md for the version; tests/test_package.py
+- Run: uv run pytest -q tests/test_microstrip.py tests/test_diff_impedance.py
+- Decision: D-190
+- Open/problem: crosstalk is still solved without mask
+
 ### 01-solve-every-section — done (c0be29f)
 - What exists: sim/select.py `_merge`, `Section.nets/width/length`; checks/t3/field_solve.py `_subject`, `_shared`, `_for_openems`; sim/coupled.py `_grid(refine)`, `_column_width`, `_rows`; new KB_TABLE; verdicts for 43 T3 findings on four boards
 - Next step will use: `_solve_differential`, `Section.coupled`/`outer`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`

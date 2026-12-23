@@ -67,7 +67,7 @@ def outer_z0() -> dict[str, object]:
     line = _eval("phase19_gate.json")["repeatability"]["openems"]  # type: ignore[index]
     narrow, own_narrow = float(line["z0"][0]), float(line["own_solve"])  # type: ignore[index]
     run = shared_runs.stored("no-cache") or shared_runs.run("no-cache", "--no-cache")
-    found = [f for f in json.loads(run["findings"])["findings"] if f["rule_id"] == "t3.field_solve"]
+    found = [f for f in json.loads(run["findings"])["findings"] if f["rule_id"] == "t2.impedance"]
     used = sorted({str(f["method"]) for f in found})
     near = abs(wide / own - 1) < Z0_LIMIT and abs(narrow / own_narrow - 1) < Z0_LIMIT
     ok = near and bool(found) and "openems-fdtd" not in used and "2d-solver" in used

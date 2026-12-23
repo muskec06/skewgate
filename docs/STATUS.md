@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-40/01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-40/02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-39-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
 
@@ -58,7 +58,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | pending | |
+| [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | HASH |
 | [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | pending | |
 | [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | pending | |
 | [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
@@ -79,6 +79,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-impedance-in-tier-2 — done (HASH)
+- What exists: checks/t2/impedance.py (`impedance`, `for_openems`, `subject`, `shared`); sim/select.py `impedance_sections`, `via_stub_sections`; checks/t3/field_solve.py without process pool; 42 triage rows renamed; gates 11, 18, 19, 38, 39 follow
+- Next step will use: sim/noise.py `cross_section`, `solve_part`, `kb_bound`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`; scripts/calibrate_crosstalk.py; scripts/gate_phase38.py `solved_crosstalk`
+- Run: uv run skewgate check <board> --tier 2 --constraints <c.yaml>
+- Decision: D-192
+- Open/problem: gates not run on this code yet (40/04)
+
 ### 04-phase39-gate — done (3d192aa)
 - What exists: scripts/gate_phase39.py -> evals/phase39_gate.json PASS; run times renewed; phase-40 step files; report docs/reports/2026-12-23-phase-39-phase-end.md
 - Next step will use: checks/t3/field_solve.py `field_solve`, `_solve_own`, `_subject`; sim/select.py `select_sections`; checks/registry.py `check`; report/explain.py; docs/triage/*.yaml
@@ -91,10 +98,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase38.py as model; scripts/runtimes.py; docs/t3.md "Run times"
 - Run: uv run pytest -q -m package
 - Open/problem: no git tag set and nothing uploaded (D-093)
-
-### 02-pair-impedance-under-mask — done (f210274)
-- What exists: sim/microstrip.py `pair_zdiff(OuterSection, level=1)`, `ZDIFF_OUTER_SOURCE`; sim/select.py `mask_note`, `Section.outer` also for pairs; three-way comparison in docs/t3.md
-- Next step will use: CHANGELOG "Unreleased"; pyproject, uv.lock, tests/golden, docs/review.md for the version; tests/test_package.py
-- Run: uv run pytest -q tests/test_microstrip.py tests/test_diff_impedance.py
-- Decision: D-190
-- Open/problem: crosstalk is still solved without mask

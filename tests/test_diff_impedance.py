@@ -14,7 +14,7 @@ import pytest
 
 from skewgate.board.model import Stackup, StackupLayer
 from skewgate.checks.registry import CheckResult
-from skewgate.checks.t3 import field_solve as fs
+from skewgate.checks.t2.impedance import impedance
 from skewgate.constraints import load_constraints
 from skewgate.sim.coupled import CoupledLine, solve_extrapolated
 from skewgate.sim.select import differential_candidates, select_sections
@@ -74,13 +74,12 @@ def test_no_differential_target(tmp_path: Path) -> None:
     assert not [s for s in select_sections(_board().build(), load_constraints(path)) if s.kind == "diff_impedance"]
 
 
-def test_differential_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    monkeypatch.setattr(fs, "find_openems", lambda: None)
+def test_differential_finding(tmp_path: Path) -> None:
     board = _board().build()
     sec = differential_candidates(board, load_constraints(_constraints(tmp_path, 90)))[0]
     assert sec.coupled is not None
     zd = 2 * solve_extrapolated(sec.coupled).z_odd
-    far = fs.field_solve(board, load_constraints(_constraints(tmp_path, round(zd * 1.5))))
+    far = impedance(board, load_constraints(_constraints(tmp_path, round(zd * 1.5))))
     assert isinstance(far, CheckResult) and len(far.findings) == 1
     f = far.findings[0]
     assert (
@@ -89,7 +88,7 @@ def test_differential_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
         and f.subject == "CK pair In1.Cu 0.15/0.15 mm (diff)"
     )
     assert "Zdiff" in f.message and "not sign-off" in f.message
-    near = fs.field_solve(board, load_constraints(_constraints(tmp_path, round(zd))))
+    near = impedance(board, load_constraints(_constraints(tmp_path, round(zd))))
     assert isinstance(near, CheckResult) and not near.findings
 
 
@@ -104,7 +103,7 @@ def test_outer_pair_is_solved_with_its_mask(tmp_path: Path) -> None:
     constraints = load_constraints(_constraints(tmp_path, 60))
     found: list[float] = []
     for board, words in ((bare, "without solder mask"), (masked, "with solder mask")):
-        res = fs.field_solve(board, constraints)
+        res = impedance(board, constraints)
         assert isinstance(res, CheckResult) and len(res.findings) == 1
         f = res.findings[0]
         assert words in f.message and "Kirschning" in f.message and f.measured is not None
