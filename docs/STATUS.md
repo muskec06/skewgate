@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-35/01-unseen-board](steps/phase-35/01-unseen-board.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-35/03-shorter-gates](steps/phase-35/03-shorter-gates.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-34-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34
 
@@ -53,8 +53,8 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-unseen-board](steps/phase-35/01-unseen-board.md) | pending | |
-| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | pending | |
+| [01-unseen-board](steps/phase-35/01-unseen-board.md) | done | HASH |
+| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | done | HASH |
 | [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | pending | |
 | [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | pending | |
 
@@ -74,22 +74,23 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-first-run-triage — done (HASH)
+- What exists: board/model.py `Board.joins` (net ties, series resistors), `tie_chains` over both; board/length.py `_over_part`; init `_die_hint`; address patterns with `~{X}` and CK_E in the packs; tests/test_series_resistors.py; docs/triage/zynq7020-som.yaml
+- Next step will use: scripts/run_gates.py, scripts/shared_runs.py (already merged, not yet timed)
+- Run: uv run pytest -q tests/test_series_resistors.py
+- Decision: D-172 (series resistors), D-173 (die lengths)
+- Open/problem: CK_E and WE of zynq7020-som stay undecided without the maker's package delays; crosstalk still stops at the resistor
+
+### 01-unseen-board — done (HASH)
+- What exists: boards/zynq7020-som (fetched), its constraints.yaml, docs/triage/zynq7020-som.md with the first run of 0.5.0: no crash, 32 findings, all wrong or with a wrong value, three causes
+- Next step will use: that list of causes
+- Run: uv run skewgate check boards/zynq7020-som/Zynq_SoM.kicad_pcb --tier 2 --constraints boards/zynq7020-som/constraints.yaml
+- Decision: none
+- Open/problem: none
+
 ### 04-phase34-gate — done (7d66ec6)
 - What exists: scripts/gate_phase34.py (release, documents, rule_tests, trial, times, verdicts, gates) -> evals/phase34_gate.json PASS; phase-35 step files; report docs/reports/2026-12-23-phase-34-phase-end.md
 - Next step will use: scripts/fetch_boards.sh, boards/README.md, `skewgate constraints init`, docs/triage/zynq7035-som.md as the model (same FPGA family)
 - Run: cd scripts && uv run python3 gate_phase34.py
 - Decision: D-171 (phase 35 = field validation II)
 - Open/problem: none new
-
-### 03-release-0-5 — done (cf8ad7c)
-- What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
-- Next step will use: scripts/gate_phase31.py (release, documents) and gate_phase32.py (trial) as models, scripts/run_gates.py 5 8..33 (about 95 min, gate 19 alone 42)
-- Run: uv run pytest -q -m package
-- Open/problem: no git tag set and nothing uploaded (D-093)
-
-### 02-three-pad-nets — done (5a7b2f4)
-- What exists: board/length.py route_times (times from every pad, up to MAX_ROUTE_PADS); checks/t2/crosstalk.py Piece.arrival[driver][pad], add_up (largest over drivers and pads); trial of 172 nets in docs/triage/pack-sources.md: butterstick solve median 24.5 -> 17.9 %
-- Next step will use: pyproject.toml version, CHANGELOG "Unreleased", goldens and docs/review.md, docs/quickstart.md, docs/workflows.md
-- Run: uv run pytest -q tests/test_crosstalk_route.py
-- Decision: D-170 (pieces of the other branch stay in the sum, against the step text)
-- Open/problem: noise at two ends is still added, so a net with pieces on different branches can come out up to twice too high

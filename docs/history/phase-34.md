@@ -2,6 +2,19 @@
 
 ## Handoff notes
 
+### 03-release-0-5 — done (cf8ad7c)
+- What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
+- Next step will use: scripts/gate_phase31.py (release, documents) and gate_phase32.py (trial) as models, scripts/run_gates.py 5 8..33 (about 95 min, gate 19 alone 42)
+- Run: uv run pytest -q -m package
+- Open/problem: no git tag set and nothing uploaded (D-093)
+
+### 02-three-pad-nets — done (5a7b2f4)
+- What exists: board/length.py route_times (times from every pad, up to MAX_ROUTE_PADS); checks/t2/crosstalk.py Piece.arrival[driver][pad], add_up (largest over drivers and pads); trial of 172 nets in docs/triage/pack-sources.md: butterstick solve median 24.5 -> 17.9 %
+- Next step will use: pyproject.toml version, CHANGELOG "Unreleased", goldens and docs/review.md, docs/quickstart.md, docs/workflows.md
+- Run: uv run pytest -q tests/test_crosstalk_route.py
+- Decision: D-170 (pieces of the other branch stay in the sum, against the step text)
+- Open/problem: noise at two ends is still added, so a net with pieces on different branches can come out up to twice too high
+
 ### 01-package-data-in-rules — done (1d9d91a)
 - What exists: checks/t1/kicad_skew.py skew_sets (SkewSet.package: file absent or delay not on the pads), used by emit_kicad_dru and emit_altium_rul(sets=); board/load.py _class_ranks; kicad_pro.py _prioritize (also ahead of classes without a priority and in old projects); tests/test_net_class.py
 - Next step will use: checks/t2/crosstalk.py (Coupling.pieces, _Routes), board/length.py `runs`, sim/select.py crosstalk_candidates, trial table in docs/triage/pack-sources.md
