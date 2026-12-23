@@ -47,7 +47,6 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass, field
 
-from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import net_items
 from skewgate.board.length import signal_times
 from skewgate.board.model import Board, Segment
@@ -55,7 +54,7 @@ from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
-from skewgate.constraints.schema import Group
+from skewgate.constraints.schema import Group, SolderMask
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 from skewgate.sim.coupled import NEXT_SOURCE, CoupledLine
@@ -338,9 +337,9 @@ def sum_parts(pairs: list[Coupling]) -> dict[str, list[Coupling]]:
 class PartLines:
     """Solver input of a coupling: the cross-section of each piece, each made once per board."""
 
-    def __init__(self, board: Board) -> None:
+    def __init__(self, board: Board, mask: SolderMask | None = None) -> None:
         self._board = board
-        self._delays = StackupDelays(board)
+        self._delays = SolvedDelays(board, mask)  # the constraints' mask before the stackup's (D-154)
         self._known: dict[tuple[str, str, float, float], CoupledLine | None] = {}
 
     def line(self, p: Piece) -> CoupledLine | None:
@@ -386,7 +385,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
     by_victim: dict[str, list[Coupling]] = defaultdict(list)
     for c in pairs:
         by_victim[c.victim].append(c)
-    lines = PartLines(board)
+    lines = PartLines(board, constraints.spec.solder_mask)
     worst: tuple[float, str] | None = None
     solved = 0
     for victim, screened in sum_parts(pairs).items():

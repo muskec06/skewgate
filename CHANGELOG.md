@@ -5,6 +5,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t2.crosstalk solves outer-layer traces under their solder mask, which raises the coupling by 4 to 29 %; its bound table
+  covers the mask too. t2.impedance and t2.crosstalk take `solder_mask` of the constraints, as t1.skew does (D-193).
 - Impedance of traces and pairs is solved in tier 2 as `t2.impedance`, no longer in tier 3 (up to 2.3 s per board). In a
   triage file, change `t3.field_solve` to `t2.impedance` on the impedance rows. Tier 3 keeps via-stub resonance and, with
   `t3: {openems: true}`, the openEMS runs (D-192).

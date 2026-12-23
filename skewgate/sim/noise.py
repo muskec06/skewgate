@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import numpy as np
@@ -18,6 +18,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.sim.coupled import CoupledLine, SolveError, solve_extrapolated
 from skewgate.sim.crosstalk_table import KB_TABLE, S_H, W_H
+from skewgate.sim.microstrip import OuterSection, pair_kb
 
 KB_MAX = max(v for rows in KB_TABLE.values() for row in rows for v in row)  # largest cell value
 S_OVER_H_RANGE = (S_H[0], S_H[-1])  # calibrated edge gap range; S/H above it uses the bound at its end
@@ -207,7 +208,10 @@ def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | N
             return None
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
         return CoupledLine(c.width, _gap(c.offset, c.width, broadside=True), below[0], er, copper, top=top, sep=sep[0])
-    return cross_section(board, delays, layer, c.width, _gap(c.d, c.width))
+    line, mask = cross_section(board, delays, layer, c.width, _gap(c.d, c.width)), delays.solder_mask(layer)
+    if line is None or line.top is not None or mask is None or not (mask.thickness and mask.epsilon_r):
+        return line
+    return replace(line, mask=mask.thickness, mask_eps_r=mask.epsilon_r)
 
 
 @dataclass(frozen=True)
@@ -223,7 +227,10 @@ class CrosstalkPart:
 
 @lru_cache(maxsize=1024)
 def _kb(cl: CoupledLine) -> float:
-    """Kb of a cross-section; summed victims share aggressor cross-sections (D-085)."""
+    """Kb of a cross-section, side-by-side outer strips under their solder mask (D-193); summed victims share
+    aggressor cross-sections (D-085)."""
+    if cl.mask > 0:
+        return pair_kb(OuterSection(cl.width, cl.height, cl.eps_r, cl.copper, cl.gap, cl.mask, cl.mask_eps_r))
     return solve_extrapolated(cl).kb
 
 

@@ -190,6 +190,15 @@ def pair_zdiff(s: OuterSection, level: int = 1) -> float:
     return 2 * _z(s, True, level)
 
 
+def pair_kb(s: OuterSection) -> float:
+    """Saturated near-end coupling Kb = (Cm/C + Lm/L) / 4 of the pair (phase-40/02), on the coarse grid alone: 0.4 to
+    1.5 % above the extrapolated value and seven times faster (tests/test_microstrip.py)."""
+    if s.gap is None:
+        raise ValueError("pair_kb takes a pair (gap set)")
+    odd, odd_air, even, even_air = (_capacitance(s, odd, air, 0) for odd in (True, False) for air in (False, True))
+    return ((odd - even) / (odd + even) + (odd_air - even_air) / (odd_air + even_air)) / 4
+
+
 def line_z0(s: OuterSection, level: int = 1) -> float:
     """Z0 of the lone trace in ohm, extrapolated from two grids. Within 0.5 % of Hammerstad/Jensen 1980 with
     their thickness correction (tests/test_microstrip.py)."""

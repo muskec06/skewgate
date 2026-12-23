@@ -5,8 +5,8 @@
 
 Solves same-layer coupled cross-sections with the 2D solver (D-060) on a grid in the screen's
 own ratios: H = height to the nearest plane, w/H 0.5-3, S/H 0.25-4 (S = edge gap), copper
-t/H 0.175-0.7; microstrip with eps_r 3.5 and 4.5; stripline with the far plane at 1, 1.5 or 2.5 H
-on either side. Records c = Kb * (1 + (S/H)^2). The screen's table (KB_TABLE in
+t/H 0.175-0.7; microstrip with eps_r 3.5 and 4.5, bare and under solder mask; stripline with
+the far plane at 1, 1.5 or 2.5 H on either side. Records c = Kb * (1 + (S/H)^2). The screen's table (KB_TABLE in
 skewgate/sim/crosstalk_table.py) holds per kind and grid cell the largest c of the cell's
 four corners + 15 %; `--check` solves random points inside the cells and fails if any exceeds
 its cell value. Writes evals/crosstalk_calibration.json and the table module.
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from skewgate.sim.coupled import CoupledLine, solve_extrapolated  # noqa: E402
+from skewgate.sim.microstrip import OuterSection, pair_kb  # noqa: E402
 
 H = 0.1  # mm; the grid is in ratios to H
 CELLS = 4
@@ -38,25 +39,32 @@ STRIP = ((1.0, 1.0), (1.0, 1.5), (1.5, 1.0), (1.0, 2.5), (2.5, 1.0))
 MICRO_ER = (3.5, 4.5)
 TABLE = ROOT / "skewgate" / "sim" / "crosstalk_table.py"
 
-Point = tuple[str, float, float, float, float, float, float | None]  # kind, w/H, S/H, t/H, eps_r, below, above
+# mask thickness / H and eps_r: bare, and the upper end of common stackups (0.03 mm over 0.06 mm); it raises Kb (D-193)
+MASKS = ((0.0, 1.0), (0.5, 4.0))
+
+# kind, w/H, S/H, t/H, eps_r, below, above, mask/H, mask eps_r
+Point = tuple[str, float, float, float, float, float, float | None, float, float]
 
 
 def points() -> list[Point]:
     out: list[Point] = []
-    for wh, sh, th, er in itertools.product(W_H, S_H, T_H, MICRO_ER):
-        out.append(("microstrip", wh, sh, th, er, 1.0, None))
+    for wh, sh, th, er, (mh, mer) in itertools.product(W_H, S_H, T_H, MICRO_ER, MASKS):
+        out.append(("microstrip", wh, sh, th, er, 1.0, None, mh, mer))
     for wh, sh, th, (lo, hi) in itertools.product(W_H, S_H, T_H, STRIP):
-        out.append(("stripline", wh, sh, th, 4.0, lo, hi))  # homogeneous: Kb does not depend on eps_r
+        out.append(("stripline", wh, sh, th, 4.0, lo, hi, 0.0, 1.0))  # homogeneous: Kb does not depend on eps_r
     return out
 
 
 def solve(p: Point) -> dict[str, object]:
-    kind, wh, sh, th, er, lo, hi = p
-    top = None if hi is None else hi * H
-    res = solve_extrapolated(CoupledLine(wh * H, sh * H, lo * H, er, th * H, top), CELLS)
-    c = res.kb * (1 + sh**2)
+    kind, wh, sh, th, er, lo, hi, mh, mer = p
+    if mh > 0:
+        kb = pair_kb(OuterSection(wh * H, H, er, th * H, sh * H, mh * H, mer))
+    else:
+        top = None if hi is None else hi * H
+        kb = solve_extrapolated(CoupledLine(wh * H, sh * H, lo * H, er, th * H, top), CELLS).kb
+    c = kb * (1 + sh**2)
     return {"kind": kind, "w_h": wh, "s_h": sh, "t_h": th, "eps_r": er, "below_h": lo, "above_h": hi,
-            "kb": round(res.kb, 5), "c": round(c, 4)}  # fmt: skip
+            "mask_h": mh, "mask_eps_r": mer, "kb": round(kb, 5), "c": round(c, 4)}  # fmt: skip
 
 
 def table(rows: list[dict[str, object]]) -> dict[str, list[list[float]]]:
@@ -112,11 +120,21 @@ def check(n: int) -> int:
         sh = rng.uniform(S_H[j], S_H[j + 1])
         th = rng.uniform(*T_H)
         if kind == "microstrip":
-            p: Point = (kind, wh, sh, th, rng.uniform(*MICRO_ER), 1.0, None)
+            p: Point = (
+                kind,
+                wh,
+                sh,
+                th,
+                rng.uniform(*MICRO_ER),
+                1.0,
+                None,
+                rng.uniform(0.01, 0.5),
+                rng.uniform(3.0, 4.0),
+            )
         else:
             far = rng.uniform(1.0, 2.5)
             lo, hi = (1.0, far) if rng.random() < 0.5 else (far, 1.0)
-            p = (kind, wh, sh, th, 4.0, lo, hi)
+            p = (kind, wh, sh, th, 4.0, lo, hi, 0.0, 1.0)
         pts.append((p, KB_TABLE[kind][i][j]))
     with ProcessPoolExecutor() as pool:
         rows = list(pool.map(solve, [p for p, _ in pts]))

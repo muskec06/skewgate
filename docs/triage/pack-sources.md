@@ -145,3 +145,7 @@ butterstick 17 / 18, data-center-dram-tester 6 / 54, zynq7035-som 46 / 100, zynq
 its bound.
 Medians of the address-lane trial of phase 36 with it, bound / solved: zynq7020-som 4.9 / 1.2 % (4.4 / 1.1 % before),
 zynq7035-som 14.9 / 7.1 % (15.3 / 7.2 %).
+
+With the solder mask (phase-40/02, D-193) the solved counts of the five boards stay at 7, 17, 6, 46 and 0; the wider bound
+sends 106 victims of zynq7035-som and 16 of zynq7020-som to the solve (100 and 12 before). Medians of the
+address-lane trial, bound / solved: zynq7020-som 5.7 / 1.2 %, zynq7035-som 15.6 / 7.1 %.

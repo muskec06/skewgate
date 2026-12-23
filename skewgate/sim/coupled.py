@@ -49,6 +49,8 @@ class CoupledLine:
     copper: float = 0.035
     top: float | None = None
     sep: float | None = None
+    mask: float = 0.0  # solder mask on side-by-side outer strips: solved by sim/microstrip.py (D-193)
+    mask_eps_r: float = 1.0
 
     @property
     def pitch(self) -> float:
@@ -132,6 +134,8 @@ def _rows(height: float, d: float, grow: float = 1.0) -> np.ndarray:
 def _grid(cl: CoupledLine, cells: int, air: bool, refine: int = 1) -> _Grid:
     """Grid with a line on every horizontal material edge. `refine` splits each cell: the same cross-section on a
     finer grid, so that two solves differ by the grid alone."""
+    if cl.mask > 0:
+        raise ValueError("this grid has no solder mask; use sim/microstrip.py")
     sizes = [cl.width, cl.height, cl.top or cl.height]
     if cl.sep is None or cl.gap > 0:
         sizes.append(abs(cl.gap))

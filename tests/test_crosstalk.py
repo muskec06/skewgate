@@ -91,3 +91,18 @@ def test_calibrated_pair_estimate() -> None:
     assert kb_bound(False, 3.0, 4.0) == KB_TABLE["stripline"][-1][-1]
     broadside = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1, dz=0.1)
     assert not broadside.calibrated and broadside.estimate_pct == pytest.approx(100 / 5)
+
+
+def test_outer_pieces_are_solved_under_the_mask(tmp_path: Path) -> None:
+    """D-193: the constraints' mask (or the stackup's) enters the solve and raises the noise."""
+    board = FIXTURES["tight_parallel"]().build()
+    path = tmp_path / "c.yaml"
+    text = XTALK.read_text().replace("max_crosstalk: 5", "max_crosstalk: 1")
+    noise: list[float] = []
+    mask = "solder_mask: {thickness: 0.0254 mm, eps_r: 3.5, source: {document: test, revision: '1', section: '1'}}\n"
+    for extra in ("", mask):
+        path.write_text(text + extra)
+        res = crosstalk(board, load_constraints(path))
+        assert isinstance(res, CheckResult) and res.findings
+        noise.append(res.findings[0].measured or 0.0)
+    assert 1.01 < noise[1] / noise[0] < 1.3

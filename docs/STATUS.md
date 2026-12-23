@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-40/02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-40/03-triage-upkeep](steps/phase-40/03-triage-upkeep.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-39-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
 
@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
-| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | pending | |
+| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | HASH |
 | [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | pending | |
 | [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
 
@@ -79,6 +79,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-crosstalk-under-mask — done (HASH)
+- What exists: sim/microstrip.py `pair_kb`; `CoupledLine.mask/mask_eps_r` (sim/noise.py `piece_line`, `_kb`); `PartLines(board, mask)`; KB_TABLE bare and masked; impedance and crosstalk read `solder_mask` of the constraints
+- Next step will use: report/baseline.py `load_triage`, `compare`; the `triage` commands in cli.py; scripts/compare_triage.py; docs/triage/*.yaml; docs/review.md
+- Run: uv run python3 scripts/calibrate_crosstalk.py --check
+- Decision: D-193
+- Open/problem: outer broadside pieces are solved without mask
+
 ### 01-impedance-in-tier-2 — done (280a2d5)
 - What exists: checks/t2/impedance.py (`impedance`, `for_openems`, `subject`, `shared`); sim/select.py `impedance_sections`, `via_stub_sections`; checks/t3/field_solve.py without process pool; 42 triage rows renamed; gates 11, 18, 19, 38, 39 follow
 - Next step will use: sim/noise.py `cross_section`, `solve_part`, `kb_bound`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`; scripts/calibrate_crosstalk.py; scripts/gate_phase38.py `solved_crosstalk`
@@ -92,9 +99,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 39
 - Decision: D-191 (phase 40)
 - Open/problem: 39 rows of docs/triage/data-center-dram-tester.yaml are history (limit 5 -> 10 ps, D-065); step 40/03
-
-### 03-release-0-7 — done (a19b13d)
-- What exists: version 0.7.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.7.0", behaviour changes first; a findings.json of 0.6.0 (hdi-fixture, T3) reads in `diff` and `--previous`
-- Next step will use: scripts/gate_phase38.py as model; scripts/runtimes.py; docs/t3.md "Run times"
-- Run: uv run pytest -q -m package
-- Open/problem: no git tag set and nothing uploaded (D-093)

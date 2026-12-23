@@ -23,9 +23,11 @@ from skewgate.sim.coupled import CoupledLine, solve_extrapolated
 from skewgate.sim.microstrip import (
     FREE_SPACE_OHM,
     OuterSection,
+    _capacitance,
     eps_eff,
     line_z0,
     outer_section,
+    pair_kb,
     pair_zdiff,
     solve_speed,
 )
@@ -247,3 +249,19 @@ def test_mask_lowers_pair_zdiff() -> None:
     assert 0.85 < pair_zdiff(masked) / pair_zdiff(bare) < 0.95
     with pytest.raises(ValueError):
         pair_zdiff(OuterSection(0.1, 0.1, 4.2, 0.035))
+
+
+@pytest.mark.parametrize(("w", "gap", "h"), [(0.1, 0.1, 0.1), (0.1, 0.4, 0.1), (0.112, 0.1, 0.064), (0.1, 0.15, 0.186)])
+def test_mask_raises_the_coupling(w: float, gap: float, h: float) -> None:
+    bare = OuterSection(w, h, 4.2, 0.035, gap)
+    masked = replace(bare, mask=0.0254, mask_eps_r=3.5)
+    assert pair_kb(bare) == pytest.approx(solve_extrapolated(CoupledLine(w, gap, h, 4.2, 0.035)).kb, rel=0.04)
+    odd, odd_air, even, even_air = (
+        2 * _capacitance(masked, mode, air, 2) - _capacitance(masked, mode, air, 1)
+        for mode, air in ((True, False), (True, True), (False, False), (False, True))
+    )
+    fine = ((odd - even) / (odd + even) + (odd_air - even_air) / (odd_air + even_air)) / 4
+    assert 1.0 < pair_kb(masked) / fine < 1.02  # the coarse grid is slightly on the high side
+    assert 1.05 < pair_kb(masked) / pair_kb(bare) < 1.25
+    with pytest.raises(ValueError, match="solder mask"):
+        solve_extrapolated(CoupledLine(w, gap, h, 4.2, 0.035, mask=0.0254, mask_eps_r=3.5))

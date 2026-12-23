@@ -33,6 +33,7 @@ from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_ext
 from skewgate.sim.microstrip import OuterSection, line_z0, outer_section, pair_zdiff
 from skewgate.sim.noise import CrosstalkPart, cross_section
 from skewgate.sim.openems import Microstrip, microstrip_from_board
+from skewgate.sim.outer_speed import SolvedDelays
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
 
@@ -100,7 +101,7 @@ def _nearest(pads: list[tuple[float, float, float]], x: float, y: float) -> floa
 
 
 def mask_note(s: OuterSection) -> str:
-    return "with solder mask" if s.mask else "without solder mask (no thickness or eps_r in the stackup)"
+    return "with solder mask" if s.mask else "without solder mask (no thickness or eps_r known)"
 
 
 def impedance_candidates(board: Board, constraints: Constraints) -> list[Section]:
@@ -118,7 +119,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
             if key not in best or ln > best[key][0]:
                 best[key] = (ln, i)
     out: list[Section] = []
-    delays = StackupDelays(board)
+    delays = SolvedDelays(board, constraints.spec.solder_mask)  # mask data as in t1.skew (D-154)
     outer_z0: dict[OuterSection, float] = {}
     z0: dict[CoupledLine, float] = {}  # traces share a few cross-sections: solve each once
     for key, (ln, i) in sorted(best.items()):
@@ -187,7 +188,7 @@ def differential_candidates(board: Board, constraints: Constraints) -> list[Sect
     for i, s in enumerate(board.segments):
         if s.net:
             by_net.setdefault((s.net, s.layer), []).append(i)
-    delays = StackupDelays(board)
+    delays = SolvedDelays(board, constraints.spec.solder_mask)  # mask data as in t1.skew (D-154)
     # per (pair, layer, width, target, gap): total side-by-side length and the longest piece
     runs: dict[tuple[str, str, float, str, float], tuple[float, float, float, float, ImpedanceTarget]] = {}
     probe = {la: cross_section(board, delays, la, 1.0, 1.0) for la in board.copper_layers}
@@ -257,7 +258,7 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
     except SkipCheck:
         return []
     parts = sum_parts(pairs)
-    lines = PartLines(board)
+    lines = PartLines(board, constraints.spec.solder_mask)
     out: list[Section] = []
     for c in pairs:
         assert c.strongest is not None
