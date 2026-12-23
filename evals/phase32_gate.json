@@ -1,0 +1,99 @@
+{
+  "emitted_rules": {
+    "kicad_cli": "9.0.9",
+    "pass": true,
+    "pytest": "2 passed, 2 skipped, 10 deselected in 2.72s"
+  },
+  "gate": "phase32",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "model": {
+    "pass": true,
+    "pytest": "23 passed in 0.35s"
+  },
+  "pass": true,
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 6.4,
+      "reference_mask_range": 6.5,
+      "zynq7035-som_mask_range": 5.6
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 10.0
+  },
+  "trial": {
+    "largest_solve_pct": 16.0,
+    "nets": 18,
+    "over_limit_screen": 18,
+    "over_limit_solve": 8,
+    "pass": true,
+    "screen_below_solve": []
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 62,
+        "true": 62,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}
