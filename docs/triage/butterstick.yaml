@@ -2,10 +2,6 @@
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: butterstick
 findings:
-- rule: t1.pair_skew
-  subject: /FPGA-DDR3L/CK0_N
-  verdict: 'true'
-  reason: CK0 P-N differ by 16 mil (2.5 ps), over the +/-10 mil (1.65 ps) rule; real by the rule
 - rule: t1.skew
   subject: /FPGA-DDR3L/A0
   verdict: 'true'
@@ -162,7 +158,3 @@ findings:
   subject: /FPGA-DDR3L/WE
   verdict: 'true'
   reason: '-458 mil vs CK0 (CK0 runs 34 mm on B.Cu, address T-routed to both ranks); uniform offset of -300..-470 mil on all address lines looks intended; owner checks against the ECP5 DDR3 IP timing; rank 1 (ADDR_CMD_R1, U4 to U12): +195 mil (+32.1 ps) vs CK1, also over +/-100 mil; same verdict, one row per rule and net (D-129)'
-- rule: t1.pair_skew
-  subject: /FPGA-DDR3L/CK1_P
-  verdict: 'true'
-  reason: CK1 (rank 1, U4 to U12) P-N differ by 17 mil (2.8 ps), over the +/-10 mil (1.65 ps) rule; real by the rule

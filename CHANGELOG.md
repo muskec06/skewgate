@@ -12,6 +12,11 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - The tier-3 crosstalk solve adds up the same pieces with solved coupling; a finding names the number of solved
   cross-sections and the share that still rests on tier-2 bounds (D-161).
 
+### Fixed
+
+- Routed length counts the track between two vertices inside the same pad. It was skipped, so a net came out up to 1 mm
+  (5.6 ps) short; two pair-skew findings on ButterStick were false alarms for this reason (D-167).
+
 ### Added
 
 - `constraints emit-kicad` and `emit-altium` take `--board FILE` and then write the limits the included packs derive

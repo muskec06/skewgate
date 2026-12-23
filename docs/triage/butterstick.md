@@ -11,9 +11,11 @@ Paths: FPGA U4 to the first DRAM U11; rank-1 groups (`*_R1`) FPGA U4 to the seco
 | t1.skew DQ0-7, LDM vs LDQS | 9 | true | 17-26 ps: DQ run partly on F.Cu/B.Cu microstrip, LDQS only on In2/In5 stripline; lengths are within +/-50 mil except DQ6 (-59) and LDM (-65), so the written length rule is mostly met while delay is not |
 | t1.skew DQ9-15, UDM vs UDQS | 8 | true | 9.5-16.7 ps; DQ partly on F.Cu, UDQS inner only; lengths -44 to -77 mil |
 | t1.skew A0-15, BA0-2, RAS, CAS, WE vs CK0 | 22 | true | -300 to -470 mil vs CK0 (34 mm on B.Cu); address is T-routed to both ranks; uniform offset looks intended, owner checks against the ECP5 DDR3 IP timing |
-| t1.pair_skew CK0 | 1 | true | P-N 16 mil (2.5 ps) vs +/-10 mil |
 | t1.skew ADDR_CMD_R1: A0-15 (not A8), BA0-2, RAS, CAS, WE vs CK1 to U12 | 21 | true | +194 to +357 mil (+32 to +59 ps): to U12 the address is longer than CK1, the opposite sign of rank 0; CS1, CKE1, ODT1 and A8 are within +/-100 mil; owner checks against the ECP5 DDR3 IP timing |
-| t1.pair_skew CK1 | 1 | true | P-N 17 mil (2.8 ps) vs +/-10 mil, measured U4 to U12 |
+
+Withdrawn in phase-33/03b (D-167): t1.pair_skew CK0 (2.35 ps) and CK1 (2.61 ps) had the verdict `true`, but were false
+alarms. P or N has a vertex inside the pad of its termination resistor (R67, R94), and the length skipped the piece
+between that vertex and the next one. KiCad measures CK0_P and CK0_N equal (34.960 mm each) and CK1 0.19 mm apart.
 
 Not run: t3.field_solve (no impedance target: FPGA-TN-02038 gives none), t2.via_stub (Lattice gives
 a 600 mil termination stub, not a via stub), t2.crosstalk (spacing rules 2W/3W are not a
@@ -34,6 +36,6 @@ with the pack's item 9.10 and 9.11 limits: 22 new findings, all true by the rule
 is rule + net, so a shared address net's row covers both ranks; its reason gives both values.
 
 phase-25/03 (D-131): t1.skew's note gives the branch delay on the 22 address/command nets that
-run to both ranks: U12 minus U11 is +81.9 to +123.3 ps (largest
+run to both ranks: U12 minus U11 is +82.8 to +123.3 ps (largest
 A7 +123.3, BA1 +101.8, A10 +99.9). No limit is set (none cited), so it is reported, not judged.
 

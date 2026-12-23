@@ -3,6 +3,7 @@
 """Length and delay against hand-calculated values."""
 
 import math
+import re
 from itertools import pairwise
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from typer.testing import CliRunner
 
 from skewgate.board import load_board
 from skewgate.board.delay import StackupDelays, microstrip_eps_eff, ps_per_mm
+from skewgate.board.kicad_drc import run_drc
 from skewgate.board.length import arc_length, net_lengths, pad_to_pad
 from skewgate.cli import app
 from tests.fixtures.boards import FIXTURES
@@ -124,3 +126,49 @@ def test_overlapping_meander_is_no_shortcut() -> None:
         b.track("N", [p, q], width=0.2)
     (row,) = net_lengths(b.build(), ["N"])
     assert row.length_mm == pytest.approx(sum(math.dist(p, q) for p, q in pairwise(chain)))
+
+
+# Track vertices and ends in the 0.4 mm pads of a 30 mm net: (points, our length, KiCad's length), D-167
+PAD_ENTRY = [
+    ([(0, 0), (30, 0)], 30.0, 30.0),
+    ([(0, 0), (0.1, 0), (30, 0)], 30.0, 30.0),  # vertex in the pad: the first 0.1 mm still counts
+    ([(0.1, 0), (30, 0)], 29.9, 29.9),  # a track that stops short is not extended
+    ([(0, 0.1), (30, 0.1)], 30.0, 30.0),  # nor one that passes beside the center
+    ([(0, 0), (0.1, 0.1), (30, 0.1)], 29.9 + math.sqrt(0.02), 30.0236),  # KiCad cuts the corner
+]
+
+
+def _pad_entry(points: list[tuple[float, float]]) -> BoardBuilder:
+    b = BoardBuilder(planes=("In1.Cu",))
+    b.pad("U1", "1", "A", (0, 0)).pad("U2", "1", "A", (30, 0))
+    return b.track("A", points)
+
+
+@pytest.mark.parametrize(("points", "ours", "kicad"), PAD_ENTRY)
+def test_vertex_inside_a_pad(points: list[tuple[float, float]], ours: float, kicad: float) -> None:
+    (row,) = net_lengths(_pad_entry(points).build(), ["A"])
+    assert row.length_mm == pytest.approx(ours, abs=1e-6)
+    assert row.delay_ps == pytest.approx(ours * MICRO_PS, rel=1e-4)
+    assert abs(ours - kicad) < 0.05
+
+
+@pytest.mark.kicad
+@pytest.mark.parametrize(("points", "ours", "kicad"), PAD_ENTRY)
+def test_vertex_inside_a_pad_in_kicad(
+    tmp_path: Path, points: list[tuple[float, float]], ours: float, kicad: float
+) -> None:
+    board = _pad_entry(points).write(tmp_path / "a.kicad_pcb")
+    rule = '(rule "l" (constraint length (max 1mm)) (condition "A.NetName == \'A\'"))'
+    board.with_suffix(".kicad_dru").write_text(f"(version 1)\n{rule}\n")
+    (text,) = [v.description for v in run_drc(board).violations if v.type == "length_out_of_range"]
+    m = re.search(r"actual ([\d.]+) mm", text)
+    assert m is not None and float(m.group(1)) == pytest.approx(kicad, abs=1e-3)
+
+
+def test_two_tracks_through_a_pad() -> None:
+    """A route through the pad of a third part (a termination resistor): both vertices lie in the pad."""
+    b = BoardBuilder(planes=("In1.Cu",))
+    b.pad("U1", "1", "A", (0, 0)).pad("R1", "1", "A", (10, 0), size=(1.0, 1.0)).pad("U2", "1", "A", (20, 0))
+    b.track("A", [(0, 0), (9.7, 0)]).track("A", [(9.7, 0), (10.3, 0)]).track("A", [(10.3, 0), (20, 0)])
+    path = pad_to_pad(b.build(), "A", ("U1", "1"), ("U2", "1"))
+    assert path is not None and path.length_mm == pytest.approx(20.0)  # 19.4 mm before D-167

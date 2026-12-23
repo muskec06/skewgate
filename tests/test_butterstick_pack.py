@@ -42,7 +42,7 @@ def test_same_findings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     old = _findings(OLD, tmp_path / "old")
     every = _findings(NEW, tmp_path / "new")
     new = [f for f in every if not _rank1(f)]  # rank-1 groups came in phase 25 (D-129)
-    assert len(every) - len(new) == 22
+    assert len(every) - len(new) == 21
     assert len(old) == len(new) and any(f["rule_id"] == "t1.skew" for f in new)
     for f in old:
         f["source"] = str(f["source"]).replace(
@@ -81,13 +81,12 @@ def test_rank1_measured_and_triaged(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     rank1 = [f for f in _findings(NEW, tmp_path / "r1") if _rank1(f)]
     checks = json.loads((tmp_path / "r1" / "findings.json").read_text())["checks"]
     note = next(c["note"] for c in checks if c["rule_id"] == "t1.skew")
-    assert "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +81.9 to +123.3 ps" in note  # D-131
-    assert "clock lag (clock minus group, ps): DQS_pairs -28.6 to -13.7 (no limit)" in note  # D-135, not judged
-    assert sorted({f["rule_id"] for f in rank1}) == ["t1.pair_skew", "t1.skew"]
+    assert "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +82.8 to +123.3 ps" in note  # D-131
+    assert "clock lag (clock minus group, ps): DQS_pairs -27.4 to -12.6 (no limit)" in note  # D-135, not judged
+    assert sorted({f["rule_id"] for f in rank1}) == ["t1.skew"]  # no CK1 pair skew since D-167
     triage = yaml.safe_load((ROOT / "docs" / "triage" / "butterstick.yaml").read_text())["findings"]
     verdicts = {(r["rule"], r["subject"]): r["verdict"] for r in triage}
     assert all(verdicts.get((f["rule_id"], f["subject"])) == "true" for f in rank1)
-    assert ("t1.pair_skew", "/FPGA-DDR3L/CK1_P") in verdicts
 
 
 def test_device_rows(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

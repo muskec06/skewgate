@@ -4,7 +4,9 @@
 
 Conventions:
 - Track length is centerline length; arcs use their true arc length.
-- Copper inside pads is not counted: a track end inside a pad joins it at 0 mm.
+- Of the track ends inside a pad, the one nearest to its center joins the pad at 0 mm and any other
+  (a vertex of the route inside the pad) at its distance from that one, so a vertex does not cut off
+  the piece behind it (D-167). A track that stops short of the center is not extended.
 - Where items meet off-center (track end on another track or via), the offset
   counts as track length (small by construction). Such a join is made only
   between items no centerline contact connects: copper that merely overlaps
@@ -181,6 +183,8 @@ def build_length_graph(
     parent = list(range(len(items)))
     late: list[tuple[float, int, int, XY, Key]] = []  # (offset, track item, other item, point, node)
 
+    in_pads: dict[int, list[tuple[int, int]]] = defaultdict(list)  # pad item -> (track item, end) inside it
+
     def root(i: int) -> int:
         while parent[i] != i:
             parent[i] = parent[parent[i]]
@@ -225,8 +229,8 @@ def build_length_graph(
                 join_track(i, j, b.center, node)
             else:
                 inside = [k for k, e in enumerate(a.ends) if in_pad(e, b)]
-                for k in inside:
-                    g.link(end_key(i, k), node, 0.0, 0.0, "join")
+                if inside:
+                    in_pads[j] += [(i, k) for k in inside]
                     parent[root(i)] = root(j)
                 if not inside:  # the track only passes over or beside the pad
                     assert b.center is not None
@@ -242,6 +246,18 @@ def build_length_graph(
             for layer in shared:
                 g.link(via_key(vi, layer), ("pad", pi, ""), 0.0, 0.0, "join")
                 parent[root(vi)] = root(pi)
+
+    for j, found in in_pads.items():
+        center = items[j].center
+        assert center is not None
+        _, first = min((math.dist(items[i].ends[k], center), items[i].ends[k]) for i, k in found)
+        for i, k in found:
+            t = items[i]
+            off = math.dist(t.ends[k], first)
+            per_mm = delays.segment_ps_per_mm(net, next(iter(t.layers)), t.width, t.path) if off else 0.0
+            g.link(
+                end_key(i, k), ("pad", j, ""), off, None if per_mm is None else off * per_mm, "join", t if off else None
+            )
 
     for _, t, other, p, node in sorted(late, key=lambda x: x[0]):  # nearest first; ties keep pair order
         if root(t) != root(other):
