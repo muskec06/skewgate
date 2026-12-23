@@ -143,3 +143,5 @@ At most 6 of 70 findings depend on it, all on the safe side, and no board runs t
 Repeated in phase-39/01 with the corrected solve (D-189), victims over 5 % solved / by the bound: artix-dc-scm 7 / 18,
 butterstick 17 / 18, data-center-dram-tester 6 / 54, zynq7035-som 46 / 100, zynq7020-som 0 / 12. No solved value is above
 its bound.
+Medians of the address-lane trial of phase 36 with it, bound / solved: zynq7020-som 4.9 / 1.2 % (4.4 / 1.1 % before),
+zynq7035-som 14.9 / 7.1 % (15.3 / 7.2 %).

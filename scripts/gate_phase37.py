@@ -33,7 +33,8 @@ from gate_phase36 import joined
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "0.6.0"
 TRIAL_LIMIT_S = 60.0  # both boards with reading them; the solves of the first alone took 783 s before
-MEDIANS = {"zynq7020-som": (4.4, 1.1), "zynq7035-som": (15.3, 7.2)}  # screen, solve: docs/triage/pack-sources.md
+# screen, solve: docs/triage/pack-sources.md; before the solve's grid was corrected (D-189): 4.4, 1.1 and 15.3, 7.2
+MEDIANS = {"zynq7020-som": (4.9, 1.2), "zynq7035-som": (14.9, 7.1)}
 TESTS = ("tests/test_coupled.py", "tests/test_zynq7_family_pack.py", "tests/test_crosstalk_route.py")
 
 
