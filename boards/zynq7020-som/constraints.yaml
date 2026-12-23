@@ -3,7 +3,7 @@
 # limits come only from the included pack.
 version: 1
 board: {name: "Zynq_SoM"}
-includes: [zynq-ps-ddr3]
+includes: [zynq-ps-ddr3, zynq7]
 prefixes: {zynq-ps-ddr3: "/Zynq_B502_DDR/DDR_"}
 endpoints: {"PS_DQ_lane0": [U2, U1], "PS_DQ_lane1": [U2, U1], "PS_DQS0_pair": [U2, U1], "PS_DQS1_pair": [U2, U1], "PS_ADDR_CMD": [U2, U1]}
 

@@ -32,7 +32,7 @@ Which packs init picks (D-121):
 | --- | --- | --- | --- |
 | Artix-7 (`XC7A...`) | DDR3 / DDR4 | ddr3 or ddr4, artix7, `fpga:` entry | Xilinx MIG values |
 | Lattice ECP5 (`LFE5U...`, `ECP5U...`) | DDR3 | ecp5-ddr3, ecp5, `fpga:` entry | FPGA-TN-02038 values; add `lpf:` and `pinout:` for t2.fpga_pins |
-| Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus | UG933 Table 5-9 for PS; no family pack yet (D-141) |
+| Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus; zynq7, `fpga:` entry | UG933 Table 5-9 for PS (D-141), UG471 Table 1-55 for PL banks (D-178) |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one

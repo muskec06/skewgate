@@ -3,7 +3,7 @@
 # (phase-27/01d, D-141); limits come only from the included packs (ddr3: PL bus, zynq-ps-ddr3: PS bus).
 version: 1
 board: {name: "XC7Z035"}
-includes: [ddr3, zynq-ps-ddr3]
+includes: [ddr3, zynq-ps-ddr3, zynq7]
 prefixes: {ddr3: "PL_DDR_", zynq-ps-ddr3: "PS_DDR_"}
 endpoints: {"DQ_lane0": [U1, U12], "DQ_lane1": [U1, U12], "DQ_lane2": [U1, U13], "DQ_lane3": [U1, U13], "DQS0_pair": [U1, U12], "DQS1_pair": [U1, U12], "DQS2_pair": [U1, U13], "DQS3_pair": [U1, U13], "ADDR_CMD_U12": [U1, U12], "ADDR_CMD_U13": [U1, U13], "CK_pair_U12": [U1, U12], "CK_pair_U13": [U1, U13], "PS_DQ_lane0": [U1, U9], "PS_DQ_lane1": [U1, U9], "PS_DQ_lane2": [U1, U10], "PS_DQ_lane3": [U1, U10], "PS_DQS0_pair": [U1, U9], "PS_DQS1_pair": [U1, U9], "PS_DQS2_pair": [U1, U10], "PS_DQS3_pair": [U1, U10], "PS_ADDR_CMD_U9": [U1, U9], "PS_ADDR_CMD_U10": [U1, U10]}
 
@@ -119,3 +119,10 @@ groups:
     max_skew: "10 ps"
     verified: true
     source: {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Ch. 5, DDR Trace Length, Table 5-9 DDR Delay Match, p. 65 (DDR3/3L; includes package delays)"}
+
+fpga:
+  - name: FPGA
+    refdes: U1
+    family: zynq7
+    verified: true
+    source: {document: "XC7Z035.kicad_pcb", revision: skewgate constraints init, section: "footprint U1 value XC7Z035-2FFG676I (checked 2026-12-23); the project holds no XDC"}

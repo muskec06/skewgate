@@ -65,7 +65,7 @@ FAMILIES = {
     "ecp5": Family(
         "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
     ),
-    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), None, {}),
+    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), "zynq7", {}),
 }
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq PS controller, D-141)
 IGNORED_NETS = {"", "NC"}

@@ -1,0 +1,99 @@
+# Zynq-7000 device-family pack: VCCO per I/O standard of the programmable logic (PL) banks.
+version: 1
+pack:
+  name: zynq7
+  title: Xilinx Zynq-7000 SoC family
+  notes:
+    - "PL banks only. The processor pins (PS_MIO, PS_DDR and their VCCO_MIO, VCCO_DDR) are fixed functions and are not in an XDC as ports to place; t2.fpga_pins does not judge them."
+    - "The PL has the SelectIO of the 7 series: UG933 (v1.13.1) Ch. 4 refers to UG471 for the standards and their VCCO."
+    - "Which standards a bank offers (HR or HP) depends on the device and is not checked."
+io_standards:
+  - name: zynq7
+    # Output/bidirectional VCCO per standard; differential inputs (LVDS_25 etc.) may sit in other
+    # banks (note 1 of the table): findings on input-only ports are a screen.
+    verified: true
+    source: {document: "Xilinx UG471 7 Series FPGAs SelectIO Resources", revision: "v1.10 (2018-05-08)", section: "Ch. 1, Table 1-55 VCCO and VREF Requirements for Each Supported I/O Standard, Output column, pp. 98-100"}
+    vcco:
+      LVCMOS33: 3.3
+      LVTTL: 3.3
+      PCI33_3: 3.3
+      TMDS_33: 3.3
+      BLVDS_25: 2.5
+      LVCMOS25: 2.5
+      LVDS_25: 2.5
+      MINI_LVDS_25: 2.5
+      PPDS_25: 2.5
+      RSDS_25: 2.5
+      DIFF_HSTL_II_18: 1.8
+      DIFF_HSTL_II_DCI_18: 1.8
+      DIFF_HSTL_II_T_DCI_18: 1.8
+      DIFF_HSTL_I_18: 1.8
+      DIFF_HSTL_I_DCI_18: 1.8
+      DIFF_MOBILE_DDR: 1.8
+      DIFF_SSTL18_I: 1.8
+      DIFF_SSTL18_II: 1.8
+      DIFF_SSTL18_II_DCI: 1.8
+      DIFF_SSTL18_II_T_DCI: 1.8
+      DIFF_SSTL18_I_DCI: 1.8
+      HSLVDCI_18: 1.8
+      HSTL_II_18: 1.8
+      HSTL_II_DCI_18: 1.8
+      HSTL_II_T_DCI_18: 1.8
+      HSTL_I_18: 1.8
+      HSTL_I_DCI_18: 1.8
+      LVCMOS18: 1.8
+      LVDCI_18: 1.8
+      LVDCI_DV2_18: 1.8
+      LVDS: 1.8
+      MOBILE_DDR: 1.8
+      SSTL18_I: 1.8
+      SSTL18_II: 1.8
+      SSTL18_II_DCI: 1.8
+      SSTL18_II_T_DCI: 1.8
+      SSTL18_I_DCI: 1.8
+      DIFF_HSTL_I: 1.5
+      DIFF_HSTL_II: 1.5
+      DIFF_HSTL_II_DCI: 1.5
+      DIFF_HSTL_II_T_DCI: 1.5
+      DIFF_HSTL_I_DCI: 1.5
+      DIFF_SSTL15: 1.5
+      DIFF_SSTL15_DCI: 1.5
+      DIFF_SSTL15_R: 1.5
+      DIFF_SSTL15_T_DCI: 1.5
+      HSLVDCI_15: 1.5
+      HSTL_I: 1.5
+      HSTL_II: 1.5
+      HSTL_II_DCI: 1.5
+      HSTL_II_T_DCI: 1.5
+      HSTL_I_DCI: 1.5
+      LVCMOS15: 1.5
+      LVDCI_15: 1.5
+      LVDCI_DV2_15: 1.5
+      SSTL15: 1.5
+      SSTL15_DCI: 1.5
+      SSTL15_R: 1.5
+      SSTL15_T_DCI: 1.5
+      DIFF_SSTL135: 1.35
+      DIFF_SSTL135_DCI: 1.35
+      DIFF_SSTL135_R: 1.35
+      DIFF_SSTL135_T_DCI: 1.35
+      SSTL135: 1.35
+      SSTL135_DCI: 1.35
+      SSTL135_R: 1.35
+      SSTL135_T_DCI: 1.35
+      DIFF_HSUL_12: 1.2
+      DIFF_HSUL_12_DCI: 1.2
+      DIFF_SSTL12: 1.2
+      DIFF_SSTL12_DCI: 1.2
+      DIFF_SSTL12_T_DCI: 1.2
+      HSTL_I_12: 1.2
+      HSUL_12: 1.2
+      HSUL_12_DCI: 1.2
+      LVCMOS12: 1.2
+      SSTL12: 1.2
+      SSTL12_DCI: 1.2
+      SSTL12_T_DCI: 1.2
+    # Some footprints end the pin function with the ball (IO_L1P_T0_13_AE12, VCCO_13[6]_AF21).
+    io_bank: "^IO_.*_(\\d+)(?:_[A-Z]+\\d+)?$"
+    vcco_pin: "^VCCO_(\\d+)(?:\\[\\d+\\])?(?:_[A-Z]+\\d+)?$"
+    clock_pin: "_[MS]RCC_"
