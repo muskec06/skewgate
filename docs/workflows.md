@@ -45,6 +45,9 @@ profile with time-domain tuning (Board Setup); on other nets the rule does nothi
 (tried with kicad-cli 10.0.9, D-162). KiCad 9 ignores the whole file when it holds a limit in ps. `constraints kicad-pro` does not write these profiles yet. KiCad also ignores a
 rules file with a syntax error without a message: after editing the file by hand, check it in Board Setup.
 
+Keep the project's `.kicad_pro` and `.kicad_dru` next to the board file: `kicad.drc` judges by them. Without its rules
+file zynq7035-som gives 1278 DRC findings instead of 507 (docs/triage/kicad-10.md).
+
 ## Altium, Cadence, Xpedition and others (IPC-2581)
 
 1. Add an IPC-2581 output (rev B or C, units mm or inch) to the tool's output job, written

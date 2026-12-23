@@ -11,6 +11,8 @@ Until now they are in the patch only, because the project key was not verified (
 - Test with kicad-cli 10: a rule in ps on a net of the class fires only after the patch, and the delay KiCad prints
   agrees with skewgate's own for that net.
 
+- Real example: zynq7035-som has profiles and 263 length/skew rules in ps (its .kicad_dru is fetched since 33/01).
+
 **Done when:** the test passes; docs/workflows.md updated; pushed.
 
 **Out of scope:** profiles for nets without a net class in constraints.yaml.

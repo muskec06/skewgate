@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-piecewise-solve — done (5715562)
+- What exists: checks/t2/crosstalk.py add_up; sim/select.py CrosstalkPart, piece_line, _gap; checks/t3/field_solve.py solve_part, SolvedPart; tests/test_crosstalk_route.py; trial of 172 nets on four boards in docs/triage/pack-sources.md; docs/t3.md
+- Next step will use: `constraints emit-kicad` / `emit-altium` in the CLI, constraints/packs.py resolve(constraints, board), docs/workflows.md
+- Run: uv run pytest -q tests/test_crosstalk_route.py tests/test_coupled.py
+- Decision: D-161
+- Open/problem: scripts/gate_phase5.py changed with the solve; the gate itself reruns in 32/04
+
 ### 01-piecewise-screen — done (2c1196c)
 - What exists: checks/t2/crosstalk.py (Piece, strongest_window, Coupling.settle, _Routes), board/length.py route_times; tests/test_crosstalk_route.py; trial table in docs/triage/pack-sources.md. T2 on the reference board 10.9 s (screen off there)
 - Next step will use: Coupling.pieces (width, d, dz, agg_layer, lsat, arrival, same_way), sim/select.py crosstalk_candidates (factor_of still takes the whole coupled length), checks/t3/field_solve.py _solve_crosstalk; settle() must also hand over the weights of the deciding window

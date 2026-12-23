@@ -14,7 +14,9 @@ fi
 if uv sync >>"$LOG" 2>&1; then echo "setup: uv sync ok ($(uv run python --version 2>&1))"
 else echo "setup: uv sync failed, see $LOG"; tail -5 "$LOG"; echo "setup: FAIL"; exit 1; fi
 if command -v kicad-cli >/dev/null 2>&1; then
-  echo "setup: kicad-cli $(kicad-cli version 2>/dev/null | head -1) found"
+  kicad=$(kicad-cli version 2>/dev/null | head -1)
+  echo "setup: kicad-cli $kicad found"
+  case "$kicad" in [5-9].*) echo "setup: KiCad 10 needed (D-164): bash scripts/install_tools.sh" ;; esac
 else echo "setup: kicad-cli not found (tests marked 'kicad' will skip)"; fi
 if command -v openEMS >/dev/null 2>&1; then echo "setup: openEMS found"
 else echo "setup: openEMS not found (T3 / 'slow' tests unavailable)"; fi

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-# Install the optional external tools (D-054): kicad-cli 9 (official KiCad PPA) and openEMS
+# Install the optional external tools (D-054, D-164): kicad-cli 10 (official KiCad PPA) and openEMS
 # (built from source into /opt/openEMS). Ubuntu 24.04, run as root, idempotent. Both tools
 # are GPL and are only ever run as subprocesses. Log: /tmp/install_tools.log.
 set -euo pipefail
 LOG=/tmp/install_tools.log
 export DEBIAN_FRONTEND=noninteractive
-if ! command -v kicad-cli >/dev/null 2>&1; then
-  add-apt-repository -y ppa:kicad/kicad-9.0-releases >>"$LOG" 2>&1
+# An older KiCad is replaced: 9 cannot load version 10 boards and drops rules files with ps (D-162).
+major=$({ kicad-cli version 2>/dev/null || true; } | head -1 | cut -d. -f1)
+if [ "${major:-0}" -lt 10 ]; then
+  add-apt-repository -y ppa:kicad/kicad-10.0-releases >>"$LOG" 2>&1
   apt-get update -q >>"$LOG" 2>&1
   apt-get install -y -q --no-install-recommends kicad >>"$LOG" 2>&1
 fi

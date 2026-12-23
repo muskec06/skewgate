@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 from skewgate.board.model import Point
 
-DEFAULT_TIMEOUT_S = 120.0
+DEFAULT_TIMEOUT_S = 300.0  # the T2 budget; zynq7035-som needs about 110 s with KiCad 10 (D-164)
 _NET = re.compile(r"\[([^\]]+)\]")
 _LAYER = re.compile(r"\bon ([A-Za-z0-9_.]+\.(?:Cu|Cuts|SilkS|Mask|Paste|Fab|CrtYd))\b")
 # "(netclass 'Default' clearance 0.2000 mm; actual 0.1000 mm)", "(board setup min width 0.1 mm; actual 0.05 mm)"

@@ -19,6 +19,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   that are only comments.
 - `emit-kicad` says when its rules are in ps: KiCad applies those only to nets whose net class has a tuning profile,
   and KiCad 9 ignores a file that holds them (D-162).
+- KiCad 10: scripts/install_tools.sh installs it, and kicad.drc waits up to 300 s instead of 120 s, because KiCad 10
+  is slower on some boards (D-164).
 
 ## 0.4.0 — 2026-12-22
 
