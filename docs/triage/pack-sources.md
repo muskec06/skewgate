@@ -123,3 +123,19 @@ most nets that solve under 5 % (artix-dc-scm 10 of 18, tester 49 of 64, zynq7035
 
 Needed before a board can use the screen (as written in phase 31): noise added up along the route at the gap of each piece, and a
 limit from the board's own noise budget.
+
+## Pieces with no known place on the route (phase-38/03)
+
+On stubs, loops and nets with more than 8 pads the arrival time of a piece is not known, and its pair counts as if all
+coupling were in one place. How much can that matter? Trial of phase-38/02 (50 ps, 5 %), solved values. "Can drop" counts the
+victims over 5 % that would fall to 5 % or less if the unplaced pieces gave no noise at all: more than any better model can gain.
+
+| Board | Victims | With such a pair among the summed | Over 5 % | Can drop at most | Largest change (%) |
+| --- | --- | --- | --- | --- | --- |
+| artix-dc-scm | 18 | 3 | 7 | 0 | 10.2 -> 9.0 |
+| butterstick | 18 | 6 | 17 | 1 | 13.5 -> 4.8 |
+| DDR4 tester | 64 | 46 | 5 | 3 | 8.1 -> 4.1 |
+| zynq7035-som | 120 | 54 | 41 | 2 | 9.7 -> 4.7 |
+| zynq7020-som | 24 | 9 | 0 | 0 | 3.0 -> 2.0 |
+
+At most 6 of 70 findings depend on it, all on the safe side, and no board runs the check (D-158). The model stays (D-186).

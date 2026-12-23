@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase37-gate — done (c7e5225)
+- What exists: scripts/gate_phase37.py -> evals/phase37_gate.json PASS; phase-38 step files; report docs/reports/2026-12-23-phase-37-phase-end.md
+- Next step will use: sim/coupled.py `single_line`, checks/t3/field_solve.py `_solvable`, `_own_solver`, `_solve`; sim/openems.py; scripts/gate_phase5.py
+- Run: python3 scripts/run_gates.py 37
+- Decision: D-183 (phase 38)
+- Open/problem: none
+
 ### 03-release-0-6 — done (9d4f124)
 - What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
 - Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
