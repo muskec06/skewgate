@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from skewgate.board.model import Stackup, StackupLayer
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import load_constraints
@@ -90,3 +91,22 @@ def test_differential_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     assert "Zdiff" in f.message and "not sign-off" in f.message
     near = fs.field_solve(board, load_constraints(_constraints(tmp_path, round(zd))))
     assert isinstance(near, CheckResult) and not near.findings
+
+
+def test_outer_pair_is_solved_with_its_mask(tmp_path: Path) -> None:
+    b = BoardBuilder(dielectric=0.1)
+    for net, y in (("CK_P", 0.0), ("CK_N", 0.2)):
+        b.track(net, [(0, y), (12, y)], width=0.1)
+    bare = b.build()
+    assert bare.stackup is not None
+    mask = StackupLayer(name="F.Mask", type="Top Solder Mask", thickness=0.0254, epsilon_r=3.5)
+    masked = bare.model_copy(update={"stackup": Stackup(layers=(mask, *bare.stackup.layers))})
+    constraints = load_constraints(_constraints(tmp_path, 60))
+    found: list[float] = []
+    for board, words in ((bare, "without solder mask"), (masked, "with solder mask")):
+        res = fs.field_solve(board, constraints)
+        assert isinstance(res, CheckResult) and len(res.findings) == 1
+        f = res.findings[0]
+        assert words in f.message and "Kirschning" in f.message and f.measured is not None
+        found.append(f.measured)
+    assert 0.85 < found[1] / found[0] < 0.95

@@ -6,8 +6,8 @@ Impedance sections (own 2D solve): measured = Z0 of the trace over its plane, wi
 describes (outer layers, D-184), or between its planes (inner layers, D-084). With `t3.openems` and openEMS on PATH,
 outer layers go there instead: a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
 target impedance, without mask; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
-Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the pair's
-cross-section at its longest side-by-side run against the differential target (phase-10/01).
+Differential-impedance sections (own 2D solve, outer layers with their solder mask): measured = Zdiff = 2 Zodd of the
+pair's cross-section at its longest side-by-side run against the differential target (phase-10/01).
 Crosstalk is solved in tier 2 (t2.crosstalk, D-185).
 Via-stub sections (closed form): measured = quarter-wave resonance of the longest stub against
 2 x f_max (STUB_MARGIN, D-074). Every section is solved; `t3.max_sections` limits openEMS runs, the
@@ -39,9 +39,9 @@ from skewgate.sim.coupled import (
     SolveError,
     solve_extrapolated,
 )
-from skewgate.sim.microstrip import Z0_OUTER_SOURCE, line_z0
+from skewgate.sim.microstrip import Z0_OUTER_SOURCE, ZDIFF_OUTER_SOURCE, line_z0, pair_zdiff
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
-from skewgate.sim.select import Section, select_sections
+from skewgate.sim.select import Section, mask_note, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
 
 MAX_NAMED = 20  # nets a message lists
@@ -134,13 +134,15 @@ def _solve_stripline(section: Section) -> Finding | None:
 
 
 def _solve_differential(section: Section) -> Finding | None:
-    cl, target = section.coupled, section.target
+    cl, target, outer = section.coupled, section.target, section.outer
     assert cl is not None and target is not None
-    zd = 2 * solve_extrapolated(cl).z_odd
+    source = ZDIFF_SOURCE if outer is None else ZDIFF_OUTER_SOURCE
+    zd = pair_zdiff(outer) if outer is not None else 2 * solve_extrapolated(cl).z_odd
     dev = abs(zd - target.target.value) / target.target.value
     if dev * 100 <= target.tolerance.value + 1e-9:
         return None
-    kind = "edge-coupled stripline" if cl.top is not None else "edge-coupled microstrip"
+    kind = "edge-coupled stripline" if outer is None else "edge-coupled microstrip"
+    mask = f", {mask_note(outer)}" if outer is not None else ""
     return Finding(
         rule_id="t3.field_solve",
         method=methods.SOLVER_2D_COUPLED,
@@ -155,9 +157,9 @@ def _solve_differential(section: Section) -> Finding | None:
         unit="ohm",
         source=str(target.source),
         message=(
-            f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm): "
+            f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm{mask}): "
             f"Zdiff {zd:.1f} ohm, target {target.target.given} +/- {target.tolerance.given}; "
-            f"{_shared(section)}; reference {ZDIFF_SOURCE}; section solve, not sign-off"
+            f"{_shared(section)}; reference {source}; section solve, not sign-off"
         ),
     )
 

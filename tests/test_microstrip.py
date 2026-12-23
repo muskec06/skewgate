@@ -20,7 +20,15 @@ import pytest
 from skewgate.board.delay import StackupDelays, ps_per_mm
 from skewgate.board.model import Board, Stackup, StackupLayer
 from skewgate.sim.coupled import CoupledLine, solve_extrapolated
-from skewgate.sim.microstrip import FREE_SPACE_OHM, OuterSection, eps_eff, line_z0, outer_section, solve_speed
+from skewgate.sim.microstrip import (
+    FREE_SPACE_OHM,
+    OuterSection,
+    eps_eff,
+    line_z0,
+    outer_section,
+    pair_zdiff,
+    solve_speed,
+)
 from tests.fixtures.boards import FIXTURES
 
 # zynq7035-som F.Cu (its KiCad stackup)
@@ -189,3 +197,53 @@ def test_mask_lowers_z0() -> None:
     bare = OuterSection(0.1, 0.1, 4.0, 0.035)
     masked = OuterSection(0.1, 0.1, 4.0, 0.035, mask=0.025, mask_eps_r=3.5)
     assert 0.92 < line_z0(masked) / line_z0(bare) < 0.99
+
+
+def _kirschning_jansen_zdiff(w: float, gap: float, h: float, er: float) -> float:
+    """2 Z_odd of thin edge-coupled microstrip: Kirschning/Jansen 1984, static equations."""
+    u, g = w / h, gap / h
+    a = 1 + math.log((u**4 + (u / 52) ** 2) / (u**4 + 0.432)) / 49 + math.log(1 + (u / 18.1) ** 3) / 18.7
+    b = 0.564 * ((er - 0.9) / (er + 3)) ** 0.053
+    single = (er + 1) / 2 + (er - 1) / 2 * (1 + 10 / u) ** (-a * b)
+    f = 6 + (2 * math.pi - 6) * math.exp(-((30.666 / u) ** 0.7528))
+    z = FREE_SPACE_OHM / (2 * math.pi) * math.log(f / u + math.sqrt(1 + 4 / u**2)) / math.sqrt(single)
+    ao = 0.7287 * (single - (er + 1) / 2) * (1 - math.exp(-0.179 * u))
+    bo = 0.747 * er / (0.15 + er)
+    co = bo - (bo - 0.207) * math.exp(-0.414 * u)
+    do = 0.593 + 0.694 * math.exp(-0.562 * u)
+    odd = ((er + 1) / 2 + ao - single) * math.exp(-co * g**do) + single
+    q1 = 0.8695 * u**0.194
+    q2 = 1 + 0.7519 * g + 0.189 * g**2.31
+    q3 = 0.1975 + (16.6 + (8.4 / g) ** 6) ** -0.387 + math.log(g**10 / (1 + (g / 3.4) ** 10)) / 241
+    q4 = 2 * q1 / q2 / (math.exp(-g) * u**q3 + (2 - math.exp(-g)) * u**-q3)
+    q5 = 1.794 + 1.14 * math.log(1 + 0.638 / (g + 0.517 * g**2.43))
+    q6 = 0.2305 + math.log(g**10 / (1 + (g / 5.8) ** 10)) / 281.3 + math.log(1 + 0.598 * g**1.154) / 5.1
+    q7 = (10 + 190 * g**2) / (1 + 82.3 * g**3)
+    q8 = math.exp(-6.5 - 0.95 * math.log(g) - (g / 0.15) ** 5)
+    q9 = math.log(q7) * (q8 + 1 / 16.5)
+    q10 = (q2 * q4 - q5 * math.exp(math.log(u) * q6 * u**-q9)) / q2
+    return 2 * z * math.sqrt(single / odd) / (1 - z / FREE_SPACE_OHM * math.sqrt(single) * q10)
+
+
+@pytest.mark.parametrize(
+    ("w", "gap", "h", "er"),
+    [
+        (0.1, 0.1, 0.1, 4.2),
+        (0.2, 0.2, 0.2, 4.3),
+        (0.1, 0.3, 0.1, 4.5),
+        (0.3, 0.1, 0.1, 3.7),
+        (0.1121, 0.1, 0.064262, 4.2),  # zynq7035-som, DQS on F.Cu
+        (0.1, 0.1, 0.185714, 4.5),  # artix-dc-scm, CLK on F.Cu
+    ],
+)
+def test_pair_zdiff_against_kirschning_jansen(w: float, gap: float, h: float, er: float) -> None:
+    pair = OuterSection(w, h, er, 0.0, gap)
+    assert pair_zdiff(pair) == pytest.approx(_kirschning_jansen_zdiff(w, gap, h, er), rel=0.01)
+
+
+def test_mask_lowers_pair_zdiff() -> None:
+    bare = OuterSection(0.1, 0.1, 4.2, 0.035, 0.1)
+    masked = replace(bare, mask=0.0254, mask_eps_r=3.5)
+    assert 0.85 < pair_zdiff(masked) / pair_zdiff(bare) < 0.95
+    with pytest.raises(ValueError):
+        pair_zdiff(OuterSection(0.1, 0.1, 4.2, 0.035))

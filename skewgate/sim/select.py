@@ -30,7 +30,7 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import ImpedanceTarget
 from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_extrapolated
-from skewgate.sim.microstrip import OuterSection, line_z0, outer_section
+from skewgate.sim.microstrip import OuterSection, line_z0, outer_section, pair_zdiff
 from skewgate.sim.noise import CrosstalkPart, cross_section
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
@@ -47,7 +47,7 @@ class Section:
     layer: str
     detail: str
     microstrip: Microstrip | None = None  # outer-layer impedance: the line for openEMS
-    outer: OuterSection | None = None  # outer-layer impedance: cross-section for the own solve (D-184)
+    outer: OuterSection | None = None  # outer-layer trace or pair: cross-section for the own solve (D-184)
     target: ImpedanceTarget | None = None
     coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
@@ -99,6 +99,10 @@ def _nearest(pads: list[tuple[float, float, float]], x: float, y: float) -> floa
     return min((max(0.0, math.hypot(x - px, y - py) - r) for px, py, r in pads), default=math.inf)
 
 
+def mask_note(s: OuterSection) -> str:
+    return "with solder mask" if s.mask else "without solder mask (no thickness or eps_r in the stackup)"
+
+
 def impedance_candidates(board: Board, constraints: Constraints) -> list[Section]:
     nets = set(_group_nets(board, constraints))
     pads = _endpoint_pads(board, constraints) if any(t.breakout for t in constraints.spec.impedance) else []
@@ -130,7 +134,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
             if outer not in outer_z0:
                 outer_z0[outer] = line_z0(outer, level=0)  # ranking only
             dev = abs(outer_z0[outer] - target.target.value) / target.target.value
-            detail = "with solder mask" if outer.mask else "without solder mask (no thickness or eps_r in the stackup)"
+            detail = mask_note(outer)
             out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, outer, target, width=width, length=ln))
             continue
         cl = _stripline(board, delays, layer, width)  # inner layer: own 2D solve (phase-14/01)
@@ -224,23 +228,25 @@ def differential_candidates(board: Board, constraints: Constraints) -> list[Sect
         if key not in best or total > best[key][0]:
             best[key] = (total, gap, x, y, target)
     out: list[Section] = []
-    zdiff: dict[CoupledLine, float] = {}  # pairs share a few cross-sections: solve each once
+    zdiff: dict[CoupledLine | OuterSection, float] = {}  # pairs share a few cross-sections: solve each once
     for (p, layer, width, _), (total, gap, mx, my, target) in sorted(best.items()):
         cl = cross_section(board, delays, layer, width, gap)
         if cl is None:
             continue
-        if cl not in zdiff:
-            try:
-                zdiff[cl] = 2 * solve_extrapolated(cl, cells=3).z_odd  # ranking only, within ~7 %
+        pair: OuterSection | None = None
+        if (got := outer_section(delays, layer, width, gap)) is not None:  # with the solder mask (phase-39/02)
+            pair = got[0] if got[0].copper else replace(got[0], copper=cl.copper)
+        shape = pair or cl
+        if shape not in zdiff:
+            try:  # ranking only
+                zdiff[shape] = pair_zdiff(pair, 0) if pair else 2 * solve_extrapolated(cl, cells=3).z_odd
             except SolveError:
                 continue
-        zd = zdiff[cl]
+        zd = zdiff[shape]
         dev = abs(zd - target.target.value) / target.target.value
         detail = f"coarse Zdiff {zd:.1f} ohm vs target {target.target.given} (w {width:g} gap {gap:.2f} mm)"
         out.append(
-            Section(
-                "diff_impedance", p, dev, mx, my, layer, detail, target=target, coupled=cl, width=width, length=total
-            )
+            Section("diff_impedance", p, dev, mx, my, layer, detail, None, pair, target, cl, width=width, length=total)
         )
     return out
 

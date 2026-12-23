@@ -25,12 +25,12 @@ findings:
 - rule: t3.field_solve
   subject: DDR3_CK pair B.Cu 0.1/0.5 mm (ddr3-differential)
   verdict: 'true'
-  reason: 'solved 164.1 ohm against 80 ohm +/- 10 %, the separate outer-layer solver (sim/microstrip.py, odd mode) 163.9 ohm: both outside the limit; longest run side by side 6.00 mm; generated fixture, trace widths chosen without an impedance target (phase-39/01)'
+  reason: 'solved 163.9 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 164.1 ohm: both outside the limit; longest run side by side 6.00 mm; generated fixture, trace widths chosen without an impedance target (phase-39/01)'
 - rule: t3.field_solve
   subject: DDR3_CK pair F.Cu 0.1/0.4 mm (ddr3-differential)
   verdict: 'true'
-  reason: 'solved 159.9 ohm against 80 ohm +/- 10 %, the separate outer-layer solver (sim/microstrip.py, odd mode) 159.7 ohm: both outside the limit; longest run side by side 80.00 mm, the same on 4 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
+  reason: 'solved 159.7 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 159.9 ohm: both outside the limit; longest run side by side 80.00 mm, the same on 4 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
 - rule: t3.field_solve
   subject: DDR3_DQS0 pair B.Cu 0.1/0.4 mm (ddr3-differential)
   verdict: 'true'
-  reason: 'solved 159.9 ohm against 80 ohm +/- 10 %, the separate outer-layer solver (sim/microstrip.py, odd mode) 159.7 ohm: both outside the limit; longest run side by side 81.00 mm, the same on 3 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'
+  reason: 'solved 159.7 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 159.9 ohm: both outside the limit; longest run side by side 81.00 mm, the same on 3 other pair(s); generated fixture, trace widths chosen without an impedance target (phase-39/01)'

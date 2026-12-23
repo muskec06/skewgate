@@ -5,6 +5,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Pair impedance on outer layers is solved with the solder mask the stackup describes; it lowers Zdiff by 4 to 12 %.
 - Tier 3 solves every section; `t3.max_sections` limits openEMS runs only. Nets with the same layer, cross-section and
   target share one finding, so the subject of an impedance finding is now `<net> <layer> <width> mm (<target>)`: rows of
   a triage file with the old subjects must be written again (`skewgate triage update`).

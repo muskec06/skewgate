@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-39/02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-39/03-release-0-7](steps/phase-39/03-release-0-7.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-38-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38
 
@@ -58,7 +58,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
-| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | pending | |
+| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | HASH |
 | [03-release-0-7](steps/phase-39/03-release-0-7.md) | pending | |
 | [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
 
@@ -78,6 +78,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-pair-impedance-under-mask — done (HASH)
+- What exists: sim/microstrip.py `pair_zdiff(OuterSection, level=1)`, `ZDIFF_OUTER_SOURCE`; sim/select.py `mask_note`, `Section.outer` also for pairs; three-way comparison in docs/t3.md
+- Next step will use: CHANGELOG "Unreleased"; pyproject, uv.lock, tests/golden, docs/review.md for the version; tests/test_package.py
+- Run: uv run pytest -q tests/test_microstrip.py tests/test_diff_impedance.py
+- Decision: D-190
+- Open/problem: crosstalk is still solved without mask
+
 ### 01-solve-every-section — done (c0be29f)
 - What exists: sim/select.py `_merge`, `Section.nets/width/length`; checks/t3/field_solve.py `_subject`, `_shared`, `_for_openems`; sim/coupled.py `_grid(refine)`, `_column_width`, `_rows`; new KB_TABLE; verdicts for 43 T3 findings on four boards
 - Next step will use: `_solve_differential`, `Section.coupled`/`outer`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`
@@ -90,11 +97,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/t3/field_solve.py `choose`, `_own_solver`, the note and gaps of `field_solve`; sim/select.py `select_sections`; schema.py `T3Budget`; docs/triage/*.yaml
 - Run: python3 scripts/run_gates.py 38
 - Decision: D-187 (phase 39)
-- Open/problem: none
-
-### 03-crosstalk-on-branched-nets — done (f25209c)
-- What exists: a count, no code: at most 6 of 70 trial findings depend on pieces with no known place (docs/triage/pack-sources.md)
-- Next step will use: scripts/gate_phase37.py as model; checks/t2/crosstalk.py `solved_sum`, sim/microstrip.py `line_z0`, scripts/gate_phase19.py `openems_twice`
-- Run: python3 scripts/run_gates.py 38 (written in 38/04)
-- Decision: D-186
 - Open/problem: none

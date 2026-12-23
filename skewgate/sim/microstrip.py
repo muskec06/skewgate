@@ -32,6 +32,10 @@ GROWTH = 1.5  # cell-size ratio between neighbours on the coarse grid
 FAR = 40.0  # side wall and lid at this many times (height + copper + width + gap / 2)
 MAX_FIRST = 0.25  # largest first cell at a material edge, as a fraction of the shorter interval
 
+ZDIFF_OUTER_SOURCE = (
+    "Kirschning/Jansen, Accurate wide-range design equations for the frequency-dependent characteristic of parallel "
+    "coupled microstrip lines, IEEE Trans. MTT-32, 1984"
+)
 Z0_OUTER_SOURCE = "Hammerstad/Jensen, Accurate models for microstrip computer-aided design, IEEE MTT-S Digest, 1980"
 FREE_SPACE_OHM = 376.730313668  # CODATA 2018: 1 / (c eps0)
 Floats = NDArray[np.float64]
@@ -174,15 +178,24 @@ def eps_eff(s: OuterSection, odd: bool = False, level: int = 0) -> float:
     return c / c_air
 
 
+def _z(s: OuterSection, odd: bool, level: int) -> float:
+    c, c_air = (2 * _capacitance(s, odd, air, level + 1) - _capacitance(s, odd, air, level) for air in (False, True))
+    return FREE_SPACE_OHM / math.sqrt(c * c_air)
+
+
+def pair_zdiff(s: OuterSection, level: int = 1) -> float:
+    """Zdiff = 2 Zodd of the pair in ohm, extrapolated from two grids (phase-39/02)."""
+    if s.gap is None:
+        raise ValueError("pair_zdiff takes a pair (gap set)")
+    return 2 * _z(s, True, level)
+
+
 def line_z0(s: OuterSection, level: int = 1) -> float:
     """Z0 of the lone trace in ohm, extrapolated from two grids. Within 0.5 % of Hammerstad/Jensen 1980 with
     their thickness correction (tests/test_microstrip.py)."""
     if s.gap is not None:
         raise ValueError("line_z0 takes a lone trace")
-    c, c_air = (
-        2 * _capacitance(s, False, air, level + 1) - _capacitance(s, False, air, level) for air in (False, True)
-    )
-    return FREE_SPACE_OHM / math.sqrt(c * c_air)
+    return _z(s, False, level)
 
 
 def eps_eff_fast(s: OuterSection, odd: bool = False) -> float:

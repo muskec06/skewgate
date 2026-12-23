@@ -285,4 +285,4 @@ findings:
 - rule: t3.field_solve
   subject: DDR3_CLK pair F.Cu 0.1/0.1 mm (ddr3-differential)
   verdict: 'true'
-  reason: 'solved 112.7 ohm against 80 ohm +/- 10 %, the separate outer-layer solver (sim/microstrip.py, odd mode) 112.5 ohm: both outside the limit; longest run side by side 5.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+  reason: 'solved 112.5 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 112.7 ohm: both outside the limit; longest run side by side 5.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
