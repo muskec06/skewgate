@@ -10,32 +10,25 @@
   "gate": "phase14",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13"
-    ]
+    "pass": true,
+    "stale": []
   },
   "inner_impedance": {
     "pass": true,
-    "pytest": "4 passed in 4.39s",
+    "pytest": "4 passed in 5.65s",
     "worst_dev_pct": 0.03
   },
   "multi_aggressor": {
     "pass": true,
-    "pytest": "3 passed in 0.24s"
+    "pytest": "3 passed in 0.27s"
   },
-  "pass": false
+  "pass": true
 }

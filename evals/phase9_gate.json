@@ -9,15 +9,15 @@
   "gates": {
     "gates": {
       "phase5": true,
-      "phase8": false
+      "phase8": true
     },
-    "pass": false
+    "pass": true
   },
   "hdi_board": {
     "pass": true,
     "status": "deferred (D-067)"
   },
-  "pass": false,
+  "pass": true,
   "screen_vs_solve": {
     "max_ratio": 90.0,
     "min_ratio": 9.38,

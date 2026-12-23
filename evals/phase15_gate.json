@@ -2,32 +2,24 @@
   "gate": "phase15",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
-      "phase14": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13",
-      "phase14"
-    ]
+    "pass": true,
+    "stale": []
   },
   "parallel_t3": {
     "pass": true,
-    "pytest": "2 passed in 1.13s",
+    "pytest": "2 passed in 1.33s",
     "reference_t3_s": 622.6
   },
-  "pass": false,
+  "pass": true,
   "return_vias": {
     "nets": [
       "DQ5"
