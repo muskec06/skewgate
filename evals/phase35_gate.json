@@ -40,8 +40,8 @@
       "phase9": true
     },
     "limit_s": 2700.0,
-    "pass": false,
-    "seconds": 2953.2,
+    "pass": true,
+    "seconds": 2587.6,
     "stale": []
   },
   "lengths": {
@@ -51,27 +51,27 @@
     "pass": true,
     "through_a_resistor": 24
   },
-  "pass": false,
+  "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "26 passed in 0.77s"
+    "pytest": "26 passed in 1.00s"
   },
   "reader": {
     "limit_s": 180.0,
     "pass": true,
-    "pytest": "3 passed in 92.35s (0:01:32)",
-    "seconds": 92.6
+    "pytest": "3 passed in 89.63s (0:01:29)",
+    "seconds": 89.9
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.6,
-      "reference_mask_range": 6.3,
-      "zynq7035-som_mask_range": 8.2
+      "reference": 7.4,
+      "reference_mask_range": 6.9,
+      "zynq7035-som_mask_range": 8.3
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.0
+    "t2_wall_s": 10.6
   },
   "verdicts": {
     "boards": {

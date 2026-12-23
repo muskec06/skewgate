@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase34-gate — done (7d66ec6)
+- What exists: scripts/gate_phase34.py (release, documents, rule_tests, trial, times, verdicts, gates) -> evals/phase34_gate.json PASS; phase-35 step files; report docs/reports/2026-12-23-phase-34-phase-end.md
+- Next step will use: scripts/fetch_boards.sh, boards/README.md, `skewgate constraints init`, docs/triage/zynq7035-som.md as the model (same FPGA family)
+- Run: cd scripts && uv run python3 gate_phase34.py
+- Decision: D-171 (phase 35 = field validation II)
+- Open/problem: none new
+
 ### 03-release-0-5 — done (cf8ad7c)
 - What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
 - Next step will use: scripts/gate_phase31.py (release, documents) and gate_phase32.py (trial) as models, scripts/run_gates.py 5 8..33 (about 95 min, gate 19 alone 42)

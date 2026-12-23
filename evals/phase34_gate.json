@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "43 passed in 13.21s"
+    "pytest": "43 passed in 12.67s"
   },
   "gate": "phase34",
   "gates": {
@@ -45,22 +45,22 @@
     "pass": true,
     "pyproject": "0.5.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.09s"
+    "wheel": "1 passed in 4.36s"
   },
   "rule_tests": {
     "pass": true,
-    "pytest": "44 passed in 38.06s"
+    "pytest": "47 passed in 39.30s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.6,
-      "reference_mask_range": 6.3,
-      "zynq7035-som_mask_range": 8.2
+      "reference": 7.4,
+      "reference_mask_range": 6.9,
+      "zynq7035-som_mask_range": 8.3
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.0
+    "t2_wall_s": 10.9
   },
   "trial": {
     "boards": {

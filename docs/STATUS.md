@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-35/03-shorter-gates](steps/phase-35/03-shorter-gates.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-34-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34
+**Next step:** [phase-36/01-noise-through-resistors](steps/phase-36/01-noise-through-resistors.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-35-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
 
 ## Phases
 
@@ -47,20 +47,21 @@ Rules: CLAUDE.md → "Session routine".
 | 32 | Crosstalk along the route | 4 | done (gate PASS) |
 | 33 | Rules in KiCad | 5 | done (gate PASS) |
 | 34 | Release 0.5.0 | 4 | done (gate PASS) |
-| 35 | Field validation II | 4 | active |
+| 35 | Field validation II | 4 | done (gate PASS) |
+| 36 | One signal, Zynq pins | 4 | active |
 
-## Phase 35 — Field validation II
+## Phase 36 — One signal, Zynq pins
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-unseen-board](steps/phase-35/01-unseen-board.md) | done | 98020f4 |
-| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | done | 98020f4 |
-| [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | pending | |
-| [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | pending | |
+| [01-noise-through-resistors](steps/phase-36/01-noise-through-resistors.md) | pending | |
+| [02-zynq7-pack](steps/phase-36/02-zynq7-pack.md) | pending | |
+| [03-rules-for-older-projects](steps/phase-36/03-rules-for-older-projects.md) | pending | |
+| [04-phase36-gate](steps/phase-36/04-phase36-gate.md) | pending | |
 
 ## Open items
 
-- T1 budget: met; reference board 5.5 s, 6.8 s with a mask range in both values (gate 30 rerun in 34/04). The same code varies by about a third between containers.
+- T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
@@ -74,23 +75,23 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase35-gate — done (HASH)
+- What exists: scripts/gate_phase35.py (times, first_run, lengths, reader, phase_tests, verdicts, gates) -> evals/phase35_gate.json PASS; phase-36 step files; report docs/reports/2026-12-23-phase-35-phase-end.md
+- Next step will use: `Board.tie_chains`/`joins`, checks/t2/crosstalk.py, board/length.py `route_times`
+- Run: cd scripts && uv run python3 gate_phase35.py
+- Decision: D-176 (phase 36)
+- Open/problem: skew rules in ps stay silent in KiCad for a project saved before KiCad 10 (36/03)
+
+### 03-shorter-gates — done (HASH)
+- What exists: scripts/shared_runs.py (run, stored, tier2, solved); gates 18-20, 29-34 use it; board/graph.py `inside`, `zones_overlap` on arrays; tests/test_zone_arrays.py
+- Times: gates 5 and 8-34 in 43 min (110 before, without gate 34); slowest, s: 18 621, 19 522, 34 381, 32 184, 33 124, 28 115
+- Run: python3 scripts/run_gates.py 5 $(seq 8 34)
+- Decision: D-174, D-175
+- Open/problem: none
+
 ### 02-first-run-triage — done (98020f4)
 - What exists: board/model.py `Board.joins` (net ties, series resistors), `tie_chains` over both; board/length.py `_over_part`; init `_die_hint`; address patterns with `~{X}` and CK_E in the packs; tests/test_series_resistors.py; docs/triage/zynq7020-som.yaml
 - Next step will use: scripts/run_gates.py, scripts/shared_runs.py (already merged, not yet timed)
 - Run: uv run pytest -q tests/test_series_resistors.py
 - Decision: D-172 (series resistors), D-173 (die lengths)
 - Open/problem: CK_E and WE of zynq7020-som stay undecided without the maker's package delays; crosstalk still stops at the resistor
-
-### 01-unseen-board — done (98020f4)
-- What exists: boards/zynq7020-som (fetched), its constraints.yaml, docs/triage/zynq7020-som.md with the first run of 0.5.0: no crash, 32 findings, all wrong or with a wrong value, three causes
-- Next step will use: that list of causes
-- Run: uv run skewgate check boards/zynq7020-som/Zynq_SoM.kicad_pcb --tier 2 --constraints boards/zynq7020-som/constraints.yaml
-- Decision: none
-- Open/problem: none
-
-### 04-phase34-gate — done (7d66ec6)
-- What exists: scripts/gate_phase34.py (release, documents, rule_tests, trial, times, verdicts, gates) -> evals/phase34_gate.json PASS; phase-35 step files; report docs/reports/2026-12-23-phase-34-phase-end.md
-- Next step will use: scripts/fetch_boards.sh, boards/README.md, `skewgate constraints init`, docs/triage/zynq7035-som.md as the model (same FPGA family)
-- Run: cd scripts && uv run python3 gate_phase34.py
-- Decision: D-171 (phase 35 = field validation II)
-- Open/problem: none new
