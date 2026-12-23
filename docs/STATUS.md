@@ -77,7 +77,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase37-gate — done (HASH)
+### 04-phase37-gate — done (c7e5225)
 - What exists: scripts/gate_phase37.py -> evals/phase37_gate.json PASS; phase-38 step files; report docs/reports/2026-12-23-phase-37-phase-end.md
 - Next step will use: sim/coupled.py `single_line`, checks/t3/field_solve.py `_solvable`, `_own_solver`, `_solve`; sim/openems.py; scripts/gate_phase5.py
 - Run: python3 scripts/run_gates.py 37

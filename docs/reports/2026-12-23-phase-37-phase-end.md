@@ -12,7 +12,7 @@ hold a bank's references are no longer reported as missing ports, and version 0.
 | 37/01 faster-crosstalk-solve | 754c50f | direct solve of the same grid; one BLAS thread per process |
 | 37/02 reference-resistor-pins | c941993 | VREF, VRN and VRP pins told by their connections |
 | 37/03 release-0-6 | 9d4f124 | version 0.6.0, changelog, goldens, documents |
-| 37/04 phase37-gate | HASH | gate PASS; phase 38 written |
+| 37/04 phase37-gate | c7e5225 | gate PASS; phase 38 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

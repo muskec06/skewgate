@@ -17,4 +17,4 @@
 | [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | 754c50f |
 | [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | c941993 |
 | [03-release-0-6](steps/phase-37/03-release-0-6.md) | done | 9d4f124 |
-| [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | done | HASH |
+| [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | done | c7e5225 |
