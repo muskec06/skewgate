@@ -10,11 +10,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from typer.testing import CliRunner
 
 from skewgate.board import load_board
 from skewgate.board.kicad_drc import run_drc
 from skewgate.checks.t1.kicad_skew import skew_sets
+from skewgate.cli import app
 from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.constraints.altium_rul import emit_altium_rul
 from skewgate.constraints.kicad_dru import emit_kicad_dru
 from skewgate.constraints.kicad_pro import build_patch, patch_project
 from skewgate.pipeline import run_board
@@ -72,6 +75,52 @@ def test_no_rule_where_kicad_measures_something_else(tmp_path: Path) -> None:
     c = constraints_from_data({"groups": [LANE], **ends})
     text = emit_kicad_dru(c, board.name, skew_sets(load_board(board), c))
     assert not _rules(text) and "DQ1 has 3 pads, KiCad measures the whole net" in text
+
+
+def _package(tmp_path: Path, table: str | None) -> tuple[Path, Path]:
+    """LANE and a delay window with a package_delays file for U1 (absent when `table` is None)."""
+    if table is not None:
+        (tmp_path / "pkg.csv").write_text(table)
+    window = {"name": "WIN", "nets": ["DQ[0-3]"], "min_delay": "100 ps", "max_delay": "200 ps", "source": SRC}
+    far = {"name": "FAR", "nets": ["ZZ*"], "max_delay": "200 ps", "source": SRC}
+    fpga = {"name": "F", "refdes": "U1", "family": "artix7", "package_delays": "pkg.csv", "source": SRC}
+    limits = tmp_path / "constraints.yaml"
+    limits.write_text(json.dumps({"version": 1, "groups": [LANE, window, far], "fpga": [fpga]}))
+    return limits, _lane(tmp_path, {})
+
+
+def test_missing_package_file_writes_no_rule(tmp_path: Path) -> None:
+    """D-169: without the file the rule would hold the routed delay alone against the limit."""
+    limits, board = _package(tmp_path, None)
+    out = tmp_path / "x.kicad_dru"
+    args = ["constraints", "emit-kicad", str(limits), "--out", str(out), "--force"]
+    res = CliRunner().invoke(app, [*args, "--board", str(board)])
+    text = out.read_text()
+    assert res.exit_code == 0 and "package delay file pkg.csv does not exist, so limits on nets of" in res.output
+    assert _rules(text) == ["group FAR delay"]  # no net at the FPGA
+    assert "# group LANE: skew 5 ps relative to DQS: the package delay file pkg.csv does not exist" in text
+    assert "# group WIN: delay min 100 ps, max 200 ps: the package delay file pkg.csv does not exist" in text
+    assert "package delay file pkg.csv does not exist" in CliRunner().invoke(app, args).output  # without a board too
+
+    args = ["constraints", "emit-altium", str(limits), "--out", str(out), "--force", "--ps-per-mm", "6"]
+    res = CliRunner().invoke(app, [*args, "--board", str(board)])
+    text = out.read_text()
+    assert res.exit_code == 0 and "package delay file pkg.csv does not exist" in res.output
+    assert text.count("RULEKIND=") == 1 and "NAME=FAR length" in text
+    assert "; not written: group LANE: skew 5 ps: the package delay file pkg.csv does not exist" in text
+
+
+def test_package_delay_off_the_pads(tmp_path: Path) -> None:
+    limits, board = _package(tmp_path, "\n".join(f"{i},10,10" for i in range(6)) + "\n")
+    c = load_constraints(limits)
+    sets = skew_sets(load_board(board), c)
+    text = emit_kicad_dru(c, board.name, sets)
+    assert _rules(text) == ["group FAR delay"]
+    assert "# group WIN: delay min 100 ps, max 200 ps: the package delay of DQ0 is not on its pad" in text
+    assert emit_altium_rul(c, 6.0, board.name, sets).count("RULEKIND=") == 1
+    limits, board = _package(tmp_path, "\n".join(f"{i},0,0" for i in range(6)) + "\n")  # nothing to miss
+    c = load_constraints(limits)
+    assert len(_rules(emit_kicad_dru(c, board.name, skew_sets(load_board(board), c)))) == 3
 
 
 CASES = [

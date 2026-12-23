@@ -71,6 +71,10 @@ P/N or +/-. How KiCad's result differs:
 Keep the project's `.kicad_pro` and `.kicad_dru` next to the board file: `kicad.drc` judges by them. Without its rules
 file zynq7035-som gives 1278 DRC findings instead of 507 (docs/triage/kicad-10.md).
 
+A `package_delays` file that constraints.yaml names but that does not exist keeps every delay limit on nets of that FPGA
+out of the rules: the file and the output line name it. Delay windows (KiCad, Altium) and matched lengths (Altium) are
+left out as well where the package delay is not on the pads, because these tools would judge the routed track alone (D-169).
+
 ## Altium, Cadence, Xpedition and others (IPC-2581)
 
 1. Add an IPC-2581 output (rev B or C, units mm or inch) to the tool's output job, written

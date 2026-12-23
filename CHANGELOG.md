@@ -16,6 +16,10 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - Routed length counts the track between two vertices inside the same pad. It was skipped, so a net came out up to 1 mm
   (5.6 ps) short; two pair-skew findings on ButterStick were false alarms for this reason (D-167).
+- `emit-kicad --board` and `emit-altium --board` write no delay rule for nets whose package delay the tool cannot see: a
+  `package_delays` file that does not exist (named in the output line), or package delays that are not on the pads (D-169).
+- A net that matches several net classes gets the class KiCad 10 names: lowest priority, then name; it was the first
+  matching pattern (D-169).
 
 ### Added
 

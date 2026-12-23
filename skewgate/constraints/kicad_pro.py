@@ -95,7 +95,7 @@ def build_patch(constraints: Constraints, board: Board | None = None) -> dict[st
             patterns += [{"netclass": nc.name, "pattern": p} for p in kicad_patterns(glob)]
         if delays is not None:
             profiles += _profiles(nc, constraints, delays)
-    # most specific first: the board reader takes the first match; KiCad goes by class priority (_prioritize)
+    # most specific first: _prioritize ranks the new classes by it
     patterns.sort(key=lambda p: (p["pattern"].count("*") + p["pattern"].count("?"), -len(p["pattern"]), p["pattern"]))
     return {
         "format": PATCH_FORMAT,
@@ -155,21 +155,28 @@ def _blocked(prof: dict[str, Any], entry: dict[str, Any], taken: set[str], old_p
     return None
 
 
-def _prioritize(created: list[str], patterns: list[dict[str, str]], by_name: dict[str, dict[str, Any]]) -> list[str]:
+def _prioritize(
+    classes: list[Any], created: list[str], patterns: list[dict[str, str]], by_name: dict[str, dict[str, Any]]
+) -> list[str]:
     """Priorities of the new classes. Where several patterns match a net, KiCad takes the class with the
     lowest priority number and, when they are equal, the first by name (measured, D-165). New classes go in
-    front, in the order of their most specific pattern; the project's own classes keep their order."""
+    front, in the order of their most specific pattern; the project's own classes keep their order. One of
+    them without a priority counts before 0, and before net_settings version 4 the order of the list counts
+    (D-169), so the new ones also go in front in `classes`."""
     first = {p["netclass"]: i for i, p in reversed(list(enumerate(patterns)))}
     ranked = sorted(created, key=lambda name: (first.get(name, len(patterns)), name))
-    moved = 0
-    for name, entry in by_name.items():
-        if name != "Default" and name not in created and isinstance(entry.get("priority"), int):
-            entry["priority"] += len(ranked)
-            moved += 1
+    own = [entry for name, entry in by_name.items() if name != "Default" and name not in created]
+    unset = [entry for entry in own if not isinstance(entry.get("priority"), int)]
+    for entry in own if ranked else []:
+        entry["priority"] = len(ranked) + (0 if entry in unset else entry["priority"] + bool(unset))
+    new = [by_name[name] for name in ranked]
+    rest = [c for c in classes if not any(c is n for n in new)]
+    at = 1 if rest and isinstance(rest[0], dict) and cast(dict[str, Any], rest[0]).get("name") == "Default" else 0
+    classes[:] = [*rest[:at], *new, *rest[at:]]
     for i, name in enumerate(ranked):
         by_name[name]["priority"] = i
     order = " > ".join(ranked)
-    return [f"+ class priority {order}" + (f" > {moved} existing classes" if moved else "")] if ranked else []
+    return [f"+ class priority {order}" + (f" > {len(own)} existing classes" if own else "")] if ranked else []
 
 
 def _apply_profiles(
@@ -243,7 +250,7 @@ def patch_project(project: dict[str, Any], patch: dict[str, Any]) -> tuple[dict[
         if p not in existing:
             diff.append(f"+ pattern {p['pattern']} -> {p['netclass']}")
     settings["netclass_patterns"] = [*ours, *kept]
-    diff += _prioritize(created_names, ours, by_name)
+    diff += _prioritize(classes, created_names, ours, by_name)
     _apply_profiles(out, cast(list[dict[str, Any]], patch.get("tuning_profiles") or []), by_name, diff)
     return out, diff
 

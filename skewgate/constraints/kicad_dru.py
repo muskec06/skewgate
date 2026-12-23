@@ -32,6 +32,7 @@ class SkewSet:
     refs: tuple[str, ...] = ()
     obstacle: str | None = None
     kicad_pairs: bool = True  # KiCad recognizes the pairs by name
+    package: str | None = None  # why the package delay is missing from the length a layout tool measures
 
 
 def _q(text: str) -> str:
@@ -165,7 +166,11 @@ def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, st
     elif g.max_skew is not None:
         out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
-    if window:
+    package = sets[g.name].package if sets and g.name in sets else None
+    if window and package:
+        given = ", ".join(f"{kind} {lim.given}" for kind, lim in window)
+        out.append(f"# group {g.name}: delay {given}: {package}; checked by skewgate t1.delay_range")
+    elif window:
         for _, lim in window:
             out.append(f"# {lim.given} from {lim.source}")
         bounds = " ".join(f"({kind} {_num(lim)})" for kind, lim in window)

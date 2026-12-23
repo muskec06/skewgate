@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-skew-rules — done (5eb8cbd)
+- What exists: checks/t1/kicad_skew.py skew_sets(board, constraints), constraints/kicad_dru.py SkewSet, _why_not; tests/test_kicad_skew.py. Rules from packs: zynq7035-som 8, flyby 4, hdi 1; artix-dc-scm and tester 0 (package delay not on the pads), butterstick 0 (three pads)
+- Next step will use: board/length.py build_length_graph, the `inside` branch (track end in a pad); measured numbers are in the step file
+- Run: uv run pytest -q tests/test_kicad_skew.py
+- Decision: D-166
+- Open/problem: on zynq7035-som 80 lane nets agree with KiCad to 0.004 ps (median), but four differ by 2.2 to 2.9 ps: a fault in our length, step 33/03b (added before the gate)
+
 ### 02-tuning-profiles — done (4dce5ee)
 - What exists: constraints/kicad_pro.py (_kicad_profile, _blocked, _apply_profiles, _prioritize); tests/test_kicad_pro.py with `_measured(board, nets)` = the delays KiCad prints; KiCad and skewgate within 0.21 ps on 20 artix-dc-scm nets
 - Next step will use: constraints/kicad_dru.py (group section, comments), `_measured`, build_patch/apply_patch, tests/fixtures/boards.py bus_skewed

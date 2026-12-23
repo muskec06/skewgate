@@ -283,7 +283,8 @@ BoardOption = Annotated[
 
 def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple[Constraints, str, Board | None]:
     """The constraints to emit, with the packs resolved when a board is given, and the end of the
-    output line (which packs are missing without it, or how many limits are unverified), and the board."""
+    output line (missing packs, unverified limits, package delay files that do not exist), and the board."""
+    from skewgate.checks.t1.skew import missing_package_files
     from skewgate.constraints.packs import resolve, unverified
 
     try:
@@ -304,11 +305,16 @@ def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple
     if out.exists() and not force:
         typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
         raise typer.Exit(2)
+    absent = ", ".join(missing_package_files(c))
+    gone = f"; package delay file {absent} does not exist" if absent else ""
+    if absent and board is not None:
+        gone += ", so limits on nets of that part are not written as rules"
     if board is None:
         packs = ", ".join(c.spec.includes)
-        return c, f"; limits of packs {packs} are missing (add --board)" if packs else "", None
+        return c, f"; limits of packs {packs} are missing (add --board){gone}" if packs else gone, None
     open_limits = len(unverified(c))
-    return c, f"; {open_limits} limits of the merged file are marked verified: false" if open_limits else "", loaded
+    tail = f"; {open_limits} limits of the merged file are marked verified: false" if open_limits else ""
+    return c, tail + gone, loaded
 
 
 @constraints_app.command("emit-kicad")
@@ -347,8 +353,10 @@ def constraints_emit_altium(
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
 ) -> None:
     """Write Altium Designer rules (.RUL, experimental) derived from constraints."""
-    c, tail, _ = _emit_input(path, board, out, force)
-    text = emit_altium_rul(c, ps_per_mm, board.name if board else None)
+    from skewgate.checks.t1.kicad_skew import skew_sets
+
+    c, tail, loaded = _emit_input(path, board, out, force)
+    text = emit_altium_rul(c, ps_per_mm, board.name if board else None, skew_sets(loaded, c) if loaded else None)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if "RULEKIND=" in line)
     skipped = sum(1 for line in text.splitlines() if line.startswith("; not written:"))

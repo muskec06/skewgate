@@ -31,6 +31,7 @@ from skewgate.board.sexpr import Node, SExprError, atoms, child, children, numbe
 
 # KiCad 6 (20211014) is the oldest layout we read; KiCad 7-10 share it (D-017, D-045, D-059).
 MIN_VERSION = 20211014
+CLASS_PRIORITY_VERSION = 4  # net_settings version from which net classes carry a priority
 _COPPER_KINDS = {"signal", "power", "mixed", "jumper"}
 _INNER = re.compile(r"^In(\d+)\.Cu$")
 
@@ -178,7 +179,8 @@ class _Reader:
                         if net and net not in seen:
                             seen.add(net)
                             names.append(net)
-        return tuple(Net(name=n, netclass=_assign_class(n, self.project)) for n in names)
+        ranks = _class_ranks(_settings(self.project))
+        return tuple(Net(name=n, netclass=_assign_class(n, self.project, ranks)) for n in names)
 
     def _footprint(self, node: list[Node]) -> Footprint:
         args = atoms(node)
@@ -362,20 +364,33 @@ def _net_classes(project: dict[str, Any]) -> tuple[NetClass, ...]:
     return tuple(result)
 
 
-def _assign_class(net: str, project: dict[str, Any]) -> str | None:
-    """Explicit assignment first, then the first matching wildcard pattern, then Default."""
+def _class_ranks(settings: dict[str, Any]) -> dict[str, tuple[int, str]]:
+    """Class name -> rank; of the classes a net matches, KiCad 10 names the one with the lowest (D-169,
+    measured with kicad-cli 10.0.9): priority number, a class without one before 0, then the name. In
+    projects of net_settings version 3 and older the order of the list counts, whatever they say."""
+    version = cast(dict[str, Any], settings.get("meta") or {}).get("version")
+    listed = isinstance(version, int) and version < CLASS_PRIORITY_VERSION
+    ranks: dict[str, tuple[int, str]] = {}
+    for i, raw in enumerate(cast(list[Any], settings.get("classes") or [])):
+        if isinstance(raw, dict):
+            entry = cast(dict[str, Any], raw)
+            name, priority = str(entry.get("name", "")), entry.get("priority")
+            ranks[name] = (i if listed else priority if isinstance(priority, int) else -1, name)
+    return ranks
+
+
+def _assign_class(net: str, project: dict[str, Any], ranks: dict[str, tuple[int, str]]) -> str | None:
+    """Of the classes assigned to the net or matched by a pattern, the one in front; else Default."""
     settings = _settings(project)
     if not settings:
         return None
     assigned = cast(dict[str, Any], settings.get("netclass_assignments") or {})
     hit = assigned.get(net)
-    if isinstance(hit, str):
-        return hit
-    if isinstance(hit, list) and hit:
-        return str(cast(list[Any], hit)[0])
+    found = [hit] if isinstance(hit, str) else [str(h) for h in cast(list[Any], hit)] if isinstance(hit, list) else []
     for raw in cast(list[Any], settings.get("netclass_patterns") or []):
         if isinstance(raw, dict):
             entry = cast(dict[str, Any], raw)
             if fnmatch.fnmatchcase(net, str(entry.get("pattern", ""))):
-                return str(entry.get("netclass"))
-    return "Default"
+                found.append(str(entry.get("netclass")))
+    known = [name for name in found if name in ranks and name != "Default"]  # KiCad skips unknown classes
+    return min(known, key=ranks.__getitem__, default="Default")

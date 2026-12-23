@@ -17,10 +17,11 @@ by skewgate. Output is deterministic: fixed order, no timestamps or unique ids.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from skewgate import __version__
-from skewgate.constraints.kicad_dru import kicad_patterns
+from skewgate.constraints.kicad_dru import SkewSet, kicad_patterns
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group, Limit, NetClassSpec, SpacingRule
 
@@ -95,7 +96,13 @@ class _Writer:
         if nc.via_diameter is not None or nc.via_drill is not None:
             self.unsupported.append(f"net class {nc.name}: via size (set a RoutingVias rule by hand)")
 
-    def group(self, g: Group) -> None:
+    def group(self, g: Group, package: str | None) -> None:
+        if package is not None:  # a matched-length rule would count the routed track alone (D-169)
+            limits = (("skew", g.max_skew), ("min", g.min_delay), ("max", g.max_delay), ("pair skew", g.max_pair_skew))
+            left = ", ".join(f"{what} {lim.given}" for what, lim in limits if lim is not None)
+            if left:
+                self.unsupported.append(f"group {g.name}: {left}: {package} (skewgate T1)")
+            g = g.model_copy(update=dict.fromkeys(("max_skew", "min_delay", "max_delay", "max_pair_skew")))
         nets = g.nets + ((g.relative_to,) if g.relative_to else ())
         if g.max_skew is not None:
             tol = self.length(g.max_skew)
@@ -138,15 +145,21 @@ class _Writer:
             self.unsupported.append(f"spacing {r.name}: gap as a factor of trace width (skewgate t1.parallel_spacing)")
 
 
-def emit_altium_rul(constraints: Constraints, ps_per_mm: float | None = None, board: str | None = None) -> str:
+def emit_altium_rul(
+    constraints: Constraints,
+    ps_per_mm: float | None = None,
+    board: str | None = None,
+    sets: Mapping[str, SkewSet] | None = None,
+) -> str:
     """Rule text; `ps_per_mm` converts delay limits into lengths (Altium rules take lengths), `board`
-    names the board file the packs were resolved against."""
+    names the board file the packs were resolved against, `sets` says for which groups the package delay
+    is missing from the routed length (checks/t1/kicad_skew.py skew_sets)."""
     spec = constraints.spec
     w = _Writer(ps_per_mm)
     for nc in sorted(spec.net_classes, key=lambda e: e.name):
         w.net_class(nc)
     for g in sorted(spec.groups, key=lambda e: e.name):
-        w.group(g)
+        w.group(g, sets[g.name].package if sets and g.name in sets else None)
     for r in sorted(spec.spacing, key=lambda e: e.name):
         w.spacing(r)
     for imp in sorted(spec.impedance, key=lambda e: e.name):
