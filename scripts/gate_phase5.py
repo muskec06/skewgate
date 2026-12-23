@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from skewgate.board.load import load_board  # noqa: E402
+from skewgate.checks.t3.field_solve import solve_part  # noqa: E402
 from skewgate.constraints import constraints_from_data  # noqa: E402
 from skewgate.pipeline import run_pipeline  # noqa: E402
 from skewgate.sim.coupled import solve_extrapolated  # noqa: E402
@@ -89,7 +90,8 @@ def crosstalk_vs_solved(n: int = 3) -> dict[str, object]:
     for s in same + broadside:
         assert s.coupled is not None
         res = solve_extrapolated(s.coupled)
-        solved = 100 * res.kb * s.factor
+        part = solve_part(s.parts[0])
+        solved = 100 * part.noise
         rows.append(
             {
                 "victim": s.net,
@@ -100,7 +102,7 @@ def crosstalk_vs_solved(n: int = 3) -> dict[str, object]:
                 "screen_pct": round(100 * s.score, 2),
                 "solved_pct": round(solved, 3),
                 "kb": round(res.kb, 4),
-                "factor": round(s.factor, 3),
+                "cross_sections": part.solved,
                 "seconds": round(res.seconds, 1),
                 "pass": 100 * s.score + 1e-9 >= solved,
             }

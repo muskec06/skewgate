@@ -8,8 +8,8 @@ planes (stripline, `top` set). Strip 1 at 1 V, strip 2 at 0 V gives the Maxwell 
 entries C11, C12 from the discrete flux (Gauss) around each strip; the same solve with air gives
 C11_0, C12_0, and L = C0^-1 / c^2. Then (Bogatin 2009 ch. 10)
     Kb = (Cm/C + Lm/L) / 4,   Cm/C = -C12/C11,   Lm/L = -C12_0/C11_0,
-the saturated near-end noise as a fraction of the aggressor swing. The board's coupled length
-enters through the same factor min(1, L / Lsat) the T2 screen uses.
+the saturated near-end noise as a fraction of the aggressor swing. The board's coupled lengths
+enter through the same sum along the route the T2 screen uses (D-160, D-161).
 """
 
 from __future__ import annotations

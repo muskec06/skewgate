@@ -59,7 +59,7 @@ def test_crosstalk_section_cross_section() -> None:
     assert xt.coupled is not None
     assert xt.coupled.width == pytest.approx(0.1) and xt.coupled.gap == pytest.approx(0.1)
     assert xt.coupled.top is None  # outer layer: microstrip
-    assert 0 < xt.factor <= 1 and xt.group
+    assert xt.group and xt.parts[0].aggressor == "B" and xt.parts[0].lines == (xt.coupled,)
 
 
 def test_crosstalk_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

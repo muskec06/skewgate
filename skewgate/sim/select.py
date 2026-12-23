@@ -23,7 +23,7 @@ from skewgate.board.graph import net_items
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
 from skewgate.checks.t1.spacing import parallel_overlap
-from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs, sum_parts
+from skewgate.checks.t2.crosstalk import Coupling, Piece, crosstalk_pairs, sum_parts
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
@@ -32,6 +32,17 @@ from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_ext
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
+
+
+@dataclass(frozen=True)
+class CrosstalkPart:
+    """One aggressor of a crosstalk section: its parallel pieces and the cross-section of each
+    (None: no solver input, the piece keeps its tier-2 bound)."""
+
+    aggressor: str
+    rise_ps: float
+    pieces: tuple[Piece, ...]
+    lines: tuple[CoupledLine | None, ...]
 
 
 @dataclass(frozen=True)
@@ -47,11 +58,9 @@ class Section:
     target: ImpedanceTarget | None = None
     coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
-    factor: float = 1.0  # crosstalk: min(1, coupled length / Lsat)
     stub: float = 0.0  # via_stub: longest stub, mm
     eps_r: float = 0.0  # via_stub: dielectric the stub passes (0: unknown)
-    # crosstalk: the victim's other summed aggressors (D-085): (name, cross-section, factor, screen %)
-    others: tuple[tuple[str, CoupledLine | None, float, float], ...] = ()
+    parts: tuple[CrosstalkPart, ...] = ()  # crosstalk: the section's aggressor, then the others summed (D-085)
 
 
 def _group_nets(board: Board, constraints: Constraints) -> list[str]:
@@ -138,8 +147,18 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
     return out
 
 
-def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) -> CoupledLine | None:
-    """Cross-section of a pair at its closest point; None for touching edges, a two-layer
+GAP_STEP_MM = 0.005  # gaps are rounded down to this step, so nearly equal pieces share one solve
+
+
+def _gap(offset: float, width: float) -> float:
+    """Edge gap rounded down (closer: more coupling); negative for overlapping broadside strips."""
+    gap = offset - width
+    down = round(math.floor((gap + 1e-6) / GAP_STEP_MM) * GAP_STEP_MM, 6)
+    return max(down, -width) if gap <= 0 or down > 0 else gap
+
+
+def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | None:
+    """Cross-section of one parallel piece; None for touching edges, a two-layer
     broadside pair or a stackup without dielectric data. An inner layer becomes a stripline with
     the thickness-weighted eps_r of the dielectrics involved; an adjacent-layer pair becomes a
     broadside stripline (strip 1 on the lower layer) or, with one strip on an outer layer, a
@@ -168,8 +187,8 @@ def coupled_line_from_board(board: Board, delays: StackupDelays, c: Coupling) ->
         else:
             return None
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
-        return CoupledLine(c.width, c.offset - c.width, below[0], er, copper, top=top, sep=sep[0])
-    return cross_section(board, delays, layer, c.width, c.d_min - c.width)
+        return CoupledLine(c.width, _gap(c.offset, c.width), below[0], er, copper, top=top, sep=sep[0])
+    return cross_section(board, delays, layer, c.width, _gap(c.d, c.width))
 
 
 def _stripline(board: Board, delays: StackupDelays, layer: str, width: float) -> CoupledLine | None:
@@ -291,17 +310,21 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
     delays = StackupDelays(board)
     parts = sum_parts(pairs)
 
-    def factor_of(c: Coupling) -> float:
-        return min(1.0, c.length / c.lsat) if c.lsat > 0 else 1.0
+    known: dict[tuple[str, str, float, float], CoupledLine | None] = {}
+
+    def line(p: Piece) -> CoupledLine | None:
+        key = (p.at[2], p.agg_layer, p.width, p.offset)
+        if key not in known:
+            known[key] = piece_line(board, delays, p)
+        return known[key]
+
+    def part(c: Coupling) -> CrosstalkPart:
+        return CrosstalkPart(c.aggressor, c.rise_ps, tuple(c.pieces), tuple(line(p) for p in c.pieces))
 
     out: list[Section] = []
     for c in pairs:
-        factor = factor_of(c)
-        others = tuple(
-            (o.aggressor, coupled_line_from_board(board, delays, o), factor_of(o), o.estimate_pct)
-            for o in parts.get(c.victim, [])
-            if o is not c
-        )
+        assert c.strongest is not None
+        others = [part(o) for o in parts.get(c.victim, []) if o is not c]
         out.append(
             Section(
                 "crosstalk",
@@ -311,10 +334,9 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
                 c.at[1],
                 c.at[2],
                 f"aggressor {c.aggressor}, screen {c.estimate_pct:.1f} %",
-                coupled=coupled_line_from_board(board, delays, c),
+                coupled=line(c.strongest),
                 group=c.group,
-                factor=factor,
-                others=others,
+                parts=(part(c), *others),
             )
         )
     return out

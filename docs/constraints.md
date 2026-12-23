@@ -206,7 +206,7 @@ groups:
 Read the result with care: the screen adds a pair's parallel pieces up over one rise time, each at its own gap
 (D-160). It can place the pieces in time only on nets with exactly two pads; on other nets, and for pieces next to
 a track the route crosses only in part, all pieces count as if in one place, which reads high. The tier-3
-solve still applies one gap to the whole coupled length. Neither value is sign-off.
+solve adds up the same pieces with solved coupling instead of the bound (D-161). Neither value is sign-off.
 
 ## spacing
 

@@ -51,7 +51,7 @@ def test_t3_sums_solved_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     board = _board().build()
     c = load_constraints(XTALK)
     sec = next(s for s in select_sections(board, c) if s.kind == "crosstalk" and s.net == "B")
-    assert {name for name, *_ in sec.others} | {sec.detail.split(",")[0][len("aggressor ") :]} == {"A", "C", "D"}
+    assert {p.aggressor for p in sec.parts} == {"A", "C", "D"}
 
     def fake_kb(cl: CoupledLine) -> float:
         return 0.2  # Kb 0.2 x length factor 0.11: about 2.3 % per part, 6.8 % summed
@@ -59,10 +59,10 @@ def test_t3_sums_solved_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fs, "_kb", fake_kb)
     f = fs._solve_crosstalk(sec, c)  # pyright: ignore[reportPrivateUsage]
     assert f is not None and f.subject.startswith("B <- ") and f.subject.count("+") == 2
-    expected = 20 * sec.factor + sum(20 * factor if cl is not None else screen for _, cl, factor, screen in sec.others)
+    expected = sum(20 * p.pieces[0].length / p.pieces[0].lsat for p in sec.parts)
     assert f.measured == pytest.approx(round(expected, 2))
     assert "sum over aggressors (D-085)" in f.message and "not sign-off" in f.message
-    assert all(cl is not None for _, cl, _, _ in sec.others)
+    assert all(line is not None for p in sec.parts for line in p.lines)
 
     def small_kb(cl: CoupledLine) -> float:
         return 0.005  # 0.5 % per part: the sum stays under 5 %

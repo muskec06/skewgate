@@ -37,6 +37,7 @@ from __future__ import annotations
 import fnmatch
 import math
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from skewgate.board.graph import net_items
@@ -144,6 +145,8 @@ class Coupling:
     outer: bool = False  # victim on an outer layer (microstrip table)
     noise: float | None = None  # fraction of the swing, added up along the route (D-160)
     pieces: list[Piece] = field(default_factory=list[Piece])
+    rise_ps: float = 0.0
+    strongest: Piece | None = None  # the piece behind the geometry fields
 
     @property
     def calibrated(self) -> bool:
@@ -159,33 +162,41 @@ class Coupling:
 
     def settle(self, rise_ps: float) -> None:
         """Add up the pieces: `noise` and the geometry of the strongest piece that decides it."""
-        weighted = [(p.bound * p.length / p.lsat, p) for p in self.pieces]
-        deciding: list[Piece] = []
-        if any(p.arrival is None for p in self.pieces):
-            self.noise = min(math.fsum(w for w, _ in weighted), max(self._side_by_side(p) for p in self.pieces))
-            deciding = self.pieces
-        else:
-            self.noise = 0.0
-            for way in (True, False):
-                masses = [(w, *p.arrival) for w, p in weighted if p.same_way is way and p.arrival is not None]
-                if not masses:
-                    continue
-                total, start = strongest_window(masses, rise_ps / 2)
-                self.noise += total
-                for p in self.pieces:
-                    if p.same_way is way and p.arrival is not None:
-                        lo, hi = p.arrival
-                        if lo < start + rise_ps / 2 and hi > start:
-                            deciding.append(p)
-        self.noise = min(1.0, self.noise)
-        top = max(deciding or self.pieces, key=lambda p: (p.bound, -p.d, p.length))
+        bounds = [p.bound for p in self.pieces]
+        self.rise_ps = rise_ps
+        self.noise, deciding = add_up(self.pieces, bounds, rise_ps)
+        top = max((self.pieces[i] for i in deciding), key=lambda p: (p.bound, -p.d, p.length))
         self.d_min, self.h, self.at, self.width = top.d, top.h, top.at, top.width
         self.dz, self.agg_layer, self.offset, self.outer = top.dz, top.agg_layer, top.offset, top.outer
+        self.strongest = top
 
-    def _side_by_side(self, p: Piece) -> float:
-        """Sum of the bounds of all pieces at the point of the victim where `p` begins."""
-        here = p.start + 1e-6
-        return math.fsum(q.bound for q in self.pieces if q.track == p.track and q.start <= here < q.start + q.length)
+
+def add_up(pieces: Sequence[Piece], values: Sequence[float], rise_ps: float) -> tuple[float, list[int]]:
+    """(noise as a fraction of the swing, indices of the pieces that decide it) with `values` as the
+    saturated coupling of each piece: its bound in the screen, the solved Kb in tier 3 (D-160, D-161)."""
+    masses = [v * p.length / p.lsat for v, p in zip(values, pieces, strict=True)]
+    everything = list(range(len(pieces)))
+    if any(p.arrival is None for p in pieces):
+        side_by_side = 0.0  # largest sum of values at one point of the victim
+        for p in pieces:
+            here = p.start + 1e-6
+            level = math.fsum(
+                v
+                for v, q in zip(values, pieces, strict=True)
+                if q.track == p.track and q.start <= here < q.start + q.length
+            )
+            side_by_side = max(side_by_side, level)
+        return min(1.0, math.fsum(masses), side_by_side), everything
+    noise = 0.0
+    deciding: list[int] = []
+    for way in (True, False):
+        placed = [(i, *p.arrival) for i, p in enumerate(pieces) if p.same_way is way and p.arrival is not None]
+        if not placed:
+            continue
+        total, start = strongest_window([(masses[i], lo, hi) for i, lo, hi in placed], rise_ps / 2)
+        noise += total
+        deciding += [i for i, lo, hi in placed if lo < start + rise_ps / 2 and hi > start]
+    return min(1.0, noise), sorted(deciding) or everything
 
 
 def _cell(grid: tuple[float, ...], x: float) -> int:
