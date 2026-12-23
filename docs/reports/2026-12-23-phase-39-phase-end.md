@@ -13,7 +13,7 @@ at wide gaps. Both are fixed and checked against two independent references. Rel
 | 39/01 solve-every-section | c0be29f | no budget, one finding per cross-section, corrected grid |
 | 39/02 pair-impedance-under-mask | f210274 | outer pairs with the stackup's solder mask |
 | 39/03 release-0-7 | a19b13d | version 0.7.0 |
-| 39/04 phase39-gate | HASH | gate PASS; phase 40 written |
+| 39/04 phase39-gate | 3d192aa | gate PASS; phase 40 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

@@ -79,7 +79,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase39-gate — done (HASH)
+### 04-phase39-gate — done (3d192aa)
 - What exists: scripts/gate_phase39.py -> evals/phase39_gate.json PASS; run times renewed; phase-40 step files; report docs/reports/2026-12-23-phase-39-phase-end.md
 - Next step will use: checks/t3/field_solve.py `field_solve`, `_solve_own`, `_subject`; sim/select.py `select_sections`; checks/registry.py `check`; report/explain.py; docs/triage/*.yaml
 - Run: python3 scripts/run_gates.py 39

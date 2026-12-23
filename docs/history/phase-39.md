@@ -16,4 +16,4 @@
 | [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
 | [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | f210274 |
 | [03-release-0-7](steps/phase-39/03-release-0-7.md) | done | a19b13d |
-| [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | done | HASH |
+| [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | done | 3d192aa |
