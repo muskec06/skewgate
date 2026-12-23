@@ -14,6 +14,7 @@ Tier 2 on every board (`tier2`): gates 29 and later judge the same findings; the
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -82,6 +83,26 @@ def tier2(make: Callable[[str, Path], dict[str, Any]], names: Iterable[str]) -> 
     if all(r.get("checks") for r in runs.values()) and state() | {"names": now["names"]} == now:
         stamp.write_text(json.dumps(now) + "\n", encoding="utf-8")
     return runs
+
+
+def solved[T](kind: str, items: list[T], solve: Callable[[list[T]], Iterable[Any]]) -> list[Any]:
+    """`solve` of the items no earlier gate solved on this code, with the stored results of the others.
+
+    Results are stored as JSON under the hash of the item's repr; `solve` gives one result per item.
+    """
+    path = OUT / f"{kind}.json"
+    now = state()
+    kept: dict[str, Any] = {}
+    if path.is_file():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        kept = data["results"] if data["state"] == now else {}
+    keys = [hashlib.sha256(repr(x).encode()).hexdigest() for x in items]
+    new = {k: x for k, x in zip(keys, items, strict=True) if k not in kept}
+    kept |= dict(zip(new, solve(list(new.values())), strict=True)) if new else {}
+    if state() == now:
+        OUT.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"state": now, "results": kept}) + "\n", encoding="utf-8")
+    return [kept[k] for k in keys]
 
 
 def normalised(text: str) -> str:
