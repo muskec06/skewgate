@@ -42,7 +42,7 @@ OUT = ROOT / "out" / "gate36"
 STEP = {
     "zynq7020-som": 8,
     "zynq7035-som": 16,
-}  # all nets were solved once (docs/triage/pack-sources.md): 13 min and more
+}  # more nets were solved once: docs/triage/pack-sources.md
 MIN_COUPLED_MM = {"zynq7020-som": 600.0, "zynq7035-som": 2000.0}  # 489 and 2 mm while a join ended the victim
 TESTS = ("tests/test_crosstalk_joined.py", "tests/test_zynq7_family_pack.py", "tests/test_kicad_skew.py")
 # bank -> (standard that fits its supply, V); the supply where the net name does not say it is assumed here

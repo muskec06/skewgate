@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 36 — One signal, Zynq pins.
+Phase 37 — Release 0.6.0.

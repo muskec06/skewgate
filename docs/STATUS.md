@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-36/01-noise-through-resistors](steps/phase-36/01-noise-through-resistors.md)
+**Next step:** [phase-37/01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-35-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
+**Last report:** docs/reports/2026-12-23-phase-36-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36
 
 ## Phases
 
@@ -48,16 +48,17 @@ Rules: CLAUDE.md → "Session routine".
 | 33 | Rules in KiCad | 5 | done (gate PASS) |
 | 34 | Release 0.5.0 | 4 | done (gate PASS) |
 | 35 | Field validation II | 4 | done (gate PASS) |
-| 36 | One signal, Zynq pins | 4 | active |
+| 36 | One signal, Zynq pins | 4 | done (gate PASS) |
+| 37 | Release 0.6.0 | 4 | active |
 
-## Phase 36 — One signal, Zynq pins
+## Phase 37 — Release 0.6.0
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-noise-through-resistors](steps/phase-36/01-noise-through-resistors.md) | pending | |
-| [02-zynq7-pack](steps/phase-36/02-zynq7-pack.md) | pending | |
-| [03-rules-for-older-projects](steps/phase-36/03-rules-for-older-projects.md) | pending | |
-| [04-phase36-gate](steps/phase-36/04-phase36-gate.md) | pending | |
+| [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | pending | |
+| [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | pending | |
+| [03-release-0-6](steps/phase-37/03-release-0-6.md) | pending | |
+| [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
 
 ## Open items
 
@@ -75,23 +76,21 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase35-gate — done (f0b98e3)
-- What exists: scripts/gate_phase35.py (times, first_run, lengths, reader, phase_tests, verdicts, gates) -> evals/phase35_gate.json PASS; phase-36 step files; report docs/reports/2026-12-23-phase-35-phase-end.md
-- Next step will use: `Board.tie_chains`/`joins`, checks/t2/crosstalk.py, board/length.py `route_times`
-- Run: cd scripts && uv run python3 gate_phase35.py
-- Decision: D-176 (phase 36)
-- Open/problem: skew rules in ps stay silent in KiCad for a project saved before KiCad 10 (36/03)
+### 04-phase36-gate — done (HASH)
+- What exists: scripts/gate_phase36.py (times, joined, pins, phase_tests, verdicts, gates) -> evals/phase36_gate.json PASS; `is_vref` in checks/t2/fpga_pins.py (the gate's XDC showed a false alarm on VREF pins); phase-37 step files; report docs/reports/2026-12-23-phase-36-phase-end.md
+- Next step will use: checks/t3/field_solve.py `solve_part`, sim/coupled.py `solve_extrapolated`, scripts/gate_phase32.py `compare_all`
+- Run: python3 scripts/run_gates.py 36
+- Decision: D-180 (phase 37)
+- Open/problem: the crosstalk solve of a whole address bus takes many minutes (37/01)
 
-### 03-shorter-gates — done (f0b98e3)
-- What exists: scripts/shared_runs.py (run, stored, tier2, solved); gates 18-20, 29-34 use it; board/graph.py `inside`, `zones_overlap` on arrays; tests/test_zone_arrays.py
-- Times: gates 5 and 8-34 in 43 min (110 before, without gate 34); slowest, s: 18 621, 19 522, 34 381, 32 184, 33 124, 28 115
-- Run: python3 scripts/run_gates.py 5 $(seq 8 34)
-- Decision: D-174, D-175
-- Open/problem: none
+### 03-rules-for-older-projects — done (2b9fcb0)
+- What exists: constraints/kicad_pro.py `untimed_nets` (class, pattern, assignment, Default as fallback: measured), kicad_dru.py `SILENT` comments, warning of `emit-kicad --board`; docs/workflows.md
+- Run: uv run pytest -q tests/test_kicad_skew.py
+- Decision: D-179
+- Open/problem: none; skew limits stay in ps (D-162), a limit in mm works without a profile but constraints hold delays only
 
-### 02-first-run-triage — done (98020f4)
-- What exists: board/model.py `Board.joins` (net ties, series resistors), `tie_chains` over both; board/length.py `_over_part`; init `_die_hint`; address patterns with `~{X}` and CK_E in the packs; tests/test_series_resistors.py; docs/triage/zynq7020-som.yaml
-- Next step will use: scripts/run_gates.py, scripts/shared_runs.py (already merged, not yet timed)
-- Run: uv run pytest -q tests/test_series_resistors.py
-- Decision: D-172 (series resistors), D-173 (die lengths)
-- Open/problem: CK_E and WE of zynq7020-som stay undecided without the maker's package delays; crosstalk still stops at the resistor
+### 02-zynq7-pack — done (5869c64)
+- What exists: rules/zynq7.yaml (79 standards, UG471 Table 1-55), FAMILIES["zynq7"].pack, `fpga` entry on both Zynq boards; tests/test_zynq7_family_pack.py
+- Run: uv run pytest -q tests/test_zynq7_family_pack.py
+- Decision: D-178
+- Open/problem: neither Zynq project holds an XDC, so t2.fpga_pins skips there; gate 36 uses one made from the board

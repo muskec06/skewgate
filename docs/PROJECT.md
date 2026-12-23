@@ -106,6 +106,7 @@ step files of the next phase from this list.
 | 34 | Release 0.5.0 | missing package data in emitted rules; class priority in the reader; crosstalk along one path on nets with three pads; version 0.5.0; gate |
 | 35 | Field validation II | first run on a public board the tool has not seen; its triage and the causes fixed; shorter gate reruns; gate |
 | 36 | One signal, Zynq pins | coupled noise and stubs on nets joined by resistors and ties; I/O pack for Zynq-7000; KiCad rules for older projects; gate |
+| 37 | Release 0.6.0 | faster crosstalk solve; DCI reference pins are no ports; version 0.6.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
