@@ -54,7 +54,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
 | [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | 5a7b2f4 |
-| [03-release-0-5](steps/phase-34/03-release-0-5.md) | done | HASH |
+| [03-release-0-5](steps/phase-34/03-release-0-5.md) | done | cf8ad7c |
 | [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | pending | |
 
 ## Open items
@@ -74,7 +74,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-5 — done (HASH)
+### 03-release-0-5 — done (cf8ad7c)
 - What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
 - Next step will use: scripts/gate_phase31.py (release, documents) and gate_phase32.py (trial) as models, scripts/run_gates.py 5 8..33 (about 95 min, gate 19 alone 42)
 - Run: uv run pytest -q -m package
