@@ -57,7 +57,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
-| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | HASH |
+| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | 6a0cc21 |
 | [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | pending | |
 | [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
 
@@ -77,7 +77,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-solved-crosstalk-in-tier-2 — done (HASH)
+### 02-solved-crosstalk-in-tier-2 — done (6a0cc21)
 - What exists: sim/noise.py (Piece, `add_up`, `solve_part`, `piece_line`, moved out of t2/crosstalk.py, sim/select.py and t3/field_solve.py); checks/t2/crosstalk.py `solved_sum`, `PartLines`; `strongest_window` with arrays; crosstalk_table.py now in sim/
 - Next step will use: board/length.py `route_times`, `signal_times`; checks/t2/crosstalk.py `_Routes`; `Piece.arrival` None = route not known
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
