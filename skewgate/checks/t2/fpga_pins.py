@@ -12,6 +12,7 @@ pin functions, read with the family's io_standards patterns.
 from __future__ import annotations
 
 import re
+from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -52,6 +53,7 @@ MIN_PINOUT_COVER = 0.9  # share of the footprint's pads a pinout package column 
 
 @dataclass
 class _Ctx:
+    board: Board
     fpga: FpgaSpec
     fam: IoStandards
     fp: Footprint
@@ -110,11 +112,34 @@ def _banks(ctx: _Ctx) -> dict[str, str]:
     return out
 
 
-def is_vref(pad: Pad) -> bool:
-    """An I/O pin that takes the bank's external reference voltage: no port of the design. The net must be
-    called after it (VREF_DDR, DDR_VREF); a signal named after its pin (IO_L19_VREF_N_33) is a port."""
-    net = norm(pad.net or "")
-    return "VREF" in (pad.pin_function or "").upper() and (net.startswith("vref") or net.endswith("vref"))
+def reference_pins(board: Board, fp: Footprint, vcco: dict[str, str], io_bank: str) -> set[str]:
+    """Pins of `fp` that carry a bank's reference and no signal, so the design has no port for them (UG471
+    v1.10 Ch. 1, "VREF" and "DCI"; FPGA-TN-02032 4.5, VREF1): a VREF pin whose net is named after it (VREF_DDR,
+    DDR_VREF) or joins several VREF pins, and a VRN or VRP pin whose net only holds a resistor to the bank's
+    supply (VRN) or to ground (VRP). `vcco`: bank -> supply net."""
+    on: dict[str, list[tuple[Footprint, Pad]]] = defaultdict(list)
+    for other in board.footprints:
+        for p in other.pads:
+            if p.net:
+                on[p.net].append((other, p))
+    out: set[str] = set()
+    for pad in fp.pads:
+        func, net = (pad.pin_function or "").upper(), norm(pad.net or "")
+        if not pad.net:
+            continue
+        if "VREF" in func:
+            several = sum("VREF" in (p.pin_function or "").upper() for _, p in on[pad.net]) > 1
+            if several or net.startswith("vref") or net.endswith("vref"):
+                out.add(pad.pin)
+        elif m := re.search(r"_VR([NP])_", func):
+            others = [f for f, p in on[pad.net] if p is not pad]
+            far = {p.net for f in others for p in f.pads if p.net != pad.net}
+            bank = re.search(io_bank, pad.pin_function or "")
+            supply = vcco.get(bank.group(1)) if bank else None
+            fits = far == {supply} if m[1] == "N" else len(far) == 1 and "gnd" in norm(str(*far))
+            if len(others) == 1 and others[0].refdes.startswith("R") and len(others[0].pads) == 2 and fits:
+                out.add(pad.pin)
+    return out
 
 
 def _check_fpga(ctx: _Ctx) -> list[Finding]:
@@ -122,6 +147,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
     pads = {p.pin: p for p in ctx.fp.pads}
     by_net = {norm(p.net): p for p in ctx.fp.pads if p.net}
     banks = _banks(ctx)
+    references = reference_pins(ctx.board, ctx.fp, banks, fam.io_bank)
     out: list[Finding] = []
     used: set[str] = set()
     for port in ctx.ports.values():
@@ -168,7 +194,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                 )
             )
     for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
-        if pad.net and pad.pin not in used and ctx.is_io(pad) and not is_vref(pad):
+        if pad.net and pad.pin not in used and ctx.is_io(pad) and pad.pin not in references:
             out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the {ctx.kind}"))
     return out
 
@@ -245,7 +271,7 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
                     notes.append(f"{fpga.refdes}: {len(read.unknown)} LPF statement(s) not read (lines {lines})")
         except (OSError, UnicodeDecodeError, XdcError) as exc:
             raise SkipCheck(f"fpga {fpga.name}: cannot read {path}: {exc}") from exc
-        ctx = _Ctx(fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF")
+        ctx = _Ctx(board, fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF")
         if fam.io_pin:
             ctx.pin_banks, note = _pin_banks(fpga, fp, base)
             notes.append(note)

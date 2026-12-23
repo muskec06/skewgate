@@ -30,9 +30,9 @@ from gate_phase32 import _pytest, compare_all, times  # pyright: ignore[reportPr
 
 from skewgate.board import load_board
 from skewgate.checks.t2.crosstalk import crosstalk_pairs
-from skewgate.checks.t2.fpga_pins import fpga_pins, is_vref, norm
+from skewgate.checks.t2.fpga_pins import fpga_pins, norm, reference_pins
 from skewgate.constraints import load_constraints
-from skewgate.constraints.packs import resolve
+from skewgate.constraints.packs import find_pack, load_pack, resolve
 from skewgate.constraints.schema import Group
 from skewgate.sim.select import Section, crosstalk_candidates
 
@@ -95,12 +95,14 @@ def _pins(name: str) -> dict[str, object]:
     data = yaml.safe_load((ROOT / "boards" / name / "constraints.yaml").read_text(encoding="utf-8"))
     entry = {k: v for k, v in data["fpga"][0].items() if k != "die_length_ps_per_mm"}
     fpga = next(f for f in board.footprints if f.refdes == entry["refdes"])
+    vcco = {m[1]: p.net for p in fpga.pads if p.net and (m := re.match(r"VCCO_(\d+)", p.pin_function or ""))}
+    references = reference_pins(board, fpga, vcco, load_pack(find_pack("zynq7")).io_standards[0].io_bank)
     lines: list[str] = []
     supplies: dict[str, float] = {}
     wrong = ""
     for pad in sorted(fpga.pads, key=lambda p: p.pin):
         func = pad.pin_function or ""
-        if pad.net and not is_vref(pad) and (m := re.match(r"IO_.*?_(\d+)(?:_[A-Z]+\d+)?$", func)):
+        if pad.net and pad.pin not in references and (m := re.match(r"IO_.*?_(\d+)(?:_[A-Z]+\d+)?$", func)):
             standard = BANKS[name][m[1]][0]
             port = pad.net.rsplit("/", 1)[-1]
             if not wrong:

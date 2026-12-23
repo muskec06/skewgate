@@ -17,7 +17,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   length before, 2.6 m now). `constraints init` lists every part of such a signal for the tier-2 checks (D-177).
 - `constraints emit-kicad --board` warns when KiCad would stay silent on a rule in ps because the project beside the
   board gives its nets no tuning profile, and says so above the rule in the file.
-- t2.fpga_pins no longer asks for a port on an I/O pin that takes the bank's reference voltage (VREF pin on a VREF net).
+- t2.fpga_pins no longer asks for a port on I/O pins that hold a bank's references: VREF pins on a reference net, VRN
+  and VRP pins with nothing but their DCI resistor (D-182).
 - New family pack `zynq7` (Zynq-7000 PL banks); `constraints init` includes it and writes the `fpga` entry.
 - The 2D cross-section solves of tier 3 are direct: the crosstalk trial on zynq7020-som takes 1 s instead of 13 minutes,
   with the same values (D-181).

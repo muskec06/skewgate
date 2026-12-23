@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from skewgate.checks.t2.fpga_pins import is_vref
+from skewgate.checks.t2.fpga_pins import reference_pins
 from skewgate.constraints.packs import find_pack, load_pack
 from skewgate.constraints.schema import IoStandards
 from skewgate.pipeline import run_board
@@ -71,6 +71,37 @@ def test_bank_supply_against_the_standard(tmp_path: Path, volts: str, found: int
         "version: 1\nincludes: [zynq7]\nfpga:\n  - name: F\n    refdes: U1\n    family: zynq7\n    xdc: p.xdc\n"
         f"    verified: true\n    source: {SRC}\n"
     )
-    assert is_vref(b.build().footprints[0].pads[2]) and not is_vref(b.build().footprints[0].pads[0])
     findings = [f for f in run_board(b.build(), "x", 2, c).findings if f.rule_id == "t2.fpga_pins"]
     assert len(findings) == found, [f.message for f in findings]
+
+
+def _bank(*parts: tuple[str, str, str]) -> set[str]:
+    """Reference pins of U1: VREF pins A1, A2, a VRN pin B1 and a VRP pin B2 of bank 34 (supply +1V5), whose
+    nets are named after the pin unless given; `parts` are resistors or others (refdes, net, net)."""
+    b = BoardBuilder()
+    pins = {"A1": "IO_L6N_T0_VREF_34", "A2": "IO_L19N_T3_VREF_34", "B1": "IO_0_VRN_34_B1", "B2": "IO_25_VRP_34"}
+    nets = dict(pair for pair in (p[1:] for p in parts if p[0] == "NET"))
+    for x, (pin, function) in enumerate(pins.items()):
+        b.pad("U1", pin, nets.get(pin, f"S_{pin}"), (x, 0), function=function)
+    for y, (ref, one, two) in enumerate(p for p in parts if p[0] != "NET"):
+        b.pad(ref, "1", one, (0, y + 2)).pad(ref, "2", two, (1, y + 2))
+    board = b.build()
+    fpga = next(f for f in board.footprints if f.refdes == "U1")
+    return reference_pins(board, fpga, {"34": "+1V5"}, _fam().io_bank)
+
+
+@pytest.mark.parametrize(
+    ("parts", "pins"),
+    [
+        ((), set[str]()),
+        ((("NET", "A1", "DDR_VREF"),), {"A1"}),
+        ((("NET", "A1", "V_DRAMREF"), ("NET", "A2", "V_DRAMREF")), {"A1", "A2"}),  # butterstick's name for it
+        ((("NET", "A1", "IO_L6_VREF_N_34"),), set[str]()),  # a signal named after its pin, as on zynq7020-som
+        ((("R1", "S_B1", "+1V5"), ("R2", "S_B2", "GND")), {"B1", "B2"}),
+        ((("R1", "S_B1", "GND"), ("R2", "S_B2", "+1V5")), set[str]()),  # the wrong way round
+        ((("R1", "S_B1", "+3V3"), ("C2", "S_B2", "GND")), set[str]()),
+        ((("R1", "S_B1", "+1V5"), ("J1", "S_B1", "X")), set[str]()),  # a pull-up on a signal
+    ],
+)
+def test_reference_pins_are_no_ports(parts: tuple[tuple[str, str, str], ...], pins: set[str]) -> None:
+    assert _bank(*parts) == pins

@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-rules-for-older-projects — done (2b9fcb0)
+- What exists: constraints/kicad_pro.py `untimed_nets` (class, pattern, assignment, Default as fallback: measured), kicad_dru.py `SILENT` comments, warning of `emit-kicad --board`; docs/workflows.md
+- Run: uv run pytest -q tests/test_kicad_skew.py
+- Decision: D-179
+- Open/problem: none; skew limits stay in ps (D-162), a limit in mm works without a profile but constraints hold delays only
+
 ### 02-zynq7-pack — done (5869c64)
 - What exists: rules/zynq7.yaml (79 standards, UG471 Table 1-55), FAMILIES["zynq7"].pack, `fpga` entry on both Zynq boards; tests/test_zynq7_family_pack.py
 - Run: uv run pytest -q tests/test_zynq7_family_pack.py
