@@ -58,7 +58,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
 | [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | 6a0cc21 |
-| [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | done | HASH |
+| [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | done | f25209c |
 | [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
 
 ## Open items
@@ -77,7 +77,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-crosstalk-on-branched-nets — done (HASH)
+### 03-crosstalk-on-branched-nets — done (f25209c)
 - What exists: a count, no code: at most 6 of 70 trial findings depend on pieces with no known place (docs/triage/pack-sources.md)
 - Next step will use: scripts/gate_phase37.py as model; checks/t2/crosstalk.py `solved_sum`, sim/microstrip.py `line_z0`, scripts/gate_phase19.py `openems_twice`
 - Run: python3 scripts/run_gates.py 38 (written in 38/04)
