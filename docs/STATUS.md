@@ -54,7 +54,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
 | [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | 4dce5ee |
 | [03-skew-rules](steps/phase-33/03-skew-rules.md) | done | 5eb8cbd |
-| [03b-pad-entry](steps/phase-33/03b-pad-entry.md) | done | HASH |
+| [03b-pad-entry](steps/phase-33/03b-pad-entry.md) | done | d76d580 |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
 
 ## Open items
@@ -74,7 +74,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-pad-entry — done (HASH)
+### 03b-pad-entry — done (d76d580)
 - What exists: board/length.py build_length_graph (`in_pads`); tests/test_length_delay.py PAD_ENTRY, with KiCad's lengths
 - Findings: 193 on six boards (195 before): t1.pair_skew CK0 and CK1 on butterstick had verdict true and were false alarms; tester values moved up to 5.6 ps, the same findings remain
 - Next step will use: checks/t1/kicad_skew.py skew_sets; gates that pin values (25, 27, 28) may need the new numbers, look at the cause first

@@ -11,7 +11,7 @@ was not counted. It is fixed; two findings that triage had called real were fals
 | 33/01 kicad-10 | c5bbef3 | KiCad 10.0.9 in the container, DRC compared with 9.0.9 |
 | 33/02 tuning-profiles | 4dce5ee | `kicad-pro --apply` writes profiles and class priorities |
 | 33/03 skew-rules | 5eb8cbd | strobe and pair skew as KiCad rules, or a comment with the reason |
-| 33/03b pad-entry | HASH | track between vertices inside a pad counts |
+| 33/03b pad-entry | d76d580 | track between vertices inside a pad counts |
 
 ## Measurements
 | Metric | Value | Previous | Target |
