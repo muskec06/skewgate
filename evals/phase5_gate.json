@@ -12,7 +12,7 @@
         "layer": "In9.Cu",
         "pass": true,
         "screen_pct": 6.78,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "solved_pct": 0.538,
         "victim": "DQ60"
       },
@@ -24,7 +24,7 @@
         "layer": "In9.Cu",
         "pass": true,
         "screen_pct": 6.78,
-        "seconds": 0.5,
+        "seconds": 0.6,
         "solved_pct": 0.538,
         "victim": "DQ61"
       },
@@ -36,7 +36,7 @@
         "layer": "In5.Cu",
         "pass": true,
         "screen_pct": 6.66,
-        "seconds": 0.6,
+        "seconds": 0.7,
         "solved_pct": 0.71,
         "victim": "DQ54"
       },
@@ -48,7 +48,7 @@
         "layer": "In2.Cu",
         "pass": true,
         "screen_pct": 0.09,
-        "seconds": 1.2,
+        "seconds": 1.5,
         "solved_pct": 0.001,
         "victim": "DQ43"
       }
@@ -75,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 1.27,
-    "2": 34.76,
-    "3": 4.28
+    "1": 1.44,
+    "2": 39.65,
+    "3": 4.83
   },
-  "total_s": 38.35,
+  "total_s": 43.79,
   "triage_problems": []
 }

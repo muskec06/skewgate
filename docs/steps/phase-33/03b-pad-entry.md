@@ -9,7 +9,7 @@ vertex inside the pad, the path starts at that vertex and skips the piece to the
 - Convention: the end nearest to the center joins at 0 mm, any other end in the pad at its distance from that end.
   Measured with kicad-cli 10.0.9 on a 30 mm track between 0.4 mm pads: end 0.1 mm short of the center 29.90 mm (not
   added), both ends 0.1 mm beside the center 30.00 mm, vertex 0.14 mm from the center 30.02 mm per pad.
-- Test against KiCad: 80 lane nets of zynq7035-som with skewgate's profiles (single nets within 0.1 ps; pairs differ up
+- Test against KiCad: 80 lane nets of zynq7035-som with skewgate's profiles (single nets within 0.25 ps, corners inside pads; pairs differ up
   to 1.4 ps because a KiCad profile has one pair speed).
 - Rerun the public boards; triage rows and goldens that change, each with its reason.
 
