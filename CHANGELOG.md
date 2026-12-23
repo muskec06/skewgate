@@ -15,6 +15,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - t2.crosstalk takes a signal that goes on behind a series resistor or a net tie as one victim or aggressor, named as in
   its group; before, only the nets named in the group were looked at (zynq7035-som trial: 2 mm of coupled address
   length before, 2.6 m now). `constraints init` lists every part of such a signal for the tier-2 checks (D-177).
+- `constraints emit-kicad --board` warns when KiCad would stay silent on a rule in ps because the project beside the
+  board gives its nets no tuning profile, and says so above the rule in the file.
 - New family pack `zynq7` (Zynq-7000 PL banks); `constraints init` includes it and writes the `fpga` entry.
 - `constraints init` and t1.skew say when the FPGA's pads store die lengths that are not in the delay (D-173).
 

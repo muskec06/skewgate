@@ -14,8 +14,11 @@ speed (KiCad counts it as 0 ps), and for a class that already names a profile of
 from __future__ import annotations
 
 import copy
+import fnmatch
 import json
+import re
 import shutil
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, cast
 
@@ -110,6 +113,49 @@ def _settings(project: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise ValueError("project net_settings is not an object")
     return cast(dict[str, Any], raw)
+
+
+def _matches(pattern: str, net: str) -> bool:
+    """A netclass pattern is a wildcard (* and ?) or a regular expression for the whole name."""
+    if fnmatch.fnmatchcase(net, pattern.replace("[", "[[]")):
+        return True
+    try:
+        return re.fullmatch(pattern, net) is not None
+    except re.error:
+        return False
+
+
+def _rows(value: object) -> list[dict[str, Any]]:
+    items = cast(list[object], value) if isinstance(value, list) else []
+    return [cast(dict[str, Any], x) for x in items if isinstance(x, dict)]
+
+
+def _table(value: object) -> dict[str, Any]:
+    return cast(dict[str, Any], value) if isinstance(value, dict) else {}
+
+
+def untimed_nets(project: dict[str, Any], nets: Iterable[str]) -> frozenset[str]:
+    """The nets of `nets` with no usable tuning profile in the project: KiCad 10 applies no rule in ps to
+    them and does not say so (D-162, D-179). A net takes the profile of one of its classes, and
+    that of Default when none of them names one (measured with kicad-cli 10.0.9)."""
+    settings = _table(project.get("net_settings"))
+    timed = {
+        str(p.get("profile_name"))
+        for p in _rows(_table(project.get("tuning_profiles")).get(_PROFILES))
+        if p.get("enable_time_domain_tuning")
+    }
+    named = {str(c.get("name")): str(c.get("tuning_profile") or "") for c in _rows(settings.get("classes"))}
+    assigned = _table(settings.get("netclass_assignments"))
+    patterns = [(str(p.get("pattern")), str(p.get("netclass"))) for p in _rows(settings.get("netclass_patterns"))]
+
+    def is_timed(net: str) -> bool:
+        own = assigned.get(net)
+        names = {own} if isinstance(own, str) else {str(n) for n in cast(list[object], own or [])}
+        names |= {c for p, c in patterns if _matches(p, net)}
+        profiles = {p for c in names if (p := named.get(c))} or {named.get("Default")}
+        return bool(profiles & timed)
+
+    return frozenset(n for n in nets if not is_timed(n))
 
 
 def _kicad_profile(prof: dict[str, Any]) -> dict[str, Any]:
