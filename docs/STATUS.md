@@ -52,7 +52,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
-| [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | HASH |
+| [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | 4dce5ee |
 | [03-skew-rules](steps/phase-33/03-skew-rules.md) | pending | |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
 
@@ -73,7 +73,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-tuning-profiles — done (HASH)
+### 02-tuning-profiles — done (4dce5ee)
 - What exists: constraints/kicad_pro.py (_kicad_profile, _blocked, _apply_profiles, _prioritize); tests/test_kicad_pro.py with `_measured(board, nets)` = the delays KiCad prints; KiCad and skewgate within 0.21 ps on 20 artix-dc-scm nets
 - Next step will use: constraints/kicad_dru.py (group section, comments), `_measured`, build_patch/apply_patch, tests/fixtures/boards.py bus_skewed
 - Run: uv run pytest -q tests/test_kicad_pro.py
