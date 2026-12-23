@@ -1,23 +1,23 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "43 passed in 9.09s"
+    "pytest": "43 passed in 8.22s"
   },
   "fast_solves": {
     "as_recorded": true,
     "limit_s": 60.0,
     "medians_pct": {
       "zynq7020-som": [
-        4.4,
-        1.1
+        4.9,
+        1.2
       ],
       "zynq7035-som": [
-        15.3,
-        7.2
+        14.9,
+        7.1
       ]
     },
     "pass": true,
-    "seconds": 24.4
+    "seconds": 22.9
   },
   "gate": "phase37",
   "gates": {
@@ -59,28 +59,28 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "52 passed in 0.65s"
+    "pytest": "61 passed in 6.46s"
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.6.0",
+    "cli": "skewgate 0.7.0",
     "entry_0_5_0": true,
     "entry_0_6_0": true,
     "pass": true,
-    "pyproject": "0.6.0",
+    "pyproject": "0.7.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.80s"
+    "wheel": "1 passed in 2.70s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 7.0,
-      "zynq7035-som_mask_range": 7.9
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 8.1
+    "t2_wall_s": 8.2
   },
   "verdicts": {
     "boards": {

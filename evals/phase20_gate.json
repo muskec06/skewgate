@@ -23,7 +23,7 @@
     "boards": {
       "artix-dc-scm": {
         "exit": 1,
-        "findings": 279,
+        "findings": 282,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
@@ -45,7 +45,7 @@
       },
       "data-center-dram-tester": {
         "exit": 1,
-        "findings": 250,
+        "findings": 273,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
@@ -72,19 +72,16 @@
     "pass": true
   },
   "not_checked": {
-    "items": 15,
+    "items": 13,
     "pass": true,
     "summary_block": true,
-    "t3_budget_lines": [
-      "t3.field_solve: 2 of 3 diff_impedance section(s) not solved (over the T3 budget)",
-      "t3.field_solve: 44 of 48 impedance section(s) not solved (over the T3 budget)"
-    ]
+    "t3_left_out": []
   },
   "pass": true,
   "runtimes": {
     "fresh": true,
     "pass": true,
-    "reference_t3_s": 12.9,
+    "reference_t3_s": 16.3,
     "within_t1_t2": true
   }
 }

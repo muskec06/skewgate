@@ -14,28 +14,28 @@
   "runtimes": {
     "pass": true,
     "reference": {
-      "t1": 4.3,
-      "t1_wall": 4.5,
-      "t1_without_kicad": 4.3,
-      "t2": 12.4,
-      "t2_without_kicad": 4.7,
-      "t3": 12.9,
-      "t3_without_kicad": 5.3
+      "t1": 5.5,
+      "t1_wall": 6.0,
+      "t1_without_kicad": 5.5,
+      "t2": 15.2,
+      "t2_without_kicad": 6.1,
+      "t3": 16.3,
+      "t3_without_kicad": 7.3
     }
   },
   "screen": {
-    "interior_check": "check: 60 interior points, worst c / table 0.841",
+    "interior_check": "check: 3000 interior points, worst c / table 0.865",
     "max_ratio": 90.0,
-    "min_ratio": 9.38,
+    "min_ratio": 8.67,
     "pass": true,
     "sections": 4
   },
   "via_kinds": {
     "pass": true,
     "pytest": {
-      "ButterStick": "1 passed, 2 deselected in 59.01s",
-      "artix-dc-scm": "1 passed, 2 deselected in 39.96s",
-      "four_layer": "1 passed, 2 deselected in 0.99s"
+      "ButterStick": "1 passed, 2 deselected in 60.41s (0:01:00)",
+      "artix-dc-scm": "1 passed, 2 deselected in 43.61s",
+      "four_layer": "1 passed, 2 deselected in 0.98s"
     }
   }
 }

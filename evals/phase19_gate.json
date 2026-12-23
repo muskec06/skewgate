@@ -1,7 +1,7 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 3.26s"
+    "pytest": "7 passed in 3.39s"
   },
   "gate": "phase19",
   "gates": {
@@ -25,11 +25,11 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.6.0",
+    "cli": "skewgate 0.7.0",
     "pass": true,
-    "pyproject": "0.6.0",
+    "pyproject": "0.7.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.84s"
+    "wheel": "1 passed in 3.04s"
   },
   "repeatability": {
     "identical": true,
@@ -47,53 +47,77 @@
         "exit": 1,
         "field_solve": [
           [
-            "DDR3_A0",
+            "DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended)",
             83.03
           ],
           [
-            "DDR3_A1",
+            "DDR3_A0 F.Cu 0.1 mm (ddr3-single-ended)",
             83.03
           ],
           [
-            "DDR3_A10",
-            83.03
+            "DDR3_A0 F.Cu 0.15 mm (ddr3-single-ended)",
+            71.61
           ],
           [
-            "DDR3_A11",
-            83.03
+            "DDR3_A0 In2.Cu 0.1 mm (ddr3-single-ended)",
+            54.09
           ],
           [
-            "DDR3_CLK pair",
-            109.92
+            "DDR3_A1 B.Cu 0.15 mm (ddr3-single-ended)",
+            71.61
+          ],
+          [
+            "DDR3_A1 In5.Cu 0.1 mm (ddr3-single-ended)",
+            54.09
+          ],
+          [
+            "DDR3_A14 B.Cu 0.2 mm (ddr3-single-ended)",
+            63.35
+          ],
+          [
+            "DDR3_CLK pair F.Cu 0.1/0.1 mm (ddr3-differential)",
+            112.48
           ]
         ],
-        "seconds": 10.7
+        "seconds": 10.1
       },
       {
         "exit": 1,
         "field_solve": [
           [
-            "DDR3_A0",
+            "DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended)",
             83.03
           ],
           [
-            "DDR3_A1",
+            "DDR3_A0 F.Cu 0.1 mm (ddr3-single-ended)",
             83.03
           ],
           [
-            "DDR3_A10",
-            83.03
+            "DDR3_A0 F.Cu 0.15 mm (ddr3-single-ended)",
+            71.61
           ],
           [
-            "DDR3_A11",
-            83.03
+            "DDR3_A0 In2.Cu 0.1 mm (ddr3-single-ended)",
+            54.09
           ],
           [
-            "DDR3_CLK pair",
-            109.92
+            "DDR3_A1 B.Cu 0.15 mm (ddr3-single-ended)",
+            71.61
+          ],
+          [
+            "DDR3_A1 In5.Cu 0.1 mm (ddr3-single-ended)",
+            54.09
+          ],
+          [
+            "DDR3_A14 B.Cu 0.2 mm (ddr3-single-ended)",
+            63.35
+          ],
+          [
+            "DDR3_CLK pair F.Cu 0.1/0.1 mm (ddr3-differential)",
+            112.48
           ]
         ],
-        "seconds": 11.1
+        "seconds": 11.0
       }
     ]
   }

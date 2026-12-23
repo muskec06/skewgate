@@ -2,7 +2,7 @@
   "emitted_rules": {
     "kicad_cli": "10.0.9",
     "pass": true,
-    "pytest": "4 passed, 10 deselected in 8.50s"
+    "pytest": "4 passed, 10 deselected in 8.39s"
   },
   "gate": "phase32",
   "gates": {
@@ -38,7 +38,7 @@
   },
   "model": {
     "pass": true,
-    "pytest": "28 passed in 1.13s"
+    "pytest": "28 passed in 2.63s"
   },
   "pass": true,
   "times": {
@@ -46,11 +46,11 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 7.0,
-      "zynq7035-som_mask_range": 7.9
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.0
+    "t2_wall_s": 10.3
   },
   "trial": {
     "largest_solve_pct": 15.2,

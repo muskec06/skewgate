@@ -5,46 +5,46 @@
     "pass": true,
     "sections": [
       {
-        "cross_section": "w 0.100 gap 0.160 h 0.112 top 0.1263 sep None er 3.90",
-        "cross_sections": 12,
-        "detail": "aggressor DQ61, screen 6.8 %",
-        "kb": 0.0396,
-        "layer": "In9.Cu",
+        "cross_section": "w 0.090 gap 0.150 h 0.106 top 0.13 sep None er 4.45",
+        "cross_sections": 13,
+        "detail": "aggressor DQ55, screen 6.6 %",
+        "kb": 0.0443,
+        "layer": "In5.Cu",
         "pass": true,
-        "screen_pct": 6.78,
+        "screen_pct": 6.56,
         "seconds": 0.0,
-        "solved_pct": 0.538,
-        "victim": "DQ60"
-      },
-      {
-        "cross_section": "w 0.100 gap 0.160 h 0.112 top 0.1263 sep None er 3.90",
-        "cross_sections": 12,
-        "detail": "aggressor DQ60, screen 6.8 %",
-        "kb": 0.0396,
-        "layer": "In9.Cu",
-        "pass": true,
-        "screen_pct": 6.78,
-        "seconds": 0.0,
-        "solved_pct": 0.538,
-        "victim": "DQ61"
+        "solved_pct": 0.757,
+        "victim": "DQ54"
       },
       {
         "cross_section": "w 0.090 gap 0.150 h 0.106 top 0.13 sep None er 4.45",
         "cross_sections": 13,
-        "detail": "aggressor DQ55, screen 6.7 %",
-        "kb": 0.0353,
+        "detail": "aggressor DQ54, screen 6.6 %",
+        "kb": 0.0443,
         "layer": "In5.Cu",
         "pass": true,
-        "screen_pct": 6.66,
+        "screen_pct": 6.56,
         "seconds": 0.0,
-        "solved_pct": 0.71,
-        "victim": "DQ54"
+        "solved_pct": 0.757,
+        "victim": "DQ55"
+      },
+      {
+        "cross_section": "w 0.100 gap 0.160 h 0.112 top 0.1263 sep None er 3.90",
+        "cross_sections": 12,
+        "detail": "aggressor DQ61, screen 6.5 %",
+        "kb": 0.0389,
+        "layer": "In9.Cu",
+        "pass": true,
+        "screen_pct": 6.45,
+        "seconds": 0.0,
+        "solved_pct": 0.539,
+        "victim": "DQ60"
       },
       {
         "cross_section": "w 0.100 gap 0.450 h 0.126 top 0.112 sep 0.126 er 3.90",
         "cross_sections": 2,
         "detail": "aggressor /Supply/3V3_SEN_-, screen 0.1 %",
-        "kb": 0.0083,
+        "kb": 0.0076,
         "layer": "In2.Cu",
         "pass": true,
         "screen_pct": 0.09,
@@ -57,8 +57,8 @@
   },
   "findings": {
     "false": 0,
-    "true": 27,
-    "undecided": 0,
+    "true": 49,
+    "undecided": 1,
     "untriaged": 0
   },
   "gate": "phase5",
@@ -76,9 +76,9 @@
   },
   "tier_seconds": {
     "1": 1.21,
-    "2": 35.17,
-    "3": 1.53
+    "2": 41.78,
+    "3": 2.4
   },
-  "total_s": 35.95,
+  "total_s": 43.0,
   "triage_problems": []
 }

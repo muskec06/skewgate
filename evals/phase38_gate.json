@@ -53,19 +53,19 @@
       "2d-solver",
       "2d-solver-coupled"
     ],
-    "seconds": 11.1
+    "seconds": 11.0
   },
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "50 passed in 5.85s"
+    "pytest": "60 passed in 11.13s"
   },
   "solved_crosstalk": {
     "boards": {
       "artix-dc-scm": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 7.9,
+        "seconds": 5.3,
         "solved_above_bound": [],
         "solved_over": 7,
         "victims": 18,
@@ -74,7 +74,7 @@
       "butterstick": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 18.0,
+        "seconds": 14.9,
         "solved_above_bound": [],
         "solved_over": 17,
         "victims": 18,
@@ -83,27 +83,27 @@
       "data-center-dram-tester": {
         "bound_over": 54,
         "pass": true,
-        "seconds": 5.7,
+        "seconds": 4.4,
         "solved_above_bound": [],
-        "solved_over": 5,
+        "solved_over": 6,
         "victims": 64,
         "wrong": []
       },
       "zynq7020-som": {
-        "bound_over": 9,
+        "bound_over": 12,
         "pass": true,
-        "seconds": 1.8,
+        "seconds": 2.1,
         "solved_above_bound": [],
         "solved_over": 0,
         "victims": 24,
         "wrong": []
       },
       "zynq7035-som": {
-        "bound_over": 96,
+        "bound_over": 100,
         "pass": true,
-        "seconds": 18.2,
+        "seconds": 15.6,
         "solved_above_bound": [],
-        "solved_over": 41,
+        "solved_over": 46,
         "victims": 120,
         "wrong": []
       }
@@ -115,11 +115,11 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 7.0,
-      "zynq7035-som_mask_range": 7.9
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.3
+    "t2_wall_s": 8.8
   },
   "verdicts": {
     "boards": {

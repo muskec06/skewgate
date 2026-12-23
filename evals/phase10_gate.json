@@ -24,13 +24,13 @@
     "missed_seeded": [],
     "pass": true,
     "problems": [],
-    "seconds": 0.7
+    "seconds": 0.6
   },
   "outer_broadside": {
-    "kb": 0.2469,
+    "kb": 0.2471,
     "pass": true,
     "reference": 0.25,
-    "rel_error": 0.0123
+    "rel_error": 0.0117
   },
   "pass": true
 }

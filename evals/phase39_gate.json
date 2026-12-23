@@ -1,0 +1,187 @@
+{
+  "every_section": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": {
+          "false": 0,
+          "true": 8,
+          "undecided": 0,
+          "untriaged": 0
+        },
+        "left_out": [],
+        "pass": true,
+        "sections": 9
+      },
+      "butterstick": {
+        "pass": true,
+        "sections": 0,
+        "skipped": "no section selected (no impedance target or stub limit applies)"
+      },
+      "data-center-dram-tester": {
+        "findings": {
+          "false": 0,
+          "true": 25,
+          "undecided": 1,
+          "untriaged": 0
+        },
+        "left_out": [],
+        "pass": true,
+        "sections": 49
+      },
+      "flyby-fixture": {
+        "findings": {
+          "false": 0,
+          "true": 5,
+          "undecided": 0,
+          "untriaged": 0
+        },
+        "left_out": [],
+        "pass": true,
+        "sections": 5
+      },
+      "hdi-fixture": {
+        "findings": {
+          "false": 0,
+          "true": 0,
+          "undecided": 0,
+          "untriaged": 0
+        },
+        "left_out": [],
+        "pass": true,
+        "sections": 2
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "sections": 0,
+        "skipped": "no section selected (no impedance target or stub limit applies)"
+      },
+      "zynq7035-som": {
+        "findings": {
+          "false": 0,
+          "true": 3,
+          "undecided": 0,
+          "untriaged": 0
+        },
+        "left_out": [],
+        "pass": true,
+        "sections": 10
+      }
+    },
+    "pass": true,
+    "sections": 75
+  },
+  "gate": "phase39",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pair_impedance": {
+    "cell_count_pct": 0.53,
+    "closed_form_pct": 0.52,
+    "limit_pct": 1.0,
+    "pairs": 40,
+    "pass": true,
+    "two_solvers_pct": 0.41
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "81 passed in 15.83s"
+  },
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.7.0",
+    "entry_0_5_0": true,
+    "entry_0_7_0": true,
+    "pass": true,
+    "pyproject": "0.7.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 2.88s"
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 4.8,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 9.2
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 60,
+        "true": 60,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7020-som": {
+        "findings": 24,
+        "true": 22,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}

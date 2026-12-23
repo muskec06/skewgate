@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-39/04-phase39-gate](steps/phase-39/04-phase39-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-38-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38
+**Next step:** [phase-40/01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-39-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
 
 ## Phases
 
@@ -51,16 +51,17 @@ Rules: CLAUDE.md → "Session routine".
 | 36 | One signal, Zynq pins | 4 | done (gate PASS) |
 | 37 | Release 0.6.0 | 4 | done (gate PASS) |
 | 38 | Solve instead of screen | 4 | done (gate PASS) |
-| 39 | Every section solved | 4 | active |
+| 39 | Every section solved | 4 | done (gate PASS) |
+| 40 | Solved on every change | 4 | active |
 
-## Phase 39 — Every section solved
+## Phase 40 — Solved on every change
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
-| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | f210274 |
-| [03-release-0-7](steps/phase-39/03-release-0-7.md) | done | a19b13d |
-| [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
+| [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | pending | |
+| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | pending | |
+| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | pending | |
+| [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
 
 ## Open items
 
@@ -78,6 +79,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase39-gate — done (HASH)
+- What exists: scripts/gate_phase39.py -> evals/phase39_gate.json PASS; run times renewed; phase-40 step files; report docs/reports/2026-12-23-phase-39-phase-end.md
+- Next step will use: checks/t3/field_solve.py `field_solve`, `_solve_own`, `_subject`; sim/select.py `select_sections`; checks/registry.py `check`; report/explain.py; docs/triage/*.yaml
+- Run: python3 scripts/run_gates.py 39
+- Decision: D-191 (phase 40)
+- Open/problem: 39 rows of docs/triage/data-center-dram-tester.yaml are history (limit 5 -> 10 ps, D-065); step 40/03
+
 ### 03-release-0-7 — done (a19b13d)
 - What exists: version 0.7.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.7.0", behaviour changes first; a findings.json of 0.6.0 (hdi-fixture, T3) reads in `diff` and `--previous`
 - Next step will use: scripts/gate_phase38.py as model; scripts/runtimes.py; docs/t3.md "Run times"
@@ -90,10 +98,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_microstrip.py tests/test_diff_impedance.py
 - Decision: D-190
 - Open/problem: crosstalk is still solved without mask
-
-### 01-solve-every-section — done (c0be29f)
-- What exists: sim/select.py `_merge`, `Section.nets/width/length`; checks/t3/field_solve.py `_subject`, `_shared`, `_for_openems`; sim/coupled.py `_grid(refine)`, `_column_width`, `_rows`; new KB_TABLE; verdicts for 43 T3 findings on four boards
-- Next step will use: `_solve_differential`, `Section.coupled`/`outer`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`
-- Run: uv run pytest -q tests/test_coupled.py tests/test_t3_select.py
-- Decision: D-188 (every section, one finding per cross-section), D-189 (grid of the 2D solve)
-- Open/problem: found on the way: the old grid moved pair impedance by up to 5.9 % and read outer-layer crosstalk too low; fixed here

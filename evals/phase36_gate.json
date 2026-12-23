@@ -39,8 +39,8 @@
     "boards": {
       "zynq7020-som": {
         "coupled_mm": 652,
-        "median_screen_pct": 4.4,
-        "median_solve_pct": 1.1,
+        "median_screen_pct": 4.9,
+        "median_solve_pct": 1.2,
         "nets_solved": 24,
         "one_victim_per_signal": true,
         "pass": true,
@@ -49,8 +49,8 @@
       },
       "zynq7035-som": {
         "coupled_mm": 2647,
-        "median_screen_pct": 15.3,
-        "median_solve_pct": 7.2,
+        "median_screen_pct": 14.9,
+        "median_solve_pct": 7.1,
         "nets_solved": 48,
         "one_victim_per_signal": true,
         "pass": true,
@@ -63,7 +63,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "38 passed in 4.59s"
+    "pytest": "38 passed in 4.70s"
   },
   "pins": {
     "boards": {
@@ -93,8 +93,8 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 7.0,
-      "zynq7035-som_mask_range": 7.9
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
     },
     "t2_budget_s": 300.0,
     "t2_wall_s": 7.6

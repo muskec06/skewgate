@@ -109,6 +109,7 @@ step files of the next phase from this list.
 | 37 | Release 0.6.0 | faster crosstalk solve; DCI reference pins are no ports; version 0.6.0; gate |
 | 38 | Solve instead of screen | own solve for outer-layer impedance; solved crosstalk in tier 2; crosstalk on branched nets; gate |
 | 39 | Every section solved | no budget for own solves; pair impedance under solder mask; version 0.7.0; gate |
+| 40 | Solved on every change | impedance solves in tier 2; crosstalk under solder mask; triage files that match the run; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

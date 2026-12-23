@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "43 passed in 9.04s"
+    "pytest": "43 passed in 8.22s"
   },
   "gate": "phase34",
   "gates": {
@@ -40,27 +40,27 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.6.0",
+    "cli": "skewgate 0.7.0",
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.6.0",
+    "pyproject": "0.7.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.92s"
+    "wheel": "1 passed in 2.70s"
   },
   "rule_tests": {
     "pass": true,
-    "pytest": "47 passed in 34.95s"
+    "pytest": "47 passed in 32.82s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 7.0,
-      "zynq7035-som_mask_range": 7.9
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.6
+    "t2_wall_s": 7.7
   },
   "trial": {
     "boards": {
@@ -75,10 +75,10 @@
         "screen_below_solve": []
       },
       "butterstick": {
-        "aggressors_placed": "35 of 41",
-        "largest_solve_pct": 29.0,
-        "median_screen_pct": 40.7,
-        "median_solve_pct": 17.9,
+        "aggressors_placed": "34 of 40",
+        "largest_solve_pct": 27.3,
+        "median_screen_pct": 38.5,
+        "median_solve_pct": 17.2,
         "nets": 18,
         "over_limit_solve": 17,
         "pass": true,
