@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-34/04-phase34-gate](steps/phase-34/04-phase34-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-33-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33
+**Next step:** [phase-35/01-unseen-board](steps/phase-35/01-unseen-board.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-34-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34
 
 ## Phases
 
@@ -46,23 +46,23 @@ Rules: CLAUDE.md → "Session routine".
 | 31 | Release 0.4.0 | 4 | done (gate PASS) |
 | 32 | Crosstalk along the route | 4 | done (gate PASS) |
 | 33 | Rules in KiCad | 5 | done (gate PASS) |
-| 34 | Release 0.5.0 | 4 | active |
+| 34 | Release 0.5.0 | 4 | done (gate PASS) |
+| 35 | Field validation II | 4 | active |
 
-## Phase 34 — Release 0.5.0
+## Phase 35 — Field validation II
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
-| [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | 5a7b2f4 |
-| [03-release-0-5](steps/phase-34/03-release-0-5.md) | done | cf8ad7c |
-| [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | pending | |
+| [01-unseen-board](steps/phase-35/01-unseen-board.md) | pending | |
+| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | pending | |
+| [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | pending | |
+| [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | pending | |
 
 ## Open items
 
-- T1 budget: met; reference board 5.3 s, 6.6 s with a mask range in both values (gate 30 rerun in 33/04). The same code varies by about a third between containers.
+- T1 budget: met; reference board 5.5 s, 6.8 s with a mask range in both values (gate 30 rerun in 34/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
-- Gates 5 and 8-33 are stale since 34/01 (class choice in the reader, emitted rules, crosstalk times); they rerun in 34/04.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -73,6 +73,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase34-gate — done (HASH)
+- What exists: scripts/gate_phase34.py (release, documents, rule_tests, trial, times, verdicts, gates) -> evals/phase34_gate.json PASS; phase-35 step files; report docs/reports/2026-12-23-phase-34-phase-end.md
+- Next step will use: scripts/fetch_boards.sh, boards/README.md, `skewgate constraints init`, docs/triage/zynq7035-som.md as the model (same FPGA family)
+- Run: cd scripts && uv run python3 gate_phase34.py
+- Decision: D-171 (phase 35 = field validation II)
+- Open/problem: none new
 
 ### 03-release-0-5 — done (cf8ad7c)
 - What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
@@ -86,10 +93,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_crosstalk_route.py
 - Decision: D-170 (pieces of the other branch stay in the sum, against the step text)
 - Open/problem: noise at two ends is still added, so a net with pieces on different branches can come out up to twice too high
-
-### 01-package-data-in-rules — done (1d9d91a)
-- What exists: checks/t1/kicad_skew.py skew_sets (SkewSet.package: file absent or delay not on the pads), used by emit_kicad_dru and emit_altium_rul(sets=); board/load.py _class_ranks; kicad_pro.py _prioritize (also ahead of classes without a priority and in old projects); tests/test_net_class.py
-- Next step will use: checks/t2/crosstalk.py (Coupling.pieces, _Routes), board/length.py `runs`, sim/select.py crosstalk_candidates, trial table in docs/triage/pack-sources.md
-- Run: uv run pytest -q tests/test_net_class.py tests/test_kicad_skew.py
-- Decision: D-169
-- Open/problem: no finding and no net class changes on the six boards; Altium files of artix-dc-scm (6 rules) and data-center-dram-tester (29) now hold none, as they judged lengths without the package delay

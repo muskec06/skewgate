@@ -1,0 +1,126 @@
+{
+  "documents": {
+    "pass": true,
+    "pytest": "43 passed in 13.46s"
+  },
+  "gate": "phase34",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.5.0",
+    "entry_0_5_0": true,
+    "pass": true,
+    "pyproject": "0.5.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 4.22s"
+  },
+  "rule_tests": {
+    "pass": true,
+    "pytest": "44 passed in 34.96s"
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 5.5,
+      "reference_mask_range": 6.8,
+      "zynq7035-som_mask_range": 6.2
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 9.9
+  },
+  "trial": {
+    "boards": {
+      "artix-dc-scm": {
+        "aggressors_placed": "34 of 36",
+        "largest_solve_pct": 15.2,
+        "median_screen_pct": 40.0,
+        "median_solve_pct": 4.3,
+        "nets": 18,
+        "over_limit_solve": 7,
+        "pass": true,
+        "screen_below_solve": []
+      },
+      "butterstick": {
+        "aggressors_placed": "35 of 41",
+        "largest_solve_pct": 29.0,
+        "median_screen_pct": 40.7,
+        "median_solve_pct": 17.9,
+        "nets": 18,
+        "over_limit_solve": 17,
+        "pass": true,
+        "screen_below_solve": []
+      }
+    },
+    "pass": true
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 60,
+        "true": 60,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}
