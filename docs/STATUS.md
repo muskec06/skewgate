@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-37/03-release-0-6](steps/phase-37/03-release-0-6.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-37/04-phase37-gate](steps/phase-37/04-phase37-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-36-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36
 
@@ -57,7 +57,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | 754c50f |
 | [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | c941993 |
-| [03-release-0-6](steps/phase-37/03-release-0-6.md) | pending | |
+| [03-release-0-6](steps/phase-37/03-release-0-6.md) | done | HASH |
 | [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
 
 ## Open items
@@ -76,6 +76,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0-6 — done (HASH)
+- What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
+- Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
+- Run: uv run pytest -q -m package
+- Open/problem: no git tag set and nothing uploaded (D-093)
+
 ### 02-reference-resistor-pins — done (c941993)
 - What exists: checks/t2/fpga_pins.py `reference_pins` (VREF, VRN, VRP by their connections; ECP5 VREF1 too), used by the XDC of gate 36
 - Next step will use: pyproject.toml version, uv.lock, CHANGELOG "Unreleased", tests/data/golden, docs/review.md, docs/quickstart.md, docs/workflows.md
@@ -90,10 +96,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_coupled.py
 - Decision: D-181
 - Open/problem: none; openEMS sections (outer-layer impedance) now take nearly all of tier 3
-
-### 04-phase36-gate — done (ff377e4)
-- What exists: scripts/gate_phase36.py (times, joined, pins, phase_tests, verdicts, gates) -> evals/phase36_gate.json PASS; `is_vref` in checks/t2/fpga_pins.py (the gate's XDC showed a false alarm on VREF pins); phase-37 step files; report docs/reports/2026-12-23-phase-36-phase-end.md
-- Next step will use: checks/t3/field_solve.py `solve_part`, sim/coupled.py `solve_extrapolated`, scripts/gate_phase32.py `compare_all`
-- Run: python3 scripts/run_gates.py 36
-- Decision: D-180 (phase 37)
-- Open/problem: the crosstalk solve of a whole address bus takes many minutes (solved in 37/01)

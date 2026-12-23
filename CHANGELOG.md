@@ -5,24 +5,39 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-23
+
+Phases 35-37: one signal is followed through series resistors and net ties, Zynq-7000 has an I/O pack, and the 2D
+solves take milliseconds (not published to a package index, D-093). Behaviour changes come first; a board checked with
+0.5.0 can give other findings, so rerun its triage (`skewgate triage update`).
+
+### Changed
+
 - A net cut by a series resistor (R<n>, up to 47 ohm, between two signal nets) is measured from chip to chip, with the
   distance between the resistor's pads; before, only the part up to the resistor counted (D-172).
-- `constraints init` puts such a net into its group under the name it has at the DRAM; the packs know KiCad overbar
-  names (`~{CAS}`) and `CK_E` in address groups.
-- Boards read from IPC-2581 are checked in seconds instead of minutes: zone fills with thousands of corners are tested
-  with arrays (artix-dc-scm export, tier 2: about 4 minutes before, 10 s now; same findings; D-175).
-- t2.crosstalk drops far-apart tracks before it compares net names: three times faster on butterstick, same result.
 - t2.crosstalk takes a signal that goes on behind a series resistor or a net tie as one victim or aggressor, named as in
   its group; before, only the nets named in the group were looked at (zynq7035-som trial: 2 mm of coupled address
-  length before, 2.6 m now). `constraints init` lists every part of such a signal for the tier-2 checks (D-177).
-- `constraints emit-kicad --board` warns when KiCad would stay silent on a rule in ps because the project beside the
-  board gives its nets no tuning profile, and says so above the rule in the file.
+  length before, 2.6 m now; D-177).
+- `constraints init` puts a net cut by a resistor into its group under the name it has at the DRAM, and lists every part
+  of such a signal for the tier-2 checks. The packs know KiCad overbar names (`~{CAS}`) and `CK_E` in address groups.
 - t2.fpga_pins no longer asks for a port on I/O pins that hold a bank's references: VREF pins on a reference net, VRN
   and VRP pins with nothing but their DCI resistor (D-182).
-- New family pack `zynq7` (Zynq-7000 PL banks); `constraints init` includes it and writes the `fpga` entry.
-- The 2D cross-section solves of tier 3 are direct: the crosstalk trial on zynq7020-som takes 1 s instead of 13 minutes,
-  with the same values (D-181).
+- Tier-3 results of 0.5.0 are not taken from the cache; each section is solved once again.
+
+### Added
+
+- Family pack `zynq7` (Zynq-7000 PL banks); `constraints init` includes it and writes the `fpga` entry (D-178).
+- `constraints emit-kicad --board` warns when KiCad would stay silent on a rule in ps because the project beside the
+  board gives its nets no tuning profile, and says so above the rule in the file (D-179).
 - `constraints init` and t1.skew say when the FPGA's pads store die lengths that are not in the delay (D-173).
+
+### Faster, same findings
+
+- The 2D cross-section solves of tier 3 are direct: the crosstalk trial on zynq7020-som takes 1 s instead of 13 minutes
+  (D-181). skewgate sets `OPENBLAS_NUM_THREADS=1` for itself unless you set it.
+- Boards read from IPC-2581 are checked in seconds instead of minutes (artix-dc-scm export, tier 2: about 4 minutes
+  before, 10 s now; D-175).
+- t2.crosstalk drops far-apart tracks before it compares net names: three times faster on butterstick.
 
 ## 0.5.0 — 2026-12-23
 
