@@ -57,7 +57,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | 754c50f |
 | [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | c941993 |
-| [03-release-0-6](steps/phase-37/03-release-0-6.md) | done | HASH |
+| [03-release-0-6](steps/phase-37/03-release-0-6.md) | done | 9d4f124 |
 | [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
 
 ## Open items
@@ -76,7 +76,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-6 — done (HASH)
+### 03-release-0-6 — done (9d4f124)
 - What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
 - Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
 - Run: uv run pytest -q -m package
