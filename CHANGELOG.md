@@ -5,19 +5,22 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+## 0.5.0 — 2026-12-23
+
+Phases 32-34: limits that act inside KiCad 10, coupled noise added up along the route, and a length fix found by
+comparing with KiCad net by net (not published to a package index, D-093). Behaviour changes come first; a board
+checked with 0.4.0 can give other findings, so rerun its triage (`skewgate triage update`).
+
 ### Changed
 
+- Routed length counts the track between two vertices inside the same pad. It was skipped, so a net came out up to 1 mm
+  (5.6 ps) short; two pair-skew findings on ButterStick were false alarms for this reason (D-167).
 - t2.crosstalk adds coupled noise up piece by piece along the route, each piece at its own gap, instead of taking
   the smallest gap for the whole coupled length; one constant gap gives the same value as before (D-160).
 - The tier-3 crosstalk solve adds up the same pieces with solved coupling; a finding names the number of solved
   cross-sections and the share that still rests on tier-2 bounds (D-161).
 - Both place noise in time on nets with three to eight pads too (two ranks, fly-by), for every driver and every pad;
   such nets counted all pieces as if in one place (D-170).
-
-### Fixed
-
-- Routed length counts the track between two vertices inside the same pad. It was skipped, so a net came out up to 1 mm
-  (5.6 ps) short; two pair-skew findings on ButterStick were false alarms for this reason (D-167).
 - `emit-kicad --board` and `emit-altium --board` write no delay rule for nets whose package delay the tool cannot see: a
   `package_delays` file that does not exist (named in the output line), or package delays that are not on the pads (D-169).
 - A net that matches several net classes gets the class KiCad 10 names: lowest priority, then name; it was the first

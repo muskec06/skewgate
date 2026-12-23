@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase33-gate — done (011d8e0)
+- What exists: scripts/gate_phase33.py (agreement, rule_tests, times, verdicts, gates) -> evals/phase33_gate.json PASS; phase-34 step files; report docs/reports/2026-12-23-phase-33-phase-end.md
+- Next step will use: cli.py `_emit_input`, constraints/kicad_dru.py SkewSet and _why_not, checks/t1/kicad_skew.py skew_sets, the board reader's class patterns (D-165)
+- Run: cd scripts && uv run python3 gate_phase33.py
+- Decision: D-168 (phase 34 = release 0.5.0)
+- Open/problem: `emit-kicad --board` ignores a missing package_delays file without a word (34/01)
+
 ### 03b-pad-entry — done (d76d580)
 - What exists: board/length.py build_length_graph (`in_pads`); tests/test_length_delay.py PAD_ENTRY, with KiCad's lengths
 - Findings: 193 on six boards (195 before): t1.pair_skew CK0 and CK1 on butterstick had verdict true and were false alarms; tester values moved up to 5.6 ps, the same findings remain

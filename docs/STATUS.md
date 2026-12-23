@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-34/03-release-0-5](steps/phase-34/03-release-0-5.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-34/04-phase34-gate](steps/phase-34/04-phase34-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-33-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33
 
@@ -54,7 +54,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
 | [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | 5a7b2f4 |
-| [03-release-0-5](steps/phase-34/03-release-0-5.md) | pending | |
+| [03-release-0-5](steps/phase-34/03-release-0-5.md) | done | HASH |
 | [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | pending | |
 
 ## Open items
@@ -74,6 +74,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0-5 — done (HASH)
+- What exists: version 0.5.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.5.0", behaviour changes first; a findings.json of the 0.4.0 code (butterstick, T1) reads in `diff` and `--previous`; the commands of docs/workflows.md ran on hdi-fixture (KiCad and IPC-2581)
+- Next step will use: scripts/gate_phase31.py (release, documents) and gate_phase32.py (trial) as models, scripts/run_gates.py 5 8..33 (about 95 min, gate 19 alone 42)
+- Run: uv run pytest -q -m package
+- Open/problem: no git tag set and nothing uploaded (D-093)
+
 ### 02-three-pad-nets — done (5a7b2f4)
 - What exists: board/length.py route_times (times from every pad, up to MAX_ROUTE_PADS); checks/t2/crosstalk.py Piece.arrival[driver][pad], add_up (largest over drivers and pads); trial of 172 nets in docs/triage/pack-sources.md: butterstick solve median 24.5 -> 17.9 %
 - Next step will use: pyproject.toml version, CHANGELOG "Unreleased", goldens and docs/review.md, docs/quickstart.md, docs/workflows.md
@@ -87,10 +93,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_net_class.py tests/test_kicad_skew.py
 - Decision: D-169
 - Open/problem: no finding and no net class changes on the six boards; Altium files of artix-dc-scm (6 rules) and data-center-dram-tester (29) now hold none, as they judged lengths without the package delay
-
-### 04-phase33-gate — done (011d8e0)
-- What exists: scripts/gate_phase33.py (agreement, rule_tests, times, verdicts, gates) -> evals/phase33_gate.json PASS; phase-34 step files; report docs/reports/2026-12-23-phase-33-phase-end.md
-- Next step will use: cli.py `_emit_input`, constraints/kicad_dru.py SkewSet and _why_not, checks/t1/kicad_skew.py skew_sets, the board reader's class patterns (D-165)
-- Run: cd scripts && uv run python3 gate_phase33.py
-- Decision: D-168 (phase 34 = release 0.5.0)
-- Open/problem: `emit-kicad --board` ignores a missing package_delays file without a word (34/01)
