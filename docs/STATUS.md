@@ -73,7 +73,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase32-gate — done (HASH)
+### 04-phase32-gate — done (88caa3e)
 - What exists: scripts/gate_phase32.py (times, model, trial, emitted_rules, verdicts, gates) -> evals/phase32_gate.json PASS; phase-33 step files; report docs/reports/2026-12-23-phase-32-phase-end.md
 - Next step will use: scripts/install_tools.sh, skewgate/board/kicad_drc.py, tests/kicad_probe.py, kicad.* rows of the triage files, scripts/gate_phase16.py (time)
 - Run: cd scripts && uv run python3 gate_phase32.py

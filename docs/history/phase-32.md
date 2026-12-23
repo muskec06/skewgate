@@ -16,4 +16,4 @@
 | [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | 2c1196c |
 | [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | 5715562 |
 | [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | done | bde0c4c |
-| [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | done | gate PASS; gates 5, 8-31 fresh |
+| [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | done | 88caa3e; gate PASS; gates 5, 8-31 fresh |

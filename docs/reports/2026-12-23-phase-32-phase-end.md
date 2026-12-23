@@ -13,7 +13,7 @@ committed boards: no DDR noise limit could be cited, and it flags 96 of 172 tria
 | 32/01 piecewise-screen | 2c1196c | each piece at its own gap, summed over one rise time of arrival |
 | 32/02 piecewise-solve | 5715562 | the same sum with solved coupling; trial of 172 nets on four boards |
 | 32/03 emit-with-board | bde0c4c | pack limits in the emitted rules; ps rules found to need a tuning profile |
-| 32/04 phase32-gate | HASH | gate PASS; phase 33 written |
+| 32/04 phase32-gate | 88caa3e | gate PASS; phase 33 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
