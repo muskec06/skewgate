@@ -12,6 +12,14 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - The tier-3 crosstalk solve adds up the same pieces with solved coupling; a finding names the number of solved
   cross-sections and the share that still rests on tier-2 bounds (D-161).
 
+### Added
+
+- `constraints emit-kicad` and `emit-altium` take `--board FILE` and then write the limits the included packs derive
+  from the board's nets; without it the output line names the missing packs. The KiCad line also counts the limits
+  that are only comments.
+- `emit-kicad` says when its rules are in ps: KiCad applies those only to nets whose net class has a tuning profile,
+  and KiCad 9 ignores a file that holds them (D-162).
+
 ## 0.4.0 — 2026-12-22
 
 Phases 20-31: reports that name their gaps, constraints files from the board, Lattice ECP5, several DRAMs per bus

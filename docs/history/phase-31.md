@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase31-gate — done (6454def)
+- What exists: scripts/gate_phase31.py (release, documents, crosstalk, verdicts, gates) -> evals/phase31_gate.json PASS; evals/runtimes.json and the table in docs/t3.md renewed; phase-32 step files; report docs/reports/2026-12-22-phase-31-phase-end.md
+- Next step will use: checks/t2/crosstalk.py (Coupling, _add, sum_parts), checks/t1/spacing.py parallel_overlap, tests/test_crosstalk.py, tests/test_crosstalk_sum.py, trial table in docs/triage/pack-sources.md
+- Run: cd scripts && uv run python3 gate_phase31.py
+- Decision: D-159 (phase 32 = crosstalk along the route)
+- Open/problem: no committed board can carry the crosstalk screen yet (D-158)
+
 ### 03-release-0-4 — done (31827ef)
 - What exists: version 0.4.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.4.0" in Changed / Added / Fixed; a findings.json written by the 0.3.0 code reads in `diff` and `--previous`
 - Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md

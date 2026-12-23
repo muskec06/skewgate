@@ -129,7 +129,8 @@ def _spacing(r: SpacingRule) -> list[str]:
     return [f"# spacing {r.name}: gap {factor} x trace width is checked by skewgate t1.parallel_spacing"]
 
 
-def emit_kicad_dru(constraints: Constraints) -> str:
+def emit_kicad_dru(constraints: Constraints, board: str | None = None) -> str:
+    """Rule text; `board` names the board file the packs were resolved against."""
     spec = constraints.spec
     out = [
         "(version 1)",
@@ -137,6 +138,8 @@ def emit_kicad_dru(constraints: Constraints) -> str:
         + (f" (sha256 {constraints.sha256[:12]})" if constraints.sha256 else ""),
         "# Screening rules derived from constraints.yaml; edit the YAML, not this file.",
     ]
+    if board and spec.includes:
+        out.append(f"# Packs {', '.join(spec.includes)} resolved against the nets of {board}.")
     sections: list[list[str]] = []
     sections += [_net_class(nc) for nc in sorted(spec.net_classes, key=lambda e: e.name)]
     sections += [_group(g) for g in sorted(spec.groups, key=lambda e: e.name)]

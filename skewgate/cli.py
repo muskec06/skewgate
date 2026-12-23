@@ -18,6 +18,7 @@ from skewgate.constraints import ConstraintsError, load_constraints
 from skewgate.constraints.altium_rul import emit_altium_rul
 from skewgate.constraints.kicad_dru import emit_kicad_dru
 from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project
+from skewgate.constraints.model import Constraints
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 from skewgate.report.model import Report
@@ -274,26 +275,60 @@ def _init_compare(board: Path, path: Path, packs: tuple[str, ...]) -> None:
         raise typer.Exit(1)
 
 
-@constraints_app.command("emit-kicad")
-def constraints_emit_kicad(
-    path: Annotated[Path, typer.Argument(help="constraints.yaml")],
-    out: Annotated[Path, typer.Option("--out", help="Target .kicad_dru file.")],
-    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
-) -> None:
-    """Write KiCad custom rules (.kicad_dru) derived from constraints."""
+BoardOption = Annotated[
+    Path | None, typer.Option("--board", help="Board file; adds the limits the included packs derive from its nets.")
+]
+
+
+def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple[Constraints, str]:
+    """The constraints to emit, with the packs resolved when a board is given, and the end of the
+    output line: which packs are missing without it, or how many limits are unverified."""
+    from skewgate.constraints.packs import resolve, unverified
+
     try:
         c = load_constraints(path)
+        if board is not None:
+            c, notes = resolve(c, load_board(board))
+            for note in notes:
+                typer.echo(f"check: {note}")
     except ConstraintsError as exc:
         for line in exc.errors:
             typer.echo(f"error: {line}", err=True)
         raise typer.Exit(2) from exc
+    except (BoardFormatError, OSError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
     if out.exists() and not force:
         typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
         raise typer.Exit(2)
-    text = emit_kicad_dru(c)
+    if board is None:
+        packs = ", ".join(c.spec.includes)
+        return c, f"; limits of packs {packs} are missing (add --board)" if packs else ""
+    open_limits = len(unverified(c))
+    return c, f"; {open_limits} limits of the merged file are marked verified: false" if open_limits else ""
+
+
+@constraints_app.command("emit-kicad")
+def constraints_emit_kicad(
+    path: Annotated[Path, typer.Argument(help="constraints.yaml")],
+    out: Annotated[Path, typer.Option("--out", help="Target .kicad_dru file.")],
+    board: BoardOption = None,
+    force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
+) -> None:
+    """Write KiCad custom rules (.kicad_dru) derived from constraints."""
+    c, tail = _emit_input(path, board, out, force)
+    text = emit_kicad_dru(c, board.name if board else None)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
-    typer.echo(f"wrote {out}: {rules} rules")
+    heads = ("# netclass ", "# group ", "# spacing ", "# impedance ")
+    comments = sum(1 for line in text.splitlines() if line.startswith(heads))
+    kept = f", {comments} limits KiCad rules cannot hold (comments in the file)" if comments else ""
+    typer.echo(f"wrote {out}: {rules} rules{kept}{tail}")
+    if any("ps)" in line for line in text.splitlines() if line.startswith("  (constraint ")):
+        typer.echo(
+            "note: KiCad applies rules in ps only to nets whose net class has a tuning profile, "
+            "and reports nothing for the others (docs/workflows.md)"
+        )
 
 
 @constraints_app.command("emit-altium")
@@ -303,23 +338,16 @@ def constraints_emit_altium(
     ps_per_mm: Annotated[
         float | None, typer.Option("--ps-per-mm", help="Convert delay limits to lengths (Altium rules take lengths).")
     ] = None,
+    board: BoardOption = None,
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
 ) -> None:
     """Write Altium Designer rules (.RUL, experimental) derived from constraints."""
-    try:
-        c = load_constraints(path)
-    except ConstraintsError as exc:
-        for line in exc.errors:
-            typer.echo(f"error: {line}", err=True)
-        raise typer.Exit(2) from exc
-    if out.exists() and not force:
-        typer.echo(f"error: {out} exists; use --force to overwrite", err=True)
-        raise typer.Exit(2)
-    text = emit_altium_rul(c, ps_per_mm)
+    c, tail = _emit_input(path, board, out, force)
+    text = emit_altium_rul(c, ps_per_mm, board.name if board else None)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if "RULEKIND=" in line)
     skipped = sum(1 for line in text.splitlines() if line.startswith("; not written:"))
-    typer.echo(f"wrote {out}: {rules} rules, {skipped} constraints not expressible (listed in its header)")
+    typer.echo(f"wrote {out}: {rules} rules, {skipped} constraints not expressible (listed in its header){tail}")
 
 
 @constraints_app.command("kicad-pro")

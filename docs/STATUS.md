@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-32/03-emit-with-board](steps/phase-32/03-emit-with-board.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-32/04-phase32-gate](steps/phase-32/04-phase32-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-31-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
 
@@ -52,7 +52,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | 2c1196c |
 | [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | 5715562 |
-| [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | pending | |
+| [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | done | HASH |
 | [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | pending | |
 
 ## Open items
@@ -60,7 +60,8 @@ Rules: CLAUDE.md → "Session routine".
 - T1 budget: met; reference board 6.0 s, 7.1 s with a mask range in both values (gate 30 rerun in 31/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Nets with three pads (butterstick DQ) count all pieces as if in one place.
-- `constraints emit-kicad` / `emit-altium` do not read the board, so groups that packs derive are missing (artix-dc-scm: 0 rules); documented in docs/workflows.md, a `--board` option is step 32/03.
+- KiCad rules in ps do nothing without a tuning profile (D-162). Candidates for phase 33: `kicad-pro` writes the profiles (project key now known from XC7Z035.kicad_pro: tuning_profiles.tuning_profiles_impedance_geometric, delay in as/mm, and net_settings.classes[].tuning_profile; D-028 left it open); pair skew as `(constraint skew (within_diff_pairs) (max ..))`, tried and accepted by 10.0.9; skew against a strobe.
+- The container has kicad-cli 9.0.9: it cannot load zynq7035-som and drops rules files with ps, so two kicad tests skip. scripts/install_tools.sh could install KiCad 10 (the DRC baselines must then be rerun).
 - Decided (owner delegated): no package-index release for now (D-093).
 
 States: pending · partial · done · skipped · deferred
@@ -70,6 +71,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 03-emit-with-board — done (HASH)
+- What exists: cli.py `_emit_input`, `--board` for emit-kicad / emit-altium; tests/test_emit_board.py, tests/kicad_probe.py (drc_reads_rules); docs/workflows.md. Altium gets 6-29 rules on the four public boards, KiCad 0 or 1 (the rest is skew against a strobe or pair skew: comments)
+- Next step will use: scripts/gate_phase31.py as the model, scripts/run_gates.py 5 8..32, scripts/gate_phase5.py (changed in 32/02), the trial table in docs/triage/pack-sources.md
+- Run: uv run pytest -q tests/test_emit_board.py tests/test_kicad_dru.py
+- Decision: D-162
+- Open/problem: the emitted files were read by kicad-cli 10.0.9 (unpacked by hand outside the repo); with 9.0.9 the files in ps are skipped
 
 ### 02-piecewise-solve — done (5715562)
 - What exists: checks/t2/crosstalk.py add_up; sim/select.py CrosstalkPart, piece_line, _gap; checks/t3/field_solve.py solve_part, SolvedPart; tests/test_crosstalk_route.py; trial of 172 nets on four boards in docs/triage/pack-sources.md; docs/t3.md
@@ -84,10 +92,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_crosstalk_route.py
 - Decision: D-160 (arrival time decides what adds up; aggressors keep their own window, against the step text)
 - Open/problem: tracks crossed only in part and nets with other than two pads fall back to "all in one place"
-
-### 04-phase31-gate — done (6454def)
-- What exists: scripts/gate_phase31.py (release, documents, crosstalk, verdicts, gates) -> evals/phase31_gate.json PASS; evals/runtimes.json and the table in docs/t3.md renewed; phase-32 step files; report docs/reports/2026-12-22-phase-31-phase-end.md
-- Next step will use: checks/t2/crosstalk.py (Coupling, _add, sum_parts), checks/t1/spacing.py parallel_overlap, tests/test_crosstalk.py, tests/test_crosstalk_sum.py, trial table in docs/triage/pack-sources.md
-- Run: cd scripts && uv run python3 gate_phase31.py
-- Decision: D-159 (phase 32 = crosstalk along the route)
-- Open/problem: no committed board can carry the crosstalk screen yet (D-158)

@@ -58,10 +58,10 @@ def test_constraint_examples_validate(body: str) -> None:
 
 
 def test_emit_kicad_limits_as_documented(tmp_path: Path) -> None:
-    """workflows.md: a file whose limits come only from packs gives no KiCad rule."""
+    """workflows.md: without --board the output line names the packs whose limits are missing."""
     cons = ROOT / "boards" / "artix-dc-scm" / "constraints.yaml"
     res = CliRunner().invoke(app, ["constraints", "emit-kicad", str(cons), "--out", str(tmp_path / "b.kicad_dru")])
-    assert res.exit_code == 0 and res.output.rstrip().endswith(": 0 rules")
+    assert res.exit_code == 0 and ": 0 rules; limits of packs ddr3, artix7 are missing (add --board)" in res.output
 
 
 def test_rules_table_covers_every_rule() -> None:

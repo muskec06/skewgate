@@ -30,13 +30,20 @@ Jump to the x/y/layer of a finding, fix, save.
 To let KiCad's own DRC enforce part of the limits while routing:
 
 ```bash
-uv run skewgate constraints emit-kicad constraints.yaml --out board.kicad_dru
+uv run skewgate constraints emit-kicad constraints.yaml --board board.kicad_pcb --out board.kicad_dru
 ```
 
 Written as rules: net-class widths, clearances, vias and pair gaps, `min_gap`, delay windows, and `max_skew` of
 groups without `relative_to`. Limits KiCad rules cannot hold (skew against a strobe or clock, pair skew, impedance)
-become comments. Groups that a rule pack derives from the board's nets are not in the output, because this
-command does not read the board: a file that only includes packs gives `0 rules`. Keep `skewgate watch` for those.
+become comments; the output line counts them. With `--board` the limits of the included packs are added for the nets
+of that board; without it the output line names the packs that are missing. Most DDR pack limits are skew against a
+strobe or clock: on the four public boards KiCad gets at most one rule from them (butterstick), the rest are
+comments. Keep `skewgate watch` for those.
+
+Delay and skew limits are written in ps. KiCad 10 applies a rule in ps only to nets whose net class has a tuning
+profile with time-domain tuning (Board Setup); on other nets the rule does nothing, and KiCad does not say so
+(tried with kicad-cli 10.0.9, D-162). KiCad 9 ignores the whole file when it holds a limit in ps. `constraints kicad-pro` does not write these profiles yet. KiCad also ignores a
+rules file with a syntax error without a message: after editing the file by hand, check it in Board Setup.
 
 ## Altium, Cadence, Xpedition and others (IPC-2581)
 
@@ -55,13 +62,14 @@ lengths (give `fpga.package_delays`), pin functions and net classes.
 For Altium's online DRC, generate rules and import them (PCB Rules and Constraints Editor, right-click, Import Rules):
 
 ```bash
-uv run skewgate constraints emit-altium constraints.yaml --out board.RUL --ps-per-mm 6.6
+uv run skewgate constraints emit-altium constraints.yaml --board export/board.xml --out board.RUL --ps-per-mm 6.6
 ```
 
 `--ps-per-mm` converts delay limits into the lengths Altium rules take; use the value of
 the board's routing layers (`skewgate lengths` prints delay and length per net; add `--constraints` when the file sets solder_mask). The .RUL
 output is experimental until confirmed by an Altium import (D-048); its header lists the
-limits it cannot express. Pack-derived groups are missing here too.
+limits it cannot express. `--board` adds the limits of the included packs; skew against a strobe or clock is written
+as matched lengths that include it.
 
 ## CI
 

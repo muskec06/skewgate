@@ -2,8 +2,6 @@
 # Copyright (C) 2026 Mustafa Keceli
 """KiCad rule emitter: golden files, glob expansion, CLI, KiCad acceptance."""
 
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -14,6 +12,7 @@ from skewgate.cli import app
 from skewgate.constraints import load_constraints
 from skewgate.constraints.kicad_dru import emit_kicad_dru, kicad_patterns
 from tests.fixtures.boards import FIXTURES
+from tests.kicad_probe import drc_reads_rules
 
 DATA = Path(__file__).parent / "data"
 CASES = {
@@ -64,16 +63,7 @@ def test_cli(tmp_path: Path) -> None:
 
 @pytest.mark.kicad
 def test_kicad_loads_emitted_rules(tmp_path: Path) -> None:
-    exe = shutil.which("kicad-cli")
-    assert exe is not None
     board = FIXTURES["bus_skewed"]().write(tmp_path / "bus_skewed.kicad_pcb")
-    (tmp_path / "bus_skewed.kicad_dru").write_text(emit_kicad_dru(load_constraints(CASES["constraints_full"])))
-    proc = subprocess.run(
-        [exe, "pcb", "drc", "--format", "json", "--output", str(tmp_path / "drc.json"), str(board)],
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
-    assert proc.returncode in (0, 5), proc.stderr[-500:]
-    assert "rule" not in proc.stderr.lower(), proc.stderr[-500:]
+    rules = tmp_path / "bus_skewed.kicad_dru"
+    rules.write_text(emit_kicad_dru(load_constraints(CASES["constraints_full"])))
+    assert drc_reads_rules(board, rules)
