@@ -21,13 +21,12 @@ bash scripts/fetch_boards.sh.
 from __future__ import annotations
 
 import json
-import re
-import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,35 +98,28 @@ def shared_items() -> dict[str, object]:
     return {"boards": rows, "pass": ok}
 
 
-def _normalised(path: Path) -> str:
-    text = path.read_text(encoding="utf-8")
-    text = re.sub(r'"seconds": [0-9.eE+-]+', '"seconds": 0', text)
-    return re.sub(r"; \d+ from cache", "", text)
-
-
 def t3_cache() -> dict[str, object]:
+    first = shared_runs.run("cold-cache")  # empty cache; gate 19 compares it with a --no-cache run
     d = ROOT / "boards" / REF
-    out = OUT / "ref"
-    shutil.rmtree(out, ignore_errors=True)
+    out = Path(str(first["out"]))
     cmd = ["uv", "run", "skewgate", "check", str(d / BOARDS[REF]), "--tier", "3"]
     cmd += ["--constraints", str(d / "constraints.yaml"), "--out", str(out)]
+    start = time.perf_counter()
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    second = {"exit": proc.returncode, "seconds": round(time.perf_counter() - start, 1), "stdout": proc.stdout}
     runs: list[dict[str, object]] = []
-    texts: list[str] = []
-    for _ in range(2):
-        start = time.perf_counter()
-        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
-        seconds = round(time.perf_counter() - start, 1)
-        note = next((line.strip() for line in proc.stdout.splitlines() if "field solve:" in line), "")
-        runs.append({"exit": proc.returncode, "seconds": seconds, "note": note})
-        texts.append(_normalised(out / "findings.json"))
-    second = runs[1]
+    for r in (first, second):
+        note = next((line.strip() for line in r["stdout"].splitlines() if "field solve:" in line), "")
+        runs.append({"exit": r["exit"], "seconds": r["seconds"], "note": note})
+    texts = [first["findings"], (out / "findings.json").read_text(encoding="utf-8")]
+    same = shared_runs.normalised(texts[0]) == shared_runs.normalised(texts[1])
     ok = (
-        float(second["seconds"]) < CACHED_RUN_S  # type: ignore[arg-type]
-        and texts[0] == texts[1]
-        and "from cache" in str(second["note"])
-        and runs[0]["exit"] == second["exit"]
+        second["seconds"] < CACHED_RUN_S
+        and same
+        and "from cache" in str(runs[1]["note"])
+        and first["exit"] == second["exit"]
     )
-    return {"runs": runs, "same_findings": texts[0] == texts[1], "limit_s": CACHED_RUN_S, "pass": ok}
+    return {"runs": runs, "same_findings": same, "limit_s": CACHED_RUN_S, "pass": ok}
 
 
 def watch_diff() -> dict[str, object]:

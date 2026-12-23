@@ -18,12 +18,19 @@ import math
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cached_property
 from itertools import pairwise
+
+import numpy as np
+from numpy.typing import NDArray
 
 from skewgate.board.model import Board, Pad, Point
 
 EPS = 1e-4  # mm
+MAX_TABLE = 2_000_000  # cells of one point-by-edge table
 type XY = tuple[float, float]
+type Floats = NDArray[np.float64]
+type Bools = NDArray[np.bool_]
 
 
 @dataclass(frozen=True)
@@ -38,6 +45,10 @@ class Item:
     center: XY | None = None  # pad / via center
     half: XY = (0.0, 0.0)  # pad half size
     outline: tuple[XY, ...] = ()  # zone
+
+    @cached_property
+    def corners(self) -> Floats:
+        return np.asarray(self.outline, dtype=np.float64)
 
 
 @dataclass
@@ -124,13 +135,63 @@ def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
     return inside
 
 
-def zones_overlap(a: tuple[XY, ...], b: tuple[XY, ...]) -> bool:
+def inside(points: Floats, poly: Floats) -> Bools:
+    """`in_polygon` for many points (IPC-2581 fills have thousands of vertices, D-175)."""
+    nxt = np.roll(poly, -1, axis=0)
+    out = [np.zeros(0, dtype=np.bool_)]
+    for part in _chunks(points, len(poly)):
+        x, y = part[:, 0:1], part[:, 1:2]
+        crossed = (poly[:, 1] > y) != (nxt[:, 1] > y)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            at = poly[:, 0] + (y - poly[:, 1]) * (nxt[:, 0] - poly[:, 0]) / (nxt[:, 1] - poly[:, 1])
+        out.append((crossed & (x < at)).sum(axis=1) % 2 == 1)
+    return np.concatenate(out)
+
+
+def _ring_dist(p: XY, poly: Floats) -> float:
+    """`path_dist` to the closed outline."""
+    d = np.roll(poly, -1, axis=0) - poly
+    rel = np.asarray(p) - poly
+    length2 = (d * d).sum(axis=1)
+    t = np.clip((rel * d).sum(axis=1) / np.where(length2 == 0, 1.0, length2), 0.0, 1.0)
+    off = rel - t[:, None] * d
+    return float(np.sqrt((off * off).sum(axis=1).min()))
+
+
+def _chunks(rows: Floats, width: int) -> Iterator[Floats]:
+    """`rows` in parts that keep a rows x width table under MAX_TABLE cells."""
+    step = max(1, MAX_TABLE // max(width, 1))
+    for k in range(0, len(rows), step):
+        yield rows[k : k + step]
+
+
+def _within(rows: Floats, lo: Floats, hi: Floats) -> Floats:
+    """The points (x, y) or segments (x1, y1, x2, y2) whose box meets the box lo..hi."""
+    a, b = np.minimum(rows[:, :2], rows[:, -2:]), np.maximum(rows[:, :2], rows[:, -2:])
+    return rows[np.all((a <= hi) & (b >= lo), axis=1)]
+
+
+def zones_overlap(pa: Floats, pb: Floats) -> bool:
     """Outlines share area: a vertex inside the other, or crossing edges."""
-    if any(in_polygon(p, b) for p in a) or any(in_polygon(p, a) for p in b):
+    lo, hi = np.maximum(pa.min(axis=0), pb.min(axis=0)), np.minimum(pa.max(axis=0), pb.max(axis=0))
+    if bool((lo > hi).any()):
+        return False
+    if bool(inside(_within(pa, lo, hi), pb).any()) or bool(inside(_within(pb, lo, hi), pa).any()):
         return True
-    ea = list(pairwise((*a, a[0])))
-    eb = list(pairwise((*b, b[0])))
-    return any(_cross(p, q, r, t) for p, q in ea for r, t in eb)
+    ea = _within(np.hstack((pa, np.roll(pa, -1, axis=0))), lo, hi)
+    eb = _within(np.hstack((pb, np.roll(pb, -1, axis=0))), lo, hi)
+    return any(_any_cross(part, eb) for part in _chunks(ea, len(eb)))
+
+
+def _any_cross(ea: Floats, eb: Floats) -> bool:
+    """`_cross` for any segment of `ea` with any of `eb`."""
+    ax, ay, bx, by = (ea[:, k : k + 1] for k in range(4))
+    cx, cy, dx, dy = (eb[:, k] for k in range(4))
+    d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)
+    d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx)
+    d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+    d4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax)
+    return bool(((d1 * d2 < 0) & (d3 * d4 < 0)).any())
 
 
 def _points(item: Item) -> tuple[XY, ...]:
@@ -148,13 +209,14 @@ def _reach(item: Item) -> float:
     return item.width / 2
 
 
-def _in_zone(outline: tuple[XY, ...], pts: tuple[XY, ...], reach: float) -> bool:
+def _in_zone(corners: Floats, pts: tuple[XY, ...], reach: float) -> bool:
     """A point inside the outline, or copper within `reach` of its edge (a via centred on the
     boundary overlaps the fill)."""
-    if any(in_polygon(p, outline) for p in pts):
+    if not pts:
+        return False
+    if bool(inside(np.asarray(pts, dtype=np.float64), corners).any()):
         return True
-    ring = (*outline, outline[0])
-    return reach > 0 and any(path_dist(p, ring) <= reach + EPS for p in pts)
+    return reach > 0 and any(_ring_dist(p, corners) <= reach + EPS for p in pts)
 
 
 def touches(a: Item, b: Item) -> bool:
@@ -163,8 +225,8 @@ def touches(a: Item, b: Item) -> bool:
     if a.kind == "zone" or b.kind == "zone":
         zone, other = (a, b) if a.kind == "zone" else (b, a)
         if other.kind == "zone":  # same-net zones that overlap fill as one area
-            return zones_overlap(zone.outline, other.outline)
-        return _in_zone(zone.outline, _points(other), _reach(other))
+            return zones_overlap(zone.corners, other.corners)
+        return _in_zone(zone.corners, _points(other), _reach(other))
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":
@@ -237,8 +299,8 @@ def net_items(board: Board) -> dict[str, list[Item]]:
     return out
 
 
-def touching_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
-    """Index pairs of touching items; candidates come from a sweep on bbox x."""
+def _near_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
+    """Index pairs whose boxes meet, from a sweep on bbox x."""
     order = sorted(range(len(items)), key=lambda i: items[i].bbox[0])
     for pos, i in enumerate(order):
         a = items[i]
@@ -248,8 +310,12 @@ def touching_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
                 break
             if b.bbox[1] > a.bbox[3] or b.bbox[3] < a.bbox[1]:
                 continue
-            if touches(a, b):
-                yield i, j
+            yield i, j
+
+
+def touching_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
+    """Index pairs of touching items."""
+    return ((i, j) for i, j in _near_pairs(items) if touches(items[i], items[j]))
 
 
 def build_graph(net: str, items: list[Item]) -> NetGraph:
@@ -262,9 +328,9 @@ def build_graph(net: str, items: list[Item]) -> NetGraph:
             i = parent[i]
         return i
 
-    for i, j in touching_pairs(items):
+    for i, j in _near_pairs(items):
         ri, rj = find(i), find(j)
-        if ri != rj:
+        if ri != rj and touches(items[i], items[j]):  # joined already: the answer changes nothing
             parent[ri] = rj
     groups: dict[int, list[int]] = defaultdict(list)
     for i in range(len(items)):

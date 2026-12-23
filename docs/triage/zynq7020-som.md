@@ -46,6 +46,10 @@ no skewgate code, then multiplied by a range of speeds:
 | 5.5 | 6.10 | 6.75 | 18.7 to 26.9 | 24 of 24 |
 | 7.5 | 6.10 | 6.75 | 6.1 to 28.6 | 22 of 24 |
 
+KiCad 10's own DRC gives the same lengths, die length included: 48 memory nets within 0.07 mm (gate 35; the 0.07 mm is
+the outer copper KiCad adds to a via from F.Cu to B.Cu). Note that the project's setting leaves via height out of
+KiCad's lengths, so the designer saw numbers without the vias.
+
 - True (22): over the limit in every row.
 - Undecided (2): CK_E and WE. Their die lengths (20.6 and 18.1 mm) are the longest of the group, so the package speed
   decides; the maker's package delays would settle it.

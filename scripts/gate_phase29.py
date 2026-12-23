@@ -25,11 +25,11 @@ import json
 import re
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import shared_runs
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
@@ -48,6 +48,7 @@ BOARDS = {
     "butterstick": "ButterStick.kicad_pcb",
     "data-center-dram-tester": "data-center-rdimm-ddr4-tester.kicad_pcb",
     "zynq7035-som": "XC7Z035.kicad_pcb",
+    "zynq7020-som": "Zynq_SoM.kicad_pcb",  # from phase 35
     "flyby-fixture": "flyby-fixture.kicad_pcb",
     "hdi-fixture": "hdi-fixture.kicad_pcb",
 }
@@ -73,6 +74,11 @@ def _run(
     _sk(["check", str(board or _path(name)), "--tier", str(tier), "--constraints", str(constraints), "--out", str(out)])
     wall = time.perf_counter() - start
     return wall, json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def tier2_runs() -> dict[str, dict[str, Any]]:
+    """findings.json of a tier-2 run of every board, shared by the gates on the same code (D-174)."""
+    return shared_runs.tier2(lambda name, out: _run(name, 2, out)[1], BOARDS)
 
 
 def _source(data: dict[str, Any]) -> str:
@@ -168,9 +174,7 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase29", "t1_wall": t1_wall(), "solver": solver()}  # timing first, alone
-    with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(_run, n, 2, OUT / f"t2-{n}") for n in BOARDS}
-    runs = {n: f.result()[1] for n, f in futures.items()}
+    runs = tier2_runs()
     result |= {"sources": sources(runs), "verdicts": verdicts(runs), "gates": gates((5, *range(8, 29)))}
     ok = all(bool(v["pass"]) for v in result.values() if isinstance(v, dict))
     result["pass"] = ok
