@@ -5,6 +5,12 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- A net cut by a series resistor (R<n>, up to 47 ohm, between two signal nets) is measured from chip to chip, with the
+  distance between the resistor's pads; before, only the part up to the resistor counted (D-172).
+- `constraints init` puts such a net into its group under the name it has at the DRAM; the packs know KiCad overbar
+  names (`~{CAS}`) and `CK_E` in address groups.
+- `constraints init` and t1.skew say when the FPGA's pads store die lengths that are not in the delay (D-173).
+
 ## 0.5.0 — 2026-12-23
 
 Phases 32-34: limits that act inside KiCad 10, coupled noise added up along the route, and a length fix found by

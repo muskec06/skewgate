@@ -22,6 +22,7 @@ from skewgate.report.model import DeviceRow, Finding, Severity
 from skewgate.sim.outer_speed import SolvedDelays
 
 NOTE = "package (pad-to-die) delay not included"
+DIE_NOTE = f"{NOTE}, though the pads store die lengths (set fpga.die_length_ps_per_mm)"
 PKG_NOTE = "FPGA package delay included"
 
 
@@ -35,9 +36,11 @@ class Member:
 
     @property
     def note(self) -> str:
-        base = PKG_NOTE if self.package_ps is not None else NOTE
-        ties = f"; measured {self.info.path} through net ties {', '.join(self.info.ties)}" if self.info.ties else ""
-        return base + ties  # D-139
+        base = PKG_NOTE if self.package_ps is not None else DIE_NOTE if self.info.die_mm else NOTE
+        series = [t for t in self.info.ties if t.startswith("R")]
+        ties = [t for t in self.info.ties if t not in series]
+        over = [f"{what} {', '.join(refs)}" for what, refs in (("net ties", ties), ("series", series)) if refs]
+        return base + (f"; measured {self.info.path} through {' and '.join(over)}" if over else "")  # D-139, D-172
 
 
 def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str, float]]:

@@ -358,7 +358,7 @@ def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
         tail = next((s for pair in PAIR_SUFFIXES for s in pair if all(n.endswith(s) for n in chain)), "")
         stems = [n[: len(n) - len(tail)] for n in chain]
         base = _common(stems).rstrip("_") + tail
-        if base and base not in names and base not in out:
+        if base and (base not in names or base in chain) and base not in out:
             out[base] = chain
     return out
 
@@ -399,7 +399,7 @@ def _tied_buses(
     DRAM; strobe groups with a clock are written with the clock net reaching their DRAM."""
     chains = _chain_bases(board)
     in_chain = {n for c in chains.values() for n in c}
-    refs = _refs_by_net(board)
+    refs, own = _refs_by_net(board), _refs_by_net(board)  # with every part of a chain under its base; per net
     for base, chain in chains.items():
         refs[base] = set().union(*(refs[n] for n in chain))
     names = sorted({n.name for n in board.nets if n.name not in in_chain} | set(chains))
@@ -424,26 +424,46 @@ def _tied_buses(
         for _, g, _ in lane_groups:
             endpoints[g.name] = (first, owner[g.name])
         for template, g, raw in lane_groups:
-            if g.clock and _tap(g.clock, owner[g.name], chains, refs) != g.clock:
-                clock = _tap(g.clock, owner[g.name], chains, refs)
+            if g.clock and _tap(g.clock, owner[g.name], chains, own) != g.clock:
+                clock = _tap(g.clock, owner[g.name], chains, own)
                 lines += _group_lines(template, g.name, raw, g.relative_to, clock)
+        board_nets = [n.name for n in board.nets]
+        at_load = {g.name for d in p.derive for g in derive_groups(p, d, board_nets, prefix)[0]}
         for template, g, raw in shared:
+            written: set[str] = set()
             for ref in drams:
-                reach = [
-                    m for m in (_tap(n, ref, chains, refs) for n in raw) if m and {first, ref} <= refs[m] | {first}
-                ]
+                reach = [m for m in (_tap(n, ref, chains, own) for n in raw) if m and ref in own[m]]
                 if not reach:
                     continue
-                name = f"{g.name}_{ref}"
+                written |= {n for n in raw if _tap(n, ref, chains, own) in reach}
+                # the pack also derives g.name when nets on the FPGA side have pin names: one DRAM takes its place
+                name = g.name if len(drams) == 1 and g.name in at_load else f"{g.name}_{ref}"
                 endpoints[name] = (first, ref)
-                lines += _group_lines(template, name, sorted(reach), _tap(g.relative_to, ref, chains, refs))
+                lines += _group_lines(template, name, sorted(reach), _tap(g.relative_to, ref, chains, own))
+            if lost := [n for n in raw if n not in written]:
+                notes.append(f"group {g.name}: {', '.join(lost)} reach no DRAM pad and are not checked")
         shown = ", ".join(drams)
         notes.append(f"bus {prefix} ({pack}): DRAMs {shown}; non-lane groups written per DRAM as <name>_<refdes>")
     if chains:
         notes.append(
-            f"net ties: {len(chains)} chains named by their common name; each DRAM's group lists the net reaching it"
+            f"net ties and series resistors: {len(chains)} chains named by their common name; "
+            "each DRAM's group lists the net reaching it"
         )
     return endpoints, lines, notes
+
+
+def _die_hint(board: Board, ref: str | None, family: str, lane: set[str]) -> list[str]:
+    """A commented fpga value when the FPGA's pads on lane nets store die lengths (D-173)."""
+    pads = [p for fp in board.footprints if ref and fp.refdes == ref for p in fp.pads if p.net in lane]
+    stored = sum(bool(p.die_length) for p in pads)
+    if not stored:
+        return []
+    return [
+        f"# {stored} of {len(pads)} {ref} pads on lane nets store a die length. The package's speed is not in the",
+        "# board file; with it (cited) t1.skew counts the package. In the fpga entry of this part:",
+        f"# fpga: [{{name: FPGA, refdes: {ref}, family: {family}, die_length_ps_per_mm: ...,",
+        "#   source: {document: ..., revision: ..., section: ...}}]",
+    ]
 
 
 def _mask_hint(board: Board) -> list[str]:
@@ -521,11 +541,14 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if mem:
         each = bus_packs or [mem]
         lines.append(f"prefixes: {{{', '.join(f'{pk}: {_q(x)}' for pk, x in each)}}}")
-        in_chain: set[str] = {n for c in _chain_bases(board).values() for n in c} if bus_packs else set()
+        bases = _chain_bases(board) if bus_packs else {}
+        in_chain = {n for c in bases.values() for n in c}
+        named = sorted({*bases, *(n for n in nets if n not in in_chain)})  # a chain counts once, by its base
         for pk, x in each:
             mine = _lane_nets(pk, x, nets)
             lane |= mine
-            left = [n[len(x) :] for n in nets if x and n.startswith(x) and n not in mine and n not in in_chain]
+            fits = _lane_nets(pk, x, named) if bases else mine
+            left = [n[len(x) :] for n in named if x and n.startswith(x) and n not in fits]
             if left:
                 shown = ", ".join(left[:LEFT_SHOWN]) + (
                     f", +{len(left) - LEFT_SHOWN} more" if len(left) > LEFT_SHOWN else ""
@@ -612,6 +635,12 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         notes.append(
             f"fpga {fp.refdes}: no package_delays or {family.pin_files}; "
             "add them for t1.skew die delay and t2.fpga_pins"
+        )
+    if die_lines := _die_hint(board, fpga[1].refdes if fpga else None, fpga[0] if fpga else "", lane):
+        lines += ["", *die_lines]
+        notes.append(
+            f"fpga {fpga[1].refdes if fpga else ''}: its pads store die lengths, which count in ps only with "
+            "die_length_ps_per_mm (the commented entry at the end); without it t1.skew judges the board part alone"
         )
     if mask_lines := _mask_hint(board):
         lines += ["", *mask_lines]

@@ -12,6 +12,7 @@ license for each board in the table below.
 | hdi-fixture | own work: `scripts/make_hdi_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 10 synthetic HDI board: 8 copper layers, blind/buried/micro vias, DDR-style byte lane with three seeded faults (D-067); committed, 12 kB |
 | flyby-fixture | own work: `scripts/make_flyby_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 26 synthetic 4-layer DDR3 fly-by board: FPGA U1, four x8 DRAMs U2-U5 on an address/CK trunk with B.Cu stubs, termination RN1, one lane per DRAM; seeded long A2 stub at U4 and lane 3 +12 mm (D-133, D-134); committed, 46 kB |
 | zynq7035-som | https://github.com/yangbrea/zynq7035-hardware (yangbrea, Zynq-7035 SoM, `som/`) | 793bfe36fdf8b492f1cf7e16afc5c89b72594aef | CERN-OHL-W-2.0 (LICENSE and THIRD_PARTY.md copied with the files; files unmodified; footprints CC-BY-SA-4.0 with the KiCad design exception; the PCB carries a Xidian University logo whose rights stay with the university, see THIRD_PARTY.md) | phase 27 public fly-by board: XC7Z035 + four MT41K256M16TW DDR3L (x16), two 32-bit buses (PS: U10 then U9; PL: U12 then U13), address/command and CK split into segment nets by 108 net-tie footprints (NT1001-NT2052) |
+| zynq7020-som | https://github.com/pinguz97/Zynq-SoM (pinguz97, Zynq-7020 SoM) | ad96951a225fbf9f263b555ef070a536b09ff710 | CERN-OHL-S-2.0 (LICENSE copied with the files; files unmodified) | phase 35 board for the blind first run: XC7Z020 + one x16 DDR3L, 8 copper layers, KiCad 9 (file version 20241229), 22 ohm series resistors in the address/command nets, die lengths on the FPGA pads |
 
 Board files are not committed (45 MB); `bash scripts/fetch_boards.sh` downloads
 them at the pinned commit into boards/<name>/ together with their LICENSE and
@@ -31,3 +32,6 @@ Measured on butterstick: 349 nets, 19,487 segments, 1,163 vias, 1,639 pads on 35
 Measured on zynq7035-som: 863 nets, 12,183 segments + 5,602 arcs, 1,556 vias, 3,000 pads on
 523 footprints, 196 zones; KiCad 10 file (version 20260206): kicad-cli 9 cannot load it (DRC skipped).
 Added 2026-12-20 under the owner's standing rule for licensed boards (D-138).
+
+Measured on zynq7020-som: 594 nets, 6,304 segments + 1,090 arcs, 941 vias, 1,912 pads on 288 footprints, 81 zones;
+`skewgate info` 1.2 s. Added 2026-12-23 under the owner's standing rule for licensed boards (D-138).

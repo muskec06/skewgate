@@ -4,6 +4,10 @@
 
 from __future__ import annotations
 
+import math
+import re
+from collections import Counter
+from dataclasses import dataclass
 from itertools import pairwise
 
 from pydantic import BaseModel, ConfigDict
@@ -126,6 +130,34 @@ class Zone(_Frozen):
     name: str | None = None
 
 
+SERIES_OHM = 47.0  # larger values between signals are terminations, straps and dividers
+SIGNAL_PADS = 8  # a net with more pads is no point-to-point signal
+
+
+@dataclass(frozen=True)
+class Join:
+    """A part that joins the nets of its `pins`; `mm` between the pads the signal passes (0: net tie)."""
+
+    refdes: str
+    pins: tuple[str, ...]
+    mm: float
+
+
+def _ohm(value: str) -> float | None:
+    """Resistance in a Value text: "22R", "R_22R_0402", "33", "2R2", "0"; None when there is none under 1 kOhm."""
+    parts = [p for p in re.split(r"[\s_,/;]+", value) if p]
+    for p in parts:
+        if m := re.fullmatch(r"(\d+(?:\.\d+)?)(?:R|E|\u03a9|\u2126|OHMS?)(\d*)", p, re.IGNORECASE):
+            return float(f"{m[1]}.{m[2]}" if m[2] and "." not in m[1] else m[1])
+    return next((float(p) for p in parts if re.fullmatch(r"0|[1-9]\d*(?:\.\d+)?", p)), None)
+
+
+def _is_pair(a: str, b: str) -> bool:
+    """Names that differ in one P/N, +/- or T/C letter."""
+    diff = [(x, y) for x, y in zip(a, b, strict=False) if x != y]
+    return len(a) == len(b) and len(diff) == 1 and {*diff[0]} in ({"P", "N"}, {"+", "-"}, {"T", "C"}, {"p", "n"})
+
+
 class Board(_Frozen):
     version: int
     source: str | None = None  # path the board was read from; external tools need it
@@ -151,8 +183,28 @@ class Board(_Frozen):
     def pads(self) -> tuple[Pad, ...]:
         return tuple(pad for fp in self.footprints for pad in fp.pads)
 
+    def joins(self) -> list[Join]:
+        """Where one signal goes on under another net name: net-tie footprints (D-139) and series
+        resistors (D-172): a part R<n> of at most SERIES_OHM between two signal nets. A net with a zone
+        or more than SIGNAL_PADS pads is a supply; P and N of a pair are joined by a termination."""
+        out = [Join(fp.refdes, group, 0.0) for fp in self.footprints for group in fp.net_tie_groups]
+        count = Counter(p.net for p in self.pads if p.net)
+        supply = {z.net for z in self.zones}
+        for fp in self.footprints:
+            if not re.fullmatch(r"R\d+\w*", fp.refdes) or fp.net_tie_groups or any(p.net is None for p in fp.pads):
+                continue
+            nets = sorted({p.net for p in fp.pads if p.net})
+            ohm = _ohm(fp.value)
+            if len(nets) != 2 or ohm is None or ohm > SERIES_OHM or supply & {*nets}:
+                continue
+            if any(count[n] > SIGNAL_PADS for n in nets) or _is_pair(*nets):
+                continue
+            a, b = (next(p for p in fp.pads if p.net == n).position for n in nets)
+            out.append(Join(fp.refdes, tuple(p.pin for p in fp.pads), math.dist((a.x, a.y), (b.x, b.y))))
+        return out
+
     def tie_chains(self) -> dict[str, tuple[str, ...]]:
-        """Net -> sorted nets it is joined to through net-tie footprints (only nets in a chain)."""
+        """Net -> sorted nets it is joined to through `joins` (only nets in a chain)."""
         parent: dict[str, str] = {}
 
         def find(n: str) -> str:
@@ -161,11 +213,11 @@ class Board(_Frozen):
                 n = parent[n]
             return n
 
-        for fp in self.footprints:
-            for group in fp.net_tie_groups:
-                nets = sorted({p.net for p in fp.pads if p.pin in group and p.net})
-                for a, b in pairwise(nets):
-                    parent[find(a)] = find(b)
+        parts = {fp.refdes: fp for fp in self.footprints}
+        for join in self.joins():
+            nets = sorted({p.net for p in parts[join.refdes].pads if p.pin in join.pins and p.net})
+            for a, b in pairwise(nets):
+                parent[find(a)] = find(b)
         members: dict[str, list[str]] = {}
         for n in parent:
             members.setdefault(find(n), []).append(n)

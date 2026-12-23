@@ -36,3 +36,5 @@ fetch butterstick https://github.com/butterstick-fpga/butterstick-hardware 0694d
   hardware/ButterStick_r1.0/ButterStick.kicad_pcb hardware/ButterStick_r1.0/ButterStick.kicad_pro LICENSE README.md
 fetch zynq7035-som https://github.com/yangbrea/zynq7035-hardware 793bfe36fdf8b492f1cf7e16afc5c89b72594aef \
   som/XC7Z035.kicad_pcb som/XC7Z035.kicad_pro som/XC7Z035.kicad_dru LICENSE README.md THIRD_PARTY.md
+fetch zynq7020-som https://github.com/pinguz97/Zynq-SoM ad96951a225fbf9f263b555ef070a536b09ff710 \
+  Zynq_SoM.kicad_pcb Zynq_SoM.kicad_pro Zynq_SoM.kicad_dru LICENSE README.md
