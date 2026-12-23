@@ -2,15 +2,15 @@
   "gate": "phase12",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
+      "phase10": true,
+      "phase11": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false
+    "pass": true
   },
-  "pass": false,
+  "pass": true,
   "runtimes": {
     "pass": true,
     "reference": {
@@ -32,6 +32,10 @@
   },
   "via_kinds": {
     "pass": true,
-    "pytest": "3 passed in 97.41s (0:01:37)"
+    "pytest": {
+      "ButterStick": "1 passed, 2 deselected in 63.93s (0:01:03)",
+      "artix-dc-scm": "1 passed, 2 deselected in 43.59s",
+      "four_layer": "1 passed, 2 deselected in 1.11s"
+    }
   }
 }

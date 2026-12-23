@@ -15,27 +15,18 @@
   "gate": "phase16",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
-      "phase14": false,
-      "phase15": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13",
-      "phase14",
-      "phase15"
-    ]
+    "pass": true,
+    "stale": []
   },
   "html_verdicts": {
     "baseline_exit": 0,
@@ -43,13 +34,13 @@
     "true_rows": 6,
     "untriaged_or_false": 0
   },
-  "pass": false,
+  "pass": true,
   "t1_wall": {
     "budget_s": 10.0,
     "kicad_cli": true,
     "kicad_drc_in_t1_report": false,
     "pass": true,
-    "process_wall_s": 6.9,
+    "process_wall_s": 6.1,
     "runtimes_t1_wall_s": 6.5
   }
 }

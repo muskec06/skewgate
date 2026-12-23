@@ -18,19 +18,19 @@
   "gate": "phase11",
   "gates": {
     "gates": {
-      "phase10": false,
+      "phase10": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false
+    "pass": true
   },
   "kicad_drc_fixture": {
     "kicad_findings": 13,
     "pass": true,
     "status": "ok"
   },
-  "pass": false,
+  "pass": true,
   "stub_resonance": {
     "hand_hz": 18737000000.0,
     "hz": 18737000000.0,

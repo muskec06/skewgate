@@ -13,23 +13,17 @@
   "gate": "phase13",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12"
-    ]
+    "pass": true,
+    "stale": []
   },
-  "pass": false,
+  "pass": true,
   "version": {
     "changelog": true,
     "cli": "skewgate 0.5.0",
@@ -38,6 +32,6 @@
   },
   "wheel": {
     "pass": true,
-    "pytest": "1 passed in 4.10s"
+    "pytest": "1 passed in 3.75s"
   }
 }
