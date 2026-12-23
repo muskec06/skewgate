@@ -56,7 +56,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | HASH |
+| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
 | [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | pending | |
 | [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | pending | |
 | [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
@@ -77,7 +77,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-own-outer-impedance — done (HASH)
+### 01-own-outer-impedance — done (bad3d3f)
 - What exists: sim/microstrip.py `line_z0`, `Section.outer`, field_solve `_solve_outer`; `t3.openems` brings openEMS back; doctor needs openEMS only then; gate 19 solves one openEMS line twice; comparison table in docs/t3.md
 - Next step will use: checks/t3/field_solve.py `solve_part`, checks/t2/crosstalk.py `crosstalk`, `sum_parts`; sim/select.py `piece_line`
 - Run: uv run pytest -q tests/test_microstrip.py tests/test_t3_select.py
