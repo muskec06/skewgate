@@ -11,6 +11,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   names (`~{CAS}`) and `CK_E` in address groups.
 - Boards read from IPC-2581 are checked in seconds instead of minutes: zone fills with thousands of corners are tested
   with arrays (artix-dc-scm export, tier 2: about 4 minutes before, 10 s now; same findings; D-175).
+- t2.crosstalk drops far-apart tracks before it compares net names: three times faster on butterstick, same result.
 - `constraints init` and t1.skew say when the FPGA's pads store die lengths that are not in the delay (D-173).
 
 ## 0.5.0 — 2026-12-23

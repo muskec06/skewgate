@@ -20,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -94,6 +95,10 @@ def fresh(name: str) -> bool:
 
 
 def gates(numbers: tuple[int, ...] = (5, 8, 9, 10, 11, 12)) -> dict[str, object]:
+    from run_gates import pending
+
+    while pending(numbers):  # run_gates.py has earlier gates running beside this one
+        time.sleep(0.5)
     out = {f"phase{g}": bool(_load(f"phase{g}_gate.json").get("pass")) for g in numbers}
     stale = [f"phase{g}" for g in numbers if not fresh(f"phase{g}_gate.json")]
     return {"gates": out, "stale": stale, "pass": all(out.values()) and not stale}

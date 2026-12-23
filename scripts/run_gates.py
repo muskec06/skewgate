@@ -9,20 +9,29 @@ For every gate N it runs scripts/gate_phaseN.py and stores in evals/gate_runs.js
 exit code and the code hash: SHA-256 over the paths and bytes of every tracked or untracked,
 not ignored file under skewgate/, rules/ and boards/. A later gate counts an earlier one only
 when it passed on the current hash (gate_phase13.fresh). Exit 0 when every gate passed.
+
+Gates 21-28 measure no time and run three at once; gate_phase13.gates waits for the earlier gates
+that are still in flight. All others run alone, in the order given.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "evals" / "gate_runs.json"
 CODE = ("skewgate", "rules", "boards")
+IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
+TOGETHER = range(21, 29)  # gates without a time limit of their own: JOBS at once (D-174)
+JOBS = 3
 
 
 def code_hash() -> str:
@@ -41,18 +50,59 @@ def load_runs() -> dict[str, dict[str, object]]:
     return json.loads(RUNS.read_text()) if RUNS.is_file() else {}
 
 
+def pending(numbers: tuple[int, ...]) -> list[int]:
+    """Gates of `numbers` that a live run_gates.py still has in flight."""
+    if not IN_FLIGHT.is_file():
+        return []
+    data = json.loads(IN_FLIGHT.read_text())
+    return sorted(set(numbers) & set(data["gates"])) if Path(f"/proc/{data['pid']}").exists() else []
+
+
+def _mark(gates: set[int]) -> None:
+    IN_FLIGHT.parent.mkdir(parents=True, exist_ok=True)
+    part = IN_FLIGHT.with_suffix(".part")
+    part.write_text(json.dumps({"pid": os.getpid(), "gates": sorted(gates)}) + "\n")
+    part.replace(IN_FLIGHT)  # a waiting gate never sees half a file
+
+
+def _batches(numbers: list[int]) -> list[list[int]]:
+    """Runs of TOGETHER gates in one batch, every other gate alone."""
+    out: list[list[int]] = []
+    for n in numbers:
+        if out and n in TOGETHER and out[-1][-1] in TOGETHER:
+            out[-1].append(n)
+        else:
+            out.append([n])
+    return out
+
+
 def main(argv: list[str]) -> int:
     runs = load_runs()
     ok = True
-    for n in argv:
-        start = time.perf_counter()
+    lock = threading.Lock()
+    in_flight: set[int] = set()
+
+    def run(n: int) -> bool:
+        start = time.time()
         before = code_hash()
         code = subprocess.run([sys.executable, f"scripts/gate_phase{n}.py"], cwd=ROOT, capture_output=True).returncode
-        seconds = round(time.perf_counter() - start, 1)
-        runs[f"phase{n}"] = {"code": before, "exit": code, "seconds": seconds}
-        RUNS.write_text(json.dumps(runs, indent=2, sort_keys=True) + "\n")
-        print(f"gate {n}: exit {code} in {seconds} s")
-        ok = ok and code == 0 and code_hash() == before
+        end = time.time()
+        row = {"code": before, "exit": code, "seconds": round(end - start, 1), "start": round(start, 1)}
+        with lock:
+            runs[f"phase{n}"] = row
+            part = RUNS.with_suffix(".part")
+            part.write_text(json.dumps(runs, indent=2, sort_keys=True) + "\n")
+            part.replace(RUNS)
+            in_flight.discard(n)
+            _mark(in_flight)
+        print(f"gate {n}: exit {code} in {row['seconds']} s", flush=True)
+        return code == 0 and code_hash() == before
+
+    for batch in _batches([int(n) for n in argv]):
+        in_flight |= set(batch)
+        _mark(in_flight)
+        with ThreadPoolExecutor(JOBS) as pool:
+            ok = all(list(pool.map(run, batch))) and ok
     return 0 if ok else 1
 
 

@@ -9,10 +9,10 @@
   "gates": {
     "gates": {
       "phase5": true,
-      "phase8": true,
-      "phase9": true
+      "phase8": false,
+      "phase9": false
     },
-    "pass": true
+    "pass": false
   },
   "hdi_fixture": {
     "findings": {
@@ -24,7 +24,7 @@
     "missed_seeded": [],
     "pass": true,
     "problems": [],
-    "seconds": 1.1
+    "seconds": 1.0
   },
   "outer_broadside": {
     "kb": 0.2469,
@@ -32,5 +32,5 @@
     "reference": 0.25,
     "rel_error": 0.0123
   },
-  "pass": true
+  "pass": false
 }

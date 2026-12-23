@@ -9,11 +9,13 @@
     "pass": true
   },
   "packs": {
-    "limits": 67,
-    "pass": true,
-    "unverified": {}
+    "limits": 74,
+    "pass": false,
+    "unverified": {
+      "boards/zynq7020-som/constraints.yaml": 6
+    }
   },
-  "pass": true,
+  "pass": false,
   "third_board": {
     "findings": {
       "false": 0,
@@ -23,7 +25,7 @@
     },
     "pass": true,
     "problems": [],
-    "seconds": 36.7,
+    "seconds": 38.7,
     "status": "ran"
   }
 }

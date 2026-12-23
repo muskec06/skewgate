@@ -240,6 +240,13 @@ def _height(board: Board, delays: SolvedDelays, layer: str) -> float | None:
     return min(known) if known else None
 
 
+def _box_gap(a: Segment, b: Segment) -> float:
+    """Distance of the segments' boxes along x or y, the larger; never above their real distance."""
+    dx = max(min(a.start.x, a.end.x) - max(b.start.x, b.end.x), min(b.start.x, b.end.x) - max(a.start.x, a.end.x))
+    dy = max(min(a.start.y, a.end.y) - max(b.start.y, b.end.y), min(b.start.y, b.end.y) - max(a.start.y, a.end.y))
+    return max(dx, dy)
+
+
 def crosstalk_pairs(board: Board, constraints: Constraints) -> list[Coupling]:
     """Victim/aggressor couplings for every group with a rise time, worst first."""
     return _screen(board, constraints)[0]
@@ -272,12 +279,18 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
         for n in board.nets:
             if n.name not in victim_group and any(fnmatch.fnmatchcase(n.name, p) for p in g.nets):
                 victim_group[n.name] = g
+    judged = [s.net in victim_group for s in segs]
+    level = [copper.index(s.layer) for s in segs]
     seen: set[tuple[int, int]] = set()
     out: dict[tuple[str, str], Coupling] = {}
     routes = _Routes(board, delays)
     for bucket in grid.values():
         for x, i in enumerate(bucket):
             for j in bucket[x + 1 :]:
+                if not (judged[i] or judged[j]) or abs(level[i] - level[j]) > 1:  # the cheap tests first
+                    continue
+                if _box_gap(segs[i], segs[j]) > 2 * reach:  # far beyond what _add keeps
+                    continue
                 key = (min(i, j), max(i, j))
                 if key in seen:
                     continue
@@ -285,8 +298,6 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
                 a, b = segs[key[0]], segs[key[1]]
                 assert a.net is not None and b.net is not None
                 if a.net == b.net or same_pair(a.net, b.net):
-                    continue
-                if abs(copper.index(a.layer) - copper.index(b.layer)) > 1:
                     continue
                 ia, ib = indexed[key[0]][0], indexed[key[1]][0]
                 for victim, aggressor, iv, ig in ((a, b, ia, ib), (b, a, ib, ia)):

@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -38,8 +39,12 @@ def _run(args: list[str]) -> tuple[int, str]:
 
 
 def via_kinds() -> dict[str, object]:
-    code, last = _run([sys.executable, "-m", "pytest", "-q", "tests/test_reader_equivalence.py"])
-    return {"pytest": last, "pass": code == 0 and "passed" in last and "skipped" not in last}
+    boards = ("four_layer", "artix-dc-scm", "ButterStick")  # one process each (D-174)
+    base = [sys.executable, "-m", "pytest", "-q", "tests/test_reader_equivalence.py", "-k"]
+    with ThreadPoolExecutor(len(boards)) as pool:
+        rows = dict(zip(boards, pool.map(lambda b: _run([*base, b]), boards), strict=True))
+    ok = all(code == 0 and last.startswith("1 passed") for code, last in rows.values())
+    return {"pytest": {b: last for b, (_, last) in rows.items()}, "pass": ok}
 
 
 def screen() -> dict[str, object]:

@@ -2,15 +2,15 @@
   "gate": "phase12",
   "gates": {
     "gates": {
-      "phase10": true,
-      "phase11": true,
+      "phase10": false,
+      "phase11": false,
       "phase5": true,
-      "phase8": true,
-      "phase9": true
+      "phase8": false,
+      "phase9": false
     },
-    "pass": true
+    "pass": false
   },
-  "pass": true,
+  "pass": false,
   "runtimes": {
     "pass": true,
     "reference": {
@@ -32,6 +32,6 @@
   },
   "via_kinds": {
     "pass": true,
-    "pytest": "3 passed in 550.70s (0:09:10)"
+    "pytest": "3 passed in 97.41s (0:01:37)"
   }
 }

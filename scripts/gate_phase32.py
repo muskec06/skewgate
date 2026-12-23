@@ -37,7 +37,7 @@ from skewgate.checks.t3.field_solve import solve_part
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve
 from skewgate.constraints.schema import Group
-from skewgate.sim.select import Section, crosstalk_candidates
+from skewgate.sim.select import CrosstalkPart, Section, crosstalk_candidates
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "gate32"
@@ -79,19 +79,23 @@ def _trial_sections() -> list[Section]:
     return list(first.values())
 
 
-def _compare(section: Section) -> tuple[str, float, float, bool]:
-    """(net, screen %, solve %, screen >= solve for each aggressor)."""
-    screens = [add_up(p.pieces, [x.bound for x in p.pieces], p.rise_ps)[0] for p in section.parts]
-    solves = [solve_part(p).noise for p in section.parts]
-    above = all(a + 1e-9 >= b for a, b in zip(screens, solves, strict=True))
-    return section.net, 100 * sum(screens), 100 * sum(solves), above
+def _noise(part: CrosstalkPart) -> tuple[float, float]:
+    """(screen, solve) of one aggressor, as fractions."""
+    return add_up(part.pieces, [x.bound for x in part.pieces], part.rise_ps)[0], solve_part(part).noise
 
 
 def compare_all(sections: list[Section]) -> list[tuple[str, float, float, bool]]:
-    """`_compare` of each section; gate 34 takes the ones solved here on the same code (D-174)."""
+    """(net, screen %, solve %, screen >= solve for each aggressor) per section. The aggressors are solved
+    side by side; gate 34 takes the ones solved here on the same code (D-174)."""
+    parts = [p for s in sections for p in s.parts]
     with ProcessPoolExecutor(os.cpu_count()) as pool:
-        rows = shared_runs.solved("crosstalk-trial", sections, lambda new: pool.map(_compare, new))
-    return [(str(net), float(a), float(b), bool(above)) for net, a, b, above in rows]
+        noise = iter(shared_runs.solved("crosstalk-trial", parts, lambda new: pool.map(_noise, new)))
+    rows: list[tuple[str, float, float, bool]] = []
+    for s in sections:
+        mine = [next(noise) for _ in s.parts]
+        above = all(a + 1e-9 >= b for a, b in mine)
+        rows.append((s.net, 100 * sum(a for a, _ in mine), 100 * sum(b for _, b in mine), above))
+    return rows
 
 
 def trial() -> dict[str, object]:

@@ -1,0 +1,145 @@
+{
+  "first_run": {
+    "by_hand": [
+      "die_length_ps_per_mm"
+    ],
+    "named_by_init": true,
+    "pass": true,
+    "same_as_init": true
+  },
+  "gate": "phase35",
+  "gates": {
+    "gates": {
+      "phase10": false,
+      "phase11": false,
+      "phase12": false,
+      "phase13": false,
+      "phase14": false,
+      "phase15": false,
+      "phase16": false,
+      "phase17": false,
+      "phase18": false,
+      "phase19": false,
+      "phase20": false,
+      "phase21": false,
+      "phase22": false,
+      "phase23": false,
+      "phase24": false,
+      "phase25": false,
+      "phase26": false,
+      "phase27": false,
+      "phase28": false,
+      "phase29": false,
+      "phase30": false,
+      "phase31": false,
+      "phase32": false,
+      "phase33": false,
+      "phase34": false,
+      "phase5": true,
+      "phase8": false,
+      "phase9": false
+    },
+    "limit_s": 2700.0,
+    "pass": false,
+    "seconds": 3001.5,
+    "stale": [
+      "phase8",
+      "phase9",
+      "phase10",
+      "phase11",
+      "phase12",
+      "phase13",
+      "phase14",
+      "phase15",
+      "phase16",
+      "phase17",
+      "phase18",
+      "phase19",
+      "phase20",
+      "phase21",
+      "phase22",
+      "phase23",
+      "phase24",
+      "phase25",
+      "phase26",
+      "phase27",
+      "phase28",
+      "phase29",
+      "phase30",
+      "phase31",
+      "phase32",
+      "phase33",
+      "phase34"
+    ]
+  },
+  "lengths": {
+    "apart": {},
+    "largest_mm": 0.0702,
+    "nets": 48,
+    "pass": true,
+    "through_a_resistor": 24
+  },
+  "pass": false,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "26 passed in 1.13s"
+  },
+  "reader": {
+    "limit_s": 180.0,
+    "pass": true,
+    "pytest": "3 passed in 95.75s (0:01:35)",
+    "seconds": 96.1
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 7.4,
+      "reference_mask_range": 7.3,
+      "zynq7035-som_mask_range": 7.5
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 9.0
+  },
+  "verdicts": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 63,
+        "true": 62,
+        "undecided": 1
+      },
+      "butterstick": {
+        "findings": 60,
+        "true": 60,
+        "undecided": 0
+      },
+      "data-center-dram-tester": {
+        "findings": 24,
+        "true": 24,
+        "undecided": 0
+      },
+      "flyby-fixture": {
+        "findings": 3,
+        "true": 3,
+        "undecided": 0
+      },
+      "hdi-fixture": {
+        "findings": 6,
+        "true": 6,
+        "undecided": 0
+      },
+      "zynq7020-som": {
+        "findings": 24,
+        "true": 22,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "findings": 37,
+        "true": 10,
+        "undecided": 27
+      }
+    },
+    "open_rows": [],
+    "pass": true
+  }
+}
