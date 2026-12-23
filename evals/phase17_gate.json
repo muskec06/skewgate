@@ -1,7 +1,7 @@
 {
   "ci_base": {
     "pass": true,
-    "pytest": "4 passed in 1.22s"
+    "pytest": "4 passed in 1.08s"
   },
   "gate": "phase17",
   "gates": {
@@ -27,7 +27,7 @@
     "pass": true,
     "pyproject": "0.4.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.12s"
+    "wheel": "1 passed in 3.38s"
   },
   "review_guide": {
     "commands": [
@@ -65,6 +65,6 @@
     "pass": true,
     "phase16_seconds": 26.1,
     "same_stubs": true,
-    "seconds": 0.3
+    "seconds": 0.26
   }
 }

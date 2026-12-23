@@ -19,8 +19,8 @@
   },
   "pass": true,
   "screen_vs_solve": {
-    "max_ratio": 8.87,
-    "min_ratio": 3.42,
+    "max_ratio": 90.0,
+    "min_ratio": 9.38,
     "pass": true,
     "sections": 4
   }
