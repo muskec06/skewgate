@@ -1,7 +1,7 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 3.30s"
+    "pytest": "7 passed in 3.26s"
   },
   "gate": "phase19",
   "gates": {
@@ -29,10 +29,18 @@
     "pass": true,
     "pyproject": "0.6.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.13s"
+    "wheel": "1 passed in 2.84s"
   },
   "repeatability": {
     "identical": true,
+    "openems": {
+      "own_solve": 83.03,
+      "pass": true,
+      "z0": [
+        80.97813011702628,
+        80.97813011702628
+      ]
+    },
     "pass": true,
     "runs": [
       {
@@ -40,52 +48,52 @@
         "field_solve": [
           [
             "DDR3_A0",
-            80.98
+            83.03
           ],
           [
             "DDR3_A1",
-            80.98
+            83.03
           ],
           [
             "DDR3_A10",
-            80.98
+            83.03
           ],
           [
             "DDR3_A11",
-            80.98
+            83.03
           ],
           [
             "DDR3_CLK pair",
             109.92
           ]
         ],
-        "seconds": 521.8
+        "seconds": 10.7
       },
       {
         "exit": 1,
         "field_solve": [
           [
             "DDR3_A0",
-            80.98
+            83.03
           ],
           [
             "DDR3_A1",
-            80.98
+            83.03
           ],
           [
             "DDR3_A10",
-            80.98
+            83.03
           ],
           [
             "DDR3_A11",
-            80.98
+            83.03
           ],
           [
             "DDR3_CLK pair",
             109.92
           ]
         ],
-        "seconds": 497.7
+        "seconds": 11.1
       }
     ]
   }

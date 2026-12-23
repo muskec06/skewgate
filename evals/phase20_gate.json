@@ -25,10 +25,10 @@
         "exit": 1,
         "findings": 279,
         "methods": [
+          "2d-solver",
           "2d-solver-coupled",
           "kicad-cli-drc",
           "layer-role",
-          "openems-fdtd",
           "routed-delay",
           "zone-under-track"
         ],
@@ -84,7 +84,7 @@
   "runtimes": {
     "fresh": true,
     "pass": true,
-    "reference_t3_s": 622.6,
+    "reference_t3_s": 12.9,
     "within_t1_t2": true
   }
 }

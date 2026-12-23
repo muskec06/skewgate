@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-38/04-phase38-gate](steps/phase-38/04-phase38-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-37-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37
+**Next step:** [phase-39/01-solve-every-section](steps/phase-39/01-solve-every-section.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-38-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38
 
 ## Phases
 
@@ -50,16 +50,17 @@ Rules: CLAUDE.md → "Session routine".
 | 35 | Field validation II | 4 | done (gate PASS) |
 | 36 | One signal, Zynq pins | 4 | done (gate PASS) |
 | 37 | Release 0.6.0 | 4 | done (gate PASS) |
-| 38 | Solve instead of screen | 4 | active |
+| 38 | Solve instead of screen | 4 | done (gate PASS) |
+| 39 | Every section solved | 4 | active |
 
-## Phase 38 — Solve instead of screen
+## Phase 39 — Every section solved
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
-| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | 6a0cc21 |
-| [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | done | f25209c |
-| [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
+| [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | pending | |
+| [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | pending | |
+| [03-release-0-7](steps/phase-39/03-release-0-7.md) | pending | |
+| [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
 
 ## Open items
 
@@ -77,6 +78,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase38-gate — done (HASH)
+- What exists: scripts/gate_phase38.py -> evals/phase38_gate.json PASS; run times renewed; tier 3 waits for its process pool; phase-39 step files; report docs/reports/2026-12-23-phase-38-phase-end.md
+- Next step will use: checks/t3/field_solve.py `choose`, `_own_solver`, the note and gaps of `field_solve`; sim/select.py `select_sections`; schema.py `T3Budget`; docs/triage/*.yaml
+- Run: python3 scripts/run_gates.py 38
+- Decision: D-187 (phase 39)
+- Open/problem: none
+
 ### 03-crosstalk-on-branched-nets — done (f25209c)
 - What exists: a count, no code: at most 6 of 70 trial findings depend on pieces with no known place (docs/triage/pack-sources.md)
 - Next step will use: scripts/gate_phase37.py as model; checks/t2/crosstalk.py `solved_sum`, sim/microstrip.py `line_z0`, scripts/gate_phase19.py `openems_twice`
@@ -90,10 +98,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
 - Decision: D-185
 - Open/problem: sim/select.py `crosstalk_candidates` is only used by gates and tests now
-
-### 01-own-outer-impedance — done (bad3d3f)
-- What exists: sim/microstrip.py `line_z0`, `Section.outer`, field_solve `_solve_outer`; `t3.openems` brings openEMS back; doctor needs openEMS only then; gate 19 solves one openEMS line twice; comparison table in docs/t3.md
-- Next step will use: checks/t3/field_solve.py `solve_part`, checks/t2/crosstalk.py `crosstalk`, `sum_parts`; sim/select.py `piece_line`
-- Run: uv run pytest -q tests/test_microstrip.py tests/test_t3_select.py
-- Decision: D-184
-- Open/problem: evals/runtimes.json and its table in docs/t3.md still show openEMS times; renew them in 38/04

@@ -5,63 +5,37 @@
       "phase10": true,
       "phase11": true,
       "phase12": true,
-      "phase13": false,
-      "phase14": false,
-      "phase15": false,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
-      "phase19": false,
-      "phase20": false,
-      "phase21": false,
-      "phase22": false,
-      "phase23": false,
-      "phase24": false,
-      "phase25": false,
-      "phase26": false,
-      "phase27": false,
-      "phase28": false,
-      "phase29": false,
-      "phase30": false,
-      "phase31": false,
-      "phase32": false,
-      "phase33": false,
-      "phase34": false,
-      "phase35": false,
-      "phase36": false,
-      "phase37": false,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase13",
-      "phase14",
-      "phase15",
-      "phase16",
-      "phase17",
-      "phase18",
-      "phase19",
-      "phase20",
-      "phase21",
-      "phase22",
-      "phase23",
-      "phase24",
-      "phase25",
-      "phase26",
-      "phase27",
-      "phase28",
-      "phase29",
-      "phase30",
-      "phase31",
-      "phase32",
-      "phase33",
-      "phase34",
-      "phase35",
-      "phase36",
-      "phase37"
-    ]
+    "pass": true,
+    "stale": []
   },
   "outer_z0": {
     "openems_and_own_ohm": {
@@ -79,19 +53,19 @@
       "2d-solver",
       "2d-solver-coupled"
     ],
-    "seconds": 8.8
+    "seconds": 11.1
   },
-  "pass": false,
+  "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "50 passed in 6.64s"
+    "pytest": "50 passed in 5.85s"
   },
   "solved_crosstalk": {
     "boards": {
       "artix-dc-scm": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 8.1,
+        "seconds": 7.9,
         "solved_above_bound": [],
         "solved_over": 7,
         "victims": 18,
@@ -100,7 +74,7 @@
       "butterstick": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 16.7,
+        "seconds": 18.0,
         "solved_above_bound": [],
         "solved_over": 17,
         "victims": 18,
@@ -109,7 +83,7 @@
       "data-center-dram-tester": {
         "bound_over": 54,
         "pass": true,
-        "seconds": 5.8,
+        "seconds": 5.7,
         "solved_above_bound": [],
         "solved_over": 5,
         "victims": 64,
@@ -118,7 +92,7 @@
       "zynq7020-som": {
         "bound_over": 9,
         "pass": true,
-        "seconds": 2.1,
+        "seconds": 1.8,
         "solved_above_bound": [],
         "solved_over": 0,
         "victims": 24,
@@ -127,7 +101,7 @@
       "zynq7035-som": {
         "bound_over": 96,
         "pass": true,
-        "seconds": 16.1,
+        "seconds": 18.2,
         "solved_above_bound": [],
         "solved_over": 41,
         "victims": 120,
@@ -140,12 +114,12 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.2,
-      "reference_mask_range": 7.7,
-      "zynq7035-som_mask_range": 8.9
+      "reference": 4.8,
+      "reference_mask_range": 7.0,
+      "zynq7035-som_mask_range": 7.9
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.7
+    "t2_wall_s": 9.3
   },
   "verdicts": {
     "boards": {
