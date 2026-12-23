@@ -57,7 +57,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | HASH |
+| [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
 | [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | pending | |
 | [03-release-0-7](steps/phase-39/03-release-0-7.md) | pending | |
 | [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
@@ -78,7 +78,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-solve-every-section — done (HASH)
+### 01-solve-every-section — done (c0be29f)
 - What exists: sim/select.py `_merge`, `Section.nets/width/length`; checks/t3/field_solve.py `_subject`, `_shared`, `_for_openems`; sim/coupled.py `_grid(refine)`, `_column_width`, `_rows`; new KB_TABLE; verdicts for 43 T3 findings on four boards
 - Next step will use: `_solve_differential`, `Section.coupled`/`outer`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`
 - Run: uv run pytest -q tests/test_coupled.py tests/test_t3_select.py
