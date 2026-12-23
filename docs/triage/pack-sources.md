@@ -78,7 +78,7 @@ DDR3 edge too. "Solved": each net's summed aggressors with the 2D cross-section 
 The screen and the solve take a pair's smallest gap for its whole coupled length. Where that gap is held for
 less than the saturation length the figure is too high, so these rows could be called neither true nor false.
 
-Screen repeated in phase-32/01, each piece at its own gap (D-160; same 50 ps and 5 %, solve not repeated yet):
+Screen repeated in phase-32/01, each piece at its own gap (D-160; same 50 ps and 5 %):
 
 | Board | Findings | Nets over 5 % | Median per net | Largest | Pairs placed in time |
 | --- | --- | --- | --- | --- | --- |
@@ -87,5 +87,19 @@ Screen repeated in phase-32/01, each piece at its own gap (D-160; same 50 ps and
 | data-center-dram-tester | 93 -> 73 | 63 -> 54 of 64 | 12.5 -> 10.3 % | 41.4 -> 41.0 % | 260 of 399 |
 | zynq7035-som | 119 -> 58 | 69 -> 50 of 72 | 17.2 -> 7.5 % | 38.9 -> 24.1 % | 297 of 339 |
 
-Needed before a board can use the screen: noise added up along the route at the gap of each piece, and a
+Tier-3 solve repeated in phase-32/02 with the same pieces (D-161). "Before": one solve at the closest gap for the
+whole coupled length. The screen was at or above the solve for every aggressor of all 172 nets.
+
+| Board | Nets over 5 %: screen | solve before | solve now | Median solve before -> now | Largest now | Solves per net |
+| --- | --- | --- | --- | --- | --- | --- |
+| artix-dc-scm | 18 of 18 | 15 | 8 | 15.2 -> 4.3 % | 16.0 % | 5.9 |
+| butterstick | 18 of 18 | 18 | 18 | 24.0 -> 24.5 % | 39.2 % | 27.3 |
+| data-center-dram-tester | 54 of 64 | 13 | 5 | 1.6 -> 0.8 % | 8.1 % | 16.5 |
+| zynq7035-som | 50 of 72 | 48 | 13 | 6.9 -> 2.5 % | 10.9 % | 8.6 |
+
+butterstick stays high because its DQ nets have three pads: all pieces count as if in one place.
+Result: no committed board gets the screen. The limit is still not cited for DDR (D-158), and the screen flags
+most nets that solve under 5 % (artix-dc-scm 10 of 18, tester 49 of 64, zynq7035-som 37 of 72).
+
+Needed before a board can use the screen (as written in phase 31): noise added up along the route at the gap of each piece, and a
 limit from the board's own noise budget.

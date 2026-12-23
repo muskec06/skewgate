@@ -150,11 +150,17 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
 GAP_STEP_MM = 0.005  # gaps are rounded down to this step, so nearly equal pieces share one solve
 
 
-def _gap(offset: float, width: float) -> float:
+BROADSIDE_STEP_MM = 0.05  # sideways gaps of strips on two layers: a gap near zero would set the solver's cell size
+
+
+def _gap(offset: float, width: float, broadside: bool = False) -> float:
     """Edge gap rounded down (closer: more coupling); negative for overlapping broadside strips."""
     gap = offset - width
-    down = round(math.floor((gap + 1e-6) / GAP_STEP_MM) * GAP_STEP_MM, 6)
-    return max(down, -width) if gap <= 0 or down > 0 else gap
+    step = BROADSIDE_STEP_MM if broadside and gap > 0 else GAP_STEP_MM
+    down = round(math.floor((gap + 1e-6) / step) * step, 6)
+    if broadside:
+        return max(down, -width)
+    return down if gap <= 0 or down > 0 else gap
 
 
 def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | None:
@@ -187,7 +193,7 @@ def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | N
         else:
             return None
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
-        return CoupledLine(c.width, _gap(c.offset, c.width), below[0], er, copper, top=top, sep=sep[0])
+        return CoupledLine(c.width, _gap(c.offset, c.width, broadside=True), below[0], er, copper, top=top, sep=sep[0])
     return cross_section(board, delays, layer, c.width, _gap(c.d, c.width))
 
 

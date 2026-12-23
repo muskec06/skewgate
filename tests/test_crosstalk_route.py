@@ -187,4 +187,7 @@ def test_gap_is_rounded_down() -> None:
     assert _gap(0.3, 0.1) == pytest.approx(0.2)
     assert _gap(0.3049, 0.1) == pytest.approx(0.2)
     assert _gap(0.103, 0.1) == pytest.approx(0.003)  # never down to touching strips
-    assert _gap(0.0, 0.1) == pytest.approx(-0.1) and _gap(0.052, 0.1) == pytest.approx(-0.05)
+    assert _gap(0.0, 0.1, broadside=True) == pytest.approx(-0.1)
+    assert _gap(0.052, 0.1, broadside=True) == pytest.approx(-0.05)
+    assert _gap(0.1047, 0.1, broadside=True) == 0.0  # 5 um sideways would ask for a 0.25 um solver cell
+    assert _gap(0.19, 0.1, broadside=True) == pytest.approx(0.05)

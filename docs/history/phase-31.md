@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0-4 — done (31827ef)
+- What exists: version 0.4.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.4.0" in Changed / Added / Fixed; a findings.json written by the 0.3.0 code reads in `diff` and `--previous`
+- Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md
+- Run: uv run pytest -q -m package
+- Open/problem: gates 5 and 8-30 are stale (code and version changed); no git tag set and nothing uploaded (D-093)
+
 ### 02-docs-pass — done (b82efba)
 - What exists: tests/test_review_page.py (runs docs/review.md, compares excerpts and version), tests/test_docs.py (commands and options of six documents exist); README, review, workflows, rules and t3 corrected
 - Next step will use: docs/review.md line "excerpts from skewgate 0.3.0;" (the test fails until it says the new version), pyproject.toml, CHANGELOG.md, tests/data/golden/*.html

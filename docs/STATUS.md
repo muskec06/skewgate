@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-32/02-piecewise-solve](steps/phase-32/02-piecewise-solve.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-32/03-emit-with-board](steps/phase-32/03-emit-with-board.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-31-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
 
@@ -51,7 +51,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | 2c1196c |
-| [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | pending | |
+| [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | HASH |
 | [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | pending | |
 | [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | pending | |
 
@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 
 - T1 budget: met; reference board 6.0 s, 7.1 s with a mask range in both values (gate 30 rerun in 31/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- t2.crosstalk is off on all boards (D-158): the screen adds pieces up at their own gap (D-160), the T3 solve does not yet (step 32/02). Pairs whose pieces cannot be placed in time (butterstick 212 of 212, tester 139 of 399) still read high.
+- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Nets with three pads (butterstick DQ) count all pieces as if in one place.
 - `constraints emit-kicad` / `emit-altium` do not read the board, so groups that packs derive are missing (artix-dc-scm: 0 rules); documented in docs/workflows.md, a `--board` option is step 32/03.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -70,6 +70,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 02-piecewise-solve — done (HASH)
+- What exists: checks/t2/crosstalk.py add_up; sim/select.py CrosstalkPart, piece_line, _gap; checks/t3/field_solve.py solve_part, SolvedPart; tests/test_crosstalk_route.py; trial of 172 nets on four boards in docs/triage/pack-sources.md; docs/t3.md
+- Next step will use: `constraints emit-kicad` / `emit-altium` in the CLI, constraints/packs.py resolve(constraints, board), docs/workflows.md
+- Run: uv run pytest -q tests/test_crosstalk_route.py tests/test_coupled.py
+- Decision: D-161
+- Open/problem: scripts/gate_phase5.py changed with the solve; the gate itself reruns in 32/04
 
 ### 01-piecewise-screen — done (2c1196c)
 - What exists: checks/t2/crosstalk.py (Piece, strongest_window, Coupling.settle, _Routes), board/length.py route_times; tests/test_crosstalk_route.py; trial table in docs/triage/pack-sources.md. T2 on the reference board 10.9 s (screen off there)
@@ -84,9 +91,3 @@ States: pending · partial · done · skipped · deferred
 - Run: cd scripts && uv run python3 gate_phase31.py
 - Decision: D-159 (phase 32 = crosstalk along the route)
 - Open/problem: no committed board can carry the crosstalk screen yet (D-158)
-
-### 03-release-0-4 — done (31827ef)
-- What exists: version 0.4.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.4.0" in Changed / Added / Fixed; a findings.json written by the 0.3.0 code reads in `diff` and `--previous`
-- Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md
-- Run: uv run pytest -q -m package
-- Open/problem: gates 5 and 8-30 are stale (code and version changed); no git tag set and nothing uploaded (D-093)

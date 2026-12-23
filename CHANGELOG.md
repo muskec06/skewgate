@@ -9,6 +9,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - t2.crosstalk adds coupled noise up piece by piece along the route, each piece at its own gap, instead of taking
   the smallest gap for the whole coupled length; one constant gap gives the same value as before (D-160).
+- The tier-3 crosstalk solve adds up the same pieces with solved coupling; a finding names the number of solved
+  cross-sections and the share that still rests on tier-2 bounds (D-161).
 
 ## 0.4.0 — 2026-12-22
 
