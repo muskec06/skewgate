@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
 | [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | f210274 |
-| [03-release-0-7](steps/phase-39/03-release-0-7.md) | done | HASH |
+| [03-release-0-7](steps/phase-39/03-release-0-7.md) | done | a19b13d |
 | [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
 
 ## Open items
@@ -78,7 +78,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-7 — done (HASH)
+### 03-release-0-7 — done (a19b13d)
 - What exists: version 0.7.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.7.0", behaviour changes first; a findings.json of 0.6.0 (hdi-fixture, T3) reads in `diff` and `--previous`
 - Next step will use: scripts/gate_phase38.py as model; scripts/runtimes.py; docs/t3.md "Run times"
 - Run: uv run pytest -q -m package
