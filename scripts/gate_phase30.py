@@ -32,7 +32,7 @@ from typing import Any
 
 import yaml
 from gate_phase13 import gates
-from gate_phase29 import BOARDS, BUDGET_S, MASK, REFERENCE, _path, _run, _source, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase29 import BOARDS, BUDGET_S, MASK, REFERENCE, _path, _run, _source, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -190,9 +190,7 @@ def main() -> int:
         "key": key(t1["reference"]),
         "one_speed": one_speed(),
     }
-    with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(_run, n, 2, OUT / f"t2-{n}") for n in BOARDS}
-    runs = {n: f.result()[1] for n, f in futures.items()}
+    runs = tier2_runs()
     result |= {
         "tolerance": tolerance(t1["zynq7035-som_mask_range"], runs[ZYNQ]),
         "verdicts": verdicts(runs),

@@ -24,11 +24,12 @@ import re
 import subprocess
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
-from gate_phase29 import BOARDS, _path, _run, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase29 import BOARDS, _path, _run, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
 from skewgate.checks.t2.crosstalk import add_up
@@ -86,10 +87,16 @@ def _compare(section: Section) -> tuple[str, float, float, bool]:
     return section.net, 100 * sum(screens), 100 * sum(solves), above
 
 
+def compare_all(sections: list[Section]) -> list[tuple[str, float, float, bool]]:
+    """`_compare` of each section; gate 34 takes the ones solved here on the same code (D-174)."""
+    with ProcessPoolExecutor(os.cpu_count()) as pool:
+        rows = shared_runs.solved("crosstalk-trial", sections, lambda new: pool.map(_compare, new))
+    return [(str(net), float(a), float(b), bool(above)) for net, a, b, above in rows]
+
+
 def trial() -> dict[str, object]:
     sections = _trial_sections()
-    with ProcessPoolExecutor(os.cpu_count()) as pool:
-        rows = sorted(pool.map(_compare, sections))
+    rows = sorted(compare_all(sections))
     low = [net for net, _, _, above in rows if not above]
     return {
         "nets": len(rows),
@@ -126,9 +133,7 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase32", "times": times()}  # first, alone on the machine
-    with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(_run, n, 2, OUT / f"t2-{n}") for n in BOARDS}
-    runs = {n: f.result()[1] for n, f in futures.items()}
+    runs = tier2_runs()
     result |= {
         "model": model(),
         "trial": trial(),

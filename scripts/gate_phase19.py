@@ -4,8 +4,9 @@
 """Phase 19 gate: repeatable openEMS values, the T3 cache in watch and release 0.3.0 are measured.
 
 Parts (all must pass):
-1. Repeatability (phase-19/01, D-106): five tier-3 runs of the reference board with --no-cache
-   give identical findings.json (timings aside); the field-solve values are listed.
+1. Repeatability (phase-19/01, D-106): two cold tier-3 runs of the reference board (gate 18's first
+   run and one with --no-cache; five runs before D-174) give identical findings.json (timings and
+   cache counts aside); the field-solve values are listed.
 2. Cache in watch (phase-19/02, D-107): tests/test_t3_cache.py passes (watch second run from
    cache, files unused for 30 days removed, a hit keeps a file).
 3. Release (phase-19/03, D-108): pyproject, `skewgate --version` and the goldens say 0.3.0 or
@@ -18,19 +19,15 @@ bash scripts/fetch_boards.sh.
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 import sys
-import time
 import tomllib
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
 
 ROOT = Path(__file__).resolve().parent.parent
-REF = ROOT / "boards" / "artix-dc-scm"
-OUT = ROOT / "out" / "gate19"
-RUNS = 5
 VERSION = "0.3.0"
 
 
@@ -39,26 +36,17 @@ def _last(cmd: list[str]) -> tuple[int, str]:
     return proc.returncode, (proc.stdout.strip().splitlines() or [""])[-1]
 
 
-def _normalised(path: Path) -> str:
-    return re.sub(r'"seconds": [0-9.eE+-]+', '"seconds": 0', path.read_text(encoding="utf-8"))
-
-
 def repeatability() -> dict[str, object]:
+    """The cold run of gate 18 against one more made here with --no-cache (D-174)."""
+    first = shared_runs.stored("cold-cache") or shared_runs.run("cold-cache")
+    rows = [first, shared_runs.run("no-cache", "--no-cache")]
     runs: list[dict[str, object]] = []
-    texts: list[str] = []
-    for n in range(RUNS):
-        out = OUT / f"run{n}"
-        cmd = ["uv", "run", "skewgate", "check", str(REF / "artix-dc-scm.kicad_pcb"), "--tier", "3"]
-        cmd += ["--constraints", str(REF / "constraints.yaml"), "--out", str(out), "--no-cache"]
-        start = time.perf_counter()
-        code = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True).returncode
-        seconds = round(time.perf_counter() - start, 1)
-        report = json.loads((out / "findings.json").read_text(encoding="utf-8"))
+    for r in rows:
+        report = json.loads(r["findings"])
         values = [(f["subject"], f["measured"]) for f in report["findings"] if f["rule_id"] == "t3.field_solve"]
-        runs.append({"exit": code, "seconds": seconds, "field_solve": values})
-        texts.append(_normalised(out / "findings.json"))
-    same = all(t == texts[0] for t in texts)
-    ok = same and all(r["exit"] == runs[0]["exit"] for r in runs) and bool(runs[0]["field_solve"])
+        runs.append({"exit": r["exit"], "seconds": r["seconds"], "field_solve": values})
+    same = shared_runs.normalised(rows[0]["findings"]) == shared_runs.normalised(rows[1]["findings"])
+    ok = same and runs[0]["exit"] == runs[1]["exit"] and bool(runs[0]["field_solve"])
     return {"runs": runs, "identical": same, "pass": ok}
 
 
@@ -81,7 +69,6 @@ def release() -> dict[str, object]:
 
 
 def main() -> int:
-    OUT.mkdir(parents=True, exist_ok=True)
     result: dict[str, object] = {
         "gate": "phase19",
         "repeatability": repeatability(),

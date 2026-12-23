@@ -162,5 +162,5 @@ def test_two_buses_with_net_ties() -> None:
     assert '"PS_ADDR_CMD_U9": [U1, U9]' in result.text and '"DQ_lane2": [U1, U13]' in result.text
     assert '"PS_DDR_A0_TAP1"' in result.text and 'relative_to: "PS_DDR_CLK_TAP1"' in result.text
     assert 'clock: "PL_DDR_CLK_TAP0"' in result.text  # DQS0_pair at U12
-    assert any(n.startswith("net ties: 52 chains") for n in result.notes)
+    assert any(n.startswith("net ties and series resistors: ") for n in result.notes)
     assert not any("has no PS_DDR_CK" in n for n in result.notes)

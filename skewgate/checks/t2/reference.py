@@ -13,7 +13,9 @@ import fnmatch
 import math
 from collections import defaultdict
 
-from skewgate.board.graph import in_polygon
+import numpy as np
+
+from skewgate.board.graph import inside
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
@@ -91,18 +93,26 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     for g in groups:
         nets = sorted({n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)})
-        zones = [z for z in board.zones if z.net in g.reference and len(z.outline) >= 3]
+        zones = [
+            (set(z.layers), np.asarray([(p.x, p.y) for p in z.outline], dtype=np.float64))
+            for z in board.zones
+            if z.net in g.reference and len(z.outline) >= 3
+        ]
         source = next((str(lim.source) for _, lim in g.limits()), str(g.source) if g.source else "constraints")
         for net in nets:
             gap_len = 0.0
             first: tuple[float, float, str] | None = None
             for seg in (s for s in board.segments if s.net == net):
                 layers = set(_neighbours(board, seg.layer))
-                outlines = [tuple((p.x, p.y) for p in z.outline) for z in zones if layers & set(z.layers)]
                 pts = _samples(seg)
                 step = math.dist((seg.start.x, seg.start.y), (seg.end.x, seg.end.y)) / max(1, len(pts) - 1)
-                for p in pts[1:]:
-                    if not any(in_polygon(p, o) for o in outlines):
+                tested = np.asarray(pts[1:], dtype=np.float64)
+                over = np.zeros(len(tested), dtype=np.bool_)
+                for on, corners in zones:
+                    if layers & on:
+                        over |= inside(tested, corners)
+                for p, covered in zip(pts[1:], over, strict=True):
+                    if not covered:
                         gap_len += step
                         if first is None:
                             first = (p[0], p[1], seg.layer)

@@ -380,7 +380,7 @@ class NetLength:
     die_mm: float = 0.0
     at: tuple[float, float] | None = None  # first pad of the net (for finding locations)
     ends: tuple[str, str] = ("", "")  # "REF.PIN" of both path ends; empty for totals
-    ties: tuple[str, ...] = ()  # net-tie footprints crossed (chain measurement, D-139)
+    ties: tuple[str, ...] = ()  # net ties and series resistors crossed (chain measurement, D-139, D-172)
     runs: tuple[Run, ...] = field(default=(), compare=False, repr=False)
 
 
@@ -490,6 +490,17 @@ def _stacked(a: Pad, b: Pad) -> bool:
     return bool(shared) and math.dist((a.position.x, a.position.y), (b.position.x, b.position.y)) <= reach + EPS
 
 
+JOIN_WIDTH_MM = 0.127
+
+
+def _over_part(a: _Node, b: _Node, layers: tuple[str, ...], mm: float, delays: StackupDelays) -> PathResult:
+    """The way over a series part, from pad to pad."""
+    layer = next((la for la in layers if la in delays.board.copper_layers), "")
+    per_mm = delays.track_ps_per_mm(layer, JOIN_WIDTH_MM) if layer else None
+    delay = None if per_mm is None else mm * per_mm
+    return PathResult(a[0], f"{a[1]}.{a[2]}", f"{b[1]}.{b[2]}", mm, delay, mm, 0.0, 0.0, 0, (layer,) if layer else ())
+
+
 def _chain_length(
     board: Board,
     net: str,
@@ -500,7 +511,8 @@ def _chain_length(
 ) -> NetLength | None:
     """`net` measured from a pad on ends[0] to a pad on ends[1] through the nets of its tie chain.
 
-    Pads joined by a net-tie footprint group count as one point (zero length). The path must
+    Pads joined by a net-tie footprint group count as one point (zero length); a series resistor counts
+    with the distance of its pads, at the speed of a JOIN_WIDTH_MM track on its layer (D-172). The path must
     reach `net` itself; None when the chain has no pad on an endpoint or the path misses `net`.
     """
     graphs = {n: build_length_graph(board, n, delays, all_items.get(n, [])) for n in chain}
@@ -520,13 +532,13 @@ def _chain_length(
                 elif _stacked(g.pads[i], g.pads[j]):  # pad on pad, no copper between (tie at a ball)
                     hops[a].append((b, None, ""))
                     hops[b].append((a, None, ""))
-    for fp in board.footprints:
-        for group in fp.net_tie_groups:
-            joined = sorted(k for k in pads if k[1] == fp.refdes and k[2] in group)
-            for k, a in enumerate(joined):
-                for b in joined[k + 1 :]:
-                    hops[a].append((b, None, fp.refdes))
-                    hops[b].append((a, None, fp.refdes))
+    for join in board.joins():
+        joined = sorted(k for k in pads if k[1] == join.refdes and k[2] in join.pins)
+        for k, a in enumerate(joined):
+            for b in joined[k + 1 :]:
+                over = _over_part(a, b, pads[a].layers, join.mm, delays) if join.mm and a[0] != b[0] else None
+                hops[a].append((b, over, join.refdes))
+                hops[b].append((a, over, join.refdes))
 
     def first(pattern: str) -> _Node | None:
         hits = sorted((k for k in pads if fnmatch.fnmatchcase(k[1], pattern)), key=lambda k: (k[1], k[2], k[0]))

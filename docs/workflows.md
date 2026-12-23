@@ -59,7 +59,7 @@ What to know (D-165):
 
 With `--board`, skew against a strobe or clock and pair skew become KiCad rules too, where KiCad measures the same
 quantity as `t1.skew` (D-166); 8 rules on zynq7035-som. The rest stays a comment that gives the reason: a net with more
-than two pads, a path through net ties, package delay that is not on the pads (KiCad: die delay), pair names other than
+than two pads, a path through net ties or series resistors, package delay that is not on the pads (KiCad: die delay), pair names other than
 P/N or +/-. How KiCad's result differs:
 
 - It compares each net with the longest net of the set, not with the strobe. When a net is too long it lists the shorter

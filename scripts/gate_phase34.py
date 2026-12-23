@@ -25,14 +25,14 @@ import json
 import os
 import re
 import sys
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gate_phase19
 from gate_phase13 import gates
-from gate_phase29 import BOARDS, _path, _run, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase29 import BOARDS, _path, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 from gate_phase31 import documents
-from gate_phase32 import _compare, _pytest, times  # pyright: ignore[reportPrivateUsage]
+from gate_phase32 import _pytest, compare_all, times  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
 from skewgate.constraints import load_constraints
@@ -90,9 +90,8 @@ def trial() -> dict[str, object]:
     boards: dict[str, dict[str, object]] = {}
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         sections = dict(zip(TRIAL, pool.map(_sections, TRIAL), strict=True))
-        rows = {n: pool.map(_compare, found) for n, found in sections.items()}
-        for name, result in rows.items():
-            done = sorted(result)
+        for name, found in sections.items():
+            done = sorted(compare_all(found))
             parts = [p for s in sections[name] for p in s.parts]
             placed = sum(all(x.arrival is not None for x in p.pieces) for p in parts)
             low = [net for net, _, _, above in done if not above]
@@ -116,9 +115,7 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase34", "times": times()}  # first, alone on the machine
-    with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(_run, n, 2, OUT / f"t2-{n}") for n in BOARDS}
-    runs = {n: f.result()[1] for n, f in futures.items()}
+    runs = tier2_runs()
     result |= {
         "release": release(),
         "documents": documents(),

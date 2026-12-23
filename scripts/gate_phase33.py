@@ -32,7 +32,7 @@ from typing import Any
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
-from gate_phase29 import BOARDS, _path, _run, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase29 import BOARDS, _path, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
@@ -195,9 +195,7 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase33", "times": times()}  # first, alone on the machine
-    with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(_run, n, 2, OUT / f"t2-{n}") for n in BOARDS}
-    runs = {n: f.result()[1] for n, f in futures.items()}
+    runs = tier2_runs()
     result |= {
         "agreement": agreements(runs),
         "rule_tests": rule_tests(),

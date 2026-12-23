@@ -53,7 +53,7 @@ def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
             if obstacle:
                 continue
             if r.ties:
-                obstacle = f"{r.net} is measured through net ties"
+                obstacle = f"{r.net} is measured through {', '.join(r.ties)}"
             elif ends is not None and pads[r.net] != 2:
                 obstacle = f"{r.net} has {pads[r.net]} pads, KiCad measures the whole net"
         ends_ok = all(n.endswith(KICAD_PAIR_ENDS) for n in nets if complement(n) in nets)

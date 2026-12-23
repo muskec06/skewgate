@@ -24,6 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,9 @@ T3_LIMIT_S = 3600.0
 
 
 def _run(name: str) -> dict[str, object]:
+    if name == REF:  # gate 19's --no-cache run when it was made on this code (D-174)
+        run = shared_runs.stored("no-cache") or shared_runs.run("no-cache", "--no-cache")
+        return {"exit": run["exit"], "summary": Path(str(run["out"])) / "summary.txt", **json.loads(run["findings"])}
     d = ROOT / "boards" / name
     cmd = ["uv", "run", "skewgate", "check", str(d / BOARDS[name]), "--tier", "3"]
     cmd += ["--constraints", str(d / "constraints.yaml"), "--out", str(OUT / name), "--no-cache"]
@@ -51,7 +55,7 @@ def _run(name: str) -> dict[str, object]:
 
 
 def not_checked(report: dict[str, object]) -> dict[str, object]:
-    text = (OUT / REF / "summary.txt").read_text(encoding="utf-8")
+    text = Path(str(report["summary"])).read_text(encoding="utf-8")
     gaps = [str(g) for g in report.get("not_checked", [])]  # type: ignore[union-attr]
     budget = [g for g in gaps if g.startswith("t3.field_solve:") and "over the T3 budget" in g]
     ok = "not checked (screening covers only what is listed above):" in text and bool(gaps) and bool(budget)

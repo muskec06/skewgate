@@ -1,0 +1,100 @@
+# Machine-readable triage for phase-35/02; human notes in zynq7020-som.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: zynq7020-som
+findings:
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A0_T"
+  verdict: 'true'
+  reason: "33.2 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A10_T"
+  verdict: 'true'
+  reason: "23.8 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A11_T"
+  verdict: 'true'
+  reason: "23.7 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A12_T"
+  verdict: 'true'
+  reason: "26.8 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A13_T"
+  verdict: 'true'
+  reason: "29.8 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A14_T"
+  verdict: 'true'
+  reason: "31.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A1_T"
+  verdict: 'true'
+  reason: "25.0 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A2_T"
+  verdict: 'true'
+  reason: "24.2 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A3_T"
+  verdict: 'true'
+  reason: "33.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A4_T"
+  verdict: 'true'
+  reason: "25.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A5_T"
+  verdict: 'true'
+  reason: "32.7 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A6_T"
+  verdict: 'true'
+  reason: "25.9 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A7_T"
+  verdict: 'true'
+  reason: "24.2 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A8_T"
+  verdict: 'true'
+  reason: "32.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_A9_T"
+  verdict: 'true'
+  reason: "32.0 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_BA0_T"
+  verdict: 'true'
+  reason: "32.6 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_BA1_T"
+  verdict: 'true'
+  reason: "24.5 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_BA2_T"
+  verdict: 'true'
+  reason: "32.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_CK_E_T"
+  verdict: 'undecided'
+  reason: "23.4 ps vs 10 ps; still over the limit by hand in six of seven speed assumptions, but its U2 die length is so long that the seventh (package 7.5 ps/mm with slow outer layers) brings it under 10 ps; the package's real delay decides"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_ODT_T"
+  verdict: 'true'
+  reason: "30.6 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_~{CAS}_T"
+  verdict: 'true'
+  reason: "32.6 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_~{CS}_T"
+  verdict: 'true'
+  reason: "28.5 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_~{RAS}_T"
+  verdict: 'true'
+  reason: "28.4 ps vs 10 ps; the copper summed from the board file by hand gives the same shortage, and it stays over 10 ps for a package speed of 5.5 to 7.5 ps/mm and outer layers of 5.75 to 6.1 ps/mm; CK arrives later than the whole group"
+- rule: t1.skew
+  subject: "/Zynq_B502_DDR/DDR_~{WE}_T"
+  verdict: 'undecided'
+  reason: "25.1 ps vs 10 ps; still over the limit by hand in six of seven speed assumptions, but its U2 die length is so long that the seventh (package 7.5 ps/mm with slow outer layers) brings it under 10 ps; the package's real delay decides"
