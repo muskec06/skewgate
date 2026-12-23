@@ -53,7 +53,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
 | [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | 4dce5ee |
-| [03-skew-rules](steps/phase-33/03-skew-rules.md) | done | HASH |
+| [03-skew-rules](steps/phase-33/03-skew-rules.md) | done | 5eb8cbd |
 | [03b-pad-entry](steps/phase-33/03b-pad-entry.md) | pending | |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
 
@@ -74,7 +74,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-skew-rules — done (HASH)
+### 03-skew-rules — done (5eb8cbd)
 - What exists: checks/t1/kicad_skew.py skew_sets(board, constraints), constraints/kicad_dru.py SkewSet, _why_not; tests/test_kicad_skew.py. Rules from packs: zynq7035-som 8, flyby 4, hdi 1; artix-dc-scm and tester 0 (package delay not on the pads), butterstick 0 (three pads)
 - Next step will use: board/length.py build_length_graph, the `inside` branch (track end in a pad); measured numbers are in the step file
 - Run: uv run pytest -q tests/test_kicad_skew.py
