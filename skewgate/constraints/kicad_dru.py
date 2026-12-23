@@ -3,20 +3,35 @@
 """Emit KiCad custom design rules (.kicad_dru) from constraints (own writer, D-003).
 
 Each rule carries a comment with the source of its limit. Limits that KiCad
-rules cannot express (skew relative to a reference net, pair skew, gap as a
-factor of width, impedance) are written as comments and stay checked by
-skewgate. Delay limits use KiCad 10 time-domain units (ps). Output is
+rules cannot express (gap as a factor of width, impedance) are written as
+comments and stay checked by skewgate. Skew against a reference and pair skew
+become rules only with a board, for the groups KiCad measures as t1.skew does
+(checks/t1/kicad_skew.py, D-166). KiCad applies one skew rule per net, the last
+one that matches; so no net gets two: the reference rule comes first, then the
+group's own skew, then the pair. Delay limits use KiCad 10 time-domain units (ps). Output is
 deterministic: sections and entries in a fixed order, no timestamps.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from skewgate import __version__
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group, Limit, NetClassSpec, SpacingRule
+
+
+@dataclass(frozen=True)
+class SkewSet:
+    """The nets of a group on a board, and why KiCad would measure another quantity (None: it does not)."""
+
+    nets: tuple[str, ...]  # members and reference nets
+    refs: tuple[str, ...] = ()
+    obstacle: str | None = None
+    kicad_pairs: bool = True  # KiCad recognizes the pairs by name
 
 
 def _q(text: str) -> str:
@@ -97,15 +112,58 @@ def _net_class(nc: NetClassSpec) -> list[str]:
     return out
 
 
-def _group(g: Group) -> list[str]:
+type _Skew = tuple[str, str]  # group name, "skew" or "pair"
+
+
+def _skew_kinds(g: Group) -> list[tuple[int, str]]:
+    """(rank, kind) of the group's skew limits; the lower rank gets the net."""
+    kinds: list[tuple[int, str]] = []
+    if g.max_skew is not None:
+        kinds.append((1 if g.relative_to is None else 0, "skew"))
+    if g.max_pair_skew is not None:
+        kinds.append((2, "pair"))
+    return kinds
+
+
+def _why_not(groups: tuple[Group, ...], sets: Mapping[str, SkewSet] | None) -> dict[_Skew, str]:
+    """Reason per skew limit that does not become a rule."""
+    out: dict[_Skew, str] = {}
+    owner: dict[str, str] = {}  # net -> group whose rule holds it
+    ranked = sorted((rank, g.name, kind) for g in groups for rank, kind in _skew_kinds(g))
+    for rank, name, kind in ranked:
+        if sets is None:
+            if rank != 1:
+                out[name, kind] = "needs the board (emit-kicad --board)"
+            continue
+        have = sets[name]
+        nets = [n for n in have.nets if kind == "skew" or n not in have.refs]
+        taken = next((n for n in nets if n in owner), None)
+        if have.obstacle:
+            out[name, kind] = have.obstacle
+        elif kind == "pair" and not have.kicad_pairs:
+            out[name, kind] = "KiCad knows pairs by P/N or +/- at the end of the name"
+        elif taken is not None:
+            out[name, kind] = f"{taken} is in the skew rule of group {owner[taken]}, KiCad applies one per net"
+        else:
+            owner |= dict.fromkeys(nets, name)
+    return out
+
+
+def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, str]) -> list[str]:
     out: list[str] = []
-    if g.max_skew is not None and g.relative_to is None:
-        out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
-    elif g.max_skew is not None:
+    against = f" relative to {g.relative_to}" if g.relative_to else ""
+    if g.max_skew is not None and (reason := why_not.get((g.name, "skew"))):
+        out.append(f"# group {g.name}: skew {g.max_skew.given}{against}: {reason}; checked by skewgate t1.skew")
+    elif g.max_skew is not None and g.relative_to is not None:
+        assert sets is not None
         out.append(
-            f"# group {g.name}: skew {g.max_skew.given} relative to {g.relative_to} is not expressible here; "
-            "checked by skewgate t1.skew"
+            f"# KiCad compares with the longest net of the set, not with {g.relative_to}: it may flag the reference "
+            f"instead of the net, and two nets within {g.max_skew.given} of it that are further apart"
         )
+        nets = (*g.nets, *sets[g.name].refs)
+        out += _rule(f"group {g.name} skew to {g.relative_to}", nets, [("skew", "max", g.max_skew)])
+    elif g.max_skew is not None:
+        out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
     if window:
         for _, lim in window:
@@ -117,7 +175,14 @@ def _group(g: Group) -> list[str]:
             f'  (condition "{_condition(g.nets)}"))',
         ]
     if g.max_pair_skew is not None:
-        out.append(f"# group {g.name}: pair skew {g.max_pair_skew.given} is checked by skewgate t1.pair_skew")
+        reason = why_not.get((g.name, "pair"))
+        if reason:
+            out.append(
+                f"# group {g.name}: pair skew {g.max_pair_skew.given}: {reason}; checked by skewgate t1.pair_skew"
+            )
+        else:
+            pair = [("skew (within_diff_pairs)", "max", g.max_pair_skew)]
+            out += _rule(f"group {g.name} pair skew", g.nets, pair)
     return out
 
 
@@ -129,8 +194,11 @@ def _spacing(r: SpacingRule) -> list[str]:
     return [f"# spacing {r.name}: gap {factor} x trace width is checked by skewgate t1.parallel_spacing"]
 
 
-def emit_kicad_dru(constraints: Constraints, board: str | None = None) -> str:
-    """Rule text; `board` names the board file the packs were resolved against."""
+def emit_kicad_dru(
+    constraints: Constraints, board: str | None = None, skew: Mapping[str, SkewSet] | None = None
+) -> str:
+    """Rule text; `board` names the board file the packs were resolved against, `skew` holds the nets of
+    the skew groups on it (checks/t1/kicad_skew.py skew_sets)."""
     spec = constraints.spec
     out = [
         "(version 1)",
@@ -142,7 +210,8 @@ def emit_kicad_dru(constraints: Constraints, board: str | None = None) -> str:
         out.append(f"# Packs {', '.join(spec.includes)} resolved against the nets of {board}.")
     sections: list[list[str]] = []
     sections += [_net_class(nc) for nc in sorted(spec.net_classes, key=lambda e: e.name)]
-    sections += [_group(g) for g in sorted(spec.groups, key=lambda e: e.name)]
+    why_not = _why_not(spec.groups, skew)
+    sections += [_group(g, skew, why_not) for g in sorted(spec.groups, key=lambda e: e.name)]
     sections += [_spacing(r) for r in sorted(spec.spacing, key=lambda e: e.name)]
     for imp in sorted(spec.impedance, key=lambda e: e.name):
         sections.append(

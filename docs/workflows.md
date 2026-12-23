@@ -33,12 +33,10 @@ To let KiCad's own DRC enforce part of the limits while routing:
 uv run skewgate constraints emit-kicad constraints.yaml --board board.kicad_pcb --out board.kicad_dru
 ```
 
-Written as rules: net-class widths, clearances, vias and pair gaps, `min_gap`, delay windows, and `max_skew` of
-groups without `relative_to`. Limits KiCad rules cannot hold (skew against a strobe or clock, pair skew, impedance)
-become comments; the output line counts them. With `--board` the limits of the included packs are added for the nets
-of that board; without it the output line names the packs that are missing. Most DDR pack limits are skew against a
-strobe or clock: on the four public boards KiCad gets at most one rule from them (butterstick), the rest are
-comments. Keep `skewgate watch` for those.
+Written as rules: net-class widths, clearances, vias and pair gaps, `min_gap`, delay windows, `max_skew` of groups
+without `relative_to`, and with `--board` skew against a strobe or clock and pair skew where KiCad measures the same
+(below). The other limits become comments; the output line counts them. With `--board` the limits of the included
+packs are added for the nets of that board; without it the output line names the packs that are missing. Keep `skewgate watch` for those.
 
 Delay and skew limits are written in ps. KiCad 10 applies a rule in ps only to nets whose net class has a tuning
 profile with time-domain tuning (Board Setup); on other nets the rule does nothing, and KiCad does not say so
@@ -58,6 +56,17 @@ What to know (D-165):
 - Where several patterns match a net, KiCad takes the class with the lowest priority number. New classes go in front of
   yours, the most specific pattern first; the order of your own classes stays.
 - A class has one profile: give pairs a class of their own.
+
+With `--board`, skew against a strobe or clock and pair skew become KiCad rules too, where KiCad measures the same
+quantity as `t1.skew` (D-166); 8 rules on zynq7035-som. The rest stays a comment that gives the reason: a net with more
+than two pads, a path through net ties, package delay that is not on the pads (KiCad: die delay), pair names other than
+P/N or +/-. How KiCad's result differs:
+
+- It compares each net with the longest net of the set, not with the strobe. When a net is too long it lists the shorter
+  ones, the strobe among them; two nets that are each within the limit of the strobe can be flagged against each other.
+- It applies one skew rule per net, the last that matches. skewgate therefore gives a strobe pair to its lane rule and
+  leaves the pair skew to `t1.pair_skew`. Another skew rule of your own on these nets takes them out of the lane rule.
+- All nets of a lane need a tuning profile, and the speeds must be the same as skewgate's (profiles by `kicad-pro`).
 
 Keep the project's `.kicad_pro` and `.kicad_dru` next to the board file: `kicad.drc` judges by them. Without its rules
 file zynq7035-som gives 1278 DRC findings instead of 507 (docs/triage/kicad-10.md).

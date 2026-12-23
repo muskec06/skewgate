@@ -14,6 +14,7 @@ import typer
 from skewgate import __version__
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.length import net_lengths
+from skewgate.board.model import Board
 from skewgate.constraints import ConstraintsError, load_constraints
 from skewgate.constraints.altium_rul import emit_altium_rul
 from skewgate.constraints.kicad_dru import emit_kicad_dru
@@ -280,15 +281,17 @@ BoardOption = Annotated[
 ]
 
 
-def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple[Constraints, str]:
+def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple[Constraints, str, Board | None]:
     """The constraints to emit, with the packs resolved when a board is given, and the end of the
-    output line: which packs are missing without it, or how many limits are unverified."""
+    output line (which packs are missing without it, or how many limits are unverified), and the board."""
     from skewgate.constraints.packs import resolve, unverified
 
     try:
         c = load_constraints(path)
+        loaded = None
         if board is not None:
-            c, notes = resolve(c, load_board(board))
+            loaded = load_board(board)
+            c, notes = resolve(c, loaded)
             for note in notes:
                 typer.echo(f"check: {note}")
     except ConstraintsError as exc:
@@ -303,9 +306,9 @@ def _emit_input(path: Path, board: Path | None, out: Path, force: bool) -> tuple
         raise typer.Exit(2)
     if board is None:
         packs = ", ".join(c.spec.includes)
-        return c, f"; limits of packs {packs} are missing (add --board)" if packs else ""
+        return c, f"; limits of packs {packs} are missing (add --board)" if packs else "", None
     open_limits = len(unverified(c))
-    return c, f"; {open_limits} limits of the merged file are marked verified: false" if open_limits else ""
+    return c, f"; {open_limits} limits of the merged file are marked verified: false" if open_limits else "", loaded
 
 
 @constraints_app.command("emit-kicad")
@@ -316,8 +319,10 @@ def constraints_emit_kicad(
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
 ) -> None:
     """Write KiCad custom rules (.kicad_dru) derived from constraints."""
-    c, tail = _emit_input(path, board, out, force)
-    text = emit_kicad_dru(c, board.name if board else None)
+    from skewgate.checks.t1.kicad_skew import skew_sets
+
+    c, tail, loaded = _emit_input(path, board, out, force)
+    text = emit_kicad_dru(c, board.name if board else None, skew_sets(loaded, c) if loaded else None)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
     heads = ("# netclass ", "# group ", "# spacing ", "# impedance ")
@@ -342,7 +347,7 @@ def constraints_emit_altium(
     force: Annotated[bool, typer.Option("--force", help="Overwrite an existing file.")] = False,
 ) -> None:
     """Write Altium Designer rules (.RUL, experimental) derived from constraints."""
-    c, tail = _emit_input(path, board, out, force)
+    c, tail, _ = _emit_input(path, board, out, force)
     text = emit_altium_rul(c, ps_per_mm, board.name if board else None)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if "RULEKIND=" in line)

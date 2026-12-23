@@ -22,9 +22,9 @@
 (rule "group CK skew"
   (constraint skew (max 10ps))
   (condition "A.NetName == 'DDR_CK_*'"))
-# group CK: pair skew 1 ps is checked by skewgate t1.pair_skew
+# group CK: pair skew 1 ps: needs the board (emit-kicad --board); checked by skewgate t1.pair_skew
 
-# group DQ0: skew 5 ps relative to DDR_DQS0 is not expressible here; checked by skewgate t1.skew
+# group DQ0: skew 5 ps relative to DDR_DQS0: needs the board (emit-kicad --board); checked by skewgate t1.skew
 # 100 ps from test layout guide 1.0, 4.2
 # 0.4 ns from test layout guide 1.0, 4.2
 (rule "group DQ0 delay"

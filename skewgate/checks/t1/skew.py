@@ -89,7 +89,7 @@ def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | No
 type _Lengths = dict[tuple[str, str] | None, dict[str, NetLength]]  # endpoints -> net -> its length
 
 
-def _matched(board: Board, constraints: Constraints) -> dict[str, list[str]]:
+def matched_nets(board: Board, constraints: Constraints) -> dict[str, list[str]]:
     names = sorted(n.name for n in board.nets)
     groups = constraints.spec.groups
     return {g.name: [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)] for g in groups}
@@ -102,11 +102,11 @@ def _measure(board: Board, constraints: Constraints, delays: SolvedDelays) -> _L
     if not groups:
         raise SkipCheck("no delay groups in constraints")
     names = {n.name for n in board.nets}
-    matched = _matched(board, constraints)
+    matched = matched_nets(board, constraints)
     by_ends: _Lengths = {}
     for ends in {spec.endpoints_for(g.name) for g in groups}:
         mine = [g for g in groups if spec.endpoints_for(g.name) == ends]
-        wanted = sorted({n for g in mine for n in matched[g.name]} | _refs(mine, names))
+        wanted = sorted({n for g in mine for n in matched[g.name]} | reference_nets(mine, names))
         by_ends[ends] = {r.net: r for r in net_lengths(board, wanted, ends, delays)}
     return by_ends
 
@@ -119,14 +119,14 @@ def _members(
     Nets left out because they lack a pad on a group's endpoints are added to `skipped`."""
     spec = constraints.spec
     names = {n.name for n in board.nets}
-    matched = _matched(board, constraints)
+    matched = matched_nets(board, constraints)
     pkg = package_delays(constraints, board)
     out: dict[str, list[Member]] = {}
     refs: dict[str, float] = {}
     for g in spec.groups:
         ends = spec.endpoints_for(g.name)
         lengths = by_ends[ends]
-        for n in _refs([g], names):
+        for n in reference_nets([g], names):
             r = lengths.get(n)
             if r is not None and r.delay_ps is not None:
                 refs[f"{g.name}\0{n}"] = r.delay_ps + (_package_ps(r, pkg) or 0.0)
@@ -147,7 +147,7 @@ def _members(
     return out, refs
 
 
-def _refs(groups: list[Group], names: set[str]) -> set[str]:
+def reference_nets(groups: list[Group], names: set[str]) -> set[str]:
     refs: set[str] = set()
     for g in groups:
         for base in (g.relative_to, g.clock):

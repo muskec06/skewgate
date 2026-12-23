@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-33/03-skew-rules](steps/phase-33/03-skew-rules.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-33/03b-pad-entry](steps/phase-33/03b-pad-entry.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-32-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32
 
@@ -45,7 +45,7 @@ Rules: CLAUDE.md → "Session routine".
 | 30 | Stackup tolerance | 4 | done (gate PASS) |
 | 31 | Release 0.4.0 | 4 | done (gate PASS) |
 | 32 | Crosstalk along the route | 4 | done (gate PASS) |
-| 33 | Rules in KiCad | 4 | active |
+| 33 | Rules in KiCad | 5 | active |
 
 ## Phase 33 — Rules in KiCad
 
@@ -53,7 +53,8 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
 | [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | 4dce5ee |
-| [03-skew-rules](steps/phase-33/03-skew-rules.md) | pending | |
+| [03-skew-rules](steps/phase-33/03-skew-rules.md) | done | HASH |
+| [03b-pad-entry](steps/phase-33/03b-pad-entry.md) | pending | |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
 
 ## Open items
@@ -73,6 +74,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-skew-rules — done (HASH)
+- What exists: checks/t1/kicad_skew.py skew_sets(board, constraints), constraints/kicad_dru.py SkewSet, _why_not; tests/test_kicad_skew.py. Rules from packs: zynq7035-som 8, flyby 4, hdi 1; artix-dc-scm and tester 0 (package delay not on the pads), butterstick 0 (three pads)
+- Next step will use: board/length.py build_length_graph, the `inside` branch (track end in a pad); measured numbers are in the step file
+- Run: uv run pytest -q tests/test_kicad_skew.py
+- Decision: D-166
+- Open/problem: on zynq7035-som 80 lane nets agree with KiCad to 0.004 ps (median), but four differ by 2.2 to 2.9 ps: a fault in our length, step 33/03b (added before the gate)
+
 ### 02-tuning-profiles — done (4dce5ee)
 - What exists: constraints/kicad_pro.py (_kicad_profile, _blocked, _apply_profiles, _prioritize); tests/test_kicad_pro.py with `_measured(board, nets)` = the delays KiCad prints; KiCad and skewgate within 0.21 ps on 20 artix-dc-scm nets
 - Next step will use: constraints/kicad_dru.py (group section, comments), `_measured`, build_patch/apply_patch, tests/fixtures/boards.py bus_skewed
@@ -86,10 +94,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m "kicad and not slow and not package" (12 pass, no skip; about 4 min, run tests/test_reader_equivalence.py by board in parallel)
 - Decision: D-164
 - Open/problem: 50 diff_pair_gap warnings on zynq7035-som not reviewed one by one
-
-### 04-phase32-gate — done (88caa3e)
-- What exists: scripts/gate_phase32.py (times, model, trial, emitted_rules, verdicts, gates) -> evals/phase32_gate.json PASS; phase-33 step files; report docs/reports/2026-12-23-phase-32-phase-end.md
-- Next step will use: scripts/install_tools.sh, skewgate/board/kicad_drc.py, tests/kicad_probe.py, kicad.* rows of the triage files, scripts/gate_phase16.py (time)
-- Run: cd scripts && uv run python3 gate_phase32.py
-- Decision: D-163 (phase 33 = rules in KiCad)
-- Open/problem: t2.crosstalk stays off on the committed boards until a cited or own noise limit exists (D-158, D-161)

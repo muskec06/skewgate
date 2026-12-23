@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase32-gate — done (88caa3e)
+- What exists: scripts/gate_phase32.py (times, model, trial, emitted_rules, verdicts, gates) -> evals/phase32_gate.json PASS; phase-33 step files; report docs/reports/2026-12-23-phase-32-phase-end.md
+- Next step will use: scripts/install_tools.sh, skewgate/board/kicad_drc.py, tests/kicad_probe.py, kicad.* rows of the triage files, scripts/gate_phase16.py (time)
+- Run: cd scripts && uv run python3 gate_phase32.py
+- Decision: D-163 (phase 33 = rules in KiCad)
+- Open/problem: t2.crosstalk stays off on the committed boards until a cited or own noise limit exists (D-158, D-161)
+
 ### 03-emit-with-board — done (bde0c4c)
 - What exists: cli.py `_emit_input`, `--board` for emit-kicad / emit-altium; tests/test_emit_board.py, tests/kicad_probe.py (drc_reads_rules); docs/workflows.md. Altium gets 6-29 rules on the four public boards, KiCad 0 or 1 (the rest is skew against a strobe or pair skew: comments)
 - Next step will use: scripts/gate_phase31.py as the model, scripts/run_gates.py 5 8..32, scripts/gate_phase5.py (changed in 32/02), the trial table in docs/triage/pack-sources.md

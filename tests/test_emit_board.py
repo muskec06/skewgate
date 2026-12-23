@@ -47,7 +47,7 @@ def test_kicad_counts_what_stays_a_comment(tmp_path: Path) -> None:
     res = _emit("kicad", FLYBY / "constraints.yaml", out, "--board", str(_board(FLYBY)))
     comments = [x for x in out.read_text().splitlines() if x.startswith(("# group ", "# impedance "))]
     assert res.exit_code == 0 and comments
-    assert f": 0 rules, {len(comments)} limits KiCad rules cannot hold" in res.output
+    assert f": 4 rules, {len(comments)} limits KiCad rules cannot hold" in res.output
 
 
 def test_kicad_note_on_rules_in_ps(tmp_path: Path) -> None:
@@ -55,7 +55,7 @@ def test_kicad_note_on_rules_in_ps(tmp_path: Path) -> None:
     assert "only to nets whose net class has a tuning profile" in " ".join(
         _emit("kicad", bus, tmp_path / "a.kicad_dru").output.split()
     )
-    none = _emit("kicad", FLYBY / "constraints.yaml", tmp_path / "b.kicad_dru", "--board", str(_board(FLYBY)))
+    none = _emit("kicad", FLYBY / "constraints.yaml", tmp_path / "b.kicad_dru")
     assert "tuning profile" not in none.output  # comments only
 
 

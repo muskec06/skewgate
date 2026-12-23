@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Mustafa Keceli
+"""Skew against a strobe and pair skew as KiCad rules (phase-33/03, D-166)."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from skewgate.board import load_board
+from skewgate.board.kicad_drc import run_drc
+from skewgate.checks.t1.kicad_skew import skew_sets
+from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.constraints.kicad_dru import emit_kicad_dru
+from skewgate.constraints.kicad_pro import build_patch, patch_project
+from skewgate.pipeline import run_board
+from tests.fixtures.boards import BUS_X, PITCH
+from tests.fixtures.builder import BoardBuilder
+
+SRC = {"document": "test doc", "revision": "A", "section": "1"}
+LANE = {"name": "LANE", "nets": ["DQ[0-9]"], "relative_to": "DQS", "max_skew": "5 ps", "source": SRC}
+PAIR = {"name": "PAIR", "nets": ["DQS_*"], "pairs": True, "max_pair_skew": "2 ps", "source": SRC}
+CLASS = {"name": "DDR", "nets": ["DQ*"], "track_width": "0.127 mm", "source": SRC}
+
+
+def _lane(tmp_path: Path, extra: dict[str, float], pair: str = "PN", third_pad: str = "") -> Path:
+    """DQ0..DQ3 and the DQS pair, 30 mm on F.Cu; `extra` adds mm (1 mm is about 5.8 ps)."""
+    b = BoardBuilder(planes=("In1.Cu",))
+    nets = ["DQ0", "DQ1", "DQ2", "DQ3", f"DQS_{pair[0]}", f"DQS_{pair[1]}"]
+    for i, net in enumerate(nets):
+        y, h = i * 2 * PITCH, extra.get(net, 0.0) / 2
+        b.pad("U1", str(i), net, (0, y)).pad("U2", str(i), net, (BUS_X, y))
+        b.track(net, [(0, y), (10, y), (10, y + h), (11, y + h), (11, y), (BUS_X, y)] if h else [(0, y), (BUS_X, y)])
+        if net == third_pad:
+            b.pad("R1", "1", net, (20, y))
+    b.zone("GND", "In1.Cu", [(-2, -4), (BUS_X + 2, -4), (BUS_X + 2, 14), (-2, 14)])
+    return b.write(tmp_path / "lane.kicad_pcb")
+
+
+def _emit(board: Path, *groups: dict[str, Any], **more: Any) -> str:
+    c = constraints_from_data({"groups": list(groups), **more})
+    return emit_kicad_dru(c, board.name, skew_sets(load_board(board), c))
+
+
+def _rules(text: str) -> list[str]:
+    return re.findall(r'^\(rule "(.*)"$', text, re.M)
+
+
+def test_one_skew_rule_per_net(tmp_path: Path) -> None:
+    board = _lane(tmp_path, {})
+    text = _emit(board, LANE, PAIR)
+    assert _rules(text) == ["group LANE skew to DQS"]  # KiCad would apply only the last rule to DQS
+    assert "A.NetName == 'DQ9' || A.NetName == 'DQS_N' || A.NetName == 'DQS_P'" in text
+    assert "# group PAIR: pair skew 2 ps: DQS_N is in the skew rule of group LANE, KiCad applies one per net" in text
+    alone = _emit(board, PAIR)
+    assert _rules(alone) == ["group PAIR pair skew"] and "(constraint skew (within_diff_pairs) (max 2ps))" in alone
+    window = {"name": "ALL", "nets": ["DQ*"], "max_skew": "9 ps", "source": SRC}
+    assert _rules(_emit(board, window, LANE)) == ["group LANE skew to DQS"]
+
+
+def test_no_rule_where_kicad_measures_something_else(tmp_path: Path) -> None:
+    ends = {"endpoints": {"*": ["U1", "U2"]}}
+    c = constraints_from_data({"groups": [LANE]})
+    assert "skew 5 ps relative to DQS: needs the board" in emit_kicad_dru(c)
+    text = _emit(_lane(tmp_path, {}, "TC"), PAIR)
+    assert not _rules(text) and "KiCad knows pairs by P/N or +/-" in text
+    board = _lane(tmp_path, {}, third_pad="DQ1")
+    c = constraints_from_data({"groups": [LANE], **ends})
+    text = emit_kicad_dru(c, board.name, skew_sets(load_board(board), c))
+    assert not _rules(text) and "DQ1 has 3 pads, KiCad measures the whole net" in text
+
+
+CASES = [
+    ({}, [LANE], set[str]()),
+    ({"DQ2": 2.0}, [LANE], {"DQ2"}),  # too long: KiCad names the shorter nets, the strobe among them
+    ({"DQ0": 2.0, "DQ1": 2.0, "DQ3": 2.0, "DQS_P": 2.0, "DQS_N": 2.0}, [LANE], {"DQ2"}),  # too short
+    ({"DQS_P": 0.1}, [PAIR], set[str]()),
+    ({"DQS_P": 1.0}, [PAIR], {"DQS_P"}),
+]
+
+
+@pytest.mark.kicad
+@pytest.mark.parametrize(("extra", "groups", "expected"), CASES)
+def test_kicad_never_silent_on_a_skew_finding(
+    tmp_path: Path, extra: dict[str, float], groups: list[dict[str, Any]], expected: set[str]
+) -> None:
+    path = _lane(tmp_path, extra)
+    board = load_board(path)
+    limits = tmp_path / "constraints.yaml"
+    limits.write_text(json.dumps({"version": 1, "groups": groups, "net_classes": [CLASS]}))  # JSON is YAML
+    c = load_constraints(limits)
+    ours = {
+        f.subject for f in run_board(board, path.name, 1, limits).findings if f.rule_id in ("t1.skew", "t1.pair_skew")
+    }
+    assert ours == expected
+    project, _ = patch_project({}, build_patch(c, board))
+    path.with_suffix(".kicad_pro").write_text(json.dumps(project))
+    path.with_suffix(".kicad_dru").write_text(emit_kicad_dru(c, path.name, skew_sets(board, c)))
+    kicad = [v for v in run_drc(path).violations if v.type == "skew_out_of_range"]
+    assert bool(kicad) == bool(expected)
+    named = {i.net for v in kicad for i in v.items} | {
+        n for v in kicad for n in re.findall(r"from (\S+)\)", v.description)
+    }
+    assert expected <= named  # the net itself, or the target KiCad compares with
