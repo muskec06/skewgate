@@ -8,9 +8,7 @@ outer layers go there instead: a line long enough for two |Z_in| swings between 
 target impedance, without mask; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
 Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the pair's
 cross-section at its longest side-by-side run against the differential target (phase-10/01).
-Crosstalk sections, same-layer and broadside (own 2D electrostatic
-solve): measured = 100 * the pieces' Kb * length / Lsat, added up along the route as in tier 2, against
-the group's max_crosstalk (D-060, D-066, D-160, D-161).
+Crosstalk is solved in tier 2 (t2.crosstalk, D-185).
 Via-stub sections (closed form): measured = quarter-wave resonance of the longest stub against
 2 x f_max (STUB_MARGIN, D-074). The budget
 (`t3.max_sections`) first takes the best section of each kind with a solver, then the rest by
@@ -28,28 +26,23 @@ from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
-from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
-from skewgate.checks.t2.crosstalk import add_up
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 from skewgate.sim import cache
 from skewgate.sim.coupled import (
-    NEXT_SOURCE,
     Z0_STRIPLINE_SOURCE,
     ZDIFF_SOURCE,
-    CoupledLine,
     SolveError,
     solve_extrapolated,
 )
 from skewgate.sim.microstrip import Z0_OUTER_SOURCE, line_z0
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
-from skewgate.sim.select import CrosstalkPart, Section, select_sections
+from skewgate.sim.select import Section, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
 
 
@@ -139,89 +132,6 @@ def _solve_stripline(section: Section) -> Finding | None:
     )
 
 
-@lru_cache(maxsize=1024)
-def _kb(cl: CoupledLine) -> float:
-    """Kb of a cross-section; summed victims share aggressor cross-sections (D-085)."""
-    return solve_extrapolated(cl).kb
-
-
-OPEN_SHARE = 0.05  # pieces that together add less than this share of the noise keep their tier-2 bound
-
-
-@dataclass(frozen=True)
-class SolvedPart:
-    """Coupled noise of one aggressor along the route."""
-
-    noise: float  # fraction of the swing
-    solved: int  # cross-sections solved
-    kb: float  # largest solved Kb
-    bound_share: float  # share of the noise that still rests on tier-2 bounds
-
-
-def solve_part(part: CrosstalkPart) -> SolvedPart:
-    """The tier-2 sum along the route (D-160) with solved Kb in place of the bounds (D-161).
-
-    Starts from the bounds and solves the heaviest unsolved cross-section of the deciding stretch until
-    what is left there is small. An unsolved piece keeps its bound, so the result stays on the high side
-    wherever the bounds are above the solve.
-    """
-    values = [p.bound for p in part.pieces]
-    kbs: dict[CoupledLine, float] = {}
-    while True:
-        noise, deciding = add_up(part.pieces, values, part.rise_ps)
-        weight: dict[CoupledLine | None, float] = {}
-        for i in deciding:
-            line, p = part.lines[i], part.pieces[i]
-            if line not in kbs:
-                weight[line] = weight.get(line, 0.0) + values[i] * p.length / p.lsat
-        todo = {line: w for line, w in weight.items() if line is not None}
-        if not todo or sum(todo.values()) <= OPEN_SHARE * noise:
-            share = min(1.0, sum(weight.values()) / noise) if noise > 0 else 0.0
-            return SolvedPart(noise, len(kbs), max(kbs.values(), default=0.0), share)
-        line = max(todo, key=lambda k: (todo[k], repr(k)))
-        kbs[line] = _kb(line)
-        values = [kbs[line] if own == line else v for own, v in zip(part.lines, values, strict=True)]
-
-
-def _solve_crosstalk(section: Section, constraints: Constraints) -> Finding | None:
-    cl = section.coupled
-    assert cl is not None
-    g = next(g for g in constraints.spec.groups if g.name == section.group)
-    assert g.max_crosstalk is not None
-    parts = [(p.aggressor, solve_part(p)) for p in section.parts]  # summed aggressors (D-085)
-    pct = 100 * sum(r.noise for _, r in parts)
-    if pct <= g.max_crosstalk.value + 1e-9:
-        return None
-    planar = "stripline" if cl.top is not None else "microstrip"
-    kind = f"broadside {planar}" if cl.sep is not None else planar
-
-    def text(r: SolvedPart) -> str:
-        rest = f", {100 * r.bound_share:.0f} % of it from tier-2 bounds" if r.bound_share >= 0.005 else ""
-        return f"{100 * r.noise:.2f} % ({r.solved} cross-sections, largest Kb {r.kb:.4f}{rest})"
-
-    main = parts[0][1]
-    listing = "; sum over aggressors (D-085): " + ", ".join(f"{n} {text(r)}" for n, r in parts) if parts[1:] else ""
-    return Finding(
-        rule_id="t3.field_solve",
-        method=methods.SOLVER_2D_COUPLED,
-        tier=3,
-        severity=Severity.WARNING,
-        subject=f"{section.net} <- " + " + ".join(n for n, _ in parts),
-        x=round(section.x, 3),
-        y=round(section.y, 3),
-        layer=section.layer,
-        measured=round(pct, 2),
-        limit=g.max_crosstalk.value,
-        unit="pct",
-        source=str(g.max_crosstalk.source),
-        message=(
-            f"2D cross-section solves added up along the route (D-161): {text(main)} of the aggressor swing"
-            f"{listing}; strongest piece of the screen: {kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm; "
-            f"{section.detail}; reference {NEXT_SOURCE}; section solve, not sign-off"
-        ),
-    )
-
-
 def _solve_differential(section: Section) -> Finding | None:
     cl, target = section.coupled, section.target
     assert cl is not None and target is not None
@@ -305,9 +215,7 @@ def _own_solver(s: Section, openems: bool) -> bool:
     return not openems or s.microstrip is None
 
 
-def _solve_own(s: Section, constraints: Constraints, f_max: float) -> Finding | None:
-    if s.kind == "crosstalk":
-        return _solve_crosstalk(s, constraints)
+def _solve_own(s: Section, f_max: float) -> Finding | None:
     if s.kind == "diff_impedance":
         return _solve_differential(s)
     if s.kind == "via_stub":
@@ -326,7 +234,7 @@ def _pool(workers: int) -> ProcessPoolExecutor:
 def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     sections = select_sections(board, constraints)
     if not sections:
-        raise SkipCheck("no section selected (no impedance target, crosstalk group or stub limit applies)")
+        raise SkipCheck("no section selected (no impedance target or stub limit applies)")
     budget = constraints.spec.t3
     openems = budget.openems and find_openems() is not None
     chosen = choose(sections, budget.max_sections, _solvable)
@@ -352,7 +260,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     futures: dict[int, Future[Finding | None]] = {}
     try:
         if pool is not None:
-            futures = {k: pool.submit(_solve_own, chosen[k], constraints, f_max) for k in own}
+            futures = {k: pool.submit(_solve_own, chosen[k], f_max) for k in own}
         with tempfile.TemporaryDirectory(prefix="skewgate-t3-") as tmp:
             if threads is not None:  # each openEMS run is its own subprocess and work directory
                 futures |= {k: threads.submit(_solve, chosen[k], f_max, Path(tmp) / f"s{k}") for k in ems}
@@ -371,7 +279,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                         left.append(s.net)
                         continue
                     elif _own_solver(s, openems):
-                        f = _solve_own(s, constraints, f_max)
+                        f = _solve_own(s, f_max)
                     else:
                         f = _solve(s, f_max, Path(tmp) / f"s{k}")  # openEMS, one run at a time
                 except FutureTimeout:

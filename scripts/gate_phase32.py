@@ -32,12 +32,11 @@ from gate_phase13 import gates
 from gate_phase29 import BOARDS, _path, _run, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
-from skewgate.checks.t2.crosstalk import add_up
-from skewgate.checks.t3.field_solve import solve_part
 from skewgate.constraints import load_constraints
 from skewgate.constraints.packs import resolve
 from skewgate.constraints.schema import Group
-from skewgate.sim.select import CrosstalkPart, Section, crosstalk_candidates
+from skewgate.sim.noise import CrosstalkPart, add_up, solve_part
+from skewgate.sim.select import Section, crosstalk_candidates
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "gate32"

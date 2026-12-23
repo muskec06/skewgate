@@ -10,7 +10,7 @@ from skewgate.checks.registry import CheckResult
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import constraints_from_data, load_constraints
 from skewgate.sim.openems import Microstrip, SimResult
-from skewgate.sim.select import select_sections
+from skewgate.sim.select import crosstalk_candidates, select_sections
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import STUB, XTALK
@@ -42,8 +42,10 @@ def test_impedance_ranking() -> None:
 
 
 def test_other_kinds() -> None:
-    xt = select_sections(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))
+    board, xtalk = FIXTURES["tight_parallel"]().build(), load_constraints(XTALK)
+    xt = crosstalk_candidates(board, xtalk)
     assert {(s.kind, s.net) for s in xt[:2]} == {("crosstalk", "A"), ("crosstalk", "B")}
+    assert not [s for s in select_sections(board, xtalk) if s.kind == "crosstalk"]  # tier 2 solves them (D-185)
     stub = select_sections(FIXTURES["via_stub"]().build(), load_constraints(STUB))
     assert [(s.kind, s.net) for s in stub] == [("via_stub", "HS")]
 

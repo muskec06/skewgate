@@ -33,13 +33,14 @@ def _finding_calls() -> list[tuple[str, int, ast.Call]]:
 
 def test_every_finding_call_sets_a_known_method() -> None:
     calls = _finding_calls()
-    assert len(calls) >= 19
+    assert len(calls) >= 18
     known = {name for name, value in vars(methods).items() if isinstance(value, str) and value in methods.METHODS}
     for name, line, call in calls:
         kw = {k.arg: k.value for k in call.keywords}
         assert "method" in kw, f"{name}:{line} has no method="
         value = kw["method"]
-        assert isinstance(value, ast.Attribute) and value.attr in known, f"{name}:{line}"
+        for v in (value.body, value.orelse) if isinstance(value, ast.IfExp) else (value,):  # a if x else b: both
+            assert isinstance(v, ast.Attribute) and v.attr in known, f"{name}:{line}"
 
 
 def test_vocabulary_is_documented() -> None:

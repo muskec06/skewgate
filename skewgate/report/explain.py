@@ -120,7 +120,7 @@ EXPLAIN: dict[str, Explanation] = {
     "t2.crosstalk": Explanation(
         2,
         "coupled-noise screen of group nets against their neighbours",
-        (m.CROSSTALK_SCREEN,),
+        (m.SOLVER_2D_COUPLED, m.CROSSTALK_SCREEN),
         ("groups[].rise_time", "groups[].max_crosstalk", "solder_mask"),
         ("no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)",),
         "docs/rules.md",
@@ -169,7 +169,6 @@ EXPLAIN: dict[str, Explanation] = {
         (
             "impedance[]",
             "groups[].rise_time",
-            "groups[].max_crosstalk",
             "groups[].max_stub",
             "t3.max_sections",
             "t3.max_minutes",
@@ -177,7 +176,7 @@ EXPLAIN: dict[str, Explanation] = {
             "t3.workers",
         ),
         (
-            "no section selected (no impedance target, crosstalk group or stub limit applies)",
+            "no section selected (no impedance target or stub limit applies)",
             "no selected section has a solver",
             "a solve failed",
         ),

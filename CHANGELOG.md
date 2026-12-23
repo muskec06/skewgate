@@ -5,6 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- t2.crosstalk reports the solved noise instead of an upper bound: it solves the victims whose bound is over the limit
+  (one finding per victim). With trial limits it flags 7 of 18 data nets on artix-dc-scm and 5 of 64 on the DDR4 tester,
+  before 18 and 54. Tier 3 no longer solves crosstalk; triage entries of such findings need `triage update` (D-185).
 - Outer-layer impedance in tier 3 is solved by skewgate itself, with the solder mask, and no longer needs openEMS: tier 3
   on the reference board takes seconds instead of 9 minutes. Values rise by 2 to 3 % on narrow lines (openEMS read low
   there). `t3: {openems: true}` brings openEMS back; `skewgate doctor` asks for it only then (D-184).

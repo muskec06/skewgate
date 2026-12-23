@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0-6 — done (9d4f124)
+- What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
+- Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
+- Run: uv run pytest -q -m package
+- Open/problem: no git tag set and nothing uploaded (D-093)
+
 ### 02-reference-resistor-pins — done (c941993)
 - What exists: checks/t2/fpga_pins.py `reference_pins` (VREF, VRN, VRP by their connections; ECP5 VREF1 too), used by the XDC of gate 36
 - Next step will use: pyproject.toml version, uv.lock, CHANGELOG "Unreleased", tests/data/golden, docs/review.md, docs/quickstart.md, docs/workflows.md

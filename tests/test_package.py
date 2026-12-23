@@ -26,7 +26,7 @@ def test_wheel_installs_and_runs(tmp_path: Path) -> None:
     (wheel,) = dist.glob("skewgate-*.whl")
     names = zipfile.ZipFile(wheel).namelist()
     assert "skewgate/rules/ddr3.yaml" in names and "skewgate/rules/ddr4.yaml" in names
-    assert "skewgate/checks/t2/crosstalk_table.py" in names  # calibrated screen (D-078)
+    assert "skewgate/sim/crosstalk_table.py" in names  # calibrated screen (D-078)
     assert not any(n.startswith(("tests/", "boards/")) for n in names)
     venv = tmp_path / "venv"
     subprocess.run([uv, "venv", "--python", "3.12", str(venv)], check=True, capture_output=True)

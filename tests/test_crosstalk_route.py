@@ -7,15 +7,16 @@ from __future__ import annotations
 import pytest
 
 from skewgate.board.length import build_length_graph, route_times
-from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs, strongest_window
-from skewgate.checks.t3 import field_solve as fs
+from skewgate.checks.t2.crosstalk import Coupling, crosstalk_pairs
 from skewgate.constraints import load_constraints
+from skewgate.sim import noise
 from skewgate.sim.coupled import CoupledLine
-from skewgate.sim.select import (
+from skewgate.sim.noise import (
     CrosstalkPart,
     _gap,  # pyright: ignore[reportPrivateUsage]
-    crosstalk_candidates,
+    strongest_window,
 )
+from skewgate.sim.select import crosstalk_candidates
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import XTALK
 
@@ -199,7 +200,7 @@ def _count_kb(monkeypatch: pytest.MonkeyPatch, near: float, far: float) -> list[
         gaps.append(cl.gap)
         return near if cl.gap < 0.5 else far
 
-    monkeypatch.setattr(fs, "_kb", fake)
+    monkeypatch.setattr(noise, "_kb", fake)
     return gaps
 
 
@@ -208,7 +209,7 @@ def test_solve_takes_the_same_sum_along_the_route(monkeypatch: pytest.MonkeyPatc
     lsat = _single(0.3).lsat
     n = 0.1 * lsat
     part = _part([(0, 0), (200, 0)], _necks(50.0, neck=n, far=2.0))
-    res = fs.solve_part(part)
+    res = noise.solve_part(part)
     # the window: the neck at Kb 0.1, the rest of the line at Kb 0.01; with the neck
     # at the window's edge only one of the 1.7 mm legs lies inside, at half of the round trip
     rest = 1 - 0.1 - 0.85 / lsat
@@ -219,9 +220,9 @@ def test_solve_takes_the_same_sum_along_the_route(monkeypatch: pytest.MonkeyPatc
 def test_small_remainder_keeps_the_bound(monkeypatch: pytest.MonkeyPatch) -> None:
     gaps = _count_kb(monkeypatch, 0.2, 0.01)
     part = _part([(0, 0), (200, 0)], [(0, 0.3), (199, 0.3), (199, 3), (199.2, 3)])
-    res = fs.solve_part(part)
+    res = noise.solve_part(part)
     assert gaps == pytest.approx([0.2])  # 0.2 mm at 3 mm is not worth a solve
-    assert res.bound_share <= fs.OPEN_SHARE
+    assert res.bound_share <= noise.OPEN_SHARE
 
 
 def test_solve_moves_to_the_stretch_that_is_strongest_once_solved(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -230,7 +231,7 @@ def test_solve_moves_to_the_stretch_that_is_strongest_once_solved(monkeypatch: p
     lsat = _single(0.3).lsat
     n = 1.5 * lsat
     aggressor: list[XY] = [(0, 0.3), (n, 0.3), (n, 1.5), (3 * n, 1.5)]
-    res = fs.solve_part(_part([(0, 0), (3 * n, 0)], aggressor))
+    res = noise.solve_part(_part([(0, 0), (3 * n, 0)], aggressor))
     assert res.solved == 2 and res.noise == pytest.approx(0.05, rel=1e-3)
 
 

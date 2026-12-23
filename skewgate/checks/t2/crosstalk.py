@@ -1,6 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Check t2.crosstalk: closed-form upper-bound screen of coupled noise.
+"""Check t2.crosstalk: coupled noise, bounded by a closed form and solved where the bound is over the limit.
+
+A victim whose summed bound (below) is within the limit passes without a solve. The others are solved: the same
+sum along the route with the Kb of each cross-section from the 2D solve (sim/noise.py, D-161), and a finding
+gives the solved value (D-185). A piece without solver input keeps its bound.
 
 Same-layer pairs (calibrated, D-064, per cell D-078): bound of one parallel piece = KB / (1 + (S/H)^2), with
 - S: edge gap of the two traces, H: height of the victim above its nearest copper layer,
@@ -28,12 +32,12 @@ layers, D-156). One gap over the whole length gives min(1, L / Lsat) * bound. Ke
 Reflections at badly terminated ends are not in the screen.
 Several aggressors (phase-14/02, D-085): per victim the two largest same-layer estimates (on
 either side; a near and a far neighbour on one side also count) plus the largest adjacent-layer
-one are summed; a victim whose sum is over the limit while no single pair is gets one finding
-`victim <- a + b (+ c)`. Each part is the aggressor's own largest window: aggressors need not switch at
+one are summed, chosen by their solved values where the victim is solved; one finding per victim,
+`victim <- a (+ b + c)`. Each part is the aggressor's own largest window: aggressors need not switch at
 the same time, so noise from different places of the route can meet at the victim's end.
 Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall, 1993, ch. 5
 (1/(1+(D/H)^2)); E. Bogatin, "Signal and Power Integrity - Simplified", 2nd ed., 2009,
-ch. 10 (Kb, near-end saturation length). This is a screen, not a simulation.
+ch. 10 (Kb, near-end saturation length).
 """
 
 from __future__ import annotations
@@ -41,96 +45,35 @@ from __future__ import annotations
 import fnmatch
 import math
 from collections import defaultdict
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import net_items
 from skewgate.board.length import signal_times
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap
-from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import Group
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
+from skewgate.sim.coupled import NEXT_SOURCE, CoupledLine
+from skewgate.sim.noise import (
+    Arrival,
+    CrosstalkPart,
+    Piece,
+    SolvedPart,
+    add_up,
+    in_range,
+    piece_bound,
+    piece_line,
+    solve_part,
+)
 from skewgate.sim.outer_speed import SolvedDelays
 
-SOURCE = (
-    "Johnson & Graham 1993 ch. 5, 1/(1+(D/H)^2) per piece, added up within one saturation length; "
-    "Bogatin 2009 ch. 10; same-layer bound calibrated on the 2D solve (D-064, evals/crosstalk_calibration.json)"
-)
-KB_MAX = max(v for rows in KB_TABLE.values() for row in rows for v in row)  # largest cell value
-S_OVER_H_RANGE = (S_H[0], S_H[-1])  # calibrated edge gap range; S/H above it uses the bound at its end
-W_OVER_H_RANGE = (W_H[0], W_H[-1])  # calibrated trace width range
 D_OVER_H_MAX = 10.0  # beyond this the estimate is under 1 %
 CELL_MM = 2.0
-
-
-def _in_range(d: float, h: float, width: float, dz: float) -> bool:
-    """Same-layer piece inside the calibration grid (D-064)."""
-    if dz > 0 or h <= 0 or width <= 0:
-        return False
-    return (d - width) / h >= S_OVER_H_RANGE[0] and W_OVER_H_RANGE[0] <= width / h <= W_OVER_H_RANGE[1]
-
-
-def _bound(d: float, h: float, width: float, dz: float, outer: bool) -> float:
-    """Saturated coupling (fraction of the swing) at center distance d."""
-    if h <= 0:
-        return 1.0
-    if _in_range(d, h, width, dz):
-        s_h = min((d - width) / h, S_OVER_H_RANGE[1])
-        return kb_bound(outer, width / h, s_h) / (1.0 + s_h**2)
-    return 1.0 / (1.0 + (d / h) ** 2)
-
-
-type Arrival = tuple[tuple[tuple[float, float] | None, ...], ...]
-
-
-@dataclass(frozen=True)
-class Piece:
-    """One parallel overlap of a victim and an aggressor track."""
-
-    length: float
-    d: float
-    h: float
-    at: tuple[float, float, str]
-    width: float
-    dz: float
-    agg_layer: str
-    offset: float
-    outer: bool
-    track: int = 0  # victim track, by index in board.segments
-    start: float = 0.0  # where on it the piece begins, mm
-    lsat: float = math.inf
-    # arrival[driver pad of the aggressor][pad of the victim]: time of its noise there (ps, half of the round
-    # trip) for both ends of the piece, or None where the noise runs away from that pad; None = not known
-    arrival: Arrival | None = None
-
-    @property
-    def bound(self) -> float:
-        return _bound(self.d, self.h, self.width, self.dz, self.outer)
-
-
-def strongest_window(masses: list[tuple[float, float, float]], window: float) -> tuple[float, float]:
-    """(largest sum of masses inside a window, its start); a mass (m, u0, u1) is spread evenly over
-    u0..u1. The sum is piecewise linear in the start, so its maximum lies where an end of the
-    window meets an end of a mass."""
-    lo, hi = min(m[1] for m in masses), max(m[2] for m in masses)
-    if hi - lo <= window:
-        return math.fsum(m[0] for m in masses), lo
-    best = (0.0, lo)
-    for start in sorted({x for _, a, b in masses for x in (a, b, a - window, b - window)}):
-        total = 0.0
-        for m, a, b in masses:
-            if b - a <= 1e-9:
-                total += m if start - 1e-9 <= a <= start + window + 1e-9 else 0.0
-            else:
-                total += m * max(0.0, min(b, start + window) - max(a, start)) / (b - a)
-        if total > best[0] + 1e-12:
-            best = (total, start)
-    return best
 
 
 @dataclass
@@ -158,14 +101,14 @@ class Coupling:
     @property
     def calibrated(self) -> bool:
         """Same-layer pair inside the calibration grid (D-064)."""
-        return _in_range(self.d_min, self.h, self.width, self.dz)
+        return in_range(self.d_min, self.h, self.width, self.dz)
 
     @property
     def estimate_pct(self) -> float:
         if self.noise is not None:
             return 100.0 * self.noise
         k = min(1.0, self.length / self.lsat) if self.lsat > 0 else 1.0
-        return 100.0 * k * _bound(self.d_min, self.h, self.width, self.dz, self.outer)
+        return 100.0 * k * piece_bound(self.d_min, self.h, self.width, self.dz, self.outer)
 
     def settle(self, rise_ps: float) -> None:
         """Add up the pieces: `noise` and the geometry of the strongest piece that decides it."""
@@ -176,60 +119,6 @@ class Coupling:
         self.d_min, self.h, self.at, self.width = top.d, top.h, top.at, top.width
         self.dz, self.agg_layer, self.offset, self.outer = top.dz, top.agg_layer, top.offset, top.outer
         self.strongest = top
-
-
-def add_up(pieces: Sequence[Piece], values: Sequence[float], rise_ps: float) -> tuple[float, list[int]]:
-    """(noise as a fraction of the swing, indices of the pieces that decide it) with `values` as the
-    saturated coupling of each piece: its bound in the screen, the solved Kb in tier 3 (D-160, D-161)."""
-    masses = [v * p.length / p.lsat for v, p in zip(values, pieces, strict=True)]
-    everything = list(range(len(pieces)))
-    side_by_side = 0.0  # largest sum of values at one point of the victim
-    for p in pieces:
-        here = p.start + 1e-6
-        level = math.fsum(
-            v
-            for v, q in zip(values, pieces, strict=True)
-            if q.track == p.track and q.start <= here < q.start + q.length
-        )
-        side_by_side = max(side_by_side, level)
-    one_place = min(1.0, math.fsum(masses), side_by_side)
-    known = [p.arrival for p in pieces if p.arrival is not None]
-    if len(known) < len(pieces):
-        return one_place, everything
-
-    def strongest(at: dict[int, tuple[float, float]]) -> tuple[float, list[int]]:
-        if not at:
-            return 0.0, []
-        total, start = strongest_window([(masses[i], lo, hi) for i, (lo, hi) in at.items()], rise_ps / 2)
-        return total, [i for i, (lo, hi) in at.items() if lo < start + rise_ps / 2 and hi > start]
-
-    drivers, ends = len(known[0]), len(known[0][0])
-    mirrored = drivers == ends == 2  # two pads each: every choice gives the same two sums
-    noise = -1.0
-    deciding: list[int] = []
-    for driver in range(1 if mirrored else drivers):
-        to = [{i: t for i, a in enumerate(known) if (t := a[driver][end]) is not None} for end in range(ends)]
-        for end in range(1 if mirrored else ends):
-            here, first = strongest(to[end])
-            for other in range(ends):
-                if other == end:
-                    continue
-                there, second = strongest({i: t for i, t in to[other].items() if i not in to[end]})
-                if here + there > noise + 1e-12:
-                    noise, deciding = here + there, first + second
-    return min(one_place, noise), sorted(deciding) or everything
-
-
-def _cell(grid: tuple[float, ...], x: float) -> int:
-    for i in range(len(grid) - 2):
-        if x <= grid[i + 1]:
-            return i
-    return len(grid) - 2
-
-
-def kb_bound(outer: bool, w_h: float, s_h: float) -> float:
-    """Calibrated Kb * (1 + (S/H)^2) bound for a same-layer pair inside the grid (D-078)."""
-    return KB_TABLE["microstrip" if outer else "stripline"][_cell(W_H, w_h)][_cell(S_H, s_h)]
 
 
 def _height(board: Board, delays: SolvedDelays, layer: str) -> float | None:
@@ -446,71 +335,102 @@ def sum_parts(pairs: list[Coupling]) -> dict[str, list[Coupling]]:
     return {v: sorted(ps, key=lambda c: (-c.estimate_pct, c.aggressor)) for v, ps in sorted(out.items())}
 
 
+class PartLines:
+    """Solver input of a coupling: the cross-section of each piece, each made once per board."""
+
+    def __init__(self, board: Board) -> None:
+        self._board = board
+        self._delays = StackupDelays(board)
+        self._known: dict[tuple[str, str, float, float], CoupledLine | None] = {}
+
+    def line(self, p: Piece) -> CoupledLine | None:
+        key = (p.at[2], p.agg_layer, p.width, p.offset)
+        if key not in self._known:
+            self._known[key] = piece_line(self._board, self._delays, p)
+        return self._known[key]
+
+    def part(self, c: Coupling) -> CrosstalkPart:
+        return CrosstalkPart(c.aggressor, c.rise_ps, tuple(c.pieces), tuple(self.line(p) for p in c.pieces))
+
+
+def solved_sum(pairs: list[Coupling], lines: PartLines) -> list[tuple[Coupling, SolvedPart]]:
+    """The aggressors of one victim that are summed (D-085: two on the same layer, one on an adjacent layer),
+    largest first, chosen by their solved noise. `pairs` come largest bound first, so the search ends at the
+    first bound that is not above the values already held (D-185)."""
+    out: list[tuple[Coupling, SolvedPart]] = []
+    for keep, side in ((SUM_SAME_LAYER, False), (SUM_BROADSIDE, True)):
+        held: list[tuple[Coupling, SolvedPart]] = []
+        for c in pairs:
+            if (c.dz > 0) != side:
+                continue
+            if len(held) == keep and c.estimate_pct / 100 <= held[-1][1].noise:
+                break
+            held.append((c, solve_part(lines.part(c))))
+            held = sorted(held, key=lambda x: (-x[1].noise, x[0].aggressor))[:keep]
+        out += held
+    return sorted(out, key=lambda x: (-x[1].noise, x[0].aggressor))
+
+
+def _describe(name: str, r: SolvedPart) -> str:
+    if not r.solved:
+        return f"{name} {100 * r.noise:.2f} % (bound, no cross-section solved)"
+    rest = f", {100 * r.bound_share:.0f} % of it from bounds" if r.bound_share >= 0.005 else ""
+    return f"{name} {100 * r.noise:.2f} % ({r.solved} cross-sections, largest Kb {r.kb:.4f}{rest})"
+
+
 @check("t2.crosstalk", 2)
 def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
     pairs, speeds = _screen(board, constraints)
     limits = {g.name: g for g in constraints.spec.groups}
     findings: list[Finding] = []
-    flagged: set[str] = set()  # victims with a single pair over the limit
+    by_victim: dict[str, list[Coupling]] = defaultdict(list)
     for c in pairs:
-        g = limits[c.group]
+        by_victim[c.victim].append(c)
+    lines = PartLines(board)
+    worst: tuple[float, str] | None = None
+    solved = 0
+    for victim, screened in sum_parts(pairs).items():
+        g = limits[screened[0].group]
         assert g.max_crosstalk is not None and g.rise_time is not None
-        est = c.estimate_pct
-        if est <= g.max_crosstalk.value + 1e-9:
-            continue
-        flagged.add(c.victim)
-        findings.append(
-            Finding(
-                rule_id="t2.crosstalk",
-                method=methods.CROSSTALK_SCREEN,
-                tier=2,
-                severity=Severity.WARNING,
-                subject=f"{c.victim} <- {c.aggressor}",
-                x=round(c.at[0], 3),
-                y=round(c.at[1], 3),
-                layer=c.at[2],
-                measured=round(est, 2),
-                limit=g.max_crosstalk.value,
-                unit="pct",
-                source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
-                message=(
-                    f"group {g.name}: upper-bound screen {est:.1f} % (D {c.d_min:.3f} mm, H {c.h:.3f} mm, "
-                    f"coupled {c.length:.2f} mm in all, "
-                    f"strongest stretch of one Lsat counted, Lsat {c.lsat:.2f} mm at {g.rise_time.given}); "
-                    "not a simulation"
-                ),
-            )
-        )
-    for victim, parts in sum_parts(pairs).items():
-        if len(parts) < 2 or victim in flagged:
-            continue
-        g = limits[parts[0].group]
-        assert g.max_crosstalk is not None
-        total = sum(c.estimate_pct for c in parts)
+        bound = sum(c.estimate_pct for c in screened)
+        if bound <= g.max_crosstalk.value + 1e-9:
+            continue  # the screen is an upper bound: nothing to solve
+        solved += 1
+        parts = solved_sum(by_victim[victim], lines)
+        total = 100 * sum(r.noise for _, r in parts)
+        subject = f"{victim} <- " + " + ".join(c.aggressor for c, _ in parts)
+        if worst is None or total > worst[0]:
+            worst = (total, subject)
         if total <= g.max_crosstalk.value + 1e-9:
             continue
-        c0 = parts[0]
-        listing = ", ".join(f"{c.aggressor} {c.estimate_pct:.1f} % ({c.at[2]})" for c in parts)
+        c0 = parts[0][0]
         findings.append(
             Finding(
                 rule_id="t2.crosstalk",
-                method=methods.CROSSTALK_SCREEN,
+                method=methods.SOLVER_2D_COUPLED if any(r.solved for _, r in parts) else methods.CROSSTALK_SCREEN,
                 tier=2,
                 severity=Severity.WARNING,
-                subject=f"{victim} <- " + " + ".join(c.aggressor for c in parts),
+                subject=subject,
                 x=round(c0.at[0], 3),
                 y=round(c0.at[1], 3),
                 layer=c0.at[2],
                 measured=round(total, 2),
                 limit=g.max_crosstalk.value,
                 unit="pct",
-                source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
+                source=f"{g.max_crosstalk.source}; estimate: {NEXT_SOURCE}",
                 message=(
-                    f"group {g.name}: sum of the upper-bound screens of {len(parts)} aggressors {total:.1f} % "
-                    f"({listing}); each aggressor with its own strongest stretch (D-085); not a simulation"
+                    f"group {g.name}: coupled noise {total:.1f} % of the aggressor swing, 2D cross-section solves "
+                    f"added up along the route (D-161), rise time {g.rise_time.given}: "
+                    + ", ".join(_describe(c.aggressor, r) for c, r in parts)
+                    + f"; closest at D {c0.d_min:.3f} mm, H {c0.h:.3f} mm; upper bound of the screen {bound:.1f} %; "
+                    "no reflections, not sign-off"
                 ),
             )
         )
-    top = f"; worst {pairs[0].victim} <- {pairs[0].aggressor} {pairs[0].estimate_pct:.1f} %" if pairs else ""
-    source = f"; {speeds}" if speeds else ""
-    return CheckResult(findings, note=f"crosstalk screen: {len(pairs)} victim/aggressor pairs{top}{source}")
+    findings.sort(key=lambda f: (-(f.measured or 0.0), f.subject))
+    note = f"crosstalk: {len(by_victim)} victims, {len(pairs)} pairs; {solved} over the limit in the screen and solved"
+    if worst is not None:
+        note += f", {len(findings)} over it solved; worst {worst[1]} {worst[0]:.1f} %"
+    elif pairs:
+        note += f"; worst bound {pairs[0].victim} <- {pairs[0].aggressor} {pairs[0].estimate_pct:.1f} %"
+    return CheckResult(findings, note=note + (f"; {speeds}" if speeds else ""))

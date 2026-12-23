@@ -24,7 +24,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from skewgate.checks.t2.crosstalk import KB_MAX  # noqa: E402
+from skewgate.sim.noise import KB_MAX  # noqa: E402
 
 
 def _load(name: str) -> dict[str, Any]:

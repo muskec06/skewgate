@@ -17,10 +17,10 @@ model described here, not sign-off.
 | t2.reference_plane | 2 | track length without the reference net's zone above/below | 0 | zone outlines treated as filled; antipads not modelled |
 | t2.return_via | 2 | centre distance from a via that changes the reference plane layer to the nearest via of a shared reference net spanning both planes | `max_return_via` | zones treated as filled; transitions between different plane nets (stitching capacitor) counted, not checked (D-089) |
 | t2.via_stub | 2 | unused via barrel below the last used layer | `max_stub` | backdrill not modelled |
-| t2.crosstalk | 2 | coupled noise from gap, height and coupled length, % of the aggressor swing | `max_crosstalk` | runs only when a group sets `rise_time` and `max_crosstalk` (no pack does, D-158); upper bound: same-layer pairs calibrated on the 2D solve (D-078), others K/(1+(D/H)^2) (D-032); each parallel piece counts with its own gap, added up over one rise time (D-160); summed over up to three aggressors per victim (D-085) |
+| t2.crosstalk | 2 | coupled noise added up along the route, % of the aggressor swing, by the 2D solve of each cross-section (D-185) | `max_crosstalk` | runs only when a group sets `rise_time` and `max_crosstalk` (no pack does, D-158); a victim whose upper bound is within the limit is not solved. Upper bound: same-layer pairs calibrated on the 2D solve (D-078), others K/(1+(D/H)^2) (D-032); each parallel piece counts with its own gap, added up over one rise time (D-160); summed over up to three aggressors per victim (D-085) |
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |
 | t2.fpga_pins | 2 | XDC or LPF pin/I/O standard against bank VCCO and clock-capable pins | io_standards table | needs an XDC or LPF and pin functions in the board |
-| t3.field_solve | 3 | worst sections: impedance, differential impedance and crosstalk (own 2D solve), via-stub resonance | impedance target, `max_crosstalk`, 2 x f_max | section solves within the `t3` budget; `openems: true` there solves outer-layer impedance with openEMS (docs/t3.md) |
+| t3.field_solve | 3 | worst sections: impedance, differential impedance (own 2D solve), via-stub resonance | impedance target, 2 x f_max | section solves within the `t3` budget; `openems: true` there solves outer-layer impedance with openEMS (docs/t3.md) |
 
 ## Measurement methods (D-111)
 

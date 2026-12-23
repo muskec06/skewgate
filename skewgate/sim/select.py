@@ -23,27 +23,17 @@ from skewgate.board.graph import net_items
 from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
 from skewgate.checks.t1.spacing import parallel_overlap
-from skewgate.checks.t2.crosstalk import Coupling, Piece, crosstalk_pairs, sum_parts
+from skewgate.checks.t2.crosstalk import PartLines, crosstalk_pairs, sum_parts
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import ImpedanceTarget
 from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_extrapolated
 from skewgate.sim.microstrip import OuterSection, line_z0, outer_section
+from skewgate.sim.noise import CrosstalkPart, cross_section
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
-
-
-@dataclass(frozen=True)
-class CrosstalkPart:
-    """One aggressor of a crosstalk section: its parallel pieces and the cross-section of each
-    (None: no solver input, the piece keeps its tier-2 bound)."""
-
-    aggressor: str
-    rise_ps: float
-    pieces: tuple[Piece, ...]
-    lines: tuple[CoupledLine | None, ...]
 
 
 @dataclass(frozen=True)
@@ -153,56 +143,6 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
     return out
 
 
-GAP_STEP_MM = 0.005  # gaps are rounded down to this step, so nearly equal pieces share one solve
-
-
-BROADSIDE_STEP_MM = 0.05  # sideways gaps of strips on two layers: a gap near zero would set the solver's cell size
-
-
-def _gap(offset: float, width: float, broadside: bool = False) -> float:
-    """Edge gap rounded down (closer: more coupling); negative for overlapping broadside strips."""
-    gap = offset - width
-    step = BROADSIDE_STEP_MM if broadside and gap > 0 else GAP_STEP_MM
-    down = round(math.floor((gap + 1e-6) / step) * step, 6)
-    if broadside:
-        return max(down, -width)
-    return down if gap <= 0 or down > 0 else gap
-
-
-def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | None:
-    """Cross-section of one parallel piece; None for touching edges, a two-layer
-    broadside pair or a stackup without dielectric data. An inner layer becomes a stripline with
-    the thickness-weighted eps_r of the dielectrics involved; an adjacent-layer pair becomes a
-    broadside stripline (strip 1 on the lower layer) or, with one strip on an outer layer, a
-    broadside microstrip (strip 1 on the inner layer)."""
-    layer = c.at[2]
-    if c.width <= 0:
-        return None
-    cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
-    copper = cu.get(layer) or 0.035
-    if c.dz > 0 and c.agg_layer:
-        order = list(board.copper_layers)
-        upper, lower = sorted((layer, c.agg_layer), key=order.index)
-        below, sep = delays.dielectric_sides(lower)
-        _, above = delays.dielectric_sides(upper)
-        if sep is None:
-            return None
-        if below is not None and above is not None:
-            parts = (below, sep, above)
-            top: float | None = above[0]
-        elif below is not None or above is not None:
-            # outer-layer pair: strip 1 is the inner one over its plane (the stackup is mirrored
-            # for a B.Cu strip), strip 2 sits on `sep` with air above (phase-10/02)
-            inner = below if below is not None else above
-            assert inner is not None
-            below, parts, top = inner, (inner, sep), None
-        else:
-            return None
-        er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
-        return CoupledLine(c.width, _gap(c.offset, c.width, broadside=True), below[0], er, copper, top=top, sep=sep[0])
-    return cross_section(board, delays, layer, c.width, _gap(c.d, c.width))
-
-
 def _stripline(board: Board, delays: StackupDelays, layer: str, width: float) -> CoupledLine | None:
     """Single trace on an inner layer between its two dielectrics; None on an outer layer or
     without dielectric data."""
@@ -212,22 +152,6 @@ def _stripline(board: Board, delays: StackupDelays, layer: str, width: float) ->
     cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
     er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
     return single_line(width, below[0], er, cu.get(layer) or 0.035, above[0])
-
-
-def cross_section(board: Board, delays: StackupDelays, layer: str, width: float, gap: float) -> CoupledLine | None:
-    """Two equal strips on one layer; None for touching edges or no dielectric data."""
-    if gap <= 0 or width <= 0:
-        return None
-    cu = {la.name: la.thickness for la in (board.stackup.layers if board.stackup else ())}
-    copper = cu.get(layer) or 0.035
-    below, above = delays.dielectric_sides(layer)
-    if below and above:
-        er = (below[0] * below[1] + above[0] * above[1]) / (below[0] + above[0])
-        return CoupledLine(width, gap, below[0], er, copper, top=above[0])
-    side = below or above
-    if side is None:
-        return None
-    return CoupledLine(width, gap, side[0], side[1], copper)
 
 
 def _pair_nets(board: Board, constraints: Constraints) -> list[tuple[str, str]]:
@@ -319,24 +243,12 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
         pairs = crosstalk_pairs(board, constraints)
     except SkipCheck:
         return []
-    delays = StackupDelays(board)
     parts = sum_parts(pairs)
-
-    known: dict[tuple[str, str, float, float], CoupledLine | None] = {}
-
-    def line(p: Piece) -> CoupledLine | None:
-        key = (p.at[2], p.agg_layer, p.width, p.offset)
-        if key not in known:
-            known[key] = piece_line(board, delays, p)
-        return known[key]
-
-    def part(c: Coupling) -> CrosstalkPart:
-        return CrosstalkPart(c.aggressor, c.rise_ps, tuple(c.pieces), tuple(line(p) for p in c.pieces))
-
+    lines = PartLines(board)
     out: list[Section] = []
     for c in pairs:
         assert c.strongest is not None
-        others = [part(o) for o in parts.get(c.victim, []) if o is not c]
+        others = [lines.part(o) for o in parts.get(c.victim, []) if o is not c]
         out.append(
             Section(
                 "crosstalk",
@@ -346,9 +258,9 @@ def crosstalk_candidates(board: Board, constraints: Constraints) -> list[Section
                 c.at[1],
                 c.at[2],
                 f"aggressor {c.aggressor}, screen {c.estimate_pct:.1f} %",
-                coupled=line(c.strongest),
+                coupled=lines.line(c.strongest),
                 group=c.group,
-                parts=(part(c), *others),
+                parts=(lines.part(c), *others),
             )
         )
     return out
@@ -386,11 +298,10 @@ def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]
 
 
 def select_sections(board: Board, constraints: Constraints) -> list[Section]:
-    """All candidates in solve order; the caller applies the budget."""
+    """All candidates in solve order; the caller applies the budget. Crosstalk is solved in tier 2 (D-185)."""
     found = (
         impedance_candidates(board, constraints)
         + differential_candidates(board, constraints)
-        + crosstalk_candidates(board, constraints)
         + via_stub_candidates(board, constraints)
     )
     unique: dict[tuple[str, str], Section] = {}  # one section per kind and net: the worst

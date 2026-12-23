@@ -10,8 +10,8 @@ edits a board.
 | Tier | Typical time | Checks |
 | --- | --- | --- |
 | T1 | seconds | open nets, delay windows, skew groups, pair skew, clock-to-strobe lag, parallel spacing |
-| T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, return vias, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
-| T3 | seconds to minutes | section solves of the worst sections: impedance, differential impedance and crosstalk (own 2D solver; openEMS on request for outer layers), via-stub resonance |
+| T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, return vias, via stubs, crosstalk (own 2D solver), decoupling, FPGA pins/banks/clocks |
+| T3 | seconds to minutes | section solves of the worst sections: impedance and differential impedance (own 2D solver; openEMS on request for outer layers), via-stub resonance |
 
 Delays on outer layers depend on the solder mask. When the mask's thickness and eps_r are known (board
 stackup or `solder_mask` in constraints.yaml), tier 1 solves the speed of each outer-layer section in 2D, pairs
@@ -51,7 +51,7 @@ lists all rule ids).
 - [docs/constraints.md](docs/constraints.md): writing constraints.yaml, rule packs, sources
 - [docs/rules.md](docs/rules.md): every rule id, what it measures and its known limits
 - [docs/workflows.md](docs/workflows.md): watch mode, IPC-2581 from other ECAD tools, CI and the GitHub Action
-- [docs/t3.md](docs/t3.md): tier-3 section kinds and their limits, the calibrated crosstalk screen, run times
+- [docs/t3.md](docs/t3.md): tier-3 section kinds and their limits, the crosstalk bound and solve, run times
 - [docs/review.md](docs/review.md): the review loop: triage file, `--baseline`, `skewgate diff`, HTML report with verdicts
 
 ## Development

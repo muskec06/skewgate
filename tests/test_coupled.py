@@ -18,17 +18,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from skewgate.checks.registry import CheckResult
-from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import load_constraints
 from skewgate.sim.coupled import (
     CoupledLine,
-    CoupledResult,
     _grid,  # pyright: ignore[reportPrivateUsage]
     solve_coupled,
     solve_extrapolated,
 )
-from skewgate.sim.select import crosstalk_candidates, select_sections
+from skewgate.sim.select import crosstalk_candidates
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import XTALK
@@ -64,29 +61,12 @@ def test_cohn_stripline(w: float, s: float, b: float, er: float, kb: float) -> N
 
 
 def test_crosstalk_section_cross_section() -> None:
-    secs = [s for s in select_sections(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))]
+    secs = [s for s in crosstalk_candidates(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))]
     xt = next(s for s in secs if s.kind == "crosstalk" and s.net == "A")
     assert xt.coupled is not None
     assert xt.coupled.width == pytest.approx(0.1) and xt.coupled.gap == pytest.approx(0.1)
     assert xt.coupled.top is None  # outer layer: microstrip
     assert xt.group and xt.parts[0].aggressor == "B" and xt.parts[0].lines == (xt.coupled,)
-
-
-def test_crosstalk_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    calls: list[CoupledLine] = []
-
-    def fake(cl: CoupledLine, cells: int = 10) -> CoupledResult:
-        calls.append(cl)
-        return CoupledResult(10.0, -9.0, 4.0, -3.6, 0.0)  # Kb 0.45: x factor 0.11 = 5.1 % > 5 %
-
-    monkeypatch.setattr(fs, "find_openems", lambda: None)
-    monkeypatch.setattr(fs, "solve_extrapolated", fake)
-    monkeypatch.setattr(fs.os, "cpu_count", lambda: 1)  # in-process: `calls` sees the solves (D-091)
-    res = fs.field_solve(FIXTURES["tight_parallel"]().build(), load_constraints(XTALK))
-    assert isinstance(res, CheckResult) and calls
-    assert res.findings and all(f.unit == "pct" for f in res.findings)
-    f = res.findings[0]
-    assert f.rule_id == "t3.field_solve" and "<-" in f.subject and "not sign-off" in f.message
 
 
 def test_broadside_wide_plate_limit() -> None:

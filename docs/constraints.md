@@ -145,7 +145,7 @@ net_classes:
 ## groups
 
 Delay groups: skew within the group or against `relative_to`, delay windows, P/N pair skew,
-via stubs, reference planes, return vias at reference-plane changes and the crosstalk screen.
+via stubs, reference planes, return vias at reference-plane changes and crosstalk.
 
 ```yaml
 version: 1
@@ -180,7 +180,7 @@ ddr3: the lag is reported without a limit, because UG586 p. 178 bounds it at the
 module. Impedance targets do not change. `constraints init` writes the line when the memory end is a
 footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.
 
-### Values for the crosstalk screen
+### Values for the crosstalk check
 
 `t2.crosstalk` runs when a group sets `rise_time` and `max_crosstalk`. No pack sets them: the memory and FPGA
 documents searched give an edge rate but no coupled-noise ratio (docs/triage/pack-sources.md, D-158).

@@ -2,6 +2,8 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Crosstalk screen against hand calculations."""
 
+from pathlib import Path
+
 import pytest
 
 from skewgate.board.delay import StackupDelays
@@ -31,14 +33,19 @@ def test_ranking_and_values() -> None:
     assert cd.estimate_pct < pairs[0].estimate_pct
 
 
-def test_check_findings() -> None:
+def test_check_findings(tmp_path: Path) -> None:
     board = FIXTURES["tight_parallel"]().build()
     res = crosstalk(board, load_constraints(XTALK))
-    assert isinstance(res, CheckResult)
-    subjects = [f.subject for f in res.findings]
-    assert subjects[:2] == ["A <- B", "B <- A"]
-    assert all((f.measured or 0) > 5 and f.unit == "pct" and "not a simulation" in f.message for f in res.findings)
-    assert res.note is not None and "A <- B" in res.note
+    assert isinstance(res, CheckResult) and not res.findings  # over 5 % in the screen, about 2.7 % solved
+    strict = tmp_path / "c.yaml"
+    strict.write_text(XTALK.read_text().replace("max_crosstalk: 5", "max_crosstalk: 2"))
+    res = crosstalk(board, load_constraints(strict))
+    assert isinstance(res, CheckResult) and res.note is not None
+    assert {f.subject.split(" + ")[0] for f in res.findings} == {"A <- B", "B <- A"}
+    values = [f.measured or 0 for f in res.findings]
+    assert values == sorted(values, reverse=True) and all(2 < v < 5 for v in values)
+    assert all(f.unit == "pct" and "not sign-off" in f.message for f in res.findings)
+    assert res.findings[0].subject in res.note
     with pytest.raises(SkipCheck):
         crosstalk(board, Constraints())
 
@@ -59,7 +66,7 @@ def test_calibrated_table_covers_the_grid() -> None:
     import json
     from pathlib import Path
 
-    from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
+    from skewgate.sim.crosstalk_table import KB_TABLE, S_H, W_H
 
     data = json.loads((Path(__file__).parent.parent / "evals" / "crosstalk_calibration.json").read_text())
     assert data["points"] >= 600
@@ -73,8 +80,9 @@ def test_calibrated_table_covers_the_grid() -> None:
 
 
 def test_calibrated_pair_estimate() -> None:
-    from skewgate.checks.t2.crosstalk import Coupling, kb_bound
-    from skewgate.checks.t2.crosstalk_table import KB_TABLE
+    from skewgate.checks.t2.crosstalk import Coupling
+    from skewgate.sim.crosstalk_table import KB_TABLE
+    from skewgate.sim.noise import kb_bound
 
     c = Coupling("V", "A", "G", length=50.0, d_min=0.2, h=0.1, lsat=10.0, width=0.1)
     assert c.calibrated

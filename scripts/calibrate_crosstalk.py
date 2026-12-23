@@ -7,7 +7,7 @@ Solves same-layer coupled cross-sections with the 2D solver (D-060) on a grid in
 own ratios: H = height to the nearest plane, w/H 0.5-3, S/H 0.25-4 (S = edge gap), copper
 t/H 0.175-0.7; microstrip with eps_r 3.5 and 4.5; stripline with the far plane at 1, 1.5 or 2.5 H
 on either side. Records c = Kb * (1 + (S/H)^2). The screen's table (KB_TABLE in
-skewgate/checks/t2/crosstalk_table.py) holds per kind and grid cell the largest c of the cell's
+skewgate/sim/crosstalk_table.py) holds per kind and grid cell the largest c of the cell's
 four corners + 15 %; `--check` solves random points inside the cells and fails if any exceeds
 its cell value. Writes evals/crosstalk_calibration.json and the table module.
 Takes about 25 minutes on 4 cores.
@@ -101,7 +101,7 @@ def write_table(tab: dict[str, list[list[float]]]) -> None:
 
 def check(n: int) -> int:
     """Solve `n` random points inside the cells; every c must stay under its cell value."""
-    from skewgate.checks.t2.crosstalk_table import KB_TABLE
+    from skewgate.sim.crosstalk_table import KB_TABLE
 
     rng = random.Random(12)
     pts: list[tuple[Point, float]] = []

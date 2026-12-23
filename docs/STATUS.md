@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-38/02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-38/03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-37-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37
 
@@ -57,7 +57,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
-| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | pending | |
+| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | HASH |
 | [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | pending | |
 | [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
 
@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
+- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -76,6 +76,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 02-solved-crosstalk-in-tier-2 — done (HASH)
+- What exists: sim/noise.py (Piece, `add_up`, `solve_part`, `piece_line`, moved out of t2/crosstalk.py, sim/select.py and t3/field_solve.py); checks/t2/crosstalk.py `solved_sum`, `PartLines`; `strongest_window` with arrays; crosstalk_table.py now in sim/
+- Next step will use: board/length.py `route_times`, `signal_times`; checks/t2/crosstalk.py `_Routes`; `Piece.arrival` None = route not known
+- Run: uv run pytest -q tests/test_crosstalk_sum.py
+- Decision: D-185
+- Open/problem: sim/select.py `crosstalk_candidates` is only used by gates and tests now
 
 ### 01-own-outer-impedance — done (bad3d3f)
 - What exists: sim/microstrip.py `line_z0`, `Section.outer`, field_solve `_solve_outer`; `t3.openems` brings openEMS back; doctor needs openEMS only then; gate 19 solves one openEMS line twice; comparison table in docs/t3.md
@@ -90,9 +97,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 37
 - Decision: D-183 (phase 38)
 - Open/problem: none
-
-### 03-release-0-6 — done (9d4f124)
-- What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
-- Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
-- Run: uv run pytest -q -m package
-- Open/problem: no git tag set and nothing uploaded (D-093)

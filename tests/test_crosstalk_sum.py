@@ -1,17 +1,21 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Crosstalk summed over aggressors (phase-14/02, D-085): each pair passes, the sum does not."""
+"""Crosstalk summed over aggressors (phase-14/02, D-085), solved in tier 2 (phase-38/02, D-185)."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import pytest
 
+from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t2.crosstalk import crosstalk, crosstalk_pairs, sum_parts
-from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import load_constraints
-from skewgate.sim.coupled import CoupledLine
-from skewgate.sim.select import select_sections
+from skewgate.constraints.model import Constraints
+from skewgate.report.model import Finding
+from skewgate.sim import noise
+from skewgate.sim.coupled import CoupledLine, SolveError
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import XTALK
 
@@ -25,47 +29,70 @@ def _board(gap: float = 0.8) -> BoardBuilder:
     return b
 
 
-def test_sum_parts_and_t2_finding() -> None:
+def _fake(monkeypatch: pytest.MonkeyPatch, kb: Callable[[CoupledLine], float]) -> list[CoupledLine]:
+    calls: list[CoupledLine] = []
+
+    def fake(cl: CoupledLine) -> float:
+        calls.append(cl)
+        return kb(cl)
+
+    monkeypatch.setattr(noise, "_kb", fake)
+    return calls
+
+
+def _found(board: Board, constraints: Constraints, victim: str) -> list[Finding]:
+    res = crosstalk(board, constraints)
+    assert isinstance(res, CheckResult)
+    return [f for f in res.findings if f.subject.startswith(f"{victim} <- ")]
+
+
+def test_sum_of_solved_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     board = _board().build()
     c = load_constraints(XTALK)
     pairs = crosstalk_pairs(board, c)
     parts = sum_parts(pairs)["B"]
     assert {p.aggressor for p in parts} == {"A", "C", "D"}  # two same-layer + one adjacent-layer
-    assert all(p.estimate_pct < 5 for p in pairs if p.victim == "B" and p.dz == 0)
+    assert all(p.estimate_pct < 5 for p in pairs if p.victim == "B" and p.dz == 0)  # each alone passes
+    _fake(monkeypatch, lambda cl: 0.2)  # x length factor 0.11: about 2.3 % per part, 6.8 % summed
+    (f,) = _found(board, c, "B")
+    assert f.subject.count("+") == 2 and f.method == "2d-solver-coupled"
+    assert f.measured == pytest.approx(round(sum(20 * p.pieces[0].length / p.pieces[0].lsat for p in parts), 2))
+    assert "upper bound of the screen" in f.message and "not sign-off" in f.message
+    _fake(monkeypatch, lambda cl: 0.005)  # 0.5 % per part: the sum stays under 5 %
+    assert not _found(board, c, "B")
+
+
+def test_real_solve_clears_what_the_screen_flags() -> None:
+    board, c = _board().build(), load_constraints(XTALK)
+    assert sum(p.estimate_pct for p in sum_parts(crosstalk_pairs(board, c))["B"]) > 5
     res = crosstalk(board, c)
-    assert isinstance(res, CheckResult)
-    total = [f for f in res.findings if f.subject.startswith("B <- ") and "+" in f.subject]
-    assert len(total) == 1
-    f = total[0]
-    assert f.measured == pytest.approx(round(sum(p.estimate_pct for p in parts), 2))
-    assert "sum of the upper-bound screens of 3 aggressors" in f.message and "D-085" in f.message
+    assert isinstance(res, CheckResult) and not res.findings
+    assert res.note is not None and "over the limit in the screen and solved, 0 over it solved" in res.note
 
 
-def test_single_pair_over_limit_has_no_sum_finding() -> None:
-    res = crosstalk(_board(gap=0.3).build(), load_constraints(XTALK))
-    assert isinstance(res, CheckResult)
-    assert not [f for f in res.findings if "+" in f.subject]  # the pairs already fail alone
+def test_no_solve_under_the_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _fake(monkeypatch, lambda cl: 0.2)
+    res = crosstalk(_board(gap=4.0).build(), load_constraints(XTALK))
+    assert isinstance(res, CheckResult) and not res.findings and not calls
 
 
-def test_t3_sums_solved_parts(monkeypatch: pytest.MonkeyPatch) -> None:
-    board = _board().build()
-    c = load_constraints(XTALK)
-    sec = next(s for s in select_sections(board, c) if s.kind == "crosstalk" and s.net == "B")
-    assert {p.aggressor for p in sec.parts} == {"A", "C", "D"}
+def test_aggressors_are_chosen_by_solved_noise(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Third by its bound, largest when solved: it is in the sum (D-185)."""
+    b = _board(gap=0.3)
+    b.track("E", [(0, 0.65), (10, 0.65)], width=0.1)
+    far = pytest.approx(0.55, abs=0.006)  # edge gap of E to B
+    _fake(monkeypatch, lambda cl: 0.6 if cl.gap == far else 0.05 if cl.gap < 0.3 else 0.01)
+    (f,) = _found(b.build(), load_constraints(XTALK), "B")
+    assert f.subject.startswith("B <- E + ")
 
-    def fake_kb(cl: CoupledLine) -> float:
-        return 0.2  # Kb 0.2 x length factor 0.11: about 2.3 % per part, 6.8 % summed
 
-    monkeypatch.setattr(fs, "_kb", fake_kb)
-    f = fs._solve_crosstalk(sec, c)  # pyright: ignore[reportPrivateUsage]
-    assert f is not None and f.subject.startswith("B <- ") and f.subject.count("+") == 2
-    expected = sum(20 * p.pieces[0].length / p.pieces[0].lsat for p in sec.parts)
-    assert f.measured == pytest.approx(round(expected, 2))
-    assert "sum over aggressors (D-085)" in f.message and "not sign-off" in f.message
-    assert all(line is not None for p in sec.parts for line in p.lines)
+def test_failed_solve_keeps_the_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(cl: CoupledLine) -> float:
+        raise SolveError("no")
 
-    def small_kb(cl: CoupledLine) -> float:
-        return 0.005  # 0.5 % per part: the sum stays under 5 %
-
-    monkeypatch.setattr(fs, "_kb", small_kb)
-    assert fs._solve_crosstalk(sec, c) is None  # pyright: ignore[reportPrivateUsage]
+    board, c = _board(gap=0.3).build(), load_constraints(XTALK)
+    _fake(monkeypatch, fail)
+    (f,) = _found(board, c, "B")
+    bound = sum(p.estimate_pct for p in sum_parts(crosstalk_pairs(board, c))["B"])
+    assert f.measured == pytest.approx(bound, abs=0.01) and "bound, no cross-section solved" in f.message
+    assert f.method == "crosstalk-screen"
