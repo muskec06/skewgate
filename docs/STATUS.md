@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-39/03-release-0-7](steps/phase-39/03-release-0-7.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-39/04-phase39-gate](steps/phase-39/04-phase39-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-38-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38
 
@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-solve-every-section](steps/phase-39/01-solve-every-section.md) | done | c0be29f |
 | [02-pair-impedance-under-mask](steps/phase-39/02-pair-impedance-under-mask.md) | done | f210274 |
-| [03-release-0-7](steps/phase-39/03-release-0-7.md) | pending | |
+| [03-release-0-7](steps/phase-39/03-release-0-7.md) | done | HASH |
 | [04-phase39-gate](steps/phase-39/04-phase39-gate.md) | pending | |
 
 ## Open items
@@ -78,6 +78,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0-7 — done (HASH)
+- What exists: version 0.7.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.7.0", behaviour changes first; a findings.json of 0.6.0 (hdi-fixture, T3) reads in `diff` and `--previous`
+- Next step will use: scripts/gate_phase38.py as model; scripts/runtimes.py; docs/t3.md "Run times"
+- Run: uv run pytest -q -m package
+- Open/problem: no git tag set and nothing uploaded (D-093)
+
 ### 02-pair-impedance-under-mask — done (f210274)
 - What exists: sim/microstrip.py `pair_zdiff(OuterSection, level=1)`, `ZDIFF_OUTER_SOURCE`; sim/select.py `mask_note`, `Section.outer` also for pairs; three-way comparison in docs/t3.md
 - Next step will use: CHANGELOG "Unreleased"; pyproject, uv.lock, tests/golden, docs/review.md for the version; tests/test_package.py
@@ -91,10 +97,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_coupled.py tests/test_t3_select.py
 - Decision: D-188 (every section, one finding per cross-section), D-189 (grid of the 2D solve)
 - Open/problem: found on the way: the old grid moved pair impedance by up to 5.9 % and read outer-layer crosstalk too low; fixed here
-
-### 04-phase38-gate — done (9c47a1d)
-- What exists: scripts/gate_phase38.py -> evals/phase38_gate.json PASS; run times renewed; tier 3 waits for its process pool; phase-39 step files; report docs/reports/2026-12-23-phase-38-phase-end.md
-- Next step will use: checks/t3/field_solve.py `choose`, `_own_solver`, the note and gaps of `field_solve`; sim/select.py `select_sections`; schema.py `T3Budget`; docs/triage/*.yaml
-- Run: python3 scripts/run_gates.py 38
-- Decision: D-187 (phase 39)
-- Open/problem: none

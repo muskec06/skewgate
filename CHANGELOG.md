@@ -3,21 +3,31 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.7.0 — 2026-12-23
 
-- Pair impedance on outer layers is solved with the solder mask the stackup describes; it lowers Zdiff by 4 to 12 %.
+Phases 38-39: tiers 2 and 3 report solved values instead of bounds, for every section, without an external tool (not
+published to a package index, D-093). Behaviour changes come first; a board checked with 0.6.0 can give other findings,
+so rerun its triage (`skewgate triage update`).
+
+### Changed
+
 - Tier 3 solves every section; `t3.max_sections` limits openEMS runs only. Nets with the same layer, cross-section and
   target share one finding, so the subject of an impedance finding is now `<net> <layer> <width> mm (<target>)`: rows of
-  a triage file with the old subjects must be written again (`skewgate triage update`).
-- The solve of pairs, inner-layer traces and crosstalk no longer rounds dimensions to grid cells (values move by up to
-  6 %) and no longer reads outer-layer crosstalk too low at wide gaps; the tier-2 bound table follows.
-- Tier 3 waits for its worker processes to close; it could print "Bad file descriptor" when the program ended.
+  a triage file with the old subjects must be written again (D-188).
 - t2.crosstalk reports the solved noise instead of an upper bound: it solves the victims whose bound is over the limit
-  (one finding per victim). With trial limits it flags 7 of 18 data nets on artix-dc-scm and 5 of 64 on the DDR4 tester,
-  before 18 and 54. Tier 3 no longer solves crosstalk; triage entries of such findings need `triage update` (D-185).
+  (one finding per victim). With trial limits it flags 7 of 18 data nets on artix-dc-scm and 6 of 64 on the DDR4 tester,
+  before 18 and 54. Tier 3 no longer solves crosstalk (D-185).
 - Outer-layer impedance in tier 3 is solved by skewgate itself, with the solder mask, and no longer needs openEMS: tier 3
   on the reference board takes seconds instead of 9 minutes. Values rise by 2 to 3 % on narrow lines (openEMS read low
   there). `t3: {openems: true}` brings openEMS back; `skewgate doctor` asks for it only then (D-184).
+- Pair impedance on outer layers is solved with the solder mask the stackup describes; it lowers Zdiff by 4 to 12 %
+  (D-190).
+
+### Fixed
+
+- The solve of pairs, inner-layer traces and crosstalk rounded dimensions to grid cells (Zdiff up to 6 % off) and read
+  outer-layer crosstalk too low at wide gaps; the tier-2 bound table follows (D-189).
+- Tier 3 waits for its worker processes to close; it could print "Bad file descriptor" when the program ended.
 
 ## 0.6.0 — 2026-12-23
 
