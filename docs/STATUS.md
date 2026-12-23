@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-34/02-three-pad-nets](steps/phase-34/02-three-pad-nets.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-34/03-release-0-5](steps/phase-34/03-release-0-5.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-33-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33
 
@@ -53,7 +53,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
-| [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | pending | |
+| [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | HASH |
 | [03-release-0-5](steps/phase-34/03-release-0-5.md) | pending | |
 | [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | pending | |
 
@@ -61,8 +61,8 @@ Rules: CLAUDE.md → "Session routine".
 
 - T1 budget: met; reference board 5.3 s, 6.6 s with a mask range in both values (gate 30 rerun in 33/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Nets with three pads (butterstick DQ) count all pieces as if in one place: step 34/02.
-- Gates 5 and 8-33 are stale since 34/01 (class choice in the reader, emitted rules); they rerun in 34/04.
+- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit; the screen flags 96 of 172 trial nets that solve under 5 %. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
+- Gates 5 and 8-33 are stale since 34/01 (class choice in the reader, emitted rules, crosstalk times); they rerun in 34/04.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -73,6 +73,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 02-three-pad-nets — done (HASH)
+- What exists: board/length.py route_times (times from every pad, up to MAX_ROUTE_PADS); checks/t2/crosstalk.py Piece.arrival[driver][pad], add_up (largest over drivers and pads); trial of 172 nets in docs/triage/pack-sources.md: butterstick solve median 24.5 -> 17.9 %
+- Next step will use: pyproject.toml version, CHANGELOG "Unreleased", goldens and docs/review.md, docs/quickstart.md, docs/workflows.md
+- Run: uv run pytest -q tests/test_crosstalk_route.py
+- Decision: D-170 (pieces of the other branch stay in the sum, against the step text)
+- Open/problem: noise at two ends is still added, so a net with pieces on different branches can come out up to twice too high
 
 ### 01-package-data-in-rules — done (1d9d91a)
 - What exists: checks/t1/kicad_skew.py skew_sets (SkewSet.package: file absent or delay not on the pads), used by emit_kicad_dru and emit_altium_rul(sets=); board/load.py _class_ranks; kicad_pro.py _prioritize (also ahead of classes without a priority and in old projects); tests/test_net_class.py
@@ -87,11 +94,3 @@ States: pending · partial · done · skipped · deferred
 - Run: cd scripts && uv run python3 gate_phase33.py
 - Decision: D-168 (phase 34 = release 0.5.0)
 - Open/problem: `emit-kicad --board` ignores a missing package_delays file without a word (34/01)
-
-### 03b-pad-entry — done (d76d580)
-- What exists: board/length.py build_length_graph (`in_pads`); tests/test_length_delay.py PAD_ENTRY, with KiCad's lengths
-- Findings: 193 on six boards (195 before): t1.pair_skew CK0 and CK1 on butterstick had verdict true and were false alarms; tester values moved up to 5.6 ps, the same findings remain
-- Next step will use: checks/t1/kicad_skew.py skew_sets; gates that pin values (25, 27, 28) may need the new numbers, look at the cause first
-- Run: uv run pytest -q tests/test_length_delay.py
-- Decision: D-167
-- Open/problem: against KiCad, 80 lane nets of zynq7035-som agree to 0.004 ps (median), at most 1.4 ps, all of the largest on DQS pairs (one pair speed in KiCad)

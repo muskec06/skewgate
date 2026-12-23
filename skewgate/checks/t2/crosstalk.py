@@ -16,11 +16,15 @@ rise time overlap: noise = the largest sum, over a stretch of one rise time, of 
 (Lsat = rise_time * v / 2, v the speed of the victim trace alone, solved with the solder mask on outer
 layers, D-156). One gap over the whole length gives min(1, L / Lsat) * bound. Kept on the high side:
 - arrival time = time along the aggressor plus time back along the victim (board/length.py route_times).
-  Pieces where the nets run the same way arrive at one end, the others at the other end; the two sums are
-  added, though a matched line would not show them at one place;
-- times are known only on a route between exactly two pads. Otherwise (fly-by nets, test points, stubs,
-  loops) every piece of the pair counts as if in one place, up to the bounds that lie side by side at one
-  point of the victim.
+  Between two pads the pieces where the nets run the same way arrive at one end, the others at the other
+  end; the two sums are added, though a matched line would not show them at one place;
+- nets with three to eight pads (two ranks, fly-by; D-170): any pad of the aggressor may drive and any pad of
+  the victim is looked at; the largest result counts. Noise of a branch that runs to the junction reaches the
+  pads behind it in full (the junction passes about 2/3 on), at its own arrival time. What runs away from
+  the pad is added from one other pad, as above, each piece once;
+- times are known only on a route between pads. Otherwise (stubs, loops, a single pad) every piece of the
+  pair counts as if in one place, up to the bounds that lie side by side at one point of the victim. No
+  result is above that value.
 Reflections at badly terminated ends are not in the screen.
 Several aggressors (phase-14/02, D-085): per victim the two largest same-layer estimates (on
 either side; a near and a far neighbour on one side also count) plus the largest adjacent-layer
@@ -81,6 +85,9 @@ def _bound(d: float, h: float, width: float, dz: float, outer: bool) -> float:
     return 1.0 / (1.0 + (d / h) ** 2)
 
 
+type Arrival = tuple[tuple[tuple[float, float] | None, ...], ...]
+
+
 @dataclass(frozen=True)
 class Piece:
     """One parallel overlap of a victim and an aggressor track."""
@@ -97,9 +104,9 @@ class Piece:
     track: int = 0  # victim track, by index in board.segments
     start: float = 0.0  # where on it the piece begins, mm
     lsat: float = math.inf
-    # arrival time of its noise (ps, half of the round trip) at both ends of the piece; None = not known
-    arrival: tuple[float, float] | None = None
-    same_way: bool = True  # victim and aggressor run in the same direction here
+    # arrival[driver pad of the aggressor][pad of the victim]: time of its noise there (ps, half of the round
+    # trip) for both ends of the piece, or None where the noise runs away from that pad; None = not known
+    arrival: Arrival | None = None
 
     @property
     def bound(self) -> float:
@@ -176,27 +183,41 @@ def add_up(pieces: Sequence[Piece], values: Sequence[float], rise_ps: float) -> 
     saturated coupling of each piece: its bound in the screen, the solved Kb in tier 3 (D-160, D-161)."""
     masses = [v * p.length / p.lsat for v, p in zip(values, pieces, strict=True)]
     everything = list(range(len(pieces)))
-    if any(p.arrival is None for p in pieces):
-        side_by_side = 0.0  # largest sum of values at one point of the victim
-        for p in pieces:
-            here = p.start + 1e-6
-            level = math.fsum(
-                v
-                for v, q in zip(values, pieces, strict=True)
-                if q.track == p.track and q.start <= here < q.start + q.length
-            )
-            side_by_side = max(side_by_side, level)
-        return min(1.0, math.fsum(masses), side_by_side), everything
-    noise = 0.0
+    side_by_side = 0.0  # largest sum of values at one point of the victim
+    for p in pieces:
+        here = p.start + 1e-6
+        level = math.fsum(
+            v
+            for v, q in zip(values, pieces, strict=True)
+            if q.track == p.track and q.start <= here < q.start + q.length
+        )
+        side_by_side = max(side_by_side, level)
+    one_place = min(1.0, math.fsum(masses), side_by_side)
+    known = [p.arrival for p in pieces if p.arrival is not None]
+    if len(known) < len(pieces):
+        return one_place, everything
+
+    def strongest(at: dict[int, tuple[float, float]]) -> tuple[float, list[int]]:
+        if not at:
+            return 0.0, []
+        total, start = strongest_window([(masses[i], lo, hi) for i, (lo, hi) in at.items()], rise_ps / 2)
+        return total, [i for i, (lo, hi) in at.items() if lo < start + rise_ps / 2 and hi > start]
+
+    drivers, ends = len(known[0]), len(known[0][0])
+    mirrored = drivers == ends == 2  # two pads each: every choice gives the same two sums
+    noise = -1.0
     deciding: list[int] = []
-    for way in (True, False):
-        placed = [(i, *p.arrival) for i, p in enumerate(pieces) if p.same_way is way and p.arrival is not None]
-        if not placed:
-            continue
-        total, start = strongest_window([(masses[i], lo, hi) for i, lo, hi in placed], rise_ps / 2)
-        noise += total
-        deciding += [i for i, lo, hi in placed if lo < start + rise_ps / 2 and hi > start]
-    return min(1.0, noise), sorted(deciding) or everything
+    for driver in range(1 if mirrored else drivers):
+        to = [{i: t for i, a in enumerate(known) if (t := a[driver][end]) is not None} for end in range(ends)]
+        for end in range(1 if mirrored else ends):
+            here, first = strongest(to[end])
+            for other in range(ends):
+                if other == end:
+                    continue
+                there, second = strongest({i: t for i, t in to[other].items() if i not in to[end]})
+                if here + there > noise + 1e-12:
+                    noise, deciding = here + there, first + second
+    return min(one_place, noise), sorted(deciding) or everything
 
 
 def _cell(grid: tuple[float, ...], x: float) -> int:
@@ -286,10 +307,10 @@ class _Routes:
     def __init__(self, board: Board, delays: SolvedDelays) -> None:
         self._board, self._delays = board, delays
         self._items = net_items(board)
-        self._nets: dict[str, dict[int, tuple[float, float]]] = {}
+        self._nets: dict[str, dict[int, tuple[tuple[float, float], ...]]] = {}
 
-    def _at(self, net: str | None, index: int, seg: Segment, x: float, y: float) -> float | None:
-        """Time at the point of the track nearest to (x, y)."""
+    def _at(self, net: str | None, index: int, seg: Segment, x: float, y: float) -> list[float] | None:
+        """Time from each pad to the point of the track nearest to (x, y)."""
         assert net is not None
         if net not in self._nets:
             graph = build_length_graph(self._board, net, self._delays, self._items.get(net, []))
@@ -299,15 +320,15 @@ class _Routes:
             return None
         dx, dy = seg.end.x - seg.start.x, seg.end.y - seg.start.y
         t = ((x - seg.start.x) * dx + (y - seg.start.y) * dy) / (dx * dx + dy * dy)
-        return times[0] + (times[1] - times[0]) * min(1.0, max(0.0, t))
+        return [t0 + (t1 - t0) * min(1.0, max(0.0, t)) for t0, t1 in times]
 
     def arrival(
         self, victim: Segment, aggressor: Segment, index: tuple[int, int], start: float, length: float
-    ) -> tuple[tuple[float, float], bool] | None:
-        """(arrival times at the ends of the overlap, nets run the same way); see Piece."""
+    ) -> Arrival | None:
+        """When the noise of an overlap arrives, for its two ends; see Piece."""
         run = math.dist((victim.start.x, victim.start.y), (victim.end.x, victim.end.y))
         ux, uy = (victim.end.x - victim.start.x) / run, (victim.end.y - victim.start.y) / run
-        at: list[tuple[float, float]] = []
+        at: list[tuple[list[float], list[float]]] = []
         for s in (start, start + length):
             x, y = victim.start.x + ux * s, victim.start.y + uy * s
             tv = self._at(victim.net, index[0], victim, x, y)
@@ -316,10 +337,14 @@ class _Routes:
                 return None
             at.append((tv, ta))
         (v0, a0), (v1, a1) = at
-        same = (v1 - v0) * (a1 - a0) >= 0
-        sign = 1.0 if same else -1.0
-        lo, hi = sorted(((v0 + sign * a0) / 2, (v1 + sign * a1) / 2))
-        return (lo, hi), same
+
+        def seen(driver: int, end: int) -> tuple[float, float] | None:
+            if (v1[end] - v0[end]) * (a1[driver] - a0[driver]) < 0:
+                return None  # the noise runs against the aggressor, here away from this pad
+            lo, hi = sorted(((v0[end] + a0[driver]) / 2, (v1[end] + a1[driver]) / 2))
+            return lo, hi
+
+        return tuple(tuple(seen(d, e) for e in range(len(v0))) for d in range(len(a0)))
 
 
 def _add(
@@ -363,8 +388,7 @@ def _add(
             track=index[0],
             start=start,
             lsat=g.rise_time.value / per_mm / 2 if per_mm else 1e-9,
-            arrival=placed[0] if placed is not None and per_mm else None,
-            same_way=placed is None or placed[1],
+            arrival=placed if per_mm else None,
         )
     )
 

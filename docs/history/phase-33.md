@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 03b-pad-entry — done (d76d580)
+- What exists: board/length.py build_length_graph (`in_pads`); tests/test_length_delay.py PAD_ENTRY, with KiCad's lengths
+- Findings: 193 on six boards (195 before): t1.pair_skew CK0 and CK1 on butterstick had verdict true and were false alarms; tester values moved up to 5.6 ps, the same findings remain
+- Next step will use: checks/t1/kicad_skew.py skew_sets; gates that pin values (25, 27, 28) may need the new numbers, look at the cause first
+- Run: uv run pytest -q tests/test_length_delay.py
+- Decision: D-167
+- Open/problem: against KiCad, 80 lane nets of zynq7035-som agree to 0.004 ps (median), at most 1.4 ps, all of the largest on DQS pairs (one pair speed in KiCad)
+
 ### 03-skew-rules — done (5eb8cbd)
 - What exists: checks/t1/kicad_skew.py skew_sets(board, constraints), constraints/kicad_dru.py SkewSet, _why_not; tests/test_kicad_skew.py. Rules from packs: zynq7035-som 8, flyby 4, hdi 1; artix-dc-scm and tester 0 (package delay not on the pads), butterstick 0 (three pads)
 - Next step will use: board/length.py build_length_graph, the `inside` branch (track end in a pad); measured numbers are in the step file

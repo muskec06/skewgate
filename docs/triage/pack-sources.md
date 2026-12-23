@@ -97,7 +97,18 @@ whole coupled length. The screen was at or above the solve for every aggressor o
 | data-center-dram-tester | 54 of 64 | 13 | 5 | 1.6 -> 0.8 % | 8.1 % | 16.5 |
 | zynq7035-som | 50 of 72 | 48 | 13 | 6.9 -> 2.5 % | 10.9 % | 8.6 |
 
-butterstick stays high because its DQ nets have three pads: all pieces count as if in one place.
+In this trial butterstick's DQ nets, with three pads, counted all pieces as if in one place.
+
+Repeated in phase-34/02 with arrival times on nets of three to eight pads (D-170); the screen is again at or above
+the solve for every aggressor of all 172 nets:
+
+| Board | Pairs placed in time | Median screen | Findings | Nets over 5 %: solve | Median solve | Largest solve |
+| --- | --- | --- | --- | --- | --- | --- |
+| artix-dc-scm | 151 -> 183 of 211 | 40.0 % | 53 -> 52 | 8 -> 7 of 18 | 4.3 % | 16.0 -> 15.2 % |
+| butterstick | 0 -> 190 of 212 | 49.6 -> 40.7 % | 66 -> 51 | 18 -> 17 of 18 | 24.5 -> 17.9 % | 39.2 -> 29.0 % |
+| data-center-dram-tester | 260 -> 266 of 399 | 10.3 % | 73 | 5 of 64 | 0.8 % | 8.1 % |
+| zynq7035-som | 297 -> 302 of 339 | 7.5 % | 58 | 13 of 72 | 2.5 % | 10.9 % |
+
 Result: no committed board gets the screen. The limit is still not cited for DDR (D-158), and the screen flags
 most nets that solve under 5 % (artix-dc-scm 10 of 18, tester 49 of 64, zynq7035-som 37 of 72).
 

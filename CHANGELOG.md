@@ -11,6 +11,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   the smallest gap for the whole coupled length; one constant gap gives the same value as before (D-160).
 - The tier-3 crosstalk solve adds up the same pieces with solved coupling; a finding names the number of solved
   cross-sections and the share that still rests on tier-2 bounds (D-161).
+- Both place noise in time on nets with three to eight pads too (two ranks, fly-by), for every driver and every pad;
+  such nets counted all pieces as if in one place (D-170).
 
 ### Fixed
 

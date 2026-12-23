@@ -118,7 +118,7 @@ def test_aggressor_on_both_sides_counts_twice() -> None:
     assert _pair(victim, loop, pads=False).estimate_pct == pytest.approx(2 * one, rel=0.02)
 
 
-def test_route_times_need_two_pads_and_leave_stubs_out() -> None:
+def test_route_times_from_every_pad_and_leave_stubs_out() -> None:
     b = BoardBuilder()
     b.track("V", [(0, 0), (10, 0), (10, 10)], width=W)
     b.track("V", [(10, 0), (15, 0)], width=W)  # stub
@@ -127,7 +127,58 @@ def test_route_times_need_two_pads_and_leave_stubs_out() -> None:
     b.pad("U2", "1", "V", (10, 10), size=(0.05, 0.05))
     times = route_times(build_length_graph(b.build(), "V"))
     assert sorted(times) == [0, 1]
-    assert times[0][1] == pytest.approx(times[1][0]) and times[1][1] == pytest.approx(2 * times[0][1])
+    half = times[0][0][1]  # 10 mm
+    assert [x for track in (0, 1) for t in times[track] for x in t] == pytest.approx(
+        [0, half, 2 * half, half, half, 2 * half, half, 0]
+    )
+    b.pad("U3", "1", "V", (15, 0), size=(0.05, 0.05))  # the stub becomes a branch
+    times = route_times(build_length_graph(b.build(), "V"))
+    assert sorted(times) == [0, 1, 2]
+    assert [x for t in times[2] for x in t] == pytest.approx([half, 1.5 * half, half, 1.5 * half, 0.5 * half, 0])
+
+
+def _tee(a: list[XY], trunk: float, branch: float, *, pads: bool = True) -> Coupling:
+    """B <- A; B runs from UB `trunk` mm along x to a junction, then `branch` mm to J1 (+y) and J2 (-y)."""
+    b = BoardBuilder()
+    b.track("B", [(0, 0), (trunk, 0), (trunk, branch)], width=W).track("B", [(trunk, 0), (trunk, -branch)], width=W)
+    b.track("A", a, width=W)
+    b.pad("UA", "1", "A", a[0], size=(0.05, 0.05)).pad("JA", "1", "A", a[-1], size=(0.05, 0.05))
+    if pads:
+        for ref, at in (("UB", (0, 0)), ("J1", (trunk, branch)), ("J2", (trunk, -branch))):
+            b.pad(ref, "1", "B", at, size=(0.05, 0.05))
+    pairs = crosstalk_pairs(b.build(), load_constraints(XTALK))
+    return next(c for c in pairs if (c.victim, c.aggressor) == ("B", "A"))
+
+
+def test_pieces_far_apart_on_the_trunk_are_not_added() -> None:
+    """Three pads: the noise of both necks runs to UB (or, driven from JA, to J1 and J2), 4 x Lsat apart."""
+    lsat = _single(0.3).lsat
+    x2 = 50.0 + 4 * lsat
+    end = x2 + 20.0
+    one = _tee(_necks(50.0, end=end), end + 10, 20.0).estimate_pct
+    two = _necks(50.0, x2, end=end)
+    assert _tee(two, end + 10, 20.0).estimate_pct == pytest.approx(one, rel=2e-3)
+    assert _tee(two, end + 10, 20.0, pads=False).estimate_pct == pytest.approx(2 * one, rel=2e-3)
+
+
+def test_branch_noise_reaches_the_other_pads() -> None:
+    """Pieces on the trunk and on J2's branch arrive together at UB (and J1's branch is empty): both count,
+    although the second one is not on the route UB - J1."""
+    lsat = _single(0.3).lsat
+    n, trunk = 0.1 * lsat, 50.0
+    one = _single(0.3, n).estimate_pct
+    x = trunk - 0.3  # below the trunk and beside J2's branch: the aggressor turns with the route
+    a: list[XY] = [(x - n - 3, -9), (x - n - 3, -0.3), (x - 3, -0.3), (x - 3, -3), (x, -3), (x, -3 - n)]
+    c = _tee(a, trunk, 3 + n + 5)
+    assert 3 + 3 + 3 + 2 * n < lsat
+    assert c.estimate_pct == pytest.approx(2 * one, rel=0.02)  # and the 3 mm leg between them, 3 mm away
+
+
+def test_multi_drop_never_above_one_place() -> None:
+    """A long aggressor along trunk and branch: at most what the same pieces give in one place."""
+    a: list[XY] = [(0, -0.3), (49.7, -0.3), (49.7, -40)]
+    known, unknown = _tee(a, 50.0, 40.0), _tee(a, 50.0, 40.0, pads=False)
+    assert 0 < known.estimate_pct <= unknown.estimate_pct * (1 + 1e-9)
 
 
 def _part(v: list[XY], a: list[XY]) -> CrosstalkPart:

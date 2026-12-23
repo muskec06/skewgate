@@ -33,6 +33,7 @@ from skewgate.board.model import Board, Pad
 
 type XY = tuple[float, float]
 type Key = tuple[str, int, str]  # (kind, id, layer)
+MAX_ROUTE_PADS = 8  # route_times: the pad-to-pad routes of a net grow with the square of its pads
 type Run = tuple[str, Item, float]  # (net, track, mm of its copper on the measured path)
 
 
@@ -317,37 +318,44 @@ def path_between(g: NetLengthGraph, a: int, b: int) -> PathResult | None:
     )
 
 
-def route_times(g: NetLengthGraph) -> dict[int, tuple[float, float]]:
-    """Signal time (ps) from one pad at both ends of every straight track, by index in board.segments.
+def route_times(g: NetLengthGraph) -> dict[int, tuple[tuple[float, float], ...]]:
+    """Signal time (ps) from every pad of the net, in the order of `sorted(g.pads)`, at both ends of every
+    straight track, by index in board.segments.
 
-    Only for a net with exactly two pads: there the driver sits at an end of the route, whichever pad
-    it is. Tracks off the route (stubs, loops) or crossed in part only are left out, and so is every
-    track when a delay on the route is unknown.
+    Any pad can be the driver, or the place where noise is looked at. Tracks that are not on a route
+    between two pads (stubs) or crossed in part only are left out, and so are those a loop hides from a
+    pad. Empty when the net has under 2 or over MAX_ROUTE_PADS pads, or a delay or a route is unknown.
     """
-    if len(g.pads) != 2:
+    pads = sorted(g.pads)
+    if not 2 <= len(pads) <= MAX_ROUTE_PADS:
         return {}
-    a, b = sorted(g.pads)
-    edges = g.shortest(("pad", a, ""), ("pad", b, ""))
-    if edges is None:
-        return {}
-    at: dict[Key, float] = {}
-    now = 0.0
-    for node, e in edges:
-        at[node] = now
-        if e.delay is None:
-            return {}
-        now += e.delay
-        at[e.to] = now
-    out: dict[int, tuple[float, float]] = {}
-    for i, it in enumerate(g.items):
-        if it.kind != "track" or len(it.path) != 2:
-            continue
-        layer = next(iter(it.layers))
-        t0, t1 = at.get(("end", i * 2, layer)), at.get(("end", i * 2 + 1, layer))
-        run = sum(e.length for _, e in edges if e.on is it and e.kind == "track")
-        if t0 is not None and t1 is not None and abs(run - math.dist(*it.path)) <= 1e-6:
-            out[it.index] = (t0, t1)
-    return out
+    tracks = [
+        (it, next(iter(it.layers)), i) for i, it in enumerate(g.items) if it.kind == "track" and len(it.path) == 2
+    ]
+    seen: list[dict[int, tuple[float, float]]] = []  # per pad: track -> times at its ends
+    for a in pads:
+        times: dict[int, tuple[float, float]] = {}
+        for b in pads:
+            if a == b:
+                continue
+            edges = g.shortest(("pad", a, ""), ("pad", b, ""))
+            if edges is None or any(e.delay is None for _, e in edges):
+                return {}
+            at: dict[Key, float] = {}
+            run: dict[int, float] = defaultdict(float)  # mm of each track on this route
+            now = 0.0
+            for node, e in edges:
+                at[node] = now
+                now += e.delay or 0.0
+                at[e.to] = now
+                if e.on is not None and e.kind == "track":
+                    run[e.on.index] += e.length
+            for it, layer, i in tracks:
+                t0, t1 = at.get(("end", i * 2, layer)), at.get(("end", i * 2 + 1, layer))
+                if t0 is not None and t1 is not None and abs(run[it.index] - math.dist(*it.path)) <= 1e-6:
+                    times[it.index] = (t0, t1)
+        seen.append(times)
+    return {k: tuple(t[k] for t in seen) for k in seen[0] if all(k in t for t in seen)}
 
 
 def pad_to_pad(board: Board, net: str, a: tuple[str, str], b: tuple[str, str]) -> PathResult | None:
