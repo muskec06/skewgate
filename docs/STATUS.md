@@ -56,7 +56,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | 754c50f |
-| [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | HASH |
+| [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | c941993 |
 | [03-release-0-6](steps/phase-37/03-release-0-6.md) | pending | |
 | [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
 
@@ -76,7 +76,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-reference-resistor-pins — done (HASH)
+### 02-reference-resistor-pins — done (c941993)
 - What exists: checks/t2/fpga_pins.py `reference_pins` (VREF, VRN, VRP by their connections; ECP5 VREF1 too), used by the XDC of gate 36
 - Next step will use: pyproject.toml version, uv.lock, CHANGELOG "Unreleased", tests/data/golden, docs/review.md, docs/quickstart.md, docs/workflows.md
 - Run: uv run pytest -q tests/test_zynq7_family_pack.py
