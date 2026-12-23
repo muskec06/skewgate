@@ -36,7 +36,7 @@
       },
       "butterstick": {
         "exit": 1,
-        "findings": 384,
+        "findings": 382,
         "methods": [
           "kicad-cli-drc",
           "routed-delay"

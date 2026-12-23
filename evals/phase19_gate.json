@@ -1,7 +1,7 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 6.84s"
+    "pytest": "7 passed in 6.46s"
   },
   "gate": "phase19",
   "gates": {
@@ -29,7 +29,7 @@
     "pass": true,
     "pyproject": "0.4.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.87s"
+    "wheel": "1 passed in 3.64s"
   },
   "repeatability": {
     "identical": true,
@@ -59,7 +59,7 @@
             109.92
           ]
         ],
-        "seconds": 508.7
+        "seconds": 479.9
       },
       {
         "exit": 1,
@@ -85,7 +85,7 @@
             109.92
           ]
         ],
-        "seconds": 548.4
+        "seconds": 546.6
       },
       {
         "exit": 1,
@@ -111,7 +111,7 @@
             109.92
           ]
         ],
-        "seconds": 568.6
+        "seconds": 488.6
       },
       {
         "exit": 1,
@@ -137,7 +137,7 @@
             109.92
           ]
         ],
-        "seconds": 557.4
+        "seconds": 467.8
       },
       {
         "exit": 1,
@@ -163,7 +163,7 @@
             109.92
           ]
         ],
-        "seconds": 585.9
+        "seconds": 510.2
       }
     ]
   }
