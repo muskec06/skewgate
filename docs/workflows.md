@@ -40,7 +40,9 @@ packs are added for the nets of that board; without it the output line names the
 
 Delay and skew limits are written in ps. KiCad 10 applies a rule in ps only to nets whose net class has a tuning
 profile with time-domain tuning (Board Setup); on other nets the rule does nothing, and KiCad does not say so
-(D-162). KiCad 9 ignores the whole file when it holds a limit in ps. KiCad also ignores a
+(D-162). With `--board`, `emit-kicad` reads the `.kicad_pro` beside the board: when nets of a rule in ps have no
+profile, the output warns and a comment above the rule counts them (D-179). For a project from before KiCad 10: save it
+once in KiCad 10, run `constraints kicad-pro --apply` (below), then emit again. KiCad 9 ignores the whole file when it holds a limit in ps. KiCad also ignores a
 rules file with a syntax error without a message: after editing the file by hand, check it in Board Setup.
 
 `skewgate constraints kicad-pro constraints.yaml --board board.kicad_pcb` writes those profiles for the net classes of

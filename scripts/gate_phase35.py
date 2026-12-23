@@ -59,6 +59,7 @@ def first_run() -> dict[str, object]:
     made = yaml.safe_load(path.read_text(encoding="utf-8"))
     committed = yaml.safe_load((_path(BOARD).parent / "constraints.yaml").read_text(encoding="utf-8"))
     fpga = committed.pop("fpga")
+    made.pop("fpga", None)  # written by init since the zynq7 pack (phase-36/02)
     for e in [x for doc in (made, committed) for key in ("layers", "groups") for x in doc[key]]:
         if "constraints init" in str(e["source"]["revision"]):  # guesses, checked by hand since (step 03)
             e.pop("verified")

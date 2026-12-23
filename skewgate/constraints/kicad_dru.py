@@ -15,7 +15,7 @@ deterministic: sections and entries in a fixed order, no timestamps.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -150,8 +150,25 @@ def _why_not(groups: tuple[Group, ...], sets: Mapping[str, SkewSet] | None) -> d
     return out
 
 
-def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, str]) -> list[str]:
+SILENT = "# KiCad does not apply"  # start of the comment on a rule that needs a tuning profile
+
+
+def _silent(nets: Collection[str], untimed: Collection[str]) -> list[str]:
+    """Comment for a rule in ps on nets that have no tuning profile: KiCad reports nothing for them (D-162)."""
+    without = [n for n in nets if n in untimed]
+    if not without:
+        return []
+    some = ", ".join(without[:3]) + (", ..." if len(without) > 3 else "")
+    count = f"{len(without)} of {len(nets)} nets"
+    return [f"{SILENT} the next rule to {count}, and does not say so: no tuning profile ({some})"]
+
+
+def _group(
+    g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, str], untimed: Collection[str]
+) -> list[str]:
     out: list[str] = []
+    on_board = sets[g.name].nets if sets and g.name in sets else ()
+    members = tuple(n for n in on_board if sets and n not in sets[g.name].refs)
     against = f" relative to {g.relative_to}" if g.relative_to else ""
     if g.max_skew is not None and (reason := why_not.get((g.name, "skew"))):
         out.append(f"# group {g.name}: skew {g.max_skew.given}{against}: {reason}; checked by skewgate t1.skew")
@@ -161,9 +178,11 @@ def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, st
             f"# KiCad compares with the longest net of the set, not with {g.relative_to}: it may flag the reference "
             f"instead of the net, and two nets within {g.max_skew.given} of it that are further apart"
         )
+        out += _silent(on_board, untimed)
         nets = (*g.nets, *sets[g.name].refs)
         out += _rule(f"group {g.name} skew to {g.relative_to}", nets, [("skew", "max", g.max_skew)])
     elif g.max_skew is not None:
+        out += _silent(on_board, untimed)
         out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
     package = sets[g.name].package if sets and g.name in sets else None
@@ -171,6 +190,7 @@ def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, st
         given = ", ".join(f"{kind} {lim.given}" for kind, lim in window)
         out.append(f"# group {g.name}: delay {given}: {package}; checked by skewgate t1.delay_range")
     elif window:
+        out += _silent(members, untimed)
         for _, lim in window:
             out.append(f"# {lim.given} from {lim.source}")
         bounds = " ".join(f"({kind} {_num(lim)})" for kind, lim in window)
@@ -186,6 +206,7 @@ def _group(g: Group, sets: Mapping[str, SkewSet] | None, why_not: dict[_Skew, st
                 f"# group {g.name}: pair skew {g.max_pair_skew.given}: {reason}; checked by skewgate t1.pair_skew"
             )
         else:
+            out += _silent(members, untimed)
             pair = [("skew (within_diff_pairs)", "max", g.max_pair_skew)]
             out += _rule(f"group {g.name} pair skew", g.nets, pair)
     return out
@@ -200,10 +221,14 @@ def _spacing(r: SpacingRule) -> list[str]:
 
 
 def emit_kicad_dru(
-    constraints: Constraints, board: str | None = None, skew: Mapping[str, SkewSet] | None = None
+    constraints: Constraints,
+    board: str | None = None,
+    skew: Mapping[str, SkewSet] | None = None,
+    untimed: Collection[str] = (),
 ) -> str:
     """Rule text; `board` names the board file the packs were resolved against, `skew` holds the nets of
-    the skew groups on it (checks/t1/kicad_skew.py skew_sets)."""
+    the skew groups on it (checks/t1/kicad_skew.py skew_sets), `untimed` the nets its KiCad project gives
+    no tuning profile (kicad_pro.py untimed_nets)."""
     spec = constraints.spec
     out = [
         "(version 1)",
@@ -216,7 +241,7 @@ def emit_kicad_dru(
     sections: list[list[str]] = []
     sections += [_net_class(nc) for nc in sorted(spec.net_classes, key=lambda e: e.name)]
     why_not = _why_not(spec.groups, skew)
-    sections += [_group(g, skew, why_not) for g in sorted(spec.groups, key=lambda e: e.name)]
+    sections += [_group(g, skew, why_not, untimed) for g in sorted(spec.groups, key=lambda e: e.name)]
     sections += [_spacing(r) for r in sorted(spec.spacing, key=lambda e: e.name)]
     for imp in sorted(spec.impedance, key=lambda e: e.name):
         sections.append(

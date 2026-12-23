@@ -7,7 +7,7 @@ from __future__ import annotations
 import fnmatch
 import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
@@ -17,8 +17,8 @@ from skewgate.board.length import net_lengths
 from skewgate.board.model import Board
 from skewgate.constraints import ConstraintsError, load_constraints
 from skewgate.constraints.altium_rul import emit_altium_rul
-from skewgate.constraints.kicad_dru import emit_kicad_dru
-from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project
+from skewgate.constraints.kicad_dru import SILENT, emit_kicad_dru
+from skewgate.constraints.kicad_pro import apply_patch, build_patch, patch_project, untimed_nets
 from skewgate.constraints.model import Constraints
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
@@ -328,14 +328,30 @@ def constraints_emit_kicad(
     from skewgate.checks.t1.kicad_skew import skew_sets
 
     c, tail, loaded = _emit_input(path, board, out, force)
-    text = emit_kicad_dru(c, board.name if board else None, skew_sets(loaded, c) if loaded else None)
+    untimed: frozenset[str] = frozenset()
+    project = board.with_suffix(".kicad_pro") if board else None
+    if loaded and project:
+        try:
+            data: dict[str, Any] = json.loads(project.read_text(encoding="utf-8")) if project.is_file() else {}
+        except (OSError, ValueError) as exc:
+            typer.echo(f"error: {project}: {exc}", err=True)
+            raise typer.Exit(2) from exc
+        untimed = untimed_nets(data, (n.name for n in loaded.nets))
+    text = emit_kicad_dru(c, board.name if board else None, skew_sets(loaded, c) if loaded else None, untimed)
     out.write_text(text, encoding="utf-8")
     rules = sum(1 for line in text.splitlines() if line.startswith("(rule "))
     heads = ("# netclass ", "# group ", "# spacing ", "# impedance ")
     comments = sum(1 for line in text.splitlines() if line.startswith(heads))
     kept = f", {comments} limits KiCad rules cannot hold (comments in the file)" if comments else ""
     typer.echo(f"wrote {out}: {rules} rules{kept}{tail}")
-    if any("ps)" in line for line in text.splitlines() if line.startswith("  (constraint ")):
+    silent = sum(1 for line in text.splitlines() if line.startswith(SILENT))
+    if silent and project:
+        where = project.name if project.is_file() else f"{project.name} (no such file)"
+        typer.echo(
+            f"warning: KiCad stays silent on nets of {silent} rules in ps: {where} gives them no tuning profile. "
+            "Save the project once in KiCad 10, then run `constraints kicad-pro --apply` (docs/workflows.md)"
+        )
+    elif board is None and any("ps)" in line for line in text.splitlines() if line.startswith("  (constraint ")):
         typer.echo(
             "note: KiCad applies rules in ps only to nets whose net class has a tuning profile, and reports nothing "
             "for the others; `constraints kicad-pro --apply` writes the profiles (docs/workflows.md)"

@@ -65,7 +65,7 @@ FAMILIES = {
     "ecp5": Family(
         "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
     ),
-    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), None, {}),
+    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), "zynq7", {}),
 }
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq PS controller, D-141)
 IGNORED_NETS = {"", "NC"}
@@ -547,6 +547,8 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         for pk, x in each:
             mine = _lane_nets(pk, x, nets)
             lane |= mine
+            for base in _lane_nets(pk, x, named) if bases else ():
+                lane |= set(bases.get(base, ()))  # every part of a cut net, for the T2 checks (D-177)
             fits = _lane_nets(pk, x, named) if bases else mine
             left = [n[len(x) :] for n in named if x and n.startswith(x) and n not in fits]
             if left:

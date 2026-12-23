@@ -358,6 +358,72 @@ def route_times(g: NetLengthGraph) -> dict[int, tuple[tuple[float, float], ...]]
     return {k: tuple(t[k] for t in seen) for k in seen[0] if all(k in t for t in seen)}
 
 
+def signal_times(
+    board: Board, chain: tuple[str, ...], delays: StackupDelays, items: dict[str, list[Item]]
+) -> dict[int, tuple[tuple[float, float], ...]]:
+    """`route_times` of a signal that goes on under other net names (`Board.joins`, D-177).
+
+    The pads are those of all nets of the chain that do not sit on a joining part, by reference and pin;
+    the signal passes the part in the time of its length. Tracks of a net with no known route are left
+    out. Empty when a pad is not reached from another one, or there are under 2 or over MAX_ROUTE_PADS.
+    """
+    if len(chain) == 1:
+        return route_times(build_length_graph(board, chain[0], delays, items.get(chain[0], [])))
+    graphs = {n: build_length_graph(board, n, delays, items.get(n, [])) for n in chain}
+    inside = {n: route_times(g) for n, g in graphs.items()}
+    order = {n: sorted(g.pads) for n, g in graphs.items()}
+    pads = {(n, i): graphs[n].pads[i] for n in chain for i in order[n]}
+    hops: dict[tuple[str, int], list[tuple[tuple[str, int], float]]] = defaultdict(list)
+
+    def link(a: tuple[str, int], b: tuple[str, int], ps: float) -> None:
+        hops[a].append((b, ps))
+        hops[b].append((a, ps))
+
+    for n, g in graphs.items():
+        for k, i in enumerate(order[n]):
+            for j in order[n][k + 1 :]:
+                r = path_between(g, i, j)
+                if r is not None and r.delay_ps is not None:
+                    link((n, i), (n, j), r.delay_ps)
+                elif r is None and _stacked(g.pads[i], g.pads[j]):
+                    link((n, i), (n, j), 0.0)
+    joining: set[str] = set()
+    for join in board.joins():
+        on = [k for k, p in pads.items() if p.refdes == join.refdes and p.pin in join.pins]
+        joining |= {join.refdes} if on else set()
+        for x, a in enumerate(on):
+            for b in on[x + 1 :]:
+                if a[0] != b[0]:
+                    over = _over_part(a[0], pads[a], pads[b], join.mm, delays).delay_ps
+                    if join.mm == 0 or over is not None:
+                        link(a, b, over or 0.0)
+    ends = sorted((k for k, p in pads.items() if p.refdes not in joining), key=lambda k: (pads[k].refdes, pads[k].pin))
+    if not 2 <= len(ends) <= MAX_ROUTE_PADS:
+        return {}
+    seen: list[dict[int, tuple[float, float]]] = []
+    for start in ends:
+        best = {start: 0.0}
+        heap = [(0.0, start)]
+        while heap:
+            at, node = heapq.heappop(heap)
+            if at > best[node]:
+                continue
+            for to, ps in hops[node]:
+                if at + ps < best.get(to, math.inf):
+                    best[to] = at + ps
+                    heapq.heappush(heap, (at + ps, to))
+        if any(e not in best for e in ends):
+            return {}
+        times: dict[int, tuple[float, float]] = {}
+        for n in chain:
+            entry = min(((best[(n, i)], k) for k, i in enumerate(order[n]) if (n, i) in best), default=None)
+            if entry is not None:
+                now, k = entry
+                times |= {t: (now + ts[k][0], now + ts[k][1]) for t, ts in inside[n].items()}
+        seen.append(times)
+    return {k: tuple(t[k] for t in seen) for k in seen[0] if all(k in t for t in seen)}
+
+
 def pad_to_pad(board: Board, net: str, a: tuple[str, str], b: tuple[str, str]) -> PathResult | None:
     """Path between pads a and b, given as (refdes, pin); None if not connected."""
     g = build_length_graph(board, net)
@@ -493,12 +559,14 @@ def _stacked(a: Pad, b: Pad) -> bool:
 JOIN_WIDTH_MM = 0.127
 
 
-def _over_part(a: _Node, b: _Node, layers: tuple[str, ...], mm: float, delays: StackupDelays) -> PathResult:
-    """The way over a series part, from pad to pad."""
-    layer = next((la for la in layers if la in delays.board.copper_layers), "")
+def _over_part(net: str, a: Pad, b: Pad, mm: float, delays: StackupDelays) -> PathResult:
+    """The way over a series part, from its pad `a` on `net` to its pad `b`."""
+    layer = next((la for la in a.layers if la in delays.board.copper_layers), "")
     per_mm = delays.track_ps_per_mm(layer, JOIN_WIDTH_MM) if layer else None
     delay = None if per_mm is None else mm * per_mm
-    return PathResult(a[0], f"{a[1]}.{a[2]}", f"{b[1]}.{b[2]}", mm, delay, mm, 0.0, 0.0, 0, (layer,) if layer else ())
+    return PathResult(
+        net, f"{a.refdes}.{a.pin}", f"{b.refdes}.{b.pin}", mm, delay, mm, 0.0, 0.0, 0, (layer,) if layer else ()
+    )
 
 
 def _chain_length(
@@ -536,7 +604,7 @@ def _chain_length(
         joined = sorted(k for k in pads if k[1] == join.refdes and k[2] in join.pins)
         for k, a in enumerate(joined):
             for b in joined[k + 1 :]:
-                over = _over_part(a, b, pads[a].layers, join.mm, delays) if join.mm and a[0] != b[0] else None
+                over = _over_part(a[0], pads[a], pads[b], join.mm, delays) if join.mm and a[0] != b[0] else None
                 hops[a].append((b, over, join.refdes))
                 hops[b].append((a, over, join.refdes))
 
