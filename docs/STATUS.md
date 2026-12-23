@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-37/04-phase37-gate](steps/phase-37/04-phase37-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-36-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36
+**Next step:** [phase-38/01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-37-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37
 
 ## Phases
 
@@ -49,16 +49,17 @@ Rules: CLAUDE.md → "Session routine".
 | 34 | Release 0.5.0 | 4 | done (gate PASS) |
 | 35 | Field validation II | 4 | done (gate PASS) |
 | 36 | One signal, Zynq pins | 4 | done (gate PASS) |
-| 37 | Release 0.6.0 | 4 | active |
+| 37 | Release 0.6.0 | 4 | done (gate PASS) |
+| 38 | Solve instead of screen | 4 | active |
 
-## Phase 37 — Release 0.6.0
+## Phase 38 — Solve instead of screen
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | 754c50f |
-| [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | done | c941993 |
-| [03-release-0-6](steps/phase-37/03-release-0-6.md) | done | 9d4f124 |
-| [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
+| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | pending | |
+| [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | pending | |
+| [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | pending | |
+| [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
 
 ## Open items
 
@@ -76,6 +77,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase37-gate — done (HASH)
+- What exists: scripts/gate_phase37.py -> evals/phase37_gate.json PASS; phase-38 step files; report docs/reports/2026-12-23-phase-37-phase-end.md
+- Next step will use: sim/coupled.py `single_line`, checks/t3/field_solve.py `_solvable`, `_own_solver`, `_solve`; sim/openems.py; scripts/gate_phase5.py
+- Run: python3 scripts/run_gates.py 37
+- Decision: D-183 (phase 38)
+- Open/problem: none
+
 ### 03-release-0-6 — done (9d4f124)
 - What exists: version 0.6.0 (pyproject, uv.lock, goldens, docs/review.md); CHANGELOG "0.6.0", behaviour changes first; a findings.json of 0.5.0 (hdi-fixture, T1) reads in `diff` and `--previous`; scripts/gate_phase37.py
 - Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
@@ -88,11 +96,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_zynq7_family_pack.py
 - Decision: D-182
 - Open/problem: none
-
-### 01-faster-crosstalk-solve — done (754c50f)
-- What exists: sim/coupled.py `_green`, `_solve` (direct solve of the same grid), `_Grid.strips`; one OpenBLAS thread per process; gate 36 solves all nets of both Zynq boards
-- Numbers: zynq7020-som 48 aggressors 783 -> 1 s; zynq7035-som 113 aggressors 6 s; trials of 172 lane nets as in 34/02, under 2 s per board
-- Next step will use: checks/t2/fpga_pins.py `is_vref`, rules/*.yaml io_standards, UG471 in a scratch folder
-- Run: uv run pytest -q tests/test_coupled.py
-- Decision: D-181
-- Open/problem: none; openEMS sections (outer-layer impedance) now take nearly all of tier 3

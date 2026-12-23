@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 37 — Release 0.6.0.
+Phase 38 — Solve instead of screen.
