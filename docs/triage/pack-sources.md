@@ -110,12 +110,13 @@ the solve for every aggressor of all 172 nets:
 | zynq7035-som | 297 -> 302 of 339 | 7.5 % | 58 | 13 of 72 | 2.5 % | 10.9 % |
 
 Address nets of the two Zynq boards, with joined nets as one victim (phase-36/01, D-177; same trial values). The screen
-is at or above the solve for every aggressor solved. zynq7035-som: every eighth net, the rest was not solved (37/01).
+is at or above the solve for every aggressor solved. The times are from the direct solve of
+phase-37/01 (D-181); before it the first row took 783 s with the same values.
 
 | Board | Coupled length seen: before -> now | Nets solved | Aggressors | Median screen | Median solve | Largest solve | Time, 4 cores |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| zynq7020-som | 489 -> 652 mm | 24 of 24 | 48 | 4.4 % | 1.1 % | 2.7 % | 783 s |
-| zynq7035-som | 2 -> 2647 mm | 6 of 48 | 16 | 18.6 % | 8.9 % | 13.9 % | 333 s |
+| zynq7020-som | 489 -> 652 mm | 24 of 24 | 48 | 4.4 % | 1.1 % | 2.7 % | 1 s |
+| zynq7035-som | 2 -> 2647 mm | 48 of 48 | 113 | 15.3 % | 7.2 % | 13.9 % | 6 s |
 
 Result: no committed board gets the screen. The limit is still not cited for DDR (D-158), and the screen flags
 most nets that solve under 5 % (artix-dc-scm 10 of 18, tester 49 of 64, zynq7035-som 37 of 72).

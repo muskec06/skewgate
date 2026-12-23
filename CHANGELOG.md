@@ -19,6 +19,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   board gives its nets no tuning profile, and says so above the rule in the file.
 - t2.fpga_pins no longer asks for a port on an I/O pin that takes the bank's reference voltage (VREF pin on a VREF net).
 - New family pack `zynq7` (Zynq-7000 PL banks); `constraints init` includes it and writes the `fpga` entry.
+- The 2D cross-section solves of tier 3 are direct: the crosstalk trial on zynq7020-som takes 1 s instead of 13 minutes,
+  with the same values (D-181).
 - `constraints init` and t1.skew say when the FPGA's pads store die lengths that are not in the delay (D-173).
 
 ## 0.5.0 — 2026-12-23

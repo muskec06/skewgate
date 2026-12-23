@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-37/01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-37/02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-36-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36
 
@@ -55,7 +55,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | pending | |
+| [01-faster-crosstalk-solve](steps/phase-37/01-faster-crosstalk-solve.md) | done | HASH |
 | [02-reference-resistor-pins](steps/phase-37/02-reference-resistor-pins.md) | pending | |
 | [03-release-0-6](steps/phase-37/03-release-0-6.md) | pending | |
 | [04-phase37-gate](steps/phase-37/04-phase37-gate.md) | pending | |
@@ -76,21 +76,23 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-faster-crosstalk-solve — done (HASH)
+- What exists: sim/coupled.py `_green`, `_solve` (direct solve of the same grid), `_Grid.strips`; one OpenBLAS thread per process; gate 36 solves all nets of both Zynq boards
+- Numbers: zynq7020-som 48 aggressors 783 -> 1 s; zynq7035-som 113 aggressors 6 s; trials of 172 lane nets as in 34/02, under 2 s per board
+- Next step will use: checks/t2/fpga_pins.py `is_vref`, rules/*.yaml io_standards, UG471 in a scratch folder
+- Run: uv run pytest -q tests/test_coupled.py
+- Decision: D-181
+- Open/problem: none; openEMS sections (outer-layer impedance) now take nearly all of tier 3
+
 ### 04-phase36-gate — done (ff377e4)
 - What exists: scripts/gate_phase36.py (times, joined, pins, phase_tests, verdicts, gates) -> evals/phase36_gate.json PASS; `is_vref` in checks/t2/fpga_pins.py (the gate's XDC showed a false alarm on VREF pins); phase-37 step files; report docs/reports/2026-12-23-phase-36-phase-end.md
 - Next step will use: checks/t3/field_solve.py `solve_part`, sim/coupled.py `solve_extrapolated`, scripts/gate_phase32.py `compare_all`
 - Run: python3 scripts/run_gates.py 36
 - Decision: D-180 (phase 37)
-- Open/problem: the crosstalk solve of a whole address bus takes many minutes (37/01)
+- Open/problem: the crosstalk solve of a whole address bus takes many minutes (solved in 37/01)
 
 ### 03-rules-for-older-projects — done (2b9fcb0)
 - What exists: constraints/kicad_pro.py `untimed_nets` (class, pattern, assignment, Default as fallback: measured), kicad_dru.py `SILENT` comments, warning of `emit-kicad --board`; docs/workflows.md
 - Run: uv run pytest -q tests/test_kicad_skew.py
 - Decision: D-179
 - Open/problem: none; skew limits stay in ps (D-162), a limit in mm works without a profile but constraints hold delays only
-
-### 02-zynq7-pack — done (5869c64)
-- What exists: rules/zynq7.yaml (79 standards, UG471 Table 1-55), FAMILIES["zynq7"].pack, `fpga` entry on both Zynq boards; tests/test_zynq7_family_pack.py
-- Run: uv run pytest -q tests/test_zynq7_family_pack.py
-- Decision: D-178
-- Open/problem: neither Zynq project holds an XDC, so t2.fpga_pins skips there; gate 36 uses one made from the board

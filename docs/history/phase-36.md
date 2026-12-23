@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-zynq7-pack — done (5869c64)
+- What exists: rules/zynq7.yaml (79 standards, UG471 Table 1-55), FAMILIES["zynq7"].pack, `fpga` entry on both Zynq boards; tests/test_zynq7_family_pack.py
+- Run: uv run pytest -q tests/test_zynq7_family_pack.py
+- Decision: D-178
+- Open/problem: neither Zynq project holds an XDC, so t2.fpga_pins skips there; gate 36 uses one made from the board
+
 ### 01-noise-through-resistors — done (fe0dc49)
 - What exists: board/length.py `signal_times`; t2.crosstalk judges a chain (`Board.tie_chains`) as one victim; init lists every part of a cut net; trial in docs/triage/pack-sources.md
 - Run: uv run pytest -q tests/test_crosstalk_joined.py

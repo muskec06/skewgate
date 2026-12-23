@@ -10,14 +10,24 @@ w = 0.1, s = 0.2, b = 0.28, eps_r 3.9 -> Kb 0.0203.
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from skewgate.checks.registry import CheckResult
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import load_constraints
-from skewgate.sim.coupled import CoupledLine, CoupledResult, solve_coupled, solve_extrapolated
+from skewgate.sim.coupled import (
+    CoupledLine,
+    CoupledResult,
+    _grid,  # pyright: ignore[reportPrivateUsage]
+    solve_coupled,
+    solve_extrapolated,
+)
 from skewgate.sim.select import crosstalk_candidates, select_sections
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
@@ -123,3 +133,51 @@ def test_outer_broadside_section(tmp_path: Path, victim: str, aggressor: str) ->
     cl = secs[0].coupled
     assert cl is not None and cl.sep == pytest.approx(0.1) and cl.top is None
     assert cl.height == pytest.approx(0.1) and cl.gap == pytest.approx(-0.05)
+
+
+@pytest.mark.parametrize(
+    "cl",
+    [
+        CoupledLine(0.1, 0.12, 0.1, 4.2),  # microstrip, two dielectrics
+        CoupledLine(0.12, 0.2, 0.09, 3.9, 0.0, top=0.2),  # stripline without thickness
+        CoupledLine(0.1, -0.05, 0.1, 4.0, 0.03, top=0.1, sep=0.1),  # broadside
+    ],
+)
+def test_direct_solve_against_the_full_equation_system(cl: CoupledLine) -> None:
+    """The same grid, solved node by node as one dense system written down here."""
+    g = _grid(cl, 2, air=False)
+    volts = {}
+    for strip, (i0, i1, k0, k1) in enumerate(g.strips):
+        volts |= {(k, i): 1.0 - strip for k in range(k0, k1 + 1) for i in range(i0, i1 + 1)}
+    index = {(k, i): n for n, (k, i) in enumerate((k, i) for k in range(1, g.nz - 1) for i in range(1, g.nx - 1))}
+
+    def edges(k: int, i: int) -> list[tuple[tuple[int, int], float]]:
+        flat = (g.eps[k - 1] + g.eps[k]) / 2
+        return [((k, i - 1), flat), ((k, i + 1), flat), ((k - 1, i), g.eps[k - 1]), ((k + 1, i), g.eps[k])]
+
+    a, b = np.zeros((len(index), len(index))), np.zeros(len(index))
+    for node, n in index.items():
+        if node in volts:
+            a[n, n], b[n] = 1.0, volts[node]
+            continue
+        for other, eps in edges(*node):
+            a[n, n] += eps
+            if other in index:
+                a[n, index[other]] -= eps
+    phi = np.linalg.solve(a, b)
+    charge = [0.0, 0.0]
+    for node, v in volts.items():
+        for other, eps in edges(*node):
+            if other not in volts:
+                charge[int(v == 0.0)] += eps * (v - (phi[index[other]] if other in index else 0.0))
+    res = solve_coupled(cl, 2)
+    assert (res.c11, res.c12) == pytest.approx(tuple(charge), rel=1e-9)
+
+
+def test_one_blas_thread_per_process() -> None:
+    code = "import os, skewgate; print(os.environ['OPENBLAS_NUM_THREADS'])"
+    for given, want in ((None, "1"), ("3", "3")):
+        env = {k: v for k, v in os.environ.items() if k != "OPENBLAS_NUM_THREADS"}
+        env |= {"OPENBLAS_NUM_THREADS": given} if given else {}
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True).stdout
+        assert out.strip() == want

@@ -24,7 +24,7 @@ from skewgate.report.model import Finding
 _cache_dir: Path | None = None
 MISS = object()
 MAX_AGE_DAYS = 30.0  # a file not read or written for this long is deleted at the next T3 run
-REVISION = 2  # bump when a solver's numbers change for the same input (2: openEMS cut, phase-19/01)
+REVISION = 3  # bump when a solver's numbers change for the same input (3: direct 2D solve, phase-37/01)
 
 
 def set_cache_dir(path: Path | None) -> None:

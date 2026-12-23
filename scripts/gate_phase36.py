@@ -5,8 +5,7 @@
 
 Parts (all must pass):
 1. Joined nets (phase-36/01, D-177): with trial limits on the address groups of the two Zynq boards each
-   signal is one victim, and the screen is at or above the 2D solve for every aggressor solved, on
-   every STEP-th net.
+   signal is one victim, and the screen is at or above the 2D solve for every aggressor solved.
 2. Zynq pins (phase-36/02, D-178): t2.fpga_pins on both boards with an XDC made here from the board's own PL
    pins. A wrong standard on one port gives one finding, and nothing else does (no processor pin is judged).
 3. KiCad's silence (phase-36/03, D-179) and the other tests of this phase pass, none skipped.
@@ -39,10 +38,6 @@ from skewgate.sim.select import Section, crosstalk_candidates
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "gate36"
-STEP = {
-    "zynq7020-som": 8,
-    "zynq7035-som": 16,
-}  # more nets were solved once: docs/triage/pack-sources.md
 MIN_COUPLED_MM = {"zynq7020-som": 600.0, "zynq7035-som": 2000.0}  # 489 and 2 mm while a join ended the victim
 TESTS = ("tests/test_crosstalk_joined.py", "tests/test_zynq7_family_pack.py", "tests/test_kicad_skew.py")
 # bank -> (standard that fits its supply, V); the supply where the net name does not say it is assumed here
@@ -76,7 +71,7 @@ def _trial(name: str) -> dict[str, object]:
     first: dict[str, Section] = {}
     for s in crosstalk_candidates(board, constraints):
         first.setdefault(s.net, s)
-    rows = compare_all(list(first.values())[:: STEP[name]])
+    rows = compare_all(list(first.values()))
     low = [net for net, _, _, above in rows if not above]
     return {
         "victims": len(signals),
@@ -91,7 +86,7 @@ def _trial(name: str) -> dict[str, object]:
 
 
 def joined() -> dict[str, object]:
-    boards = {name: _trial(name) for name in STEP}
+    boards = {name: _trial(name) for name in MIN_COUPLED_MM}
     return {"boards": boards, "pass": all(bool(b["pass"]) for b in boards.values())}
 
 

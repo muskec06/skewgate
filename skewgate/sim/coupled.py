@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Coupled-line cross-section solve: crosstalk coefficients of two parallel traces (D-060).
 
-A 2D electrostatic finite-difference solve of the cross-section (own code, pure Python): two
+A 2D electrostatic finite-difference solve of the cross-section (own code, numpy): two
 equal strips at edge gap `gap` over a plane (microstrip, with a far grounded lid) or between two
 planes (stripline, `top` set). Strip 1 at 1 V, strip 2 at 0 V gives the Maxwell capacitance
 entries C11, C12 from the discrete flux (Gauss) around each strip; the same solve with air gives
@@ -87,13 +87,15 @@ class CoupledResult:
         return self._z(self.c11 - self.c12, self.c11_air - self.c12_air)
 
 
+type _Box = tuple[int, int, int, int]  # first and last column, first and last row
+
+
 @dataclass(frozen=True)
 class _Grid:
-    nx: int  # nodes across (y)
-    nz: int  # nodes up
-    d: float
-    eps: list[float]  # per cell, (nx-1) * (nz-1), row-major by z
-    fixed: list[int]  # per node: -1 free, 0 ground, 1 strip 1, 2 strip 2
+    nx: int
+    nz: int
+    eps: np.ndarray  # per row of cells (nz - 1): the dielectrics are horizontal layers
+    strips: tuple[_Box, _Box]
 
 
 def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
@@ -115,93 +117,92 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     stack = zt if cl.sep is None else z2 + cl.copper
     nz = round((stack + above) / d) + 1
     x0 = -(nx // 2) * d
-    eps: list[float] = []
     er = 1.0 if air else cl.eps_r
     surface = cl.height if cl.sep is None else z2  # microstrip: top of the dielectric
-    for k in range(nz - 1):
-        zc = (k + 0.5) * d
-        e = er if (cl.top is not None or zc < surface) else 1.0
-        eps.extend([e] * (nx - 1))
-    fixed = [-1] * (nx * nz)
-    for i in range(nx):
-        fixed[i] = 0
-        fixed[(nz - 1) * nx + i] = 0
-    for k in range(nz):
-        fixed[k * nx] = 0
-        fixed[k * nx + nx - 1] = 0
+    inside = (np.arange(nz - 1) + 0.5) * d < surface
+    eps = np.where(inside | (cl.top is not None), er, 1.0)
     p2, w2 = cl.pitch / 2, cl.width / 2
-    for strip, yc, zb in ((1, -p2, cl.height), (2, p2, z2)):
-        kz0 = round(zb / d)
-        kz1 = max(kz0, round((zb + cl.copper) / d))
-        i0 = round((yc - w2 - x0) / d)
-        i1 = round((yc + w2 - x0) / d)
-        for k in range(kz0, kz1 + 1):
-            for i in range(i0, i1 + 1):
-                fixed[k * nx + i] = strip
-    return _Grid(nx, nz, d, eps, fixed)
+
+    def box(yc: float, zb: float) -> _Box:
+        k0 = round(zb / d)
+        return (
+            round((yc - w2 - x0) / d),
+            round((yc + w2 - x0) / d),
+            k0,
+            max(k0, round((zb + cl.copper) / d)),
+        )
+
+    return _Grid(nx, nz, eps, (box(-p2, cl.height), box(p2, z2)))
 
 
-def _solve(g: _Grid, tol: float, max_iter: int) -> tuple[float, float]:
-    """Laplace with strip 1 at 1 V, strip 2 and planes at 0 V by red-black SOR (numpy);
-    returns (Q1, Q2) / eps0 from the discrete flux on the edges leaving each strip. An edge's
-    permittivity is the mean of the (one or two) cells it borders."""
-    nx, nz = g.nx, g.nz
-    eps = np.asarray(g.eps, dtype=np.float64).reshape(nz - 1, nx - 1)
-    fixed = np.asarray(g.fixed, dtype=np.int8).reshape(nz, nx)
-    pad = np.pad(eps, 1, mode="edge")  # cells outside the domain mirror the edge cells
-    ex = (pad[:-1, 1:-1] + pad[1:, 1:-1]) / 2  # horizontal edges (nz, nx-1): cells below/above
-    ez = (pad[1:-1, :-1] + pad[1:-1, 1:]) / 2  # vertical edges (nz-1, nx): cells left/right
-    phi = np.where(fixed == 1, 1.0, 0.0)
-    w_l = np.zeros((nz, nx))
-    w_r = np.zeros((nz, nx))
-    w_d = np.zeros((nz, nx))
-    w_u = np.zeros((nz, nx))
-    w_l[:, 1:] = ex
-    w_r[:, :-1] = ex
-    w_d[1:, :] = ez
-    w_u[:-1, :] = ez
-    total = w_l + w_r + w_d + w_u
-    free = fixed < 0
-    parity = np.add.outer(np.arange(nz), np.arange(nx)) % 2
-    masks = [free & (parity == 0), free & (parity == 1)]
-    omega = 2 / (1 + math.sin(math.pi / max(nx, nz)))
-    for _ in range(max_iter):
-        change = 0.0
-        for m in masks:
-            acc = np.zeros((nz, nx))
-            acc[:, 1:] += w_l[:, 1:] * phi[:, :-1]
-            acc[:, :-1] += w_r[:, :-1] * phi[:, 1:]
-            acc[1:, :] += w_d[1:, :] * phi[:-1, :]
-            acc[:-1, :] += w_u[:-1, :] * phi[1:, :]
-            delta = np.where(m, omega * (acc / np.where(total > 0, total, 1.0) - phi), 0.0)
-            phi += delta
-            change = max(change, float(np.abs(delta).max()))
-        if change < tol:
-            break
-    else:
-        raise SolveError(f"Laplace solve did not converge in {max_iter} sweeps")
-    q = [0.0, 0.0, 0.0]
-    for strip in (1, 2):
-        on = fixed == strip
-        # horizontal edges (k, i)-(k, i+1) and vertical edges (k, i)-(k+1, i) leaving the strip
-        a, b = on[:, :-1], on[:, 1:]
-        dh = phi[:, :-1] - phi[:, 1:]
-        q[strip] += float((ex * dh)[a & ~b].sum() - (ex * dh)[b & ~a].sum())
-        a, b = on[:-1, :], on[1:, :]
-        dv = phi[:-1, :] - phi[1:, :]
-        q[strip] += float((ez * dv)[a & ~b].sum() - (ez * dv)[b & ~a].sum())
-    return q[1], q[2]
+def _outline(box: _Box) -> list[tuple[int, int]]:
+    """(row, column) of the strip's outer nodes. The nodes inside carry no charge."""
+    i0, i1, k0, k1 = box
+    return [(k, i) for k in range(k0, k1 + 1) for i in range(i0, i1 + 1) if k in (k0, k1) or i in (i0, i1)]
 
 
-def solve_coupled(cl: CoupledLine, cells: int = 10, tol: float = 1e-7, max_iter: int = 20000) -> CoupledResult:
+def _green(g: _Grid, rows: list[int]) -> np.ndarray:
+    """C[a, b, n]: the potential on rows[a] of a unit charge on rows[b] is (C[n = |i - j|] - C[n = i + j]) / (nx - 1)
+    for columns i and j, on the grid without strips and with all four sides at 0 V.
+
+    Sine functions along x turn the difference equations into one tridiagonal system along z per wave
+    number (Hockney 1965), as the permittivity changes with z alone; solved for all wave numbers at once."""
+    m = g.nx - 1
+    wave = 2 - 2 * np.cos(np.pi * np.arange(1, m) / m)
+    side = (g.eps[:-1] + g.eps[1:]) / 2  # horizontal edges of the rows 1..nz-2: mean of the cells below and above
+    diag = side[:, None] * wave + (g.eps[:-1] + g.eps[1:])[:, None]
+    n = g.nz - 2
+    up = np.empty_like(diag)  # what the rows below leave of each diagonal, and the same from above
+    down = np.empty_like(diag)
+    up[0], down[n - 1] = diag[0], diag[n - 1]
+    for k in range(1, n):
+        up[k] = diag[k] - g.eps[k] ** 2 / up[k - 1]
+        down[n - 1 - k] = diag[n - 1 - k] - g.eps[n - k] ** 2 / down[n - k]
+    out = np.empty((len(rows), len(rows), 2 * m))
+    for b, kb in enumerate(rows):
+        value = 1 / (up[kb - 1] + down[kb - 1] - diag[kb - 1])
+        at = {kb: value}
+        for k in range(kb + 1, rows[-1] + 1):  # away from the charge each row follows from the one before
+            value = value * g.eps[k - 1] / down[k - 1]
+            at[k] = value
+        for a in range(b, len(rows)):
+            spectrum = np.zeros(m + 1)
+            spectrum[1:m] = at[rows[a]]
+            out[a, b] = out[b, a] = np.fft.irfft(spectrum, 2 * m) * m
+    return out
+
+
+def _solve(g: _Grid) -> tuple[float, float]:
+    """Laplace with strip 1 at 1 V, strip 2 and the planes at 0 V: (Q1, Q2) / eps0.
+
+    Direct solve of the five-point difference equations: the charges on the strips' outer nodes that give
+    the strips these potentials. A strip's charge is the discrete flux on the edges that leave it."""
+    first, second = _outline(g.strips[0]), _outline(g.strips[1])
+    nodes = np.array(first + second)
+    rows = sorted({int(k) for k in nodes[:, 0]})
+    if rows[0] < 1 or rows[-1] > g.nz - 2:
+        raise SolveError("a strip touches a plane on this grid")
+    green = _green(g, rows)
+    row = np.searchsorted(np.array(rows), nodes[:, 0])
+    col = nodes[:, 1]
+    a, b = np.ix_(row, row)
+    potential = (green[a, b, np.abs(col[:, None] - col)] - green[a, b, col[:, None] + col]) / (g.nx - 1)
+    try:
+        charge = np.linalg.solve(potential, np.arange(len(nodes)) < len(first))
+    except np.linalg.LinAlgError as exc:
+        raise SolveError(f"cross-section solve failed: {exc}") from exc
+    return float(charge[: len(first)].sum()), float(charge[len(first) :].sum())
+
+
+def solve_coupled(cl: CoupledLine, cells: int = 10) -> CoupledResult:
     """Capacitance entries of the cross-section with and without the dielectric. Stripline is
     homogeneous, so the air solve is the dielectric solve scaled by 1 / eps_r."""
     start = time.perf_counter()
-    c11, c12 = _solve(_grid(cl, cells, air=False), tol, max_iter)
+    c11, c12 = _solve(_grid(cl, cells, air=False))
     if cl.top is not None:
         a11, a12 = c11 / cl.eps_r, c12 / cl.eps_r
     else:
-        a11, a12 = _solve(_grid(cl, cells, air=True), tol, max_iter)
+        a11, a12 = _solve(_grid(cl, cells, air=True))
     return CoupledResult(c11, c12, a11, a12, time.perf_counter() - start)
 
 
