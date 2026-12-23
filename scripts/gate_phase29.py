@@ -78,7 +78,7 @@ def _run(
 
 def tier2_runs() -> dict[str, dict[str, Any]]:
     """findings.json of a tier-2 run of every board, shared by the gates on the same code (D-174)."""
-    return shared_runs.tier2(lambda name, out: _run(name, 2, out)[1], BOARDS)
+    return shared_runs.tier2(BOARDS)
 
 
 def _source(data: dict[str, Any]) -> str:

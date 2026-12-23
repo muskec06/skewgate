@@ -25,6 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
+import shared_runs
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
@@ -142,15 +143,15 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     with ThreadPoolExecutor(3) as pool:  # three independent runs
-        dct = pool.submit(_check, DCT, DCT.parent / "constraints.yaml", "data-center-dram-tester", 2)
+        dct = pool.submit(shared_runs.board_tier2, DCT.parent.name)  # one run for several gates (D-174)
         tc = pool.submit(_renamed_run)
-        som = pool.submit(_check, ZYNQ, ZYNQ.parent / "constraints.yaml", "zynq7035-som", 2)
-    base = dct.result()
+        som = pool.submit(shared_runs.board_tier2, ZYNQ.parent.name)
+    base = dct.result()[1]
     result: dict[str, object] = {
         "gate": "phase28",
         "naming": naming(base, *tc.result()),
         "dimm": dimm(base),
-        "verdicts": verdicts(som.result()),
+        "verdicts": verdicts(som.result()[1]),
         "gates": gates((5, *range(8, 28))),
     }
     ok = all(bool(v["pass"]) for v in result.values() if isinstance(v, dict))

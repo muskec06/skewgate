@@ -1,47 +1,35 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 6.77s"
+    "pytest": "7 passed in 7.52s"
   },
   "gate": "phase19",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
-      "phase14": false,
-      "phase15": false,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13",
-      "phase14",
-      "phase15",
-      "phase16",
-      "phase17",
-      "phase18"
-    ]
+    "pass": true,
+    "stale": []
   },
-  "pass": false,
+  "pass": true,
   "release": {
     "changelog": true,
     "cli": "skewgate 0.5.0",
     "pass": true,
     "pyproject": "0.5.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.07s"
+    "wheel": "1 passed in 4.23s"
   },
   "repeatability": {
     "identical": true,
@@ -71,7 +59,7 @@
             109.92
           ]
         ],
-        "seconds": 540.5
+        "seconds": 692.8
       },
       {
         "exit": 1,
@@ -97,7 +85,7 @@
             109.92
           ]
         ],
-        "seconds": 502.8
+        "seconds": 515.4
       }
     ]
   }

@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import shared_runs
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
 
@@ -74,7 +75,8 @@ def _findings(constraints: Path, out: Path) -> tuple[int, list[dict[str, Any]]]:
 
 def findings() -> dict[str, object]:
     code_old, old = _findings(OLD, OUT / "old")
-    code_new, new = _findings(BOARD.parent / "constraints.yaml", OUT / "new")
+    code_new, data = shared_runs.board_tier2(BOARD.parent.name)  # one run for several gates (D-174)
+    new = data["findings"]
     # rank-1 groups (*_R1) were added in phase 25 (D-129); the comparison covers what phase 23 built
     new = [f for f in new if not any(f"group {g}:" in str(f["message"]) for g in ("ADDR_CMD_R1", "CK_pairs_R1"))]
     for f in old:

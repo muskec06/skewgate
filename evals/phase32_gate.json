@@ -2,80 +2,55 @@
   "emitted_rules": {
     "kicad_cli": "10.0.9",
     "pass": true,
-    "pytest": "4 passed, 10 deselected in 12.75s"
+    "pytest": "4 passed, 10 deselected in 10.83s"
   },
   "gate": "phase32",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
-      "phase14": false,
-      "phase15": false,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
-      "phase19": false,
-      "phase20": false,
-      "phase21": false,
-      "phase22": false,
-      "phase23": false,
-      "phase24": false,
-      "phase25": false,
-      "phase26": false,
-      "phase27": false,
-      "phase28": false,
-      "phase29": false,
-      "phase30": false,
-      "phase31": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13",
-      "phase14",
-      "phase15",
-      "phase16",
-      "phase17",
-      "phase18",
-      "phase19",
-      "phase20",
-      "phase21",
-      "phase22",
-      "phase23",
-      "phase24",
-      "phase25",
-      "phase26",
-      "phase27",
-      "phase28",
-      "phase29",
-      "phase30",
-      "phase31"
-    ]
+    "pass": true,
+    "stale": []
   },
   "model": {
     "pass": true,
-    "pytest": "26 passed in 0.49s"
+    "pytest": "26 passed in 0.46s"
   },
-  "pass": false,
+  "pass": true,
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.4,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 7.5
+      "reference": 6.6,
+      "reference_mask_range": 6.3,
+      "zynq7035-som_mask_range": 8.2
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.4
+    "t2_wall_s": 11.5
   },
   "trial": {
     "largest_solve_pct": 15.2,

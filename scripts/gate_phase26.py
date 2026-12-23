@@ -23,9 +23,9 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 import gate_phase25
+import shared_runs
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
@@ -62,12 +62,9 @@ def init() -> dict[str, object]:
 
 
 def findings() -> dict[str, object]:
-    out = OUT / "fixture"
-    args = ["check", str(FIXTURE), "--tier", "2", "--constraints", str(FIXTURE.parent / "constraints.yaml")]
-    code = _sk([*args, "--out", str(out)]).returncode
+    code, data = shared_runs.board_tier2(FIXTURE.parent.name)  # one run for several gates (D-174)
     if code not in (0, 1):
         return {"exit": code, "pass": False}
-    data: dict[str, Any] = json.loads((out / "findings.json").read_text(encoding="utf-8"))
     own = [f for f in data["findings"] if not str(f["rule_id"]).startswith("kicad.")]
     found = [(f["rule_id"], f["subject"], str(f["message"]).split(":")[0]) for f in own]
     rows = yaml.safe_load(TRIAGE.read_text(encoding="utf-8"))["findings"]

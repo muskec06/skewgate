@@ -89,7 +89,13 @@ def compare_all(sections: list[Section]) -> list[tuple[str, float, float, bool]]
     side by side; gate 34 takes the ones solved here on the same code (D-174)."""
     parts = [p for s in sections for p in s.parts]
     with ProcessPoolExecutor(os.cpu_count()) as pool:
-        noise = iter(shared_runs.solved("crosstalk-trial", parts, lambda new: pool.map(_noise, new)))
+
+        def solve(new: list[CrosstalkPart]) -> list[tuple[float, float]]:
+            order = sorted(range(len(new)), key=lambda i: -len(set(new[i].lines)))  # the longest first
+            done = dict(zip(order, pool.map(_noise, [new[i] for i in order]), strict=True))
+            return [done[i] for i in range(len(new))]
+
+        noise = iter(shared_runs.solved("crosstalk-trial", parts, solve))
     rows: list[tuple[str, float, float, bool]] = []
     for s in sections:
         mine = [next(noise) for _ in s.parts]

@@ -9,11 +9,13 @@ A gate takes another gate's run only when it was made on the current code (run_g
 the same downloaded files under boards/, the same openEMS and kicad-cli; else it makes the run itself,
 so each gate still works alone.
 
-Tier 2 on every board (`tier2`): gates 29 and later judge the same findings; the first makes the runs.
+Tier 2 on a board with its own constraints.yaml (`board_tier2`): gates 23 to 26, 28, 29 and later judge the
+same findings; the first that needs a board makes its run.
 """
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import re
@@ -69,20 +71,34 @@ def stored(name: str) -> dict[str, Any] | None:
     return row if row["state"] == state() else None
 
 
-def tier2(make: Callable[[str, Path], dict[str, Any]], names: Iterable[str]) -> dict[str, dict[str, Any]]:
-    """findings.json of each board from `make(name, out folder)`, or from an earlier gate on this code."""
-    stamp = OUT / "tier2.json"
-    now = state() | {"names": sorted(names)}
-    if stamp.is_file() and json.loads(stamp.read_text(encoding="utf-8")) == now:
-        return {n: json.loads((OUT / f"t2-{n}" / "findings.json").read_text(encoding="utf-8")) for n in now["names"]}
+def board_tier2(name: str) -> tuple[int, dict[str, Any]]:
+    """(exit code, findings.json) of `skewgate check --tier 2` on boards/<name> with its constraints.yaml,
+    from an earlier gate on this code or made now. Gates that run side by side wait for one another here."""
     OUT.mkdir(parents=True, exist_ok=True)
-    stamp.unlink(missing_ok=True)
+    folder, stamp = ROOT / "boards" / name, OUT / f"t2-{name}.json"
+    out = OUT / f"t2-{name}"
+    path = out / "findings.json"
+    with (OUT / f"t2-{name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = state()
+        row: dict[str, Any] = json.loads(stamp.read_text(encoding="utf-8")) if stamp.is_file() else {}
+        if row.get("state") != now or not path.is_file():
+            stamp.unlink(missing_ok=True)
+            path.unlink(missing_ok=True)  # never judge an earlier run
+            (board,) = folder.glob("*.kicad_pcb")
+            cmd = ["uv", "run", "skewgate", "check", str(board), "--tier", "2", "--out", str(out)]
+            cmd += ["--constraints", str(folder / "constraints.yaml")]
+            row = {"exit": subprocess.run(cmd, cwd=ROOT, capture_output=True).returncode, "state": now}
+            if path.is_file() and state() == now:
+                stamp.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        return row["exit"], json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def tier2(names: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """findings.json of `board_tier2` for each board."""
+    wanted = sorted(names)
     with ThreadPoolExecutor(3) as pool:
-        futures = {n: pool.submit(make, n, OUT / f"t2-{n}") for n in now["names"]}
-    runs = {n: f.result() for n, f in futures.items()}
-    if all(r.get("checks") for r in runs.values()) and state() | {"names": now["names"]} == now:
-        stamp.write_text(json.dumps(now) + "\n", encoding="utf-8")
-    return runs
+        return {n: data for n, (_, data) in zip(wanted, pool.map(board_tier2, wanted), strict=True)}
 
 
 def solved[T](kind: str, items: list[T], solve: Callable[[list[T]], Iterable[Any]]) -> list[Any]:

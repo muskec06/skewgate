@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import shared_runs
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
@@ -35,10 +36,7 @@ RST = "group DDR3_T2: nets only in the skeleton [], only in the file [/FPGA-DDR3
 
 
 def _run() -> tuple[int, dict[str, Any]]:
-    out = OUT / "board"
-    args = ["check", str(BOARD), "--tier", "2", "--constraints", str(BOARD.parent / "constraints.yaml")]
-    code = _sk([*args, "--out", str(out)]).returncode
-    return code, json.loads((out / "findings.json").read_text(encoding="utf-8"))
+    return shared_runs.board_tier2(BOARD.parent.name)  # one run for several gates (D-174)
 
 
 def rank1(data: dict[str, Any]) -> dict[str, object]:

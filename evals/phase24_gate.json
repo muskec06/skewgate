@@ -9,43 +9,26 @@
   "gate": "phase24",
   "gates": {
     "gates": {
-      "phase10": false,
-      "phase11": false,
-      "phase12": false,
-      "phase13": false,
-      "phase14": false,
-      "phase15": false,
-      "phase16": false,
-      "phase17": false,
-      "phase18": false,
-      "phase19": false,
-      "phase20": false,
-      "phase21": false,
-      "phase22": false,
-      "phase23": false,
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
       "phase5": true,
-      "phase8": false,
-      "phase9": false
+      "phase8": true,
+      "phase9": true
     },
-    "pass": false,
-    "stale": [
-      "phase8",
-      "phase9",
-      "phase10",
-      "phase11",
-      "phase12",
-      "phase13",
-      "phase14",
-      "phase15",
-      "phase16",
-      "phase17",
-      "phase18",
-      "phase19",
-      "phase20",
-      "phase21",
-      "phase22",
-      "phase23"
-    ]
+    "pass": true,
+    "stale": []
   },
   "init": {
     "family_ecp5": true,
@@ -64,7 +47,7 @@
     "io_types": 28,
     "pass": true
   },
-  "pass": false,
+  "pass": true,
   "pinout": {
     "balls": 6,
     "packages": [
