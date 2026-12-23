@@ -39,9 +39,9 @@
     "boards": {
       "zynq7020-som": {
         "coupled_mm": 652,
-        "median_screen_pct": 6.0,
-        "median_solve_pct": 2.2,
-        "nets_solved": 3,
+        "median_screen_pct": 4.4,
+        "median_solve_pct": 1.1,
+        "nets_solved": 24,
         "one_victim_per_signal": true,
         "pass": true,
         "screen_below_solve": [],
@@ -49,9 +49,9 @@
       },
       "zynq7035-som": {
         "coupled_mm": 2647,
-        "median_screen_pct": 19.4,
-        "median_solve_pct": 11.2,
-        "nets_solved": 3,
+        "median_screen_pct": 15.3,
+        "median_solve_pct": 7.2,
+        "nets_solved": 48,
         "one_victim_per_signal": true,
         "pass": true,
         "screen_below_solve": [],
@@ -63,7 +63,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "30 passed in 4.83s"
+    "pytest": "38 passed in 4.67s"
   },
   "pins": {
     "boards": {
@@ -82,7 +82,7 @@
           "U1: LVCMOS33 needs VCCO 3.3 V, bank 34 is on +1V5_DDR_1 (1.5 V)"
         ],
         "pass": true,
-        "ports": 246,
+        "ports": 244,
         "seeded": "PL_DDR_A3_S0"
       }
     },
@@ -92,12 +92,12 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.4,
-      "reference_mask_range": 6.9,
-      "zynq7035-som_mask_range": 8.3
+      "reference": 5.3,
+      "reference_mask_range": 5.6,
+      "zynq7035-som_mask_range": 5.9
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.7
+    "t2_wall_s": 10.0
   },
   "verdicts": {
     "boards": {
