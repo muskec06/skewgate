@@ -2,22 +2,33 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Check t2.crosstalk: closed-form upper-bound screen of coupled noise.
 
-Same-layer pairs (calibrated, D-064, per cell D-078): estimate = K * KB / (1 + (S/H)^2), with
+Same-layer pairs (calibrated, D-064, per cell D-078): bound of one parallel piece = KB / (1 + (S/H)^2), with
 - S: edge gap of the two traces, H: height of the victim above its nearest copper layer,
 - KB: from KB_TABLE (crosstalk_table.py) for the victim's kind (outer layer: microstrip, else
   stripline) and the grid cell of w/H and S/H: the largest Kb * (1 + (S/H)^2) of the 2D
-  coupled-line solve (D-060) on the cell's corners + 15 % (evals/crosstalk_calibration.json);
-- K = min(1, coupled length / saturation length), saturation length = rise_time * v / 2, v the
-  speed of the victim trace alone, solved with the solder mask on outer layers (D-156).
-Adjacent-layer pairs and pairs outside the calibrated range keep the uncalibrated bound
-K / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
+  coupled-line solve (D-060) on the cell's corners + 15 % (evals/crosstalk_calibration.json).
+Adjacent-layer pieces and pieces outside the calibrated range keep the uncalibrated bound
+1 / (1 + (D/H)^2), D = center-to-center distance including the layer distance (D-032).
+
+Along the route (D-160): each piece sends noise backwards on the victim, against the aggressor's own
+direction there. With weak coupling the pieces add, and at the end they run to only those arriving within one
+rise time overlap: noise = the largest sum, over a stretch of one rise time, of bound * piece length / Lsat
+(Lsat = rise_time * v / 2, v the speed of the victim trace alone, solved with the solder mask on outer
+layers, D-156). One gap over the whole length gives min(1, L / Lsat) * bound. Kept on the high side:
+- arrival time = time along the aggressor plus time back along the victim (board/length.py route_times).
+  Pieces where the nets run the same way arrive at one end, the others at the other end; the two sums are
+  added, though a matched line would not show them at one place;
+- times are known only on a route between exactly two pads. Otherwise (fly-by nets, test points, stubs,
+  loops) every piece of the pair counts as if in one place, up to the bounds that lie side by side at one
+  point of the victim.
+Reflections at badly terminated ends are not in the screen.
 Several aggressors (phase-14/02, D-085): per victim the two largest same-layer estimates (on
 either side; a near and a far neighbour on one side also count) plus the largest adjacent-layer
 one are summed; a victim whose sum is over the limit while no single pair is gets one finding
-`victim <- a + b (+ c)`. The parts may lie at different places along the route, so the sum is a
-conservative screening value.
+`victim <- a + b (+ c)`. Each part is the aggressor's own largest window: aggressors need not switch at
+the same time, so noise from different places of the route can meet at the victim's end.
 Sources: H. Johnson, M. Graham, "High-Speed Digital Design", Prentice Hall, 1993, ch. 5
-(K/(1+(D/H)^2)); E. Bogatin, "Signal and Power Integrity - Simplified", 2nd ed., 2009,
+(1/(1+(D/H)^2)); E. Bogatin, "Signal and Power Integrity - Simplified", 2nd ed., 2009,
 ch. 10 (Kb, near-end saturation length). This is a screen, not a simulation.
 """
 
@@ -26,8 +37,10 @@ from __future__ import annotations
 import fnmatch
 import math
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from skewgate.board.graph import net_items
+from skewgate.board.length import build_length_graph, route_times
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap
@@ -40,8 +53,8 @@ from skewgate.report.model import Finding, Severity
 from skewgate.sim.outer_speed import SolvedDelays
 
 SOURCE = (
-    "Johnson & Graham 1993 ch. 5, K/(1+(D/H)^2) with K = min(1, L/Lsat); Bogatin 2009 ch. 10; "
-    "same-layer bound calibrated on the 2D solve (D-064, evals/crosstalk_calibration.json)"
+    "Johnson & Graham 1993 ch. 5, 1/(1+(D/H)^2) per piece, added up within one saturation length; "
+    "Bogatin 2009 ch. 10; same-layer bound calibrated on the 2D solve (D-064, evals/crosstalk_calibration.json)"
 )
 KB_MAX = max(v for rows in KB_TABLE.values() for row in rows for v in row)  # largest cell value
 S_OVER_H_RANGE = (S_H[0], S_H[-1])  # calibrated edge gap range; S/H above it uses the bound at its end
@@ -50,8 +63,72 @@ D_OVER_H_MAX = 10.0  # beyond this the estimate is under 1 %
 CELL_MM = 2.0
 
 
+def _in_range(d: float, h: float, width: float, dz: float) -> bool:
+    """Same-layer piece inside the calibration grid (D-064)."""
+    if dz > 0 or h <= 0 or width <= 0:
+        return False
+    return (d - width) / h >= S_OVER_H_RANGE[0] and W_OVER_H_RANGE[0] <= width / h <= W_OVER_H_RANGE[1]
+
+
+def _bound(d: float, h: float, width: float, dz: float, outer: bool) -> float:
+    """Saturated coupling (fraction of the swing) at center distance d."""
+    if h <= 0:
+        return 1.0
+    if _in_range(d, h, width, dz):
+        s_h = min((d - width) / h, S_OVER_H_RANGE[1])
+        return kb_bound(outer, width / h, s_h) / (1.0 + s_h**2)
+    return 1.0 / (1.0 + (d / h) ** 2)
+
+
+@dataclass(frozen=True)
+class Piece:
+    """One parallel overlap of a victim and an aggressor track."""
+
+    length: float
+    d: float
+    h: float
+    at: tuple[float, float, str]
+    width: float
+    dz: float
+    agg_layer: str
+    offset: float
+    outer: bool
+    track: int = 0  # victim track, by index in board.segments
+    start: float = 0.0  # where on it the piece begins, mm
+    lsat: float = math.inf
+    # arrival time of its noise (ps, half of the round trip) at both ends of the piece; None = not known
+    arrival: tuple[float, float] | None = None
+    same_way: bool = True  # victim and aggressor run in the same direction here
+
+    @property
+    def bound(self) -> float:
+        return _bound(self.d, self.h, self.width, self.dz, self.outer)
+
+
+def strongest_window(masses: list[tuple[float, float, float]], window: float) -> tuple[float, float]:
+    """(largest sum of masses inside a window, its start); a mass (m, u0, u1) is spread evenly over
+    u0..u1. The sum is piecewise linear in the start, so its maximum lies where an end of the
+    window meets an end of a mass."""
+    lo, hi = min(m[1] for m in masses), max(m[2] for m in masses)
+    if hi - lo <= window:
+        return math.fsum(m[0] for m in masses), lo
+    best = (0.0, lo)
+    for start in sorted({x for _, a, b in masses for x in (a, b, a - window, b - window)}):
+        total = 0.0
+        for m, a, b in masses:
+            if b - a <= 1e-9:
+                total += m if start - 1e-9 <= a <= start + window + 1e-9 else 0.0
+            else:
+                total += m * max(0.0, min(b, start + window) - max(a, start)) / (b - a)
+        if total > best[0] + 1e-12:
+            best = (total, start)
+    return best
+
+
 @dataclass
 class Coupling:
+    """A victim/aggressor pair. The geometry fields are those of the strongest piece of the deciding window."""
+
     victim: str
     aggressor: str
     group: str
@@ -65,25 +142,50 @@ class Coupling:
     agg_layer: str = ""  # aggressor layer at the closest point
     offset: float = 0.0  # horizontal center distance at the closest point
     outer: bool = False  # victim on an outer layer (microstrip table)
+    noise: float | None = None  # fraction of the swing, added up along the route (D-160)
+    pieces: list[Piece] = field(default_factory=list[Piece])
 
     @property
     def calibrated(self) -> bool:
         """Same-layer pair inside the calibration grid (D-064)."""
-        if self.dz > 0 or self.h <= 0 or self.width <= 0:
-            return False
-        s_h = (self.d_min - self.width) / self.h
-        w_h = self.width / self.h
-        return s_h >= S_OVER_H_RANGE[0] and W_OVER_H_RANGE[0] <= w_h <= W_OVER_H_RANGE[1]
+        return _in_range(self.d_min, self.h, self.width, self.dz)
 
     @property
     def estimate_pct(self) -> float:
+        if self.noise is not None:
+            return 100.0 * self.noise
         k = min(1.0, self.length / self.lsat) if self.lsat > 0 else 1.0
-        if self.h <= 0:
-            return 100.0 * k
-        if self.calibrated:
-            s_h = min((self.d_min - self.width) / self.h, S_OVER_H_RANGE[1])
-            return 100.0 * k * kb_bound(self.outer, self.width / self.h, s_h) / (1.0 + s_h**2)
-        return 100.0 * k / (1.0 + (self.d_min / self.h) ** 2)
+        return 100.0 * k * _bound(self.d_min, self.h, self.width, self.dz, self.outer)
+
+    def settle(self, rise_ps: float) -> None:
+        """Add up the pieces: `noise` and the geometry of the strongest piece that decides it."""
+        weighted = [(p.bound * p.length / p.lsat, p) for p in self.pieces]
+        deciding: list[Piece] = []
+        if any(p.arrival is None for p in self.pieces):
+            self.noise = min(math.fsum(w for w, _ in weighted), max(self._side_by_side(p) for p in self.pieces))
+            deciding = self.pieces
+        else:
+            self.noise = 0.0
+            for way in (True, False):
+                masses = [(w, *p.arrival) for w, p in weighted if p.same_way is way and p.arrival is not None]
+                if not masses:
+                    continue
+                total, start = strongest_window(masses, rise_ps / 2)
+                self.noise += total
+                for p in self.pieces:
+                    if p.same_way is way and p.arrival is not None:
+                        lo, hi = p.arrival
+                        if lo < start + rise_ps / 2 and hi > start:
+                            deciding.append(p)
+        self.noise = min(1.0, self.noise)
+        top = max(deciding or self.pieces, key=lambda p: (p.bound, -p.d, p.length))
+        self.d_min, self.h, self.at, self.width = top.d, top.h, top.at, top.width
+        self.dz, self.agg_layer, self.offset, self.outer = top.dz, top.agg_layer, top.offset, top.outer
+
+    def _side_by_side(self, p: Piece) -> float:
+        """Sum of the bounds of all pieces at the point of the victim where `p` begins."""
+        here = p.start + 1e-6
+        return math.fsum(q.bound for q in self.pieces if q.track == p.track and q.start <= here < q.start + q.length)
 
 
 def _cell(grid: tuple[float, ...], x: float) -> int:
@@ -120,7 +222,8 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
         )
     delays = SolvedDelays(board, constraints.spec.solder_mask)
     copper = list(board.copper_layers)
-    segs = [s for s in board.segments if s.net and s.layer in copper]
+    indexed = [(i, s) for i, s in enumerate(board.segments) if s.net and s.layer in copper]
+    segs = [s for _, s in indexed]
     heights = {la: _height(board, delays, la) for la in copper}
     reach = D_OVER_H_MAX * max((h for h in heights.values() if h), default=1.0)
     cell = max(CELL_MM, reach)  # a pair closer than `reach` always shares a cell
@@ -131,6 +234,7 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
         for cx in range(math.floor(x0 / cell), math.floor(x1 / cell) + 2):
             for cy in range(math.floor(y0 / cell), math.floor(y1 / cell) + 2):
                 grid[(cx, cy)].append(i)
+    limits_of = {g.name: g for g in groups}
     victim_group: dict[str, Group] = {}
     for g in groups:
         for n in board.nets:
@@ -138,6 +242,7 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
                 victim_group[n.name] = g
     seen: set[tuple[int, int]] = set()
     out: dict[tuple[str, str], Coupling] = {}
+    routes = _Routes(board, delays)
     for bucket in grid.values():
         for x, i in enumerate(bucket):
             for j in bucket[x + 1 :]:
@@ -151,12 +256,59 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
                     continue
                 if abs(copper.index(a.layer) - copper.index(b.layer)) > 1:
                     continue
-                for victim, aggressor in ((a, b), (b, a)):
+                ia, ib = indexed[key[0]][0], indexed[key[1]][0]
+                for victim, aggressor, iv, ig in ((a, b, ia, ib), (b, a, ib, ia)):
                     assert victim.net is not None and aggressor.net is not None
                     g = victim_group.get(victim.net)
                     if g is not None:
-                        _add(out, g, victim, aggressor, board, delays, heights)
+                        _add(out, g, victim, aggressor, (iv, ig), routes, delays, heights)
+    for c in out.values():
+        rise = limits_of[c.group].rise_time
+        assert rise is not None
+        c.settle(rise.value)
     return sorted(out.values(), key=lambda c: (-c.estimate_pct, c.victim, c.aggressor)), delays.sources()
+
+
+class _Routes:
+    """Signal times along the tracks per net, built when a pair of the net is first seen."""
+
+    def __init__(self, board: Board, delays: SolvedDelays) -> None:
+        self._board, self._delays = board, delays
+        self._items = net_items(board)
+        self._nets: dict[str, dict[int, tuple[float, float]]] = {}
+
+    def _at(self, net: str | None, index: int, seg: Segment, x: float, y: float) -> float | None:
+        """Time at the point of the track nearest to (x, y)."""
+        assert net is not None
+        if net not in self._nets:
+            graph = build_length_graph(self._board, net, self._delays, self._items.get(net, []))
+            self._nets[net] = route_times(graph)
+        times = self._nets[net].get(index)
+        if times is None:
+            return None
+        dx, dy = seg.end.x - seg.start.x, seg.end.y - seg.start.y
+        t = ((x - seg.start.x) * dx + (y - seg.start.y) * dy) / (dx * dx + dy * dy)
+        return times[0] + (times[1] - times[0]) * min(1.0, max(0.0, t))
+
+    def arrival(
+        self, victim: Segment, aggressor: Segment, index: tuple[int, int], start: float, length: float
+    ) -> tuple[tuple[float, float], bool] | None:
+        """(arrival times at the ends of the overlap, nets run the same way); see Piece."""
+        run = math.dist((victim.start.x, victim.start.y), (victim.end.x, victim.end.y))
+        ux, uy = (victim.end.x - victim.start.x) / run, (victim.end.y - victim.start.y) / run
+        at: list[tuple[float, float]] = []
+        for s in (start, start + length):
+            x, y = victim.start.x + ux * s, victim.start.y + uy * s
+            tv = self._at(victim.net, index[0], victim, x, y)
+            ta = self._at(aggressor.net, index[1], aggressor, x, y)
+            if tv is None or ta is None:
+                return None
+            at.append((tv, ta))
+        (v0, a0), (v1, a1) = at
+        same = (v1 - v0) * (a1 - a0) >= 0
+        sign = 1.0 if same else -1.0
+        lo, hi = sorted(((v0 + sign * a0) / 2, (v1 + sign * a1) / 2))
+        return (lo, hi), same
 
 
 def _add(
@@ -164,7 +316,8 @@ def _add(
     g: Group,
     victim: Segment,
     aggressor: Segment,
-    board: Board,
+    index: tuple[int, int],
+    routes: _Routes,
     delays: SolvedDelays,
     heights: dict[str, float | None],
 ) -> None:
@@ -183,10 +336,26 @@ def _add(
     per_mm = delays.line_ps_per_mm(victim.layer, victim.width)
     if per_mm:
         c.lsat = min(c.lsat, g.rise_time.value / per_mm / 2)
-    if d < c.d_min:
-        c.d_min, c.h, c.at = d, h, (mx, my, victim.layer)
-        c.width, c.dz, c.agg_layer, c.offset = victim.width, dz, aggressor.layer, dist
-        c.outer = delays.is_outer(victim.layer)
+    start = math.dist((victim.start.x, victim.start.y), (mx, my)) - length / 2
+    placed = routes.arrival(victim, aggressor, index, start, length)
+    c.pieces.append(
+        Piece(
+            length=length,
+            d=d,
+            h=h,
+            at=(mx, my, victim.layer),
+            width=victim.width,
+            dz=dz,
+            agg_layer=aggressor.layer,
+            offset=dist,
+            outer=delays.is_outer(victim.layer),
+            track=index[0],
+            start=start,
+            lsat=g.rise_time.value / per_mm / 2 if per_mm else 1e-9,
+            arrival=placed[0] if placed is not None and per_mm else None,
+            same_way=placed is None or placed[1],
+        )
+    )
 
 
 SUM_SAME_LAYER = 2  # aggressors on the victim's layer that count (the side is not checked: conservative)
@@ -239,7 +408,9 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
                 source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
                 message=(
                     f"group {g.name}: upper-bound screen {est:.1f} % (D {c.d_min:.3f} mm, H {c.h:.3f} mm, "
-                    f"coupled {c.length:.2f} mm, Lsat {c.lsat:.2f} mm at {g.rise_time.given}); not a simulation"
+                    f"coupled {c.length:.2f} mm in all, "
+                    f"strongest stretch of one Lsat counted, Lsat {c.lsat:.2f} mm at {g.rise_time.given}); "
+                    "not a simulation"
                 ),
             )
         )
@@ -269,7 +440,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
                 source=f"{g.max_crosstalk.source}; estimate: {SOURCE}",
                 message=(
                     f"group {g.name}: sum of the upper-bound screens of {len(parts)} aggressors {total:.1f} % "
-                    f"({listing}); parts may lie at different places along the route (D-085); not a simulation"
+                    f"({listing}); each aggressor with its own strongest stretch (D-085); not a simulation"
                 ),
             )
         )

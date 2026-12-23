@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-32/01-piecewise-screen](steps/phase-32/01-piecewise-screen.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-32/02-piecewise-solve](steps/phase-32/02-piecewise-solve.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-22-phase-31-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
 
@@ -50,7 +50,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | pending | |
+| [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | HASH |
 | [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | pending | |
 | [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | pending | |
 | [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | pending | |
@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 
 - T1 budget: met; reference board 6.0 s, 7.1 s with a mask range in both values (gate 30 rerun in 31/04). The same code varies by about a third between containers.
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- t2.crosstalk is off on all boards (D-158): the screen and the T3 solve take the smallest gap for the whole coupled length; noise added up piece by piece along the route is steps 32/01 and 32/02.
+- t2.crosstalk is off on all boards (D-158): the screen adds pieces up at their own gap (D-160), the T3 solve does not yet (step 32/02). Pairs whose pieces cannot be placed in time (butterstick 212 of 212, tester 139 of 399) still read high.
 - `constraints emit-kicad` / `emit-altium` do not read the board, so groups that packs derive are missing (artix-dc-scm: 0 rules); documented in docs/workflows.md, a `--board` option is step 32/03.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -70,6 +70,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 01-piecewise-screen — done (HASH)
+- What exists: checks/t2/crosstalk.py (Piece, strongest_window, Coupling.settle, _Routes), board/length.py route_times; tests/test_crosstalk_route.py; trial table in docs/triage/pack-sources.md. T2 on the reference board 10.9 s (screen off there)
+- Next step will use: Coupling.pieces (width, d, dz, agg_layer, lsat, arrival, same_way), sim/select.py crosstalk_candidates (factor_of still takes the whole coupled length), checks/t3/field_solve.py _solve_crosstalk; settle() must also hand over the weights of the deciding window
+- Run: uv run pytest -q tests/test_crosstalk_route.py
+- Decision: D-160 (arrival time decides what adds up; aggressors keep their own window, against the step text)
+- Open/problem: tracks crossed only in part and nets with other than two pads fall back to "all in one place"
 
 ### 04-phase31-gate — done (6454def)
 - What exists: scripts/gate_phase31.py (release, documents, crosstalk, verdicts, gates) -> evals/phase31_gate.json PASS; evals/runtimes.json and the table in docs/t3.md renewed; phase-32 step files; report docs/reports/2026-12-22-phase-31-phase-end.md
@@ -83,9 +90,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase19.py `release()` as the model, scripts/gate_phase30.py (verdicts), scripts/run_gates.py 5 8..31 (about 80 min), scripts/runtimes.py for docs/t3.md
 - Run: uv run pytest -q -m package
 - Open/problem: gates 5 and 8-30 are stale (code and version changed); no git tag set and nothing uploaded (D-093)
-
-### 02-docs-pass — done (b82efba)
-- What exists: tests/test_review_page.py (runs docs/review.md, compares excerpts and version), tests/test_docs.py (commands and options of six documents exist); README, review, workflows, rules and t3 corrected
-- Next step will use: docs/review.md line "excerpts from skewgate 0.3.0;" (the test fails until it says the new version), pyproject.toml, CHANGELOG.md, tests/data/golden/*.html
-- Run: uv run pytest -q tests/test_docs.py tests/test_review_page.py tests/test_quickstart.py
-- Open/problem: the run-time table in docs/t3.md is from phase 28; run scripts/runtimes.py in 31/04

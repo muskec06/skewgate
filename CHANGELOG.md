@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Changed
+
+- t2.crosstalk adds coupled noise up piece by piece along the route, each piece at its own gap, instead of taking
+  the smallest gap for the whole coupled length; one constant gap gives the same value as before (D-160).
+
 ## 0.4.0 — 2026-12-22
 
 Phases 20-31: reports that name their gaps, constraints files from the board, Lattice ECP5, several DRAMs per bus

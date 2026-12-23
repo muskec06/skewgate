@@ -77,5 +77,15 @@ DDR3 edge too. "Solved": each net's summed aggressors with the 2D cross-section 
 (Last column: each net's strongest same-layer pair; length with a distance within 1.2 x of the smallest one.)
 The screen and the solve take a pair's smallest gap for its whole coupled length. Where that gap is held for
 less than the saturation length the figure is too high, so these rows could be called neither true nor false.
+
+Screen repeated in phase-32/01, each piece at its own gap (D-160; same 50 ps and 5 %, solve not repeated yet):
+
+| Board | Findings | Nets over 5 % | Median per net | Largest | Pairs placed in time |
+| --- | --- | --- | --- | --- | --- |
+| artix-dc-scm | 72 -> 53 | 18 -> 18 of 18 | 86.8 -> 40.0 % | 109.8 -> 85.2 % | 151 of 211 |
+| butterstick | 73 -> 66 | 18 -> 18 of 18 | 49.6 -> 49.6 % | 56.2 -> 51.1 % | 0 of 212 (two DRAM pads per DQ net) |
+| data-center-dram-tester | 93 -> 73 | 63 -> 54 of 64 | 12.5 -> 10.3 % | 41.4 -> 41.0 % | 260 of 399 |
+| zynq7035-som | 119 -> 58 | 69 -> 50 of 72 | 17.2 -> 7.5 % | 38.9 -> 24.1 % | 297 of 339 |
+
 Needed before a board can use the screen: noise added up along the route at the gap of each piece, and a
 limit from the board's own noise budget.

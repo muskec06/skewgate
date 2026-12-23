@@ -301,6 +301,39 @@ def path_between(g: NetLengthGraph, a: int, b: int) -> PathResult | None:
     )
 
 
+def route_times(g: NetLengthGraph) -> dict[int, tuple[float, float]]:
+    """Signal time (ps) from one pad at both ends of every straight track, by index in board.segments.
+
+    Only for a net with exactly two pads: there the driver sits at an end of the route, whichever pad
+    it is. Tracks off the route (stubs, loops) or crossed in part only are left out, and so is every
+    track when a delay on the route is unknown.
+    """
+    if len(g.pads) != 2:
+        return {}
+    a, b = sorted(g.pads)
+    edges = g.shortest(("pad", a, ""), ("pad", b, ""))
+    if edges is None:
+        return {}
+    at: dict[Key, float] = {}
+    now = 0.0
+    for node, e in edges:
+        at[node] = now
+        if e.delay is None:
+            return {}
+        now += e.delay
+        at[e.to] = now
+    out: dict[int, tuple[float, float]] = {}
+    for i, it in enumerate(g.items):
+        if it.kind != "track" or len(it.path) != 2:
+            continue
+        layer = next(iter(it.layers))
+        t0, t1 = at.get(("end", i * 2, layer)), at.get(("end", i * 2 + 1, layer))
+        run = sum(e.length for _, e in edges if e.on is it and e.kind == "track")
+        if t0 is not None and t1 is not None and abs(run - math.dist(*it.path)) <= 1e-6:
+            out[it.index] = (t0, t1)
+    return out
+
+
 def pad_to_pad(board: Board, net: str, a: tuple[str, str], b: tuple[str, str]) -> PathResult | None:
     """Path between pads a and b, given as (refdes, pin); None if not connected."""
     g = build_length_graph(board, net)

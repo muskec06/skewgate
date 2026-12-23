@@ -203,9 +203,10 @@ groups:
     source: {document: your noise budget, revision: "1.0", section: "coupled noise"}
 ```
 
-Read the result with care: the screen and the tier-3 solve apply the smallest gap of a pair to its whole coupled
-length, but on the public boards that gap is mostly held for a short piece only. With these two values the screen
-flags nearly every data net of the four real boards (docs/triage/pack-sources.md), so no committed board sets them.
+Read the result with care: the screen adds a pair's parallel pieces up over one rise time, each at its own gap
+(D-160). It can place the pieces in time only on nets with exactly two pads; on other nets, and for pieces next to
+a track the route crosses only in part, all pieces count as if in one place, which reads high. The tier-3
+solve still applies one gap to the whole coupled length. Neither value is sign-off.
 
 ## spacing
 
