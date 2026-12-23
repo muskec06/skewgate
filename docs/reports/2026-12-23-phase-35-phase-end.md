@@ -11,8 +11,8 @@ were all wrong or had a wrong value. Three causes are fixed; 24 findings remain,
 | --- | --- | --- |
 | 35/01 unseen-board | 98020f4 | zynq7020-som added; blind first run recorded |
 | 35/02 first-run-triage | 98020f4 | nets measured through series resistors; overbar names; die lengths named |
-| 35/03 shorter-gates | HASH | gates share equal runs; IPC-2581 boards checked in seconds |
-| 35/04 phase35-gate | HASH | gate PASS; phase 36 written |
+| 35/03 shorter-gates | f0b98e3 | gates share equal runs; IPC-2581 boards checked in seconds |
+| 35/04 phase35-gate | f0b98e3 | gate PASS; phase 36 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

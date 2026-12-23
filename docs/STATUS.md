@@ -75,14 +75,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase35-gate — done (HASH)
+### 04-phase35-gate — done (f0b98e3)
 - What exists: scripts/gate_phase35.py (times, first_run, lengths, reader, phase_tests, verdicts, gates) -> evals/phase35_gate.json PASS; phase-36 step files; report docs/reports/2026-12-23-phase-35-phase-end.md
 - Next step will use: `Board.tie_chains`/`joins`, checks/t2/crosstalk.py, board/length.py `route_times`
 - Run: cd scripts && uv run python3 gate_phase35.py
 - Decision: D-176 (phase 36)
 - Open/problem: skew rules in ps stay silent in KiCad for a project saved before KiCad 10 (36/03)
 
-### 03-shorter-gates — done (HASH)
+### 03-shorter-gates — done (f0b98e3)
 - What exists: scripts/shared_runs.py (run, stored, tier2, solved); gates 18-20, 29-34 use it; board/graph.py `inside`, `zones_overlap` on arrays; tests/test_zone_arrays.py
 - Times: gates 5 and 8-34 in 43 min (110 before, without gate 34); slowest, s: 18 621, 19 522, 34 381, 32 184, 33 124, 28 115
 - Run: python3 scripts/run_gates.py 5 $(seq 8 34)

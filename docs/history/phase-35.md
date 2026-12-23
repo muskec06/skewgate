@@ -15,5 +15,5 @@
 | --- | --- | --- |
 | [01-unseen-board](steps/phase-35/01-unseen-board.md) | done | 98020f4 |
 | [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | done | 98020f4 |
-| [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | done | HASH |
-| [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | done | HASH |
+| [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | done | f0b98e3 |
+| [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | done | f0b98e3 |
