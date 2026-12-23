@@ -53,8 +53,8 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-unseen-board](steps/phase-35/01-unseen-board.md) | done | HASH |
-| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | done | HASH |
+| [01-unseen-board](steps/phase-35/01-unseen-board.md) | done | 98020f4 |
+| [02-first-run-triage](steps/phase-35/02-first-run-triage.md) | done | 98020f4 |
 | [03-shorter-gates](steps/phase-35/03-shorter-gates.md) | pending | |
 | [04-phase35-gate](steps/phase-35/04-phase35-gate.md) | pending | |
 
@@ -74,14 +74,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-first-run-triage — done (HASH)
+### 02-first-run-triage — done (98020f4)
 - What exists: board/model.py `Board.joins` (net ties, series resistors), `tie_chains` over both; board/length.py `_over_part`; init `_die_hint`; address patterns with `~{X}` and CK_E in the packs; tests/test_series_resistors.py; docs/triage/zynq7020-som.yaml
 - Next step will use: scripts/run_gates.py, scripts/shared_runs.py (already merged, not yet timed)
 - Run: uv run pytest -q tests/test_series_resistors.py
 - Decision: D-172 (series resistors), D-173 (die lengths)
 - Open/problem: CK_E and WE of zynq7020-som stay undecided without the maker's package delays; crosstalk still stops at the resistor
 
-### 01-unseen-board — done (HASH)
+### 01-unseen-board — done (98020f4)
 - What exists: boards/zynq7020-som (fetched), its constraints.yaml, docs/triage/zynq7020-som.md with the first run of 0.5.0: no crash, 32 findings, all wrong or with a wrong value, three causes
 - Next step will use: that list of causes
 - Run: uv run skewgate check boards/zynq7020-som/Zynq_SoM.kicad_pcb --tier 2 --constraints boards/zynq7020-som/constraints.yaml
