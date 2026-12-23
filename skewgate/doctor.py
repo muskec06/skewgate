@@ -53,6 +53,13 @@ def _cache(out: Path) -> Item:
     return Item("t3 cache", True, f"{folder.as_posix()}: {len(files)} section(s), {size / 1e6:.1f} MB")
 
 
+def _wants_openems(constraints: Path | None) -> bool:
+    try:
+        return constraints is not None and load_constraints(constraints).spec.t3.openems
+    except ConstraintsError:  # reported by its own item
+        return False
+
+
 def diagnose(constraints: Path | None = None, out: Path = Path("out")) -> list[Item]:
     py = sys.version_info
     items = [
@@ -77,9 +84,9 @@ def diagnose(constraints: Path | None = None, out: Path = Path("out")) -> list[I
     items.append(
         Item(
             "openEMS",
-            ems is not None,
-            "found" if ems is not None else "not on PATH",
-            "t3.field_solve skips single-ended impedance sections; own 2D solvers (pairs, crosstalk, stubs) still run",
+            ems is not None or not _wants_openems(constraints),
+            "found" if ems is not None else "not on PATH, not needed (only `t3: {openems: true}` uses it)",
+            "constraints ask for it (`t3.openems`); t3.field_solve uses the own 2D solve instead",
         )
     )
     items.append(_cache(out))

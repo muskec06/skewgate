@@ -20,7 +20,7 @@ import pytest
 from skewgate.board.delay import StackupDelays, ps_per_mm
 from skewgate.board.model import Board, Stackup, StackupLayer
 from skewgate.sim.coupled import CoupledLine, solve_extrapolated
-from skewgate.sim.microstrip import OuterSection, eps_eff, outer_section, solve_speed
+from skewgate.sim.microstrip import FREE_SPACE_OHM, OuterSection, eps_eff, line_z0, outer_section, solve_speed
 from tests.fixtures.boards import FIXTURES
 
 # zynq7035-som F.Cu (its KiCad stackup)
@@ -153,3 +153,39 @@ def test_bad_section() -> None:
         OuterSection(0.0, 0.1, 4.0, 0.035)
     with pytest.raises(ValueError):
         OuterSection(0.1, 0.1, 4.0, 0.035, gap=0.0)
+
+
+def _hammerstad_jensen_z0(w: float, h: float, er: float, t: float) -> float:
+    """Z0 with strip thickness: Hammerstad/Jensen 1980, eq. 1-9."""
+    u, th = w / h, t / h
+    d1 = th / math.pi * math.log(1 + 4 * math.e / (th / math.tanh(math.sqrt(6.517 * u)) ** 2))
+    dr = d1 * (1 + 1 / math.cosh(math.sqrt(er - 1))) / 2
+
+    def z01(x: float) -> float:
+        f = 6 + (2 * math.pi - 6) * math.exp(-((30.666 / x) ** 0.7528))
+        return FREE_SPACE_OHM / (2 * math.pi) * math.log(f / x + math.sqrt(1 + 4 / x**2))
+
+    x = u + dr
+    a = 1 + math.log((x**4 + (x / 52) ** 2) / (x**4 + 0.432)) / 49 + math.log(1 + (x / 18.1) ** 3) / 18.7
+    b = 0.564 * ((er - 0.9) / (er + 3)) ** 0.053
+    return z01(x) / math.sqrt((er + 1) / 2 + (er - 1) / 2 * (1 + 10 / x) ** (-a * b))
+
+
+@pytest.mark.parametrize(
+    ("w", "h", "er", "t"),
+    [
+        (0.1, 0.185714, 4.5, 0.035),  # artix-dc-scm address nets on F.Cu
+        (0.2, 0.185714, 4.5, 0.035),
+        (0.127, 0.074, 3.9, 0.035),  # DDR4 tester A0 on F.Cu
+        (0.1, 0.1, 3.7, 0.018),
+        (3.0, 1.6, 4.3, 0.035),  # gate 5's openEMS section
+    ],
+)
+def test_line_z0_against_hammerstad_jensen(w: float, h: float, er: float, t: float) -> None:
+    assert line_z0(OuterSection(w, h, er, t)) == pytest.approx(_hammerstad_jensen_z0(w, h, er, t), rel=0.01)
+
+
+def test_mask_lowers_z0() -> None:
+    bare = OuterSection(0.1, 0.1, 4.0, 0.035)
+    masked = OuterSection(0.1, 0.1, 4.0, 0.035, mask=0.025, mask_eps_r=3.5)
+    assert 0.92 < line_z0(masked) / line_z0(bare) < 0.99

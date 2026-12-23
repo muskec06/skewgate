@@ -20,7 +20,7 @@ model described here, not sign-off.
 | t2.crosstalk | 2 | coupled noise from gap, height and coupled length, % of the aggressor swing | `max_crosstalk` | runs only when a group sets `rise_time` and `max_crosstalk` (no pack does, D-158); upper bound: same-layer pairs calibrated on the 2D solve (D-078), others K/(1+(D/H)^2) (D-032); each parallel piece counts with its own gap, added up over one rise time (D-160); summed over up to three aggressors per victim (D-085) |
 | t2.decoupling | 2 | capacitors with the value on the net within `max_distance` of the device | `min_count` | value parsed from the footprint Value field |
 | t2.fpga_pins | 2 | XDC or LPF pin/I/O standard against bank VCCO and clock-capable pins | io_standards table | needs an XDC or LPF and pin functions in the board |
-| t3.field_solve | 3 | worst sections: impedance (outer layers openEMS, inner layers own 2D solve), differential impedance and crosstalk (own 2D solve), via-stub resonance | impedance target, `max_crosstalk`, 2 x f_max | section solves within the `t3` budget; without openEMS only outer-layer impedance is left out (docs/t3.md) |
+| t3.field_solve | 3 | worst sections: impedance, differential impedance and crosstalk (own 2D solve), via-stub resonance | impedance target, `max_crosstalk`, 2 x f_max | section solves within the `t3` budget; `openems: true` there solves outer-layer impedance with openEMS (docs/t3.md) |
 
 ## Measurement methods (D-111)
 

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-reference-resistor-pins — done (c941993)
+- What exists: checks/t2/fpga_pins.py `reference_pins` (VREF, VRN, VRP by their connections; ECP5 VREF1 too), used by the XDC of gate 36
+- Next step will use: pyproject.toml version, uv.lock, CHANGELOG "Unreleased", tests/data/golden, docs/review.md, docs/quickstart.md, docs/workflows.md
+- Run: uv run pytest -q tests/test_zynq7_family_pack.py
+- Decision: D-182
+- Open/problem: none
+
 ### 01-faster-crosstalk-solve — done (754c50f)
 - What exists: sim/coupled.py `_green`, `_solve` (direct solve of the same grid), `_Grid.strips`; one OpenBLAS thread per process; gate 36 solves all nets of both Zynq boards
 - Numbers: zynq7020-som 48 aggressors 783 -> 1 s; zynq7035-som 113 aggressors 6 s; trials of 172 lane nets as in 34/02, under 2 s per board

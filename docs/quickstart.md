@@ -12,7 +12,7 @@ written in the block's comment.
 uv sync
 ```
 
-Python 3.12 and uv; `kicad-cli` (KiCad's DRC) and openEMS (tier 3) are optional. Without
+Python 3.12 and uv; `kicad-cli` (KiCad's DRC) and openEMS (tier 3, on request) are optional. Without
 kicad-cli the report lists `kicad.drc` as not checked. Ask what this machine can run:
 
 ```bash

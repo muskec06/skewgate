@@ -383,6 +383,7 @@ class T3Budget(_Model):
     max_sections: int = Field(default=5, ge=1)
     max_minutes: float = Field(default=60.0, gt=0)
     f_max_ghz: float = Field(default=5.0, gt=0)  # highest solved frequency
+    openems: bool = False  # solve outer-layer impedance with openEMS instead of the own solve (D-184)
     workers: int | None = Field(default=None, ge=1)  # processes for own-solver sections; None: CPU count (D-091)
 
 

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-38/01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-38/02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-37-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37
 
@@ -56,7 +56,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | pending | |
+| [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | HASH |
 | [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | pending | |
 | [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | pending | |
 | [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | pending | |
@@ -77,6 +77,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-own-outer-impedance — done (HASH)
+- What exists: sim/microstrip.py `line_z0`, `Section.outer`, field_solve `_solve_outer`; `t3.openems` brings openEMS back; doctor needs openEMS only then; gate 19 solves one openEMS line twice; comparison table in docs/t3.md
+- Next step will use: checks/t3/field_solve.py `solve_part`, checks/t2/crosstalk.py `crosstalk`, `sum_parts`; sim/select.py `piece_line`
+- Run: uv run pytest -q tests/test_microstrip.py tests/test_t3_select.py
+- Decision: D-184
+- Open/problem: evals/runtimes.json and its table in docs/t3.md still show openEMS times; renew them in 38/04
+
 ### 04-phase37-gate — done (c7e5225)
 - What exists: scripts/gate_phase37.py -> evals/phase37_gate.json PASS; phase-38 step files; report docs/reports/2026-12-23-phase-37-phase-end.md
 - Next step will use: sim/coupled.py `single_line`, checks/t3/field_solve.py `_solvable`, `_own_solver`, `_solve`; sim/openems.py; scripts/gate_phase5.py
@@ -89,10 +96,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: python3 scripts/run_gates.py 5 $(seq 8 37)
 - Run: uv run pytest -q -m package
 - Open/problem: no git tag set and nothing uploaded (D-093)
-
-### 02-reference-resistor-pins — done (c941993)
-- What exists: checks/t2/fpga_pins.py `reference_pins` (VREF, VRN, VRP by their connections; ECP5 VREF1 too), used by the XDC of gate 36
-- Next step will use: pyproject.toml version, uv.lock, CHANGELOG "Unreleased", tests/data/golden, docs/review.md, docs/quickstart.md, docs/workflows.md
-- Run: uv run pytest -q tests/test_zynq7_family_pack.py
-- Decision: D-182
-- Open/problem: none

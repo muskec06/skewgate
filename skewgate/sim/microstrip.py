@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Speed of an outer-layer trace, alone or as a pair, under solder mask (phase-29/01).
+"""Speed and Z0 of an outer-layer trace, the speed also as a pair, under solder mask (phase-29/01, 38/01).
 
 A 2D electrostatic solve of the half cross-section (own code, numpy only). The cut runs through
 the middle of the trace (single) or of the gap (pair), so each mode is one solve: single and even
 mode mirror the field at the cut, odd mode holds it at 0 V. The capacitance per length with the
 dielectrics (C) and with air (C0) gives
-    eps_eff = C / C0,   delay = sqrt(eps_eff) / c.
+    eps_eff = C / C0,   delay = sqrt(eps_eff) / c,   Z0 = 1 / (c sqrt(C C0)).
 
 The mask is conformal: `mask` thick on the substrate and on the top and sides of the copper, with
 square corners. The grid has its lines on every material edge (a 0.01 mm mask is met exactly, which
@@ -18,6 +18,7 @@ the first-order error of the strip edges. Quasi-static: no frequency dependence,
 
 from __future__ import annotations
 
+import math
 import time
 from dataclasses import dataclass, replace
 from itertools import pairwise
@@ -31,6 +32,8 @@ GROWTH = 1.5  # cell-size ratio between neighbours on the coarse grid
 FAR = 40.0  # side wall and lid at this many times (height + copper + width + gap / 2)
 MAX_FIRST = 0.25  # largest first cell at a material edge, as a fraction of the shorter interval
 
+Z0_OUTER_SOURCE = "Hammerstad/Jensen, Accurate models for microstrip computer-aided design, IEEE MTT-S Digest, 1980"
+FREE_SPACE_OHM = 376.730313668  # CODATA 2018: 1 / (c eps0)
 Floats = NDArray[np.float64]
 
 
@@ -169,6 +172,17 @@ def eps_eff(s: OuterSection, odd: bool = False, level: int = 0) -> float:
     """C / C0 of the trace, or of the pair's odd (else even) mode, extrapolated from two grids."""
     c, c_air = (2 * _capacitance(s, odd, air, level + 1) - _capacitance(s, odd, air, level) for air in (False, True))
     return c / c_air
+
+
+def line_z0(s: OuterSection, level: int = 1) -> float:
+    """Z0 of the lone trace in ohm, extrapolated from two grids. Within 0.5 % of Hammerstad/Jensen 1980 with
+    their thickness correction (tests/test_microstrip.py)."""
+    if s.gap is not None:
+        raise ValueError("line_z0 takes a lone trace")
+    c, c_air = (
+        2 * _capacitance(s, False, air, level + 1) - _capacitance(s, False, air, level) for air in (False, True)
+    )
+    return FREE_SPACE_OHM / math.sqrt(c * c_air)
 
 
 def eps_eff_fast(s: OuterSection, odd: bool = False) -> float:

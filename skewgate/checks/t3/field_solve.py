@@ -1,14 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Check t3.field_solve: openEMS section solves of the sections ranked by skewgate.sim.select.
+"""Check t3.field_solve: solves of the sections ranked by skewgate.sim.select.
 
-Impedance sections on outer layers (openEMS): the section's cross-section (microstrip over its
-plane) is solved as a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
-target impedance; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
+Impedance sections (own 2D solve): measured = Z0 of the trace over its plane, with the solder mask the stackup
+describes (outer layers, D-184), or between its planes (inner layers, D-084). With `t3.openems` and openEMS on PATH,
+outer layers go there instead: a line long enough for two |Z_in| swings between 1 GHz and f_max, load at the
+target impedance, without mask; measured = line Z0 = sqrt(min * max) of |Z_in| (D-057).
 Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the pair's
 cross-section at its longest side-by-side run against the differential target (phase-10/01).
-Crosstalk sections, same-layer and broadside (own 2D electrostatic solve, no openEMS
-needed): measured = 100 * the pieces' Kb * length / Lsat, added up along the route as in tier 2, against
+Crosstalk sections, same-layer and broadside (own 2D electrostatic
+solve): measured = 100 * the pieces' Kb * length / Lsat, added up along the route as in tier 2, against
 the group's max_crosstalk (D-060, D-066, D-160, D-161).
 Via-stub sections (closed form): measured = quarter-wave resonance of the longest stub against
 2 x f_max (STUB_MARGIN, D-074). The budget
@@ -46,6 +47,7 @@ from skewgate.sim.coupled import (
     SolveError,
     solve_extrapolated,
 )
+from skewgate.sim.microstrip import Z0_OUTER_SOURCE, line_z0
 from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, solved_z0, z0_line
 from skewgate.sim.select import CrosstalkPart, Section, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
@@ -76,6 +78,35 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
             f"openEMS section solve: line Z0 {z0:.1f} ohm (cross-section of a {ms.length:.2f} mm section), "
             f"target {target.target.given} +/- {target.tolerance.given}; "
             f"{section.detail}; reference {Z0_SOURCE}; section solve, not sign-off"
+        ),
+    )
+
+
+def _solve_outer(section: Section) -> Finding | None:
+    outer, target = section.outer, section.target
+    assert outer is not None and target is not None
+    z0 = line_z0(outer)
+    dev = abs(z0 - target.target.value) / target.target.value
+    if dev * 100 <= target.tolerance.value + 1e-9:
+        return None
+    return Finding(
+        rule_id="t3.field_solve",
+        method=methods.SOLVER_2D,
+        tier=3,
+        severity=Severity.WARNING,
+        subject=section.net,
+        x=round(section.x, 3),
+        y=round(section.y, 3),
+        layer=section.layer,
+        measured=round(z0, 2),
+        limit=target.target.value,
+        unit="ohm",
+        source=str(target.source),
+        message=(
+            f"2D cross-section solve (microstrip w {outer.width:.3f} h {outer.height:.3f} t {outer.copper:.3f} mm, "
+            f"eps_r {outer.eps_r:.2f}, {section.detail}): Z0 {z0:.1f} ohm, "
+            f"target {target.target.given} +/- {target.tolerance.given}; "
+            f"reference {Z0_OUTER_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -246,11 +277,11 @@ def _solve_stub(section: Section, f_max: float) -> Finding | None:
     )
 
 
-def _solvable(s: Section, has_openems: bool) -> bool:
+def _solvable(s: Section) -> bool:
     if s.kind == "via_stub":
         return s.stub > 0 and s.eps_r > 0
     if s.kind == "impedance":
-        return s.coupled is not None or has_openems
+        return s.coupled is not None or s.outer is not None
     return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
 
 
@@ -269,9 +300,9 @@ def choose(sections: list[Section], n: int, solvable: Callable[[Section], bool])
     return [sections[i] for i in sorted(picked)]
 
 
-def _own_solver(s: Section) -> bool:
-    """Solved in-process by skewgate's own code (2D solve or closed form), not by openEMS."""
-    return s.kind != "impedance" or s.coupled is not None
+def _own_solver(s: Section, openems: bool) -> bool:
+    """Solved in-process by skewgate's own code (2D solve or closed form), not by openEMS (`t3.openems`)."""
+    return not openems or s.microstrip is None
 
 
 def _solve_own(s: Section, constraints: Constraints, f_max: float) -> Finding | None:
@@ -281,7 +312,7 @@ def _solve_own(s: Section, constraints: Constraints, f_max: float) -> Finding | 
         return _solve_differential(s)
     if s.kind == "via_stub":
         return _solve_stub(s, f_max)
-    return _solve_stripline(s)
+    return _solve_outer(s) if s.outer is not None else _solve_stripline(s)
 
 
 def _pool(workers: int) -> ProcessPoolExecutor:
@@ -297,21 +328,22 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     if not sections:
         raise SkipCheck("no section selected (no impedance target, crosstalk group or stub limit applies)")
     budget = constraints.spec.t3
-    has_openems = find_openems() is not None
-    chosen = choose(sections, budget.max_sections, lambda s: _solvable(s, has_openems))
+    openems = budget.openems and find_openems() is not None
+    chosen = choose(sections, budget.max_sections, _solvable)
     if not chosen:
         listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in sections[: budget.max_sections])
-        reason = "openEMS not found" if not has_openems else "no selected section has a solver yet"
-        raise SkipCheck(f"{reason}; would solve: {listing}")
+        raise SkipCheck(f"no selected section has a solver yet; would solve: {listing}")
     f_max = budget.f_max_ghz * 1e9
     deadline = time.perf_counter() + budget.max_minutes * 60
     findings: list[Finding] = []
     solved: Counter[str] = Counter()
     left: list[str] = []
     cache.prune()  # files unused for MAX_AGE_DAYS (phase-19/02)
-    keys = [cache.section_key(s, "own" if _own_solver(s) else "openems", f_max, constraints.sha256) for s in chosen]
+    keys = [
+        cache.section_key(s, "own" if _own_solver(s, openems) else "openems", f_max, constraints.sha256) for s in chosen
+    ]
     hits = {k: hit for k in range(len(chosen)) if (hit := cache.load(keys[k])) is not cache.MISS}
-    own = [k for k, s in enumerate(chosen) if _own_solver(s) and k not in hits]
+    own = [k for k, s in enumerate(chosen) if _own_solver(s, openems) and k not in hits]
     ems = [k for k in range(len(chosen)) if k not in own and k not in hits]
     workers = min(budget.workers or os.cpu_count() or 1, len(own))
     ems_workers = min(budget.workers or 1, len(ems))  # openEMS runs share the machine: opt-in only
@@ -338,7 +370,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                     elif remaining <= 0:
                         left.append(s.net)
                         continue
-                    elif _own_solver(s):
+                    elif _own_solver(s, openems):
                         f = _solve_own(s, constraints, f_max)
                     else:
                         f = _solve(s, f_max, Path(tmp) / f"s{k}")  # openEMS, one run at a time
@@ -359,13 +391,15 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
         if threads is not None:
             threads.shutdown(wait=True, cancel_futures=True)  # running openEMS runs finish first
     total = Counter(s.kind for s in sections)
-    can = Counter(s.kind for s in sections if _solvable(s, has_openems))
+    can = Counter(s.kind for s in sections if _solvable(s))
     per_kind = ", ".join(f"{kind} {solved[kind]}/{total[kind]}" for kind in sorted(can))
     note = f"field solve: {sum(solved.values())} section(s) solved of {len(sections)} candidates ({per_kind})"
     if hits:
         note += f"; {len(hits)} from cache"
     if workers > 1:
         note += f"; {workers} worker processes"
+    if budget.openems and not openems:
+        note += "; openEMS not found: outer-layer impedance by the own solve"
     if ems_workers > 1:
         note += f"; {ems_workers} openEMS runs at a time"
     unsupported = sorted(kind for kind in total if kind not in can)

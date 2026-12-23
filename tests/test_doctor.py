@@ -50,9 +50,11 @@ def test_all_found(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(("kicad", "openems"), [(False, True), (True, False), (False, False)])
-def test_missing(monkeypatch: pytest.MonkeyPatch, kicad: bool, openems: bool) -> None:
+def test_missing(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, kicad: bool, openems: bool) -> None:
     _found(monkeypatch, kicad, openems)
-    code, lines = _run()
+    asks = tmp_path / "c.yaml"
+    asks.write_text("version: 1\nt3: {openems: true}\n")
+    code, lines = _run("--constraints", str(asks))
     assert code == 1
     if not kicad:
         assert any(line.startswith("kicad-cli: missing") and "without kicad.drc" in line for line in lines)
@@ -60,6 +62,12 @@ def test_missing(monkeypatch: pytest.MonkeyPatch, kicad: bool, openems: bool) ->
         assert any(line.startswith("openEMS: missing") and "t3.field_solve" in line for line in lines)
     names = [n for n, ok in (("kicad-cli", kicad), ("openEMS", openems)) if not ok]
     assert lines[-1] == f"doctor: not ready: {', '.join(names)}"
+
+
+def test_openems_is_needed_only_when_asked_for(monkeypatch: pytest.MonkeyPatch) -> None:
+    _found(monkeypatch, True, False)
+    code, lines = _run()
+    assert code == 0 and any(line.startswith("openEMS: ok (not on PATH, not needed") for line in lines)
 
 
 def test_bad_constraints(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

@@ -47,7 +47,7 @@ def test_openems_runs_in_threads_when_asked(monkeypatch: pytest.MonkeyPatch) -> 
     results = []
     for workers in (1, 2):
         data = _c()
-        data["t3"] = {"max_sections": 5, "workers": workers}
+        data["t3"] = {"max_sections": 5, "workers": workers, "openems": True}
         res = fs.field_solve(_board().build(), constraints_from_data(data))
         assert isinstance(res, CheckResult)
         results.append(res)

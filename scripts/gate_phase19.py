@@ -6,7 +6,8 @@
 Parts (all must pass):
 1. Repeatability (phase-19/01, D-106): two cold tier-3 runs of the reference board (gate 18's first
    run and one with --no-cache; five runs before D-174) give identical findings.json (timings and
-   cache counts aside); the field-solve values are listed.
+   cache counts aside); the field-solve values are listed. One openEMS line solved twice gives the same Z0,
+   within 4 % of the own solve (D-184).
 2. Cache in watch (phase-19/02, D-107): tests/test_t3_cache.py passes (watch second run from
    cache, files unused for 30 days removed, a hit keeps a file).
 3. Release (phase-19/03, D-108): pyproject, `skewgate --version` and the goldens say 0.3.0 or
@@ -21,14 +22,20 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 import shared_runs
 from gate_phase13 import gates
 
+from skewgate.sim.microstrip import OuterSection, line_z0
+from skewgate.sim.openems import Microstrip, run, solved_z0, z0_line
+
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "0.3.0"
+LINE = Microstrip(width=0.1, length=1.0, height=0.185714, eps_r=4.5)  # artix-dc-scm DDR3_A0 on F.Cu
+F_MAX = 5e9
 
 
 def _last(cmd: list[str]) -> tuple[int, str]:
@@ -46,8 +53,21 @@ def repeatability() -> dict[str, object]:
         values = [(f["subject"], f["measured"]) for f in report["findings"] if f["rule_id"] == "t3.field_solve"]
         runs.append({"exit": r["exit"], "seconds": r["seconds"], "field_solve": values})
     same = shared_runs.normalised(rows[0]["findings"]) == shared_runs.normalised(rows[1]["findings"])
-    ok = same and runs[0]["exit"] == runs[1]["exit"] and bool(runs[0]["field_solve"])
-    return {"runs": runs, "identical": same, "pass": ok}
+    openems = openems_twice()
+    ok = same and runs[0]["exit"] == runs[1]["exit"] and bool(runs[0]["field_solve"]) and bool(openems["pass"])
+    return {"runs": runs, "identical": same, "openems": openems, "pass": ok}
+
+
+def openems_twice() -> dict[str, object]:
+    """Tier 3 no longer runs openEMS unless asked (D-184): one address line of the reference board, solved twice."""
+    line = z0_line(LINE, F_MAX)
+    z0: list[float] = []
+    for _ in range(2):
+        with tempfile.TemporaryDirectory(prefix="skewgate-gate19-") as tmp:
+            z0.append(solved_z0(run(line, F_MAX, 40.0, Path(tmp))))
+    own = line_z0(OuterSection(LINE.width, LINE.height, LINE.eps_r, LINE.copper))
+    near = abs(z0[0] / own - 1) < 0.04
+    return {"z0": z0, "own_solve": round(own, 2), "pass": z0[0] == z0[1] and near}
 
 
 def cache_in_watch() -> dict[str, object]:

@@ -27,7 +27,6 @@ from skewgate.checks.t3.field_solve import _solvable, choose  # pyright: ignore[
 from skewgate.constraints import load_constraints  # noqa: E402
 from skewgate.constraints.packs import resolve  # noqa: E402
 from skewgate.pipeline import run_pipeline  # noqa: E402
-from skewgate.sim.openems import find_openems  # noqa: E402
 from skewgate.sim.select import select_sections  # noqa: E402
 from skewgate.sim.stub import stub_resonance_hz  # noqa: E402
 
@@ -43,9 +42,8 @@ def budget_per_kind() -> dict[str, object]:
     board = load_board(board_path)
     constraints, _ = resolve(load_constraints(DDR4 / "constraints.yaml"), board)
     sections = select_sections(board, constraints)
-    has_openems = find_openems() is not None
-    solvable = sorted({s.kind for s in sections if _solvable(s, has_openems)})
-    chosen = choose(sections, constraints.spec.t3.max_sections, lambda s: _solvable(s, has_openems))
+    solvable = sorted({s.kind for s in sections if _solvable(s)})
+    chosen = choose(sections, constraints.spec.t3.max_sections, _solvable)
     taken = sorted({s.kind for s in chosen})
     return {
         "candidates": len(sections),

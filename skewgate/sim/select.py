@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import fnmatch
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import net_items
@@ -29,6 +29,7 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import ImpedanceTarget
 from skewgate.sim.coupled import CoupledLine, SolveError, single_line, solve_extrapolated
+from skewgate.sim.microstrip import OuterSection, line_z0, outer_section
 from skewgate.sim.openems import Microstrip, microstrip_from_board
 
 SECTION_MAX_MM = 20.0  # sections are cut to this length around the finding
@@ -54,7 +55,8 @@ class Section:
     y: float
     layer: str
     detail: str
-    microstrip: Microstrip | None = None  # set for impedance sections
+    microstrip: Microstrip | None = None  # outer-layer impedance: the line for openEMS
+    outer: OuterSection | None = None  # outer-layer impedance: cross-section for the own solve (D-184)
     target: ImpedanceTarget | None = None
     coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
@@ -119,6 +121,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
                 best[key] = (ln, i)
     out: list[Section] = []
     delays = StackupDelays(board)
+    outer_z0: dict[OuterSection, float] = {}
     z0: dict[CoupledLine, float] = {}  # traces share a few cross-sections: solve each once
     for key, (ln, i) in sorted(best.items()):
         net, layer, width, _ = key
@@ -128,10 +131,13 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
         s = board.segments[i]
         mx, my = (s.start.x + s.end.x) / 2, (s.start.y + s.end.y) / 2
         ms = microstrip_from_board(board, layer, width, min(ln, SECTION_MAX_MM))
-        if ms is not None:
-            dev = abs(ms.z0 - target.target.value) / target.target.value
-            detail = f"closed-form Z0 {ms.z0:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
-            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, target))
+        if ms is not None and (got := outer_section(delays, layer, width)) is not None:
+            outer = got[0] if got[0].copper else replace(got[0], copper=ms.copper)
+            if outer not in outer_z0:
+                outer_z0[outer] = line_z0(outer, level=0)  # ranking only
+            dev = abs(outer_z0[outer] - target.target.value) / target.target.value
+            detail = "with solder mask" if outer.mask else "without solder mask (no thickness or eps_r in the stackup)"
+            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, outer, target))
             continue
         cl = _stripline(board, delays, layer, width)  # inner layer: own 2D solve (phase-14/01)
         if cl is None:

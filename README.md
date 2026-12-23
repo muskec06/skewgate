@@ -11,7 +11,7 @@ edits a board.
 | --- | --- | --- |
 | T1 | seconds | open nets, delay windows, skew groups, pair skew, clock-to-strobe lag, parallel spacing |
 | T2 | minutes | KiCad DRC (optional, needs `kicad-cli`), layer roles, reference planes, return vias, via stubs, crosstalk screen, decoupling, FPGA pins/banks/clocks |
-| T3 | minutes to hours | section solves of the worst sections: impedance (outer layers: openEMS, skipped when missing; inner layers, differential impedance and crosstalk: own 2D solver), via-stub resonance |
+| T3 | seconds to minutes | section solves of the worst sections: impedance, differential impedance and crosstalk (own 2D solver; openEMS on request for outer layers), via-stub resonance |
 
 Delays on outer layers depend on the solder mask. When the mask's thickness and eps_r are known (board
 stackup or `solder_mask` in constraints.yaml), tier 1 solves the speed of each outer-layer section in 2D, pairs

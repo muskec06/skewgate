@@ -5,6 +5,10 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Outer-layer impedance in tier 3 is solved by skewgate itself, with the solder mask, and no longer needs openEMS: tier 3
+  on the reference board takes seconds instead of 9 minutes. Values rise by 2 to 3 % on narrow lines (openEMS read low
+  there). `t3: {openems: true}` brings openEMS back; `skewgate doctor` asks for it only then (D-184).
+
 ## 0.6.0 — 2026-12-23
 
 Phases 35-37: one signal is followed through series resistors and net ties, Zynq-7000 has an I/O pack, and the 2D

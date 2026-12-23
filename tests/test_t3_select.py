@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""T3 section selection and t3.field_solve without openEMS (the solver is replaced)."""
+"""T3 section selection and t3.field_solve; openEMS is replaced where it is asked for."""
 
 from pathlib import Path
 
 import pytest
 
-from skewgate.checks.registry import CheckResult, SkipCheck
+from skewgate.checks.registry import CheckResult
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import constraints_from_data, load_constraints
 from skewgate.sim.openems import Microstrip, SimResult
@@ -25,12 +25,12 @@ def _board() -> BoardBuilder:
     return b
 
 
-def _c(budget: int = 5) -> dict[str, object]:
+def _c(budget: int = 5, openems: bool = False) -> dict[str, object]:
     return {
         "version": 1,
         "groups": [{"name": "G", "nets": ["A", "B"], "source": SRC}],
         "impedance": [{"name": "se", "layers": ["*.Cu"], "target": "50 ohm", "tolerance": "10 %", "source": SRC}],
-        "t3": {"max_sections": budget},
+        "t3": {"max_sections": budget, "openems": openems},
     }
 
 
@@ -48,10 +48,15 @@ def test_other_kinds() -> None:
     assert [(s.kind, s.net) for s in stub] == [("via_stub", "HS")]
 
 
-def test_skip_without_openems(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("asked", [False, True])
+def test_outer_impedance_needs_no_openems(monkeypatch: pytest.MonkeyPatch, asked: bool) -> None:
     monkeypatch.setattr(fs, "find_openems", lambda: None)
-    with pytest.raises(SkipCheck, match=r"would solve: impedance B \(F.Cu\)"):
-        fs.field_solve(_board().build(), constraints_from_data(_c(budget=1)))
+    res = fs.field_solve(_board().build(), constraints_from_data(_c(openems=asked)))
+    assert isinstance(res, CheckResult) and res.note is not None
+    assert [f.subject for f in res.findings] == ["B"]  # A is within 10 % of 50 ohm
+    f = res.findings[0]
+    assert f.method == "2d-solver" and f.measured == pytest.approx(98.6, abs=0.5) and "without solder mask" in f.message
+    assert ("openEMS not found" in res.note) == asked
 
 
 def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -61,10 +66,11 @@ def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(fs, "find_openems", lambda: "openEMS")
     monkeypatch.setattr(fs, "run", fake_run)
-    res = fs.field_solve(_board().build(), constraints_from_data(_c()))
+    res = fs.field_solve(_board().build(), constraints_from_data(_c(openems=True)))
     assert isinstance(res, CheckResult)
     assert [f.subject for f in res.findings] == ["B"]  # A is within 10 % of 50 ohm
     f = res.findings[0]
+    assert f.method == "openems-fdtd"
     assert f.unit == "ohm" and f.limit == 50.0 and "not sign-off" in f.message
     assert res.note is not None and "2 section(s) solved" in res.note
 

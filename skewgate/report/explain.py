@@ -178,7 +178,7 @@ EXPLAIN: dict[str, Explanation] = {
         ),
         (
             "no section selected (no impedance target, crosstalk group or stub limit applies)",
-            "openEMS not found and no selected section has another solver",
+            "no selected section has a solver",
             "a solve failed",
         ),
         "docs/t3.md",
