@@ -12,7 +12,7 @@ cannot see, net classes follow KiCad's priority, and coupled noise is placed in 
 | 34/01 package-data-in-rules | 1d9d91a | no rule without the package delay; class by priority |
 | 34/02 three-pad-nets | 5a7b2f4 | arrival times from every pad; trial of 172 nets |
 | 34/03 release-0-5 | cf8ad7c | version 0.5.0, behaviour changes first |
-| 34/04 phase34-gate | HASH | gate PASS; phase 35 written |
+| 34/04 phase34-gate | 7d66ec6 | gate PASS; phase 35 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

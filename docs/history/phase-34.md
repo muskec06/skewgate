@@ -16,4 +16,4 @@
 | [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
 | [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | 5a7b2f4 |
 | [03-release-0-5](steps/phase-34/03-release-0-5.md) | done | cf8ad7c |
-| [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | done | HASH; gate PASS; gates 5, 8-33 fresh |
+| [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | done | 7d66ec6; gate PASS; gates 5, 8-33 fresh |
