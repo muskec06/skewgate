@@ -59,7 +59,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
-| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | HASH |
+| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
 | [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | pending | |
 | [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
 
@@ -79,7 +79,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-crosstalk-under-mask — done (HASH)
+### 02-crosstalk-under-mask — done (389c351)
 - What exists: sim/microstrip.py `pair_kb`; `CoupledLine.mask/mask_eps_r` (sim/noise.py `piece_line`, `_kb`); `PartLines(board, mask)`; KB_TABLE bare and masked; impedance and crosstalk read `solder_mask` of the constraints
 - Next step will use: report/baseline.py `load_triage`, `compare`; the `triage` commands in cli.py; scripts/compare_triage.py; docs/triage/*.yaml; docs/review.md
 - Run: uv run python3 scripts/calibrate_crosstalk.py --check
