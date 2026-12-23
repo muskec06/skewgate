@@ -75,7 +75,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase33-gate — done (HASH)
+### 04-phase33-gate — done (011d8e0)
 - What exists: scripts/gate_phase33.py (agreement, rule_tests, times, verdicts, gates) -> evals/phase33_gate.json PASS; phase-34 step files; report docs/reports/2026-12-23-phase-33-phase-end.md
 - Next step will use: cli.py `_emit_input`, constraints/kicad_dru.py SkewSet and _why_not, checks/t1/kicad_skew.py skew_sets, the board reader's class patterns (D-165)
 - Run: cd scripts && uv run python3 gate_phase33.py

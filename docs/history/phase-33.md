@@ -24,4 +24,4 @@
 | [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | done | 4dce5ee |
 | [03-skew-rules](steps/phase-33/03-skew-rules.md) | done | 5eb8cbd |
 | [03b-pad-entry](steps/phase-33/03b-pad-entry.md) | done | d76d580 |
-| [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | done | HASH; gate PASS; gates 5, 8-32 fresh |
+| [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | done | 011d8e0; gate PASS; gates 5, 8-32 fresh |

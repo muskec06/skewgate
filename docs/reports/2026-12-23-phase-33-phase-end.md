@@ -10,7 +10,7 @@ our delays on 89 nets. That comparison exposed an error in our own length (track
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 33/01-33/03b | c5bbef3, 4dce5ee, 5eb8cbd, d76d580 | KiCad 10, profiles, skew rules, pad entries (interim report) |
-| 33/04 phase33-gate | HASH | gate PASS; phase 34 written |
+| 33/04 phase33-gate | 011d8e0 | gate PASS; phase 34 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
