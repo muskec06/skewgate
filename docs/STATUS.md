@@ -60,7 +60,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
 | [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
-| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | HASH |
+| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | 69bd9f0 |
 | [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
 
 ## Open items
@@ -79,7 +79,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-triage-upkeep — done (HASH)
+### 03-triage-upkeep — done (69bd9f0)
 - What exists: report/baseline.py `retire_triage`, `rename_triage`, `renamed`, `update_triage` -> `TriageUpdate`; CLI `triage retire`, `triage rename`; 40 rows of the DDR4 tester retired
 - Next step will use: scripts/gate_phase29.py `tier2_runs`, scripts/compare_triage.py, scripts/gate_phase39.py `every_section`, scripts/gate_phase38.py `solved_crosstalk`
 - Run: uv run skewgate triage retire <findings.json> <triage.yaml> --reason "..."
