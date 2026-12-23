@@ -51,7 +51,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | 2c1196c |
-| [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | HASH |
+| [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | 5715562 |
 | [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | pending | |
 | [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | pending | |
 
@@ -71,7 +71,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-piecewise-solve — done (HASH)
+### 02-piecewise-solve — done (5715562)
 - What exists: checks/t2/crosstalk.py add_up; sim/select.py CrosstalkPart, piece_line, _gap; checks/t3/field_solve.py solve_part, SolvedPart; tests/test_crosstalk_route.py; trial of 172 nets on four boards in docs/triage/pack-sources.md; docs/t3.md
 - Next step will use: `constraints emit-kicad` / `emit-altium` in the CLI, constraints/packs.py resolve(constraints, board), docs/workflows.md
 - Run: uv run pytest -q tests/test_crosstalk_route.py tests/test_coupled.py
