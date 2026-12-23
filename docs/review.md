@@ -80,6 +80,23 @@ Exit code 1 on a finding triaged `false`, an untriaged (new) finding or a `true`
 longer reports. After a board change, `skewgate triage update out/b/findings.json triage.yaml`
 appends new findings as `undecided` and keeps every verdict (D-090).
 
+A `true` row that goes missing is a missed fault until someone says why it is gone (D-194):
+
+```bash
+# exit 0: rows of this rule that the run no longer reports move to the list `retired`; none here
+uv run skewgate triage retire out/b/findings.json out/triage.yaml --rule t1.skew --reason "limit is 20 ps now"
+```
+
+```
+out/triage.yaml: 0 row(s) retired
+```
+
+When a finding only got a new name, `triage update` prints "perhaps renamed" with both names, and
+`skewgate triage rename triage.yaml t2.impedance "<old subject>" "<new subject>"` applies it with the old verdict.
+
+Retired rows are not compared. If the finding comes back it is untriaged, and `triage update` puts the row back as
+`undecided` with its earlier verdict and both reasons. docs/triage/data-center-dram-tester.yaml holds 40 such rows.
+
 ## 4. See what a change did
 
 Keep the findings.json of the run before the change and compare:

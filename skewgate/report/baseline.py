@@ -8,6 +8,10 @@ A triage file is YAML with a `findings` list; each row has `rule`, `subject`, `v
 (rule id, subject). Problems: a finding triaged false, a finding not in the file (untriaged)
 and a row triaged true that the run did not report (missed). KiCad DRC findings (kicad.*) are
 skipped (D-071), so the result is the same with or without kicad-cli.
+
+Rows that no longer apply (a changed limit, a fixed board) move to the list `retired`, with the reason
+in the key `retired` (D-194). They are not compared; a finding that comes back is untriaged until
+`triage update` puts its row back as undecided.
 """
 
 from __future__ import annotations
@@ -105,11 +109,11 @@ def run_keys(findings: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
     return list(seen)
 
 
-def dump_triage(board: str, rows: list[dict[str, Any]]) -> str:
-    data = {"board": board, "findings": rows}
-    # the stubs type `width` as partly unknown
-    body: str = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=100)  # pyright: ignore[reportUnknownMemberType]
-    return HEADER + body
+def dump_triage(board: str, rows: list[dict[str, Any]], more: dict[str, Any] | None = None, head: str = HEADER) -> str:
+    data = {"board": board, "findings": rows, **(more or {})}
+    # one line per value, so a diff of the file shows the moved rows only; the stubs type `width` as partly unknown
+    body: str = yaml.safe_dump(data, sort_keys=False, allow_unicode=True, width=10**6)  # pyright: ignore[reportUnknownMemberType]
+    return head + body
 
 
 def init_triage(board: str, findings: Iterable[tuple[str, str]]) -> str:
@@ -118,17 +122,115 @@ def init_triage(board: str, findings: Iterable[tuple[str, str]]) -> str:
     return dump_triage(board, rows)
 
 
-def update_triage(path: Path, findings: Iterable[tuple[str, str]]) -> tuple[str, list[str], list[str]]:
-    """(new text, added keys, keys no longer reported): existing rows and verdicts are kept in their
-    order, new findings are appended as `undecided`; rows the run no longer reports stay (a true
-    row among them is a `missed` problem for --baseline)."""
-    load_triage(path)  # validates the file
-    data: Any = yaml.safe_load(path.read_text(encoding="utf-8"))
-    rows = _rows(data)
-    board = str(cast(dict[str, Any], data).get("board", ""))
-    have = {(str(r["rule"]), str(r["subject"])) for r in rows}
+@dataclass
+class _File:
+    """A triage file taken apart; `text` puts it together with its own leading comments and other keys."""
+
+    board: str
+    rows: list[dict[str, Any]]
+    retired: list[dict[str, Any]]
+    more: dict[str, Any]
+    head: str
+
+    @classmethod
+    def read(cls, path: Path) -> _File:
+        load_triage(path)  # validates the rows
+        source = path.read_text(encoding="utf-8")
+        data = cast(dict[str, Any], yaml.safe_load(source))
+        raw: Any = data.get("retired") or []
+        if not isinstance(raw, list) or not all(isinstance(r, dict) for r in cast(list[Any], raw)):
+            raise BaselineError(f"{path}: `retired` is not a list of rows")
+        retired = cast(list[dict[str, Any]], raw)
+        if not all({"rule", "subject"} <= r.keys() for r in retired):
+            raise BaselineError(f"{path}: every retired row needs rule and subject")
+        lines = source.splitlines(keepends=True)
+        head = "".join(lines[: next((i for i, x in enumerate(lines) if not x.startswith("#")), 0)])
+        more = {k: v for k, v in data.items() if k not in ("board", "findings", "retired")}
+        return cls(str(data.get("board", "")), _rows(data), retired, more, head or HEADER)
+
+    def text(self) -> str:
+        retired = {"retired": self.retired} if self.retired else {}
+        return dump_triage(self.board, self.rows, self.more | retired, self.head)
+
+
+def _key(row: dict[str, Any]) -> tuple[str, str]:
+    return str(row["rule"]), str(row["subject"])
+
+
+def _name(key: tuple[str, str]) -> str:
+    return f"{key[0]} {key[1]}"
+
+
+def renamed(gone: Iterable[tuple[str, str]], added: Iterable[tuple[str, str]]) -> list[tuple[str, str, str]]:
+    """(rule, old subject, new subject) of rows that may be one finding under a new name: same rule, the same
+    first name in the subject, and only one candidate each way. An offer for a person, never applied (D-194)."""
+    old: dict[tuple[str, str], list[str]] = {}
+    new: dict[tuple[str, str], list[str]] = {}
+    for keys, table in ((gone, old), (added, new)):
+        for rule, subject in keys:
+            table.setdefault((rule, (subject.split() or [""])[0].rstrip(",:")), []).append(subject)
+    return [(k[0], old[k][0], new[k][0]) for k in sorted(old) if len(old[k]) == 1 and len(new.get(k, [])) == 1]
+
+
+@dataclass(frozen=True)
+class TriageUpdate:
+    text: str
+    added: list[str]
+    gone: list[str]
+    back: list[str]  # retired rows the run reports again
+    renamed: list[tuple[str, str, str]]
+
+
+def update_triage(path: Path, findings: Iterable[tuple[str, str]]) -> TriageUpdate:
+    """Existing rows and verdicts are kept in their order, new findings are appended as `undecided`; rows the
+    run no longer reports stay (a true row among them is a `missed` problem for --baseline). A retired row
+    that is reported again returns as `undecided` with its earlier verdict in the reason."""
+    file = _File.read(path)
+    have = {_key(r) for r in file.rows}
     keys = run_keys(findings)
     added = [k for k in keys if k not in have]
-    rows += [{"rule": r, "subject": s, "verdict": "undecided", "reason": ""} for r, s in added]
+    earlier = {_key(r): r for r in file.retired}
+    back = [k for k in added if k in earlier]
+    for rule, subject in added:
+        was = earlier.get((rule, subject))
+        reason = f"back after it was retired ({was.get('retired')}); was {was.get('verdict')}: " if was else ""
+        reason += str(was.get("reason", "")) if was else ""
+        file.rows.append({"rule": rule, "subject": subject, "verdict": "undecided", "reason": reason})
+    file.retired = [r for r in file.retired if _key(r) not in back]
     gone = sorted(k for k in have if k not in set(keys) and not k[0].startswith("kicad."))
-    return dump_triage(board, rows), [f"{r} {s}" for r, s in added], [f"{r} {s}" for r, s in gone]
+    new = [k for k in added if k not in back]
+    return TriageUpdate(file.text(), [*map(_name, new)], [*map(_name, gone)], [*map(_name, back)], renamed(gone, new))
+
+
+def retire_triage(
+    path: Path, findings: Iterable[tuple[str, str]], reason: str, rule: str | None = None
+) -> tuple[str, list[str]]:
+    """(new text, retired keys): rows the run no longer reports (of one rule when given) move to `retired`."""
+    if not reason.strip():
+        raise BaselineError("retiring rows needs a reason")
+    file = _File.read(path)
+    keys = set(run_keys(findings))
+    moved = [
+        r
+        for r in file.rows
+        if _key(r) not in keys and not _key(r)[0].startswith("kicad.") and rule in (None, _key(r)[0])
+    ]
+    names = {_key(r) for r in moved}
+    file.rows = [r for r in file.rows if _key(r) not in names]
+    file.retired += [r | {"retired": reason.strip()} for r in moved]
+    return file.text(), [_name(_key(r)) for r in moved]
+
+
+def rename_triage(path: Path, rule: str, old: str, new: str) -> str:
+    """The row (rule, old) under the subject `new` with its verdict; an undecided row `new` that `triage update`
+    appended is replaced, one with a verdict of its own is an error."""
+    file = _File.read(path)
+    rows = {_key(r): r for r in file.rows}
+    if (rule, old) not in rows:
+        raise BaselineError(f"{path}: no row {rule} {old}")
+    there = rows.get((rule, new))
+    if there is not None and (old == new or str(there["verdict"]) != "undecided" or there.get("reason")):
+        raise BaselineError(f"{path}: {rule} {new} already has a row of its own")
+    rows[(rule, old)]["subject"] = new
+    file.rows = [r for r in file.rows if r is not there]
+    return file.text()

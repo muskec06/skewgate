@@ -10,6 +10,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - Impedance of traces and pairs is solved in tier 2 as `t2.impedance`, no longer in tier 3 (up to 2.3 s per board). In a
   triage file, change `t3.field_solve` to `t2.impedance` on the impedance rows. Tier 3 keeps via-stub resonance and, with
   `t3: {openems: true}`, the openEMS runs (D-192).
+- `skewgate triage retire` moves rows a run no longer reports to the triage file's `retired` list, with a reason;
+  `triage rename` gives a row its finding's new name, and `triage update` offers likely matches and keeps the file's own
+  leading comments and other keys (D-194).
 
 ## 0.7.0 — 2026-12-23
 

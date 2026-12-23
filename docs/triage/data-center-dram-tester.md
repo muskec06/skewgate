@@ -15,11 +15,11 @@ consistent with the routing. A Vivado package delay file would replace the assum
 
 | Rule | Count | Verdict | Why |
 | --- | --- | --- | --- |
-| t1.skew DQ_lane0-3, CB_lane | 39 | true | each DQS is 1.06 mm (about 7 ps) shorter than its DQ nets in total length; uniform per lane, looks intended; above the 5 ps unverified limit |
+| t1.skew DQ_lane0-3, CB_lane | 39 | retired | true when triaged against 5 ps, within the 10 ps of UG583 since phase-8/01 (D-061): each DQS is 1.06 mm (about 7 ps) shorter than its DQ nets in total length; uniform per lane, looks intended |
 | t1.skew ADDR_CMD | 5 | true | all ADDR_CMD nets match CK0 in total length (60.585 mm) but BA0, ~{ACT}, ~{CS0}, ~{CS3}, ODT1 run on In5.Cu with a different microstrip share: 19-23 ps by delay (24-29 ps before D-167) |
 | t2.via_stub CKE0, ODT0 | 2 | true | F.Cu-B.Cu through via used to In2.Cu: 1.43 mm stub against the 1 mm triage screen (not a vendor limit; no backdrill data) |
 | t2.layer_role 3V3_SYS | 1 | true | 21.9 mm of 3V3_SYS track on In3.Cu, a GND plane layer by its zones |
-| t1.open_net 1V0_SYS | 1 | false | fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |
+| t1.open_net 1V0_SYS | 1 | retired | false alarm, fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |
 | t3.field_solve (since phase-39/01 every section) | 26 | 25 true, 1 undecided | one row per layer, width and target; true where a second method (Hammerstad/Jensen 1980, IPC-2141) is outside the limit too. CB0 In7.Cu 0.127 mm: 43.1 ohm solved, 42.5 ohm estimated, limit 42.9 ohm |
 | t3.field_solve via_stub CKE0, ODT0 | 0 | - | Since phase-11/02 one T3 slot solves a stub: 1.43 mm In2.Cu-B.Cu stubs (eps_r 4.2) resonate at 25.6 GHz, above 2 x f_max = 10 GHz; no finding. The impedance slots drop to 3 (CB3, CB7, CK0_N or CK0_P by score) |
 

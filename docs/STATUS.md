@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-40/03-triage-upkeep](steps/phase-40/03-triage-upkeep.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-40/04-phase40-gate](steps/phase-40/04-phase40-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-39-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
 
@@ -60,7 +60,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
 | [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
-| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | pending | |
+| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | HASH |
 | [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
 
 ## Open items
@@ -79,6 +79,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-triage-upkeep — done (HASH)
+- What exists: report/baseline.py `retire_triage`, `rename_triage`, `renamed`, `update_triage` -> `TriageUpdate`; CLI `triage retire`, `triage rename`; 40 rows of the DDR4 tester retired
+- Next step will use: scripts/gate_phase29.py `tier2_runs`, scripts/compare_triage.py, scripts/gate_phase39.py `every_section`, scripts/gate_phase38.py `solved_crosstalk`
+- Run: uv run skewgate triage retire <findings.json> <triage.yaml> --reason "..."
+- Decision: D-194
+
 ### 02-crosstalk-under-mask — done (389c351)
 - What exists: sim/microstrip.py `pair_kb`; `CoupledLine.mask/mask_eps_r` (sim/noise.py `piece_line`, `_kb`); `PartLines(board, mask)`; KB_TABLE bare and masked; impedance and crosstalk read `solder_mask` of the constraints
 - Next step will use: report/baseline.py `load_triage`, `compare`; the `triage` commands in cli.py; scripts/compare_triage.py; docs/triage/*.yaml; docs/review.md
@@ -92,10 +98,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate check <board> --tier 2 --constraints <c.yaml>
 - Decision: D-192
 - Open/problem: gates not run on this code yet (40/04)
-
-### 04-phase39-gate — done (3d192aa)
-- What exists: scripts/gate_phase39.py -> evals/phase39_gate.json PASS; run times renewed; phase-40 step files; report docs/reports/2026-12-23-phase-39-phase-end.md
-- Next step will use: checks/t3/field_solve.py `field_solve`, `_solve_own`, `_subject`; sim/select.py `select_sections`; checks/registry.py `check`; report/explain.py; docs/triage/*.yaml
-- Run: python3 scripts/run_gates.py 39
-- Decision: D-191 (phase 40)
-- Open/problem: 39 rows of docs/triage/data-center-dram-tester.yaml are history (limit 5 -> 10 ps, D-065); step 40/03

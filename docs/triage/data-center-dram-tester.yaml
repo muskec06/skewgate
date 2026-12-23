@@ -2,170 +2,10 @@
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: data-center-dram-tester
 findings:
-- rule: t1.open_net
-  subject: 1V0_SYS
-  verdict: 'false'
-  reason: 'false alarm, fixed in phase-8/03: the via joining U15.E6 and C242.1 sits on the In2.Cu zone edge; zone contact now counts copper reach; KiCad DRC reports 0 unconnected'
 - rule: t1.skew
   subject: BA0
   verdict: 'true'
   reason: total length matched incl. die (60.585 mm) but these nets run on In5.Cu vs CK0 on In2.Cu with a different F.Cu (microstrip) share, so delay differs
-- rule: t1.skew
-  subject: CB0
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB1
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB2
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB3
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB4
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB5
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB6
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: CB7
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ0
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ1
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ10
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ11
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ12
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ13
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ14
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ15
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ16
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ17
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ18
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ19
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ2
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ20
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ21
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ22
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ23
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ24
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ25
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ26
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ27
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ29
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ3
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ30
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ31
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ4
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ5
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ6
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ7
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ8
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
-- rule: t1.skew
-  subject: DQ9
-  verdict: 'true'
-  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
 - rule: t1.skew
   subject: ODT1\NC
   verdict: 'true'
@@ -362,3 +202,204 @@ findings:
   subject: DQS9 pair In9.Cu 0.143/0.16 mm (ddr4-differential-breakout)
   verdict: 'true'
   reason: 'solved 73.3 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.7 ohm: both outside the limit; longest run side by side 2.96 mm, the same on 1 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+retired:
+- rule: t1.skew
+  subject: CB0
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB1
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB2
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB3
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB4
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB5
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB6
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: CB7
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ0
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ1
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ10
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ11
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ12
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ13
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ14
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ15
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ16
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ17
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ18
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ19
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ2
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ20
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ21
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ22
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ23
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ24
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ25
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ26
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ27
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ29
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ3
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ30
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ31
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ4
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ5
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ6
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ7
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ8
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.skew
+  subject: DQ9
+  verdict: 'true'
+  reason: DQS is 1.06 mm (about 7 ps) shorter than its lane in total length incl. die; uniform offset looks intended; owner checks against the verified limit
+  retired: about 7 ps against 10 ps since phase-8/01 read the limit in UG583 (D-061); the limit was 5 ps when triaged
+- rule: t1.open_net
+  subject: 1V0_SYS
+  verdict: 'false'
+  reason: 'false alarm, fixed in phase-8/03: the via joining U15.E6 and C242.1 sits on the In2.Cu zone edge; zone contact now counts copper reach; KiCad DRC reports 0 unconnected'
+  retired: false alarm fixed in phase-8/03, zone contact counts the copper reach

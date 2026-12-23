@@ -508,11 +508,57 @@ def triage_update(
 
     _, keys = _run_keys(findings)
     try:
-        text, added, gone = update_triage(triage, keys)
+        got = update_triage(triage, keys)
+    except BaselineError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    triage.write_text(got.text, encoding="utf-8")
+    count = f"{len(got.added)} new undecided row(s), {len(got.gone)} row(s) not reported by this run"
+    typer.echo(f"{triage}: {count}" + (f", {len(got.back)} retired row(s) back as undecided" if got.back else ""))
+    for what, names in (("new", got.added), ("back", got.back), ("not reported", got.gone)):
+        for name in names:
+            typer.echo(f"  {what}: {name}")
+    for rule, old, new in got.renamed:
+        typer.echo(f"  perhaps renamed: {rule} {old!r} -> {new!r} (skewgate triage rename)")
+
+
+@triage_app.command("retire")
+def triage_retire(
+    findings: Annotated[Path, typer.Argument(help="findings.json of a run.")],
+    triage: Annotated[Path, typer.Argument(help="Triage file to change in place.")],
+    reason: Annotated[str, typer.Option("--reason", help="Why these rows no longer apply.")],
+    rule: Annotated[str | None, typer.Option("--rule", help="Only rows of this rule id.")] = None,
+) -> None:
+    """Move rows the run no longer reports to the file's `retired` list, with the reason."""
+    from skewgate.report.baseline import BaselineError, retire_triage
+
+    _, keys = _run_keys(findings)
+    try:
+        text, moved = retire_triage(triage, keys, reason, rule)
+    except BaselineError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    if moved:
+        triage.write_text(text, encoding="utf-8")
+    typer.echo(f"{triage}: {len(moved)} row(s) retired")
+    for name in moved:
+        typer.echo(f"  retired: {name}")
+
+
+@triage_app.command("rename")
+def triage_rename(
+    triage: Annotated[Path, typer.Argument(help="Triage file to change in place.")],
+    rule: Annotated[str, typer.Argument(help="Rule id of the row.")],
+    old: Annotated[str, typer.Argument(help="Subject in the file.")],
+    new: Annotated[str, typer.Argument(help="Subject the run reports now.")],
+) -> None:
+    """Give a row the subject the run reports now; its verdict and reason stay."""
+    from skewgate.report.baseline import BaselineError, rename_triage
+
+    try:
+        text = rename_triage(triage, rule, old, new)
     except BaselineError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(2) from exc
     triage.write_text(text, encoding="utf-8")
-    typer.echo(f"{triage}: {len(added)} new undecided row(s), {len(gone)} row(s) not reported by this run")
-    for line in [*(f"  new: {a}" for a in added), *(f"  not reported: {g}" for g in gone)]:
-        typer.echo(line)
+    typer.echo(f"{triage}: {rule} {old!r} is now {new!r}")
