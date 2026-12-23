@@ -51,7 +51,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | HASH |
+| [01-kicad-10](steps/phase-33/01-kicad-10.md) | done | c5bbef3 |
 | [02-tuning-profiles](steps/phase-33/02-tuning-profiles.md) | pending | |
 | [03-skew-rules](steps/phase-33/03-skew-rules.md) | pending | |
 | [04-phase33-gate](steps/phase-33/04-phase33-gate.md) | pending | |
@@ -73,7 +73,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-kicad-10 — done (HASH)
+### 01-kicad-10 — done (c5bbef3)
 - What exists: scripts/install_tools.sh (KiCad 10.0.9, replaces 9), scripts/fetch_boards.sh (copies .kicad_dru), scripts/setup.sh (warns below 10), kicad.drc limit 300 s; comparison in docs/triage/kicad-10.md
 - Next step will use: skewgate/constraints/kicad_pro.py, tests/kicad_probe.py, boards/zynq7035-som/XC7Z035.kicad_pro + .kicad_dru (profiles and rules in ps that act)
 - Run: uv run pytest -q -m "kicad and not slow and not package" (12 pass, no skip; about 4 min, run tests/test_reader_equivalence.py by board in parallel)
