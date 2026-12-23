@@ -15,4 +15,4 @@
 | [01-noise-through-resistors](steps/phase-36/01-noise-through-resistors.md) | done | fe0dc49 |
 | [02-zynq7-pack](steps/phase-36/02-zynq7-pack.md) | done | 5869c64 |
 | [03-rules-for-older-projects](steps/phase-36/03-rules-for-older-projects.md) | done | 2b9fcb0 |
-| [04-phase36-gate](steps/phase-36/04-phase36-gate.md) | done | HASH |
+| [04-phase36-gate](steps/phase-36/04-phase36-gate.md) | done | ff377e4 |

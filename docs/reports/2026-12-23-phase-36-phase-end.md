@@ -12,7 +12,7 @@ is followed through series resistors, Zynq-7000 has an I/O pack, and KiCad's sil
 | 36/01 noise-through-resistors | fe0dc49 | a signal under several net names is one victim |
 | 36/02 zynq7-pack | 5869c64 | supply per I/O standard for the PL banks |
 | 36/03 rules-for-older-projects | 2b9fcb0 | emit-kicad warns where KiCad reports nothing |
-| 36/04 phase36-gate | HASH | gate PASS; phase 37 written |
+| 36/04 phase36-gate | ff377e4 | gate PASS; phase 37 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

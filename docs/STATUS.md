@@ -76,7 +76,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase36-gate — done (HASH)
+### 04-phase36-gate — done (ff377e4)
 - What exists: scripts/gate_phase36.py (times, joined, pins, phase_tests, verdicts, gates) -> evals/phase36_gate.json PASS; `is_vref` in checks/t2/fpga_pins.py (the gate's XDC showed a false alarm on VREF pins); phase-37 step files; report docs/reports/2026-12-23-phase-36-phase-end.md
 - Next step will use: checks/t3/field_solve.py `solve_part`, sim/coupled.py `solve_extrapolated`, scripts/gate_phase32.py `compare_all`
 - Run: python3 scripts/run_gates.py 36
