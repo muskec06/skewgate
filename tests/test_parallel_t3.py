@@ -52,7 +52,9 @@ def test_openems_runs_in_threads_when_asked(monkeypatch: pytest.MonkeyPatch) -> 
         res = fs.field_solve(_board().build(), constraints_from_data(data))
         assert isinstance(res, CheckResult)
         results.append(res)
-    assert results[0].findings == results[1].findings and [f.subject for f in results[1].findings] == ["B"]
+    assert results[0].findings == results[1].findings and [f.subject for f in results[1].findings] == [
+        "B F.Cu 0.2 mm (se)"
+    ]
     assert results[1].note is not None and "2 openEMS runs at a time" in results[1].note
 
 

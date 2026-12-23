@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import fnmatch
 import math
+import re
 from dataclasses import dataclass, replace
 
 from skewgate.board.delay import StackupDelays
@@ -50,6 +51,9 @@ class Section:
     target: ImpedanceTarget | None = None
     coupled: CoupledLine | None = None  # crosstalk and diff_impedance sections with stackup data
     group: str = ""  # crosstalk: the victim's group
+    width: float = 0.0  # impedance kinds: trace width, mm
+    length: float = 0.0  # impedance kinds: longest straight piece of `nets` (pair: length side by side), mm
+    nets: tuple[str, ...] = ()  # impedance kinds: every net with this cross-section, layer and target (D-188)
     stub: float = 0.0  # via_stub: longest stub, mm
     eps_r: float = 0.0  # via_stub: dielectric the stub passes (0: unknown)
     parts: tuple[CrosstalkPart, ...] = ()  # crosstalk: the section's aggressor, then the others summed (D-085)
@@ -127,7 +131,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
                 outer_z0[outer] = line_z0(outer, level=0)  # ranking only
             dev = abs(outer_z0[outer] - target.target.value) / target.target.value
             detail = "with solder mask" if outer.mask else "without solder mask (no thickness or eps_r in the stackup)"
-            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, outer, target))
+            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, outer, target, width=width, length=ln))
             continue
         cl = _stripline(board, delays, layer, width)  # inner layer: own 2D solve (phase-14/01)
         if cl is None:
@@ -139,7 +143,9 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
                 continue
         dev = abs(z0[cl] - target.target.value) / target.target.value
         detail = f"coarse stripline Z0 {z0[cl]:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
-        out.append(Section("impedance", net, dev, mx, my, layer, detail, target=target, coupled=cl))
+        out.append(
+            Section("impedance", net, dev, mx, my, layer, detail, target=target, coupled=cl, width=width, length=ln)
+        )
     return out
 
 
@@ -230,11 +236,12 @@ def differential_candidates(board: Board, constraints: Constraints) -> list[Sect
                 continue
         zd = zdiff[cl]
         dev = abs(zd - target.target.value) / target.target.value
-        detail = (
-            f"coarse Zdiff {zd:.1f} ohm vs target {target.target.given} "
-            f"(w {width:g} gap {gap:.2f} mm, {total:.1f} mm side by side)"
+        detail = f"coarse Zdiff {zd:.1f} ohm vs target {target.target.given} (w {width:g} gap {gap:.2f} mm)"
+        out.append(
+            Section(
+                "diff_impedance", p, dev, mx, my, layer, detail, target=target, coupled=cl, width=width, length=total
+            )
         )
-        out.append(Section("diff_impedance", p, dev, mx, my, layer, detail, target=target, coupled=cl))
     return out
 
 
@@ -297,16 +304,36 @@ def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]
     return out
 
 
+def natural(name: str) -> tuple[tuple[int, int, str], ...]:
+    """Sort key with numbers in their order: DQ2 before DQ10."""
+    return tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in re.split(r"(\d+)", name) if x)
+
+
+def _merge(sections: list[Section]) -> list[Section]:
+    """One section per layer, cross-section and target (D-188): the first net by name stands for all of them, at its
+    own longest piece."""
+    groups: dict[tuple[object, ...], list[Section]] = {}
+    for s in sections:
+        key = (s.kind, s.layer, s.width, s.outer, s.coupled, s.target.name if s.target else "")
+        groups.setdefault(key, []).append(s)
+    out: list[Section] = []
+    for same in groups.values():
+        same.sort(key=lambda s: (natural(s.net), -s.length))
+        nets = tuple(dict.fromkeys(s.net for s in same))
+        out.append(replace(same[0], nets=nets, length=max(s.length for s in same)))
+    return out
+
+
 def select_sections(board: Board, constraints: Constraints) -> list[Section]:
-    """All candidates in solve order; the caller applies the budget. Crosstalk is solved in tier 2 (D-185)."""
-    found = (
-        impedance_candidates(board, constraints)
-        + differential_candidates(board, constraints)
-        + via_stub_candidates(board, constraints)
-    )
-    unique: dict[tuple[str, str], Section] = {}  # one section per kind and net: the worst
-    for s in found:
-        key = (s.kind, s.net)
-        if key not in unique or s.score > unique[key].score:
-            unique[key] = s
-    return sorted(unique.values(), key=lambda s: (-s.score, s.kind, s.net, s.x, s.y))
+    """All sections in solve order, worst first; via stubs with the worst one per net. Crosstalk is solved in
+    tier 2 (D-185)."""
+    stubs: dict[str, Section] = {}
+    for s in via_stub_candidates(board, constraints):
+        if s.net not in stubs or s.score > stubs[s.net].score:
+            stubs[s.net] = s
+    pairs = differential_candidates(board, constraints)
+    # a trace solved with its partner is not judged again alone: Z0 of one trace leaves the partner out (D-188)
+    as_pair = {(n, s.layer, s.width) for s in pairs for n in (s.net, complement(s.net))}
+    alone = [s for s in impedance_candidates(board, constraints) if (s.net, s.layer, s.width) not in as_pair]
+    found = _merge(alone + pairs)
+    return sorted([*found, *stubs.values()], key=lambda s: (-s.score, s.kind, s.net, s.x, s.y))

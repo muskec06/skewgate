@@ -5,8 +5,8 @@
 
 Parts (all must pass):
 1. Not checked (phase-20/01, D-110): the reference board's tier-3 summary.txt has the
-   "not checked" block, findings.json holds the full list, and it names the T3 sections left
-   out by the budget.
+   "not checked" block, findings.json holds the full list, and names no T3 section: since
+   phase-39/01 every one is solved (D-188).
 2. Methods (phase-20/02, D-111): every finding of a tier-3 run on the four boards has a method
    from skewgate.report.methods.METHODS; the methods used are listed.
 3. Run times (phase-20/03): evals/runtimes.json was committed after the last change of
@@ -57,9 +57,9 @@ def _run(name: str) -> dict[str, object]:
 def not_checked(report: dict[str, object]) -> dict[str, object]:
     text = Path(str(report["summary"])).read_text(encoding="utf-8")
     gaps = [str(g) for g in report.get("not_checked", [])]  # type: ignore[union-attr]
-    budget = [g for g in gaps if g.startswith("t3.field_solve:") and "over the T3 budget" in g]
-    ok = "not checked (screening covers only what is listed above):" in text and bool(gaps) and bool(budget)
-    return {"items": len(gaps), "t3_budget_lines": budget, "summary_block": ok, "pass": ok}
+    left_out = [g for g in gaps if g.startswith("t3.field_solve:")]  # none since D-188
+    ok = "not checked (screening covers only what is listed above):" in text and bool(gaps) and not left_out
+    return {"items": len(gaps), "t3_left_out": left_out, "summary_block": ok, "pass": ok}
 
 
 def methods(reports: dict[str, dict[str, object]]) -> dict[str, object]:

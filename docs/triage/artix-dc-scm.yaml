@@ -254,3 +254,35 @@ findings:
   subject: DDR3_WE
   verdict: 'true'
   reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
+- rule: t3.field_solve
+  subject: DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 83.0 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 83.0 ohm: both outside the limit; longest straight piece 1.44 mm, the same on 17 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A0 F.Cu 0.1 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 83.0 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 83.0 ohm: both outside the limit; longest straight piece 2.30 mm, the same on 45 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A0 F.Cu 0.15 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 71.6 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 71.6 ohm: both outside the limit; longest straight piece 0.73 mm, the same on 45 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A0 In2.Cu 0.1 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 54.1 ohm against 40 ohm +/- 10 %, IPC-2141 stripline 53.9 ohm: both outside the limit; longest straight piece 17.00 mm, the same on 27 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A1 B.Cu 0.15 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 71.6 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 71.6 ohm: both outside the limit; longest straight piece 1.02 mm, the same on 3 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A1 In5.Cu 0.1 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 54.1 ohm against 40 ohm +/- 10 %, IPC-2141 stripline 53.9 ohm: both outside the limit; longest straight piece 17.80 mm, the same on 12 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_A14 B.Cu 0.2 mm (ddr3-single-ended)
+  verdict: 'true'
+  reason: 'solved 63.4 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 63.3 ohm: both outside the limit; longest straight piece 3.20 mm, the same on 3 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DDR3_CLK pair F.Cu 0.1/0.1 mm (ddr3-differential)
+  verdict: 'true'
+  reason: 'solved 112.7 ohm against 80 ohm +/- 10 %, the separate outer-layer solver (sim/microstrip.py, odd mode) 112.5 ohm: both outside the limit; longest run side by side 5.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'

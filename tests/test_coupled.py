@@ -10,6 +10,7 @@ w = 0.1, s = 0.2, b = 0.28, eps_r 3.9 -> Kb 0.0203.
 
 from __future__ import annotations
 
+import math
 import os
 import subprocess
 import sys
@@ -25,6 +26,7 @@ from skewgate.sim.coupled import (
     solve_coupled,
     solve_extrapolated,
 )
+from skewgate.sim.microstrip import FREE_SPACE_OHM, OuterSection, _capacitance
 from skewgate.sim.select import crosstalk_candidates
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
@@ -132,8 +134,8 @@ def test_direct_solve_against_the_full_equation_system(cl: CoupledLine) -> None:
     index = {(k, i): n for n, (k, i) in enumerate((k, i) for k in range(1, g.nz - 1) for i in range(1, g.nx - 1))}
 
     def edges(k: int, i: int) -> list[tuple[tuple[int, int], float]]:
-        flat = (g.eps[k - 1] + g.eps[k]) / 2
-        return [((k, i - 1), flat), ((k, i + 1), flat), ((k - 1, i), g.eps[k - 1]), ((k + 1, i), g.eps[k])]
+        flat = g.along[k - 1]
+        return [((k, i - 1), flat), ((k, i + 1), flat), ((k - 1, i), g.across[k - 1]), ((k + 1, i), g.across[k])]
 
     a, b = np.zeros((len(index), len(index))), np.zeros(len(index))
     for node, n in index.items():
@@ -152,6 +154,38 @@ def test_direct_solve_against_the_full_equation_system(cl: CoupledLine) -> None:
                 charge[int(v == 0.0)] += eps * (v - (phi[index[other]] if other in index else 0.0))
     res = solve_coupled(cl, 2)
     assert (res.c11, res.c12) == pytest.approx(tuple(charge), rel=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("w", "gap", "h", "top"),
+    [
+        (0.143, 0.16, 0.112, 0.1263),  # DDR4 tester, DQS on In9.Cu: 69.5 to 76.0 ohm on the uniform grid
+        (0.127, 0.16, 0.106, 0.13),
+        (0.1121, 0.1, 0.064262, None),  # zynq7035-som, DQS on F.Cu: 78.2 to 85.4 ohm
+        (0.137, 0.211, 0.0931, None),
+    ],
+)
+def test_the_grid_does_not_move_the_result(w: float, gap: float, h: float, top: float | None) -> None:
+    """Dimensions are not rounded to whole cells (D-189): the cell count changes Zdiff by the grid error alone."""
+    cl = CoupledLine(w, gap, h, 4.2, 0.035, top=top)
+    zd = [solve_extrapolated(cl, cells=n).z_odd for n in (6, 7, 9, 10, 13)]
+    assert max(zd) / min(zd) - 1 < 0.01
+
+
+@pytest.mark.parametrize(
+    ("w", "gap", "h"), [(0.1, 0.1, 0.1), (0.1, 0.4, 0.1), (0.143, 0.16, 0.112), (0.1, 0.3, 0.06), (0.233, 0.09, 0.2)]
+)
+def test_microstrip_pair_against_the_solver_of_outer_layers(w: float, gap: float, h: float) -> None:
+    """sim/microstrip.py: another grid, half the cross-section, energy instead of charge, walls 40 times as far."""
+    s = OuterSection(w, h, 4.2, 0.035, gap)
+    odd, odd_air, even, even_air = (
+        2 * _capacitance(s, mode, air, 2) - _capacitance(s, mode, air, 1)
+        for mode, air in ((True, False), (True, True), (False, False), (False, True))
+    )
+    kb = ((odd - even) / (odd + even) + (odd_air - even_air) / (odd_air + even_air)) / 4
+    res = solve_extrapolated(CoupledLine(w, gap, h, 4.2, 0.035))
+    assert res.z_odd == pytest.approx(FREE_SPACE_OHM / math.sqrt(odd * odd_air), rel=0.005)
+    assert res.kb == pytest.approx(kb, rel=0.03)  # 20 to 40 % low at wide gaps with the lid 8 heights up
 
 
 def test_one_blas_thread_per_process() -> None:

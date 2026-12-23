@@ -10,7 +10,7 @@ on either side. Records c = Kb * (1 + (S/H)^2). The screen's table (KB_TABLE in
 skewgate/sim/crosstalk_table.py) holds per kind and grid cell the largest c of the cell's
 four corners + 15 %; `--check` solves random points inside the cells and fails if any exceeds
 its cell value. Writes evals/crosstalk_calibration.json and the table module.
-Takes about 25 minutes on 4 cores.
+Takes about a minute on 4 cores.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ T_H = (0.175, 0.7)
 # stripline: (below / H, above / H); the nearer plane is H
 STRIP = ((1.0, 1.0), (1.0, 1.5), (1.5, 1.0), (1.0, 2.5), (2.5, 1.0))
 MICRO_ER = (3.5, 4.5)
-TABLE = ROOT / "skewgate" / "checks" / "t2" / "crosstalk_table.py"
+TABLE = ROOT / "skewgate" / "sim" / "crosstalk_table.py"
 
 Point = tuple[str, float, float, float, float, float, float | None]  # kind, w/H, S/H, t/H, eps_r, below, above
 
@@ -127,7 +127,7 @@ def check(n: int) -> int:
 
 def main() -> int:
     if "--check" in sys.argv[1:]:
-        return check(60)
+        return check(3000)
     with ProcessPoolExecutor() as pool:
         rows = list(pool.map(solve, points()))
     tab = table(rows)

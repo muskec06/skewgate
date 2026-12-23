@@ -194,99 +194,171 @@ findings:
   subject: ODT0
   verdict: 'true'
   reason: through via F.Cu-B.Cu used to In2.Cu leaves a 1.43 mm stub; above the 1 mm triage screen, not a vendor limit
-- rule: t3.field_solve
-  subject: A0
-  verdict: 'true'
-  reason: 'In9.Cu address trace w 0.1 mm between 0.112 and 0.126 mm dielectrics (eps_r 3.9): own 2D stripline solve Z0 48.3 ohm vs the 36 ohm address target (ddr4 pack, UG583 Table 20 L1; D-065); IPC-2141 stripline estimate about 46 ohm; real by the rule, the board routes address at its general 0.1 mm width (phase-14/01 first inner-layer impedance sections)'
-- rule: t3.field_solve
-  subject: A1
-  verdict: 'true'
-  reason: 'In9.Cu address trace w 0.1 mm between 0.112 and 0.126 mm dielectrics (eps_r 3.9): own 2D stripline solve Z0 48.3 ohm vs the 36 ohm address target (ddr4 pack, UG583 Table 20 L1; D-065); IPC-2141 stripline estimate about 46 ohm; real by the rule, the board routes address at its general 0.1 mm width (phase-14/01 first inner-layer impedance sections)'
-- rule: t3.field_solve
-  subject: CB3
-  verdict: 'true'
-  reason: 'F.Cu BGA breakout section 0.71 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 50 ohm breakout target (ddr4 pack, UG583 L0/L2; 40 ohm before phase-9/02); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
-- rule: t3.field_solve
-  subject: CB7
-  verdict: 'true'
-  reason: 'F.Cu BGA breakout section 0.71 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 50 ohm breakout target (ddr4 pack, UG583 L0/L2; 40 ohm before phase-9/02); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down under the FPGA, about 4 ps long'
-- rule: t3.field_solve
-  subject: CK0_N
-  verdict: 'true'
-  reason: 'F.Cu BGA breakout section 0.61 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 50 ohm breakout target (ddr4 pack, UG583 L0/L2; 40 ohm before phase-9/02); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down in the U14 DIMM socket pin field, about 4 ps long'
-- rule: t3.field_solve
-  subject: CK0_P
-  verdict: 'true'
-  reason: 'F.Cu BGA breakout section 0.61 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 50 ohm breakout target (ddr4 pack, UG583 L0/L2; 40 ohm before phase-9/02); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down in the U14 DIMM socket pin field, about 4 ps long'
-- rule: t3.field_solve
-  subject: CK1_N
-  verdict: 'true'
-  reason: 'F.Cu BGA breakout section 0.62 mm long, w 0.1 mm over 0.074 mm (eps_r 3.9, 35 um copper): solved line Z0 about 55 ohm vs the 50 ohm breakout target (ddr4 pack, UG583 L0/L2; 40 ohm before phase-9/02); closed form with Wheeler''s thickness correction gives about 56 ohm; neck-down in the U14 DIMM socket pin field, about 4 ps long'
-- rule: t3.field_solve
-  subject: DQS17 pair
-  verdict: 'true'
-  reason: 'In7.Cu pair run of 2.5 mm within 1 mm of U14 DIMM pins, w 0.166 gap 0.22 mm (the main-route geometry, 22 mm of it outside the pin field): solved Zdiff 70.3 ohm vs the 86 ohm breakout target (ddr4 pack, UG583 Table 24 L0/L2; D-065); the same cross-section meets the 76 ohm main-route target (+/-10 %); real by the rule, the route keeps its main geometry into the pin field (phase-11/01 first solved pair sections)'
 - rule: t1.clock_lag
   subject: DQS0_N
   verdict: 'true'
-  reason: 'CK0 minus DQS0_N -225.4 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS0_N -225.4 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS0_P
   verdict: 'true'
-  reason: 'CK0 minus DQS0_P -225.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS0_P -225.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS10_N
   verdict: 'true'
-  reason: 'CK0 minus DQS10_N -195.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS10_N -195.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS10_P
   verdict: 'true'
-  reason: 'CK0 minus DQS10_P -196.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS10_P -196.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS15_N
   verdict: 'true'
-  reason: 'CK0 minus DQS15_N -168.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS15_N -168.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS15_P
   verdict: 'true'
-  reason: 'CK0 minus DQS15_P -168.4 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS15_P -168.4 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS16_N
   verdict: 'true'
-  reason: 'CK0 minus DQS16_N -235.6 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS16_N -235.6 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS16_P
   verdict: 'true'
-  reason: 'CK0 minus DQS16_P -235.7 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS16_P -235.7 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS1_N
   verdict: 'true'
-  reason: 'CK0 minus DQS1_N -195.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS1_N -195.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS1_P
   verdict: 'true'
-  reason: 'CK0 minus DQS1_P -195.3 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS1_P -195.3 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS6_N
   verdict: 'true'
-  reason: 'CK0 minus DQS6_N -168.9 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS6_N -168.9 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS6_P
   verdict: 'true'
-  reason: 'CK0 minus DQS6_P -168.3 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS6_P -168.3 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS7_N
   verdict: 'true'
-  reason: 'CK0 minus DQS7_N -235.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS7_N -235.1 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS7_P
   verdict: 'true'
-  reason: 'CK0 minus DQS7_P -235.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS7_P -235.2 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS9_N
   verdict: 'true'
-  reason: 'CK0 minus DQS9_N -225.0 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS9_N -225.0 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
 - rule: t1.clock_lag
   subject: DQS9_P
   verdict: 'true'
-  reason: 'CK0 minus DQS9_P -224.8 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule'
+  reason: CK0 minus DQS9_P -224.8 ps, FPGA U15 to the RDIMM connector U14 incl. package delay, below the -150 ps of UG583 Table 43 (DDR4 DIMM, p. 68, CK to DQS +/-150 ps, device to DIMM; topology dimm, D-146); the component window of phase-27/02 (-149 ps) gave the same finding; real by the rule
+- rule: t3.field_solve
+  subject: A0 F.Cu 0.2 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 39.5 ohm against 50 ohm +/- 10 %, Hammerstad/Jensen 1980 39.4 ohm: both outside the limit; longest straight piece 1.30 mm, the same on 100 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: A0 In9.Cu 0.1 mm (ddr4-addr-cmd)
+  verdict: 'true'
+  reason: 'solved 46.4 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.75 mm, the same on 16 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: A0 In9.Cu 0.16 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 37.2 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 35.1 ohm: both outside the limit; longest straight piece 9.40 mm, the same on 20 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: BA0 In5.Cu 0.09 mm (ddr4-addr-cmd)
+  verdict: 'true'
+  reason: 'solved 44.9 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 1.08 mm, the same on 4 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: BA0 In5.Cu 0.09 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 44.9 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 5.49 mm, the same on 35 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: BA0 In5.Cu 0.146 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 36.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 34.4 ohm: both outside the limit; longest straight piece 9.23 mm, the same on 28 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: BA1 In2.Cu 0.1 mm (ddr4-addr-cmd)
+  verdict: 'true'
+  reason: 'solved 46.4 ohm against 36 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.00 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: BA1 In2.Cu 0.16 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 37.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 35.1 ohm: both outside the limit; longest straight piece 9.88 mm, the same on 15 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB0 In7.Cu 0.127 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 43.1 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 42.5 ohm: both outside the limit; longest straight piece 8.82 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB0 In7.Cu 0.127 mm (ddr4-single-ended)
+  verdict: undecided
+  reason: 'solved 43.1 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 42.5 ohm: the second method is inside, the solve just outside; longest straight piece 1.24 mm, the same on 5 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB0 In7.Cu 0.196 mm (ddr4-single-ended)
+  verdict: 'true'
+  reason: 'solved 34.9 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 32.6 ohm: both outside the limit; longest straight piece 18.70 mm, the same on 7 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB2 In7.Cu 0.196 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 34.9 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 32.6 ohm: both outside the limit; longest straight piece 7.59 mm, the same on 2 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB3 F.Cu 0.1 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 57.3 ohm against 50 ohm +/- 10 %, Hammerstad/Jensen 1980 57.1 ohm: both outside the limit; longest straight piece 1.30 mm, the same on 29 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CB6 In7.Cu 0.2 mm (ddr4-single-ended)
+  verdict: 'true'
+  reason: 'solved 34.5 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 32.1 ohm: both outside the limit; longest straight piece 3.42 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: CK0 pair In2.Cu 0.143/0.16 mm (ddr4-differential-breakout)
+  verdict: 'true'
+  reason: 'solved 73.2 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.6 ohm: both outside the limit; longest run side by side 3.52 mm, the same on 2 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQ16 In2.Cu 0.1 mm (ddr4-single-ended)
+  verdict: 'true'
+  reason: 'solved 46.4 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.62 mm, the same on 11 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQ3 In9.Cu 0.1 mm (ddr4-single-ended)
+  verdict: 'true'
+  reason: 'solved 46.4 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 45.7 ohm: both outside the limit; longest straight piece 1.35 mm, the same on 8 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQ4 In9.Cu 0.127 mm (ddr4-breakout)
+  verdict: 'true'
+  reason: 'solved 41.7 ohm against 50 ohm +/- 10 %, IPC-2141 stripline 40.4 ohm: both outside the limit; longest straight piece 0.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQ8 In5.Cu 0.09 mm (ddr4-single-ended)
+  verdict: 'true'
+  reason: 'solved 44.9 ohm against 39 ohm +/- 10 %, IPC-2141 stripline 44.4 ohm: both outside the limit; longest straight piece 5.50 mm, the same on 25 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS10 pair In5.Cu 0.127/0.16 mm (ddr4-differential-breakout)
+  verdict: 'true'
+  reason: 'solved 71.8 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.2 ohm: both outside the limit; longest run side by side 7.08 mm, the same on 3 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS17 pair In7.Cu 0.166/0.22 mm (ddr4-differential-breakout)
+  verdict: 'true'
+  reason: 'solved 71.9 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 68.9 ohm: both outside the limit; longest run side by side 2.47 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS2 pair In2.Cu 0.1/0.17 mm (ddr4-differential)
+  verdict: 'true'
+  reason: 'solved 86.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 86.1 ohm: both outside the limit; longest run side by side 1.49 mm, the same on 1 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS3 pair In5.Cu 0.09/0.2 mm (ddr4-differential)
+  verdict: 'true'
+  reason: 'solved 85.3 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 85.2 ohm: both outside the limit; longest run side by side 1.14 mm, the same on 2 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS7 pair In9.Cu 0.1/0.17 mm (ddr4-differential)
+  verdict: 'true'
+  reason: 'solved 86.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 86.2 ohm: both outside the limit; longest run side by side 1.08 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS9 pair In9.Cu 0.1/0.2 mm (ddr4-differential)
+  verdict: 'true'
+  reason: 'solved 88.2 ohm against 76 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 87.6 ohm: both outside the limit; longest run side by side 1.34 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t3.field_solve
+  subject: DQS9 pair In9.Cu 0.143/0.16 mm (ddr4-differential-breakout)
+  verdict: 'true'
+  reason: 'solved 73.3 ohm against 86 ohm +/- 10 %, the IPC-2141 edge-coupled stripline estimate 70.7 ohm: both outside the limit; longest run side by side 2.96 mm, the same on 1 other pair(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'

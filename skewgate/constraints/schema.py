@@ -380,7 +380,7 @@ class SolderMask(_Entry):
 class T3Budget(_Model):
     """Tier-3 run budget (D-043): sections solved per run and wall time."""
 
-    max_sections: int = Field(default=5, ge=1)
+    max_sections: int = Field(default=5, ge=1)  # openEMS runs at most; own solves have no limit (D-188)
     max_minutes: float = Field(default=60.0, gt=0)
     f_max_ghz: float = Field(default=5.0, gt=0)  # highest solved frequency
     openems: bool = False  # solve outer-layer impedance with openEMS instead of the own solve (D-184)

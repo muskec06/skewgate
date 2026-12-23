@@ -139,3 +139,7 @@ victims over 5 % that would fall to 5 % or less if the unplaced pieces gave no n
 | zynq7020-som | 24 | 9 | 0 | 0 | 3.0 -> 2.0 |
 
 At most 6 of 70 findings depend on it, all on the safe side, and no board runs the check (D-158). The model stays (D-186).
+
+Repeated in phase-39/01 with the corrected solve (D-189), victims over 5 % solved / by the bound: artix-dc-scm 7 / 18,
+butterstick 17 / 18, data-center-dram-tester 6 / 54, zynq7035-som 46 / 100, zynq7020-som 0 / 12. No solved value is above
+its bound.

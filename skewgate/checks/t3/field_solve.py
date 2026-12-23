@@ -10,9 +10,9 @@ Differential-impedance sections (own 2D solve): measured = Zdiff = 2 Zodd of the
 cross-section at its longest side-by-side run against the differential target (phase-10/01).
 Crosstalk is solved in tier 2 (t2.crosstalk, D-185).
 Via-stub sections (closed form): measured = quarter-wave resonance of the longest stub against
-2 x f_max (STUB_MARGIN, D-074). The budget
-(`t3.max_sections`) first takes the best section of each kind with a solver, then the rest by
-score (phase-11/01).
+2 x f_max (STUB_MARGIN, D-074). Every section is solved; `t3.max_sections` limits openEMS runs, the
+rest of the outer layers then stays with the own solve (D-188). Nets that share layer, cross-section and target are one
+section with one finding.
 Each result is a section solve against the T2 limit, not sign-off.
 """
 
@@ -23,7 +23,6 @@ import os
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Callable
 from concurrent.futures import Future, ProcessPoolExecutor, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
@@ -45,6 +44,8 @@ from skewgate.sim.openems import Z0_SOURCE, OpenEmsError, find_openems, run, sol
 from skewgate.sim.select import Section, select_sections
 from skewgate.sim.stub import STUB_MARGIN, STUB_SOURCE, stub_resonance_hz
 
+MAX_NAMED = 20  # nets a message lists
+
 
 def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
     ms, target = section.microstrip, section.target
@@ -59,7 +60,7 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
         method=methods.OPENEMS,
         tier=3,
         severity=Severity.WARNING,
-        subject=section.net,
+        subject=_subject(section),
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -68,9 +69,9 @@ def _solve(section: Section, f_max: float, work: Path) -> Finding | None:
         unit="ohm",
         source=str(target.source),
         message=(
-            f"openEMS section solve: line Z0 {z0:.1f} ohm (cross-section of a {ms.length:.2f} mm section), "
+            f"openEMS section solve: line Z0 {z0:.1f} ohm (w {ms.width:.3f} h {ms.height:.3f} mm), "
             f"target {target.target.given} +/- {target.tolerance.given}; "
-            f"{section.detail}; reference {Z0_SOURCE}; section solve, not sign-off"
+            f"{_shared(section)}; reference {Z0_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -87,7 +88,7 @@ def _solve_outer(section: Section) -> Finding | None:
         method=methods.SOLVER_2D,
         tier=3,
         severity=Severity.WARNING,
-        subject=section.net,
+        subject=_subject(section),
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -99,7 +100,7 @@ def _solve_outer(section: Section) -> Finding | None:
             f"2D cross-section solve (microstrip w {outer.width:.3f} h {outer.height:.3f} t {outer.copper:.3f} mm, "
             f"eps_r {outer.eps_r:.2f}, {section.detail}): Z0 {z0:.1f} ohm, "
             f"target {target.target.given} +/- {target.tolerance.given}; "
-            f"reference {Z0_OUTER_SOURCE}; section solve, not sign-off"
+            f"{_shared(section)}; reference {Z0_OUTER_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -116,7 +117,7 @@ def _solve_stripline(section: Section) -> Finding | None:
         method=methods.SOLVER_2D,
         tier=3,
         severity=Severity.WARNING,
-        subject=section.net,
+        subject=_subject(section),
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -127,7 +128,7 @@ def _solve_stripline(section: Section) -> Finding | None:
         message=(
             f"2D cross-section solve (stripline w {cl.width:.3f} h {cl.height:.3f} / {cl.top or 0:.3f} mm, "
             f"eps_r {cl.eps_r:.2f}): Z0 {z0:.1f} ohm, target {target.target.given} +/- {target.tolerance.given}; "
-            f"{section.detail}; reference {Z0_STRIPLINE_SOURCE}; section solve, not sign-off"
+            f"{_shared(section)}; reference {Z0_STRIPLINE_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -145,7 +146,7 @@ def _solve_differential(section: Section) -> Finding | None:
         method=methods.SOLVER_2D_COUPLED,
         tier=3,
         severity=Severity.WARNING,
-        subject=f"{section.net[:-2]} pair",
+        subject=_subject(section),
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -156,7 +157,7 @@ def _solve_differential(section: Section) -> Finding | None:
         message=(
             f"2D cross-section solve ({kind} w {cl.width:.3f} gap {cl.gap:.3f} h {cl.height:.3f} mm): "
             f"Zdiff {zd:.1f} ohm, target {target.target.given} +/- {target.tolerance.given}; "
-            f"{section.detail}; reference {ZDIFF_SOURCE}; section solve, not sign-off"
+            f"{_shared(section)}; reference {ZDIFF_SOURCE}; section solve, not sign-off"
         ),
     )
 
@@ -195,24 +196,28 @@ def _solvable(s: Section) -> bool:
     return s.kind in ("crosstalk", "diff_impedance") and s.coupled is not None
 
 
-def choose(sections: list[Section], n: int, solvable: Callable[[Section], bool]) -> list[Section]:
-    """Up to `n` solvable sections: first the best of each kind (kinds in the order of their best
-    score), then the rest by score; returned in the candidates' order (phase-11/01)."""
-    ok = [i for i, s in enumerate(sections) if solvable(s)]
-    kinds: set[str] = set()
-    picked: list[int] = []
-    for i in ok:
-        if sections[i].kind not in kinds:
-            kinds.add(sections[i].kind)
-            picked.append(i)
-    picked = picked[:n]
-    picked += [i for i in ok if i not in picked][: n - len(picked)]
-    return [sections[i] for i in sorted(picked)]
+def _for_openems(sections: list[Section], n: int) -> set[int]:
+    """The `n` worst outer-layer sections, by index: with `t3.openems` they go to openEMS, the rest stays with
+    the own solve (D-188)."""
+    return set([i for i, s in enumerate(sections) if s.microstrip is not None][:n])
 
 
-def _own_solver(s: Section, openems: bool) -> bool:
-    """Solved in-process by skewgate's own code (2D solve or closed form), not by openEMS (`t3.openems`)."""
-    return not openems or s.microstrip is None
+def _subject(s: Section) -> str:
+    """The net with the layer, width and target its group of nets shares: one net can be in several groups."""
+    assert s.target is not None
+    pair, gap = (" pair", f"/{s.coupled.gap:g}") if s.kind == "diff_impedance" and s.coupled else ("", "")
+    return f"{s.net[:-2] if pair else s.net}{pair} {s.layer} {s.width:g}{gap} mm ({s.target.name})"
+
+
+def _shared(s: Section) -> str:
+    """The other nets of the section, and how long the longest piece is."""
+    text = f"longest {'run side by side' if s.kind == 'diff_impedance' else 'straight piece'} {s.length:.2f} mm"
+    names = [n[:-2] if s.kind == "diff_impedance" else n for n in s.nets[1:]]
+    if not names:
+        return text
+    more = f" and {len(names) - MAX_NAMED} more" if len(names) > MAX_NAMED else ""
+    what = "pair(s)" if s.kind == "diff_impedance" else "net(s)"
+    return f"{text}; the same on {len(names)} other {what}: {', '.join(names[:MAX_NAMED])}{more}"
 
 
 def _solve_own(s: Section, f_max: float) -> Finding | None:
@@ -237,10 +242,11 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
         raise SkipCheck("no section selected (no impedance target or stub limit applies)")
     budget = constraints.spec.t3
     openems = budget.openems and find_openems() is not None
-    chosen = choose(sections, budget.max_sections, _solvable)
+    chosen = [x for x in sections if _solvable(x)]
     if not chosen:
-        listing = ", ".join(f"{s.kind} {s.net} ({s.layer})" for s in sections[: budget.max_sections])
+        listing = ", ".join(f"{x.kind} {x.net} ({x.layer})" for x in sections[:MAX_NAMED])
         raise SkipCheck(f"no selected section has a solver yet; would solve: {listing}")
+    to_openems = _for_openems(chosen, budget.max_sections) if openems else set[int]()
     f_max = budget.f_max_ghz * 1e9
     deadline = time.perf_counter() + budget.max_minutes * 60
     findings: list[Finding] = []
@@ -248,11 +254,12 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
     left: list[str] = []
     cache.prune()  # files unused for MAX_AGE_DAYS (phase-19/02)
     keys = [
-        cache.section_key(s, "own" if _own_solver(s, openems) else "openems", f_max, constraints.sha256) for s in chosen
+        cache.section_key(x, "openems" if k in to_openems else "own", f_max, constraints.sha256)
+        for k, x in enumerate(chosen)
     ]
     hits = {k: hit for k in range(len(chosen)) if (hit := cache.load(keys[k])) is not cache.MISS}
-    own = [k for k, s in enumerate(chosen) if _own_solver(s, openems) and k not in hits]
-    ems = [k for k in range(len(chosen)) if k not in own and k not in hits]
+    own = [k for k in range(len(chosen)) if k not in to_openems and k not in hits]
+    ems = [k for k in sorted(to_openems) if k not in hits]
     workers = min(budget.workers or os.cpu_count() or 1, len(own))
     ems_workers = min(budget.workers or 1, len(ems))  # openEMS runs share the machine: opt-in only
     pool = _pool(workers) if workers > 1 else None  # own-solver sections in parallel (D-091)
@@ -278,7 +285,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
                     elif remaining <= 0:
                         left.append(s.net)
                         continue
-                    elif _own_solver(s, openems):
+                    elif k not in to_openems:
                         f = _solve_own(s, f_max)
                     else:
                         f = _solve(s, f_max, Path(tmp) / f"s{k}")  # openEMS, one run at a time
@@ -318,7 +325,7 @@ def field_solve(board: Board, constraints: Constraints) -> CheckResult:
         note += f"; time budget reached before: {', '.join(left)}"
     gaps = tuple(
         f"t3.field_solve: {total[kind] - solved[kind]} of {total[kind]} {kind} section(s) not solved "
-        f"({'over the T3 budget' if kind in can else 'no solver here'})"
+        f"({'over the T3 time budget' if kind in can else 'no solver here'})"
         for kind in sorted(total)
         if total[kind] > solved[kind]
     )

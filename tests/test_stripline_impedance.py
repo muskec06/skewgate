@@ -66,7 +66,7 @@ def test_inner_section_and_finding(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fs, "find_openems", lambda: None)  # inner sections need no openEMS
     res = fs.field_solve(_board().build(), constraints_from_data(_c()))
     assert isinstance(res, CheckResult)
-    assert [f.subject for f in res.findings] == ["B"]
+    assert [f.subject for f in res.findings] == ["B In1.Cu 0.5 mm (se)"]
     f = res.findings[0]
     assert f.unit == "ohm" and f.limit == 50.0 and f.measured is not None and f.measured < 45
     assert "stripline" in f.message and "Cohn" in f.message and "not sign-off" in f.message

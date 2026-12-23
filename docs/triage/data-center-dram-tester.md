@@ -20,8 +20,7 @@ consistent with the routing. A Vivado package delay file would replace the assum
 | t2.via_stub CKE0, ODT0 | 2 | true | F.Cu-B.Cu through via used to In2.Cu: 1.43 mm stub against the 1 mm triage screen (not a vendor limit; no backdrill data) |
 | t2.layer_role 3V3_SYS | 1 | true | 21.9 mm of 3V3_SYS track on In3.Cu, a GND plane layer by its zones |
 | t1.open_net 1V0_SYS | 1 | false | fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |
-| t3.field_solve CB3, CB7, CK0_N, CK0_P, CK1_N | 5 | true | 0.1 mm F.Cu breakout sections (CB under U15, CK in the U14 DIMM socket field): solved Z0 about 56 ohm vs the 50 ohm breakout target since phase-9/02 (was 40 ohm); about 4 ps |
-| t3.field_solve DQS17 pair | 1 | true | In7.Cu 2.5 mm run in the U14 pin field at the main-route geometry (w 0.166, gap 0.22): solved Zdiff 70 ohm vs the 86 ohm breakout target; meets 76 ohm +/-10 % of the main route. Since phase-11/01 the T3 budget takes one pair section, so CK1_N is no longer solved |
+| t3.field_solve (since phase-39/01 every section) | 26 | 25 true, 1 undecided | one row per layer, width and target; true where a second method (Hammerstad/Jensen 1980, IPC-2141) is outside the limit too. CB0 In7.Cu 0.127 mm: 43.1 ohm solved, 42.5 ohm estimated, limit 42.9 ohm |
 | t3.field_solve via_stub CKE0, ODT0 | 0 | - | Since phase-11/02 one T3 slot solves a stub: 1.43 mm In2.Cu-B.Cu stubs (eps_r 4.2) resonate at 25.6 GHz, above 2 x f_max = 10 GHz; no finding. The impedance slots drop to 3 (CB3, CB7, CK0_N or CK0_P by score) |
 
 Notes

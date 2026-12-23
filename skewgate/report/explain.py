@@ -164,7 +164,7 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t3.field_solve": Explanation(
         3,
-        "field solve of selected sections: impedance, coupled noise, via-stub resonance",
+        "field solve of every section: impedance of traces and pairs, via-stub resonance",
         (m.OPENEMS, m.SOLVER_2D, m.SOLVER_2D_COUPLED, m.STUB_RESONANCE),
         (
             "impedance[]",

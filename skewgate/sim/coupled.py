@@ -23,6 +23,10 @@ import numpy as np
 ETA0 = 376.730313668  # ohm, free-space wave impedance
 ZDIFF_SOURCE = "Cohn, Shielded coupled-strip transmission line, IRE Trans. MTT-3, 1955 (Zdiff = 2 Z0o)"
 Z0_STRIPLINE_SOURCE = "Cohn, Characteristic impedance of the shielded-strip transmission line, IRE Trans. MTT-2, 1954"
+SIDE = 3.0  # stripline: side walls this many plane spacings away
+FAR = 40.0  # microstrip: side walls and lid this many dielectric heights away
+GROWTH = 1.3  # microstrip: height ratio of neighbouring cells in the air above
+SNAP = 0.003  # trace width and gap meet the grid's columns within this share
 ISOLATED_GAP = 3.0  # single line: neighbour this many plane spacings away (coupling < 0.01 % of Z0)
 NEXT_SOURCE = "Bogatin, Signal and Power Integrity - Simplified, 2nd ed., 2009, ch. 10 (Kb, near-end saturation)"
 
@@ -94,11 +98,40 @@ type _Box = tuple[int, int, int, int]  # first and last column, first and last r
 class _Grid:
     nx: int
     nz: int
-    eps: np.ndarray  # per row of cells (nz - 1): the dielectrics are horizontal layers
+    along: np.ndarray  # per inner row 1..nz-2: weight of the edges along x (permittivity times height over length)
+    across: np.ndarray  # per row of cells (nz - 1): weight of the edges along z
     strips: tuple[_Box, _Box]
 
 
-def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
+def _column_width(cl: CoupledLine, d: float) -> float:
+    """Cell width near `d` that divides both the trace width and the gap: the smallest one goes in exactly, and
+    of the finer grids the first that meets the other within SNAP is taken, else the best (D-189)."""
+    lengths = [v for v in (cl.width, abs(cl.gap)) if v > 0]
+    small = min(lengths)
+    start = max(1, math.ceil(small / d - 1e-9))
+    best, width = math.inf, small / start
+    for n in range(start, 2 * start + 1):
+        dx = small / n
+        error = max(abs(round(v / dx) * dx - v) / v for v in lengths)
+        if error < best - 1e-12:
+            best, width = error, dx
+        if best <= SNAP:
+            break
+    return width
+
+
+def _rows(height: float, d: float, grow: float = 1.0) -> np.ndarray:
+    """Cell heights that add up to `height`: at most `d` at the bottom, each `grow` times the one below."""
+    if height <= 0:
+        return np.empty(0)
+    n = math.ceil(height / d - 1e-9) if grow == 1 else math.ceil(math.log1p(height * (grow - 1) / d) / math.log(grow))
+    rows = grow ** np.arange(max(1, n))
+    return rows * height / rows.sum()
+
+
+def _grid(cl: CoupledLine, cells: int, air: bool, refine: int = 1) -> _Grid:
+    """Grid with a line on every horizontal material edge. `refine` splits each cell: the same cross-section on a
+    finer grid, so that two solves differ by the grid alone."""
     sizes = [cl.width, cl.height, cl.top or cl.height]
     if cl.sep is None or cl.gap > 0:
         sizes.append(abs(cl.gap))
@@ -108,31 +141,36 @@ def _grid(cl: CoupledLine, cells: int, air: bool) -> _Grid:
     if cl.copper > 0:
         base = min(base, 5 * cl.copper)  # the copper spans >= 2 cells at the coarse level
     d = base / cells
-    above = cl.top if cl.top is not None else 8 * cl.height  # microstrip: grounded lid far above
-    side = 8 * cl.height
-    half = cl.pitch / 2 + cl.width / 2 + side
-    nx = 2 * round(half / d) + 1
-    zt = cl.height + cl.copper
-    z2 = zt + cl.sep if cl.sep is not None else cl.height  # bottom of strip 2
-    stack = zt if cl.sep is None else z2 + cl.copper
-    nz = round((stack + above) / d) + 1
-    x0 = -(nx // 2) * d
+    dx = _column_width(cl, d)
+    w, gap = round(cl.width / dx), round(cl.gap / dx)
+    if cl.top is not None:  # between planes the field dies off within a few plane spacings
+        far, above, grow = SIDE * (cl.height + cl.copper + (cl.sep or 0.0) + cl.top), cl.top, 1.0
+    else:  # microstrip: grounded lid and side walls far away (D-189)
+        far = above = FAR * (cl.height + (cl.sep or 0.0))
+        grow = GROWTH
+    side = math.ceil(far / dx)
     er = 1.0 if air else cl.eps_r
-    surface = cl.height if cl.sep is None else z2  # microstrip: top of the dielectric
-    inside = (np.arange(nz - 1) + 0.5) * d < surface
-    eps = np.where(inside | (cl.top is not None), er, 1.0)
-    p2, w2 = cl.pitch / 2, cl.width / 2
+    over = er if cl.top is not None else 1.0
+    # layers from the plane up: height, permittivity (microstrip: air from the top of the dielectric)
+    if cl.sep is None:
+        layers = [(cl.height, er), (cl.copper, over), (above, over)]
+    else:
+        layers = [(cl.height, er), (cl.copper, er), (cl.sep, er), (cl.copper, over), (above, over)]
+    cells_z = [_rows(h, d, grow if n == len(layers) - 1 else 1.0) for n, (h, _) in enumerate(layers)]
+    counts = [refine * len(c) for c in cells_z]
+    dz = np.repeat(np.concatenate(cells_z) / refine, refine)
+    eps = np.repeat([e for _, e in layers], counts)
+    dx /= refine
+    edge = eps * dz / dx
+    left = refine * side
+    right = left + refine * (w + gap)
+    nx = max(left, right) + refine * (w + side) + 1
 
-    def box(yc: float, zb: float) -> _Box:
-        k0 = round(zb / d)
-        return (
-            round((yc - w2 - x0) / d),
-            round((yc + w2 - x0) / d),
-            k0,
-            max(k0, round((zb + cl.copper) / d)),
-        )
+    def box(column: int, below: int) -> _Box:
+        return column, column + refine * w, sum(counts[:below]), sum(counts[: below + 1])
 
-    return _Grid(nx, nz, eps, (box(-p2, cl.height), box(p2, z2)))
+    strips = (box(left, 1), box(right, 1 if cl.sep is None else 3))
+    return _Grid(nx, len(dz) + 1, (edge[:-1] + edge[1:]) / 2, eps * dx / dz, strips)
 
 
 def _outline(box: _Box) -> list[tuple[int, int]]:
@@ -149,21 +187,21 @@ def _green(g: _Grid, rows: list[int]) -> np.ndarray:
     number (Hockney 1965), as the permittivity changes with z alone; solved for all wave numbers at once."""
     m = g.nx - 1
     wave = 2 - 2 * np.cos(np.pi * np.arange(1, m) / m)
-    side = (g.eps[:-1] + g.eps[1:]) / 2  # horizontal edges of the rows 1..nz-2: mean of the cells below and above
-    diag = side[:, None] * wave + (g.eps[:-1] + g.eps[1:])[:, None]
+    v = g.across
+    diag = g.along[:, None] * wave + (v[:-1] + v[1:])[:, None]
     n = g.nz - 2
     up = np.empty_like(diag)  # what the rows below leave of each diagonal, and the same from above
     down = np.empty_like(diag)
     up[0], down[n - 1] = diag[0], diag[n - 1]
     for k in range(1, n):
-        up[k] = diag[k] - g.eps[k] ** 2 / up[k - 1]
-        down[n - 1 - k] = diag[n - 1 - k] - g.eps[n - k] ** 2 / down[n - k]
+        up[k] = diag[k] - v[k] ** 2 / up[k - 1]
+        down[n - 1 - k] = diag[n - 1 - k] - v[n - k] ** 2 / down[n - k]
     out = np.empty((len(rows), len(rows), 2 * m))
     for b, kb in enumerate(rows):
         value = 1 / (up[kb - 1] + down[kb - 1] - diag[kb - 1])
         at = {kb: value}
         for k in range(kb + 1, rows[-1] + 1):  # away from the charge each row follows from the one before
-            value = value * g.eps[k - 1] / down[k - 1]
+            value = value * v[k - 1] / down[k - 1]
             at[k] = value
         for a in range(b, len(rows)):
             spectrum = np.zeros(m + 1)
@@ -194,15 +232,15 @@ def _solve(g: _Grid) -> tuple[float, float]:
     return float(charge[: len(first)].sum()), float(charge[len(first) :].sum())
 
 
-def solve_coupled(cl: CoupledLine, cells: int = 10) -> CoupledResult:
+def solve_coupled(cl: CoupledLine, cells: int = 10, refine: int = 1) -> CoupledResult:
     """Capacitance entries of the cross-section with and without the dielectric. Stripline is
     homogeneous, so the air solve is the dielectric solve scaled by 1 / eps_r."""
     start = time.perf_counter()
-    c11, c12 = _solve(_grid(cl, cells, air=False))
+    c11, c12 = _solve(_grid(cl, cells, False, refine))
     if cl.top is not None:
         a11, a12 = c11 / cl.eps_r, c12 / cl.eps_r
     else:
-        a11, a12 = _solve(_grid(cl, cells, air=True))
+        a11, a12 = _solve(_grid(cl, cells, True, refine))
     return CoupledResult(c11, c12, a11, a12, time.perf_counter() - start)
 
 
@@ -214,11 +252,11 @@ def single_line(width: float, height: float, eps_r: float, copper: float, top: f
 
 
 def solve_extrapolated(cl: CoupledLine, cells: int = 10) -> CoupledResult:
-    """Richardson step over grids of `cells` and 2 * `cells`: the strip-edge error of the
+    """Richardson step over a grid of `cells` and its bisection: the strip-edge error of the
     finite-difference solve falls about linearly with the cell size, so 2 * fine - coarse
     removes most of it (D-060; within 0.5 % of Cohn's closed form on the stripline tests)."""
     a = solve_coupled(cl, cells)
-    b = solve_coupled(cl, 2 * cells)
+    b = solve_coupled(cl, cells, refine=2)
     return CoupledResult(
         2 * b.c11 - a.c11,
         2 * b.c12 - a.c12,

@@ -62,6 +62,5 @@ def test_budget_missing_limit_and_unmatched_pattern(tmp_path: Path) -> None:
     assert "group SPARE: no limit for t2.reference_plane, t2.via_stub, t2.return_via" in gaps
     assert "group SPARE: net pattern NOPE* matches no net on the board" in gaps
     assert not any("pattern DQ0" in g for g in gaps)
-    solve = [g for g in gaps if g.startswith("t3.field_solve:")]
-    assert len(solve) == 1 and solve[0].startswith("t3.field_solve: 1 of 1 ") and "over the T3 budget" in solve[0]
+    assert not [g for g in gaps if g.startswith("t3.field_solve:")]  # own solves have no budget (D-188)
     assert run_pipeline(HDI / "hdi-fixture.kicad_pcb", 3, constraints).not_checked == gaps  # deterministic

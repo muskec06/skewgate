@@ -55,7 +55,7 @@ def test_outer_impedance_needs_no_openems(monkeypatch: pytest.MonkeyPatch, asked
     monkeypatch.setattr(fs, "find_openems", lambda: None)
     res = fs.field_solve(_board().build(), constraints_from_data(_c(openems=asked)))
     assert isinstance(res, CheckResult) and res.note is not None
-    assert [f.subject for f in res.findings] == ["B"]  # A is within 10 % of 50 ohm
+    assert [f.subject for f in res.findings] == ["B F.Cu 0.2 mm (se)"]  # A is within 10 % of 50 ohm
     f = res.findings[0]
     assert f.method == "2d-solver" and f.measured == pytest.approx(98.6, abs=0.5) and "without solder mask" in f.message
     assert ("openEMS not found" in res.note) == asked
@@ -70,7 +70,7 @@ def test_finding_from_solve(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(fs, "run", fake_run)
     res = fs.field_solve(_board().build(), constraints_from_data(_c(openems=True)))
     assert isinstance(res, CheckResult)
-    assert [f.subject for f in res.findings] == ["B"]  # A is within 10 % of 50 ohm
+    assert [f.subject for f in res.findings] == ["B F.Cu 0.2 mm (se)"]  # A is within 10 % of 50 ohm
     f = res.findings[0]
     assert f.method == "openems-fdtd"
     assert f.unit == "ohm" and f.limit == 50.0 and "not sign-off" in f.message
@@ -94,22 +94,61 @@ def test_most_specific_target() -> None:
     assert (t := target_for(c, "F.Cu", "A", near=2.0)) is not None and t.name == "addr"
 
 
-def test_budget_per_kind() -> None:
-    """phase-11/01: the best section of each solvable kind comes before high scores of one kind."""
-    from skewgate.sim.select import Section
+def test_openems_takes_only_the_worst_sections(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`max_sections` limits openEMS runs; the other outer sections stay with the own solve (D-188)."""
 
-    def sec(kind: str, net: str, score: float) -> Section:
-        return Section(kind, net, score, 0.0, 0.0, "F.Cu", "")
+    def fake_run(ms: Microstrip, f_max: float, load_r: float, work: Path) -> SimResult:
+        return SimResult([f_max * k / 20 for k in range(1, 21)], [complex(ms.z0, 0)] * 20, 0.1)
 
-    secs = [
-        sec("crosstalk", "A", 0.9),
-        sec("crosstalk", "B", 0.8),
-        sec("via_stub", "S", 0.7),
-        sec("crosstalk", "C", 0.6),
-        sec("diff_impedance", "P", 0.1),
+    monkeypatch.setattr(fs, "find_openems", lambda: "openEMS")
+    monkeypatch.setattr(fs, "run", fake_run)
+    b = _board()
+    b.track("A", [(0, 9), (10, 9)], width=0.3)
+    res = fs.field_solve(b.build(), constraints_from_data(_c(budget=1, openems=True)))
+    assert isinstance(res, CheckResult) and res.note is not None
+    assert {f.subject: f.method for f in res.findings} == {
+        "B F.Cu 0.2 mm (se)": "openems-fdtd",
+        "A F.Cu 0.3 mm (se)": "2d-solver",
+    }
+    assert "3 section(s) solved of 3" in res.note and res.not_checked == ()
+
+
+def test_nets_with_one_cross_section_share_a_finding() -> None:
+    data = _c()
+    data["groups"] = [{"name": "G", "nets": ["DQ*"], "source": SRC}]
+    b = BoardBuilder()
+    for k, (net, end) in enumerate((("DQ10", 20), ("DQ2", 8), ("DQ1", 9))):
+        b.track(net, [(0, 5 * k), (end, 5 * k)], width=0.2)
+    res = fs.field_solve(b.build(), constraints_from_data(data))
+    assert isinstance(res, CheckResult) and len(res.findings) == 1
+    f = res.findings[0]
+    assert f.subject == "DQ1 F.Cu 0.2 mm (se)" and (f.x, f.y) == (4.5, 10.0)
+    assert "longest straight piece 20.00 mm; the same on 2 other net(s): DQ2, DQ10;" in f.message
+
+
+def test_every_section_is_solved() -> None:
+    b = BoardBuilder()
+    for k in range(8):
+        b.track("A", [(0, 5 * k), (10, 5 * k)], width=0.2 + 0.05 * k)
+    res = fs.field_solve(b.build(), constraints_from_data(_c(budget=1)))
+    assert isinstance(res, CheckResult) and res.note is not None
+    assert "8 section(s) solved of 8" in res.note and res.not_checked == ()
+
+
+def test_pair_nets_are_not_judged_alone_where_the_pair_is_solved() -> None:
+    data = _c()
+    target = {"layers": ["*.Cu"], "tolerance": "10 %", "source": SRC}
+    data["groups"] = [{"name": "G", "nets": ["CK_*"], "pairs": True, "source": SRC}]
+    data["impedance"] = [
+        {"name": "se", "target": "50 ohm", **target},
+        {"name": "diff", "target": "100 ohm", "differential": True, **target},
     ]
-    picked = fs.choose(secs, 2, lambda s: s.kind != "via_stub")
-    assert [s.net for s in picked] == ["A", "P"]
-    picked = fs.choose(secs, 3, lambda s: s.kind != "via_stub")
-    assert [s.net for s in picked] == ["A", "B", "P"]
-    assert fs.choose(secs, 3, lambda s: False) == []
+    b = BoardBuilder()
+    for net, y in (("CK_P", 0.0), ("CK_N", 0.4)):
+        b.track(net, [(0, y), (12, y)], width=0.2)
+        b.track(net, [(0, 20 + 20 * y), (12, 20 + 20 * y)], width=0.3)  # far apart: no pair run at this width
+    secs = select_sections(b.build(), constraints_from_data(data))
+    assert sorted((s.kind, s.width, s.nets) for s in secs) == [
+        ("diff_impedance", 0.2, ("CK_P",)),
+        ("impedance", 0.3, ("CK_N", "CK_P")),
+    ]

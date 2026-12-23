@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-solved-crosstalk-in-tier-2 — done (6a0cc21)
+- What exists: sim/noise.py (Piece, `add_up`, `solve_part`, `piece_line`, moved out of t2/crosstalk.py, sim/select.py and t3/field_solve.py); checks/t2/crosstalk.py `solved_sum`, `PartLines`; `strongest_window` with arrays; crosstalk_table.py now in sim/
+- Next step will use: board/length.py `route_times`, `signal_times`; checks/t2/crosstalk.py `_Routes`; `Piece.arrival` None = route not known
+- Run: uv run pytest -q tests/test_crosstalk_sum.py
+- Decision: D-185
+- Open/problem: sim/select.py `crosstalk_candidates` is only used by gates and tests now
+
 ### 01-own-outer-impedance — done (bad3d3f)
 - What exists: sim/microstrip.py `line_z0`, `Section.outer`, field_solve `_solve_outer`; `t3.openems` brings openEMS back; doctor needs openEMS only then; gate 19 solves one openEMS line twice; comparison table in docs/t3.md
 - Next step will use: checks/t3/field_solve.py `solve_part`, checks/t2/crosstalk.py `crosstalk`, `sum_parts`; sim/select.py `piece_line`

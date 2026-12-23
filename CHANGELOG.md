@@ -5,6 +5,11 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- Tier 3 solves every section; `t3.max_sections` limits openEMS runs only. Nets with the same layer, cross-section and
+  target share one finding, so the subject of an impedance finding is now `<net> <layer> <width> mm (<target>)`: rows of
+  a triage file with the old subjects must be written again (`skewgate triage update`).
+- The solve of pairs, inner-layer traces and crosstalk no longer rounds dimensions to grid cells (values move by up to
+  6 %) and no longer reads outer-layer crosstalk too low at wide gaps; the tier-2 bound table follows.
 - Tier 3 waits for its worker processes to close; it could print "Bad file descriptor" when the program ended.
 - t2.crosstalk reports the solved noise instead of an upper bound: it solves the victims whose bound is over the limit
   (one finding per victim). With trial limits it flags 7 of 18 data nets on artix-dc-scm and 5 of 64 on the DDR4 tester,

@@ -399,7 +399,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
         parts = solved_sum(by_victim[victim], lines)
         total = 100 * sum(r.noise for _, r in parts)
         subject = f"{victim} <- " + " + ".join(c.aggressor for c, _ in parts)
-        if worst is None or total > worst[0]:
+        if worst is None or (-round(total, 2), subject) < (-round(worst[0], 2), worst[1]):  # the findings' order
             worst = (total, subject)
         if total <= g.max_crosstalk.value + 1e-9:
             continue

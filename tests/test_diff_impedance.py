@@ -64,7 +64,7 @@ def test_pair_section(tmp_path: Path) -> None:
     assert s.kind == "diff_impedance" and s.net == "CK_P" and s.layer == "In1.Cu"
     assert s.coupled is not None and s.coupled.top is not None  # inner layer: stripline
     assert s.coupled.width == pytest.approx(0.15) and s.coupled.gap == pytest.approx(0.15)
-    assert s.y == pytest.approx(0.0) and "12.0 mm side by side" in s.detail
+    assert s.y == pytest.approx(0.0) and s.length == pytest.approx(12.0)
 
 
 def test_no_differential_target(tmp_path: Path) -> None:
@@ -82,7 +82,11 @@ def test_differential_finding(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
     far = fs.field_solve(board, load_constraints(_constraints(tmp_path, round(zd * 1.5))))
     assert isinstance(far, CheckResult) and len(far.findings) == 1
     f = far.findings[0]
-    assert f.unit == "ohm" and f.measured == pytest.approx(zd, abs=0.01) and f.subject == "CK pair"
+    assert (
+        f.unit == "ohm"
+        and f.measured == pytest.approx(zd, abs=0.01)
+        and f.subject == "CK pair In1.Cu 0.15/0.15 mm (diff)"
+    )
     assert "Zdiff" in f.message and "not sign-off" in f.message
     near = fs.field_solve(board, load_constraints(_constraints(tmp_path, round(zd))))
     assert isinstance(near, CheckResult) and not near.findings

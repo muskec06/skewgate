@@ -4,8 +4,8 @@
 """Phase 11 gate: solver reach is measured.
 
 Parts (all must pass):
-1. DDR4 board: the T3 budget takes at least one section of every kind that has a solver here
-   (D-073); zero false findings is gate 5's part.
+1. DDR4 board: at least one section of every kind has a solver and all are solved (D-188;
+   D-073 before); zero false findings is gate 5's part.
 2. Stub resonance: L = 2.0 mm, eps_r 4.0 gives 18.737 GHz by hand; the solver within 1 % (D-074).
 3. HDI fixture: kicad.drc runs (kicad-cli loads the generated file, D-075).
 4. Gates 5, 8, 9 and 10 still pass (evals/phase{5,8,9,10}_gate.json; run those scripts first).
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from skewgate.board import load_board  # noqa: E402
-from skewgate.checks.t3.field_solve import _solvable, choose  # pyright: ignore[reportPrivateUsage]  # noqa: E402
+from skewgate.checks.t3.field_solve import _solvable  # pyright: ignore[reportPrivateUsage]  # noqa: E402
 from skewgate.constraints import load_constraints  # noqa: E402
 from skewgate.constraints.packs import resolve  # noqa: E402
 from skewgate.pipeline import run_pipeline  # noqa: E402
@@ -43,7 +43,7 @@ def budget_per_kind() -> dict[str, object]:
     constraints, _ = resolve(load_constraints(DDR4 / "constraints.yaml"), board)
     sections = select_sections(board, constraints)
     solvable = sorted({s.kind for s in sections if _solvable(s)})
-    chosen = choose(sections, constraints.spec.t3.max_sections, _solvable)
+    chosen = [s for s in sections if _solvable(s)]  # all of them since phase-39/01 (D-188)
     taken = sorted({s.kind for s in chosen})
     return {
         "candidates": len(sections),
