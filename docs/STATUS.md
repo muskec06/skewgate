@@ -53,7 +53,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-package-data-in-rules](steps/phase-34/01-package-data-in-rules.md) | done | 1d9d91a |
-| [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | HASH |
+| [02-three-pad-nets](steps/phase-34/02-three-pad-nets.md) | done | 5a7b2f4 |
 | [03-release-0-5](steps/phase-34/03-release-0-5.md) | pending | |
 | [04-phase34-gate](steps/phase-34/04-phase34-gate.md) | pending | |
 
@@ -74,7 +74,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-three-pad-nets — done (HASH)
+### 02-three-pad-nets — done (5a7b2f4)
 - What exists: board/length.py route_times (times from every pad, up to MAX_ROUTE_PADS); checks/t2/crosstalk.py Piece.arrival[driver][pad], add_up (largest over drivers and pads); trial of 172 nets in docs/triage/pack-sources.md: butterstick solve median 24.5 -> 17.9 %
 - Next step will use: pyproject.toml version, CHANGELOG "Unreleased", goldens and docs/review.md, docs/quickstart.md, docs/workflows.md
 - Run: uv run pytest -q tests/test_crosstalk_route.py
