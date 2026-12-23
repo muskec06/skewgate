@@ -110,6 +110,13 @@ def _banks(ctx: _Ctx) -> dict[str, str]:
     return out
 
 
+def is_vref(pad: Pad) -> bool:
+    """An I/O pin that takes the bank's external reference voltage: no port of the design. The net must be
+    called after it (VREF_DDR, DDR_VREF); a signal named after its pin (IO_L19_VREF_N_33) is a port."""
+    net = norm(pad.net or "")
+    return "VREF" in (pad.pin_function or "").upper() and (net.startswith("vref") or net.endswith("vref"))
+
+
 def _check_fpga(ctx: _Ctx) -> list[Finding]:
     fam = ctx.fam
     pads = {p.pin: p for p in ctx.fp.pads}
@@ -161,7 +168,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                 )
             )
     for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
-        if pad.net and pad.pin not in used and ctx.is_io(pad):
+        if pad.net and pad.pin not in used and ctx.is_io(pad) and not is_vref(pad):
             out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the {ctx.kind}"))
     return out
 

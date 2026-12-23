@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from skewgate.checks.t2.fpga_pins import is_vref
 from skewgate.constraints.packs import find_pack, load_pack
 from skewgate.constraints.schema import IoStandards
 from skewgate.pipeline import run_board
@@ -62,6 +63,7 @@ def test_bank_supply_against_the_standard(tmp_path: Path, volts: str, found: int
     b = BoardBuilder()
     b.pad("U1", "A1", "LED", (0, 0), function="IO_L1P_T0_13_A1")
     b.pad("U1", "B1", volts, (1, 0), function="VCCO_13[6]_B1")
+    b.pad("U1", "D1", "VREF_DDR", (3, 0), function="IO_L6N_T0_VREF_13_D1")  # reference voltage, no port either
     b.pad("U1", "C1", "GND", (2, 0), function="PS_MIO0_500_C1")  # a processor pin, in no XDC
     (tmp_path / "p.xdc").write_text("set_property -dict {PACKAGE_PIN A1 IOSTANDARD LVCMOS18} [get_ports LED]\n")
     c = tmp_path / "c.yaml"
@@ -69,5 +71,6 @@ def test_bank_supply_against_the_standard(tmp_path: Path, volts: str, found: int
         "version: 1\nincludes: [zynq7]\nfpga:\n  - name: F\n    refdes: U1\n    family: zynq7\n    xdc: p.xdc\n"
         f"    verified: true\n    source: {SRC}\n"
     )
+    assert is_vref(b.build().footprints[0].pads[2]) and not is_vref(b.build().footprints[0].pads[0])
     findings = [f for f in run_board(b.build(), "x", 2, c).findings if f.rule_id == "t2.fpga_pins"]
     assert len(findings) == found, [f.message for f in findings]

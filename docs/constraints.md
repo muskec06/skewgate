@@ -205,7 +205,8 @@ groups:
 
 Read the result with care: the screen adds a pair's parallel pieces up over one rise time, each at its own gap
 (D-160). It can place the pieces in time only on nets with two to eight pads (D-170); on other nets, and for pieces next to
-a track the route crosses only in part, all pieces count as if in one place, which reads high. The tier-3
+a track the route crosses only in part, all pieces count as if in one place, which reads high. A signal that goes
+on behind a series resistor or a net tie is one victim, named as in its group; the part passes the noise on in full (D-177). The tier-3
 solve adds up the same pieces with solved coupling instead of the bound (D-161). Neither value is sign-off.
 
 ## spacing
