@@ -45,13 +45,13 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from skewgate.board.graph import net_items
-from skewgate.board.length import build_length_graph, route_times
+from skewgate.board.length import signal_times
 from skewgate.board.model import Board, Segment
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.checks.t2.crosstalk_table import KB_TABLE, S_H, W_H
 from skewgate.constraints.model import Constraints
-from skewgate.constraints.pairs import same_pair
+from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import Group
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
@@ -279,11 +279,22 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
         for n in board.nets:
             if n.name not in victim_group and any(fnmatch.fnmatchcase(n.name, p) for p in g.nets):
                 victim_group[n.name] = g
+    # one signal under several net names (D-177): all its nets are judged, under the name the group gives
+    chains = board.tie_chains()
+    name = {n.name: n.name for n in board.nets}
+    for chain in sorted(set(chains.values())):
+        shown = next((n for n in chain if n in victim_group), chain[0])
+        for n in chain:
+            name[n] = shown
+            if shown in victim_group:
+                victim_group.setdefault(n, victim_group[shown])
+    pairs = {(name[a], name[b]) for a in name for b in (complement(a),) if b in name}
+    pairs |= {(b, a) for a, b in pairs}
     judged = [s.net in victim_group for s in segs]
     level = [copper.index(s.layer) for s in segs]
     seen: set[tuple[int, int]] = set()
     out: dict[tuple[str, str], Coupling] = {}
-    routes = _Routes(board, delays)
+    routes = _Routes(board, delays, chains)
     for bucket in grid.values():
         for x, i in enumerate(bucket):
             for j in bucket[x + 1 :]:
@@ -297,14 +308,23 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
                 seen.add(key)
                 a, b = segs[key[0]], segs[key[1]]
                 assert a.net is not None and b.net is not None
-                if a.net == b.net or same_pair(a.net, b.net):
+                if name[a.net] == name[b.net] or (name[a.net], name[b.net]) in pairs:
                     continue
                 ia, ib = indexed[key[0]][0], indexed[key[1]][0]
                 for victim, aggressor, iv, ig in ((a, b, ia, ib), (b, a, ib, ia)):
                     assert victim.net is not None and aggressor.net is not None
                     g = victim_group.get(victim.net)
                     if g is not None:
-                        _add(out, g, victim, aggressor, (iv, ig), routes, delays, heights)
+                        _add(
+                            out,
+                            g,
+                            (name[victim.net], name[aggressor.net]),
+                            victim,
+                            aggressor,
+                            (iv, ig),
+                            routes,
+                            heights,
+                        )
     for c in out.values():
         rise = limits_of[c.group].rise_time
         assert rise is not None
@@ -315,8 +335,8 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
 class _Routes:
     """Signal times along the tracks per net, built when a pair of the net is first seen."""
 
-    def __init__(self, board: Board, delays: SolvedDelays) -> None:
-        self._board, self._delays = board, delays
+    def __init__(self, board: Board, delays: SolvedDelays, chains: dict[str, tuple[str, ...]]) -> None:
+        self._board, self.delays, self._chains = board, delays, chains
         self._items = net_items(board)
         self._nets: dict[str, dict[int, tuple[tuple[float, float], ...]]] = {}
 
@@ -324,8 +344,8 @@ class _Routes:
         """Time from each pad to the point of the track nearest to (x, y)."""
         assert net is not None
         if net not in self._nets:
-            graph = build_length_graph(self._board, net, self._delays, self._items.get(net, []))
-            self._nets[net] = route_times(graph)
+            chain = self._chains.get(net, (net,))
+            self._nets |= dict.fromkeys(chain, signal_times(self._board, chain, self.delays, self._items))
         times = self._nets[net].get(index)
         if times is None:
             return None
@@ -361,13 +381,14 @@ class _Routes:
 def _add(
     out: dict[tuple[str, str], Coupling],
     g: Group,
+    names: tuple[str, str],
     victim: Segment,
     aggressor: Segment,
     index: tuple[int, int],
     routes: _Routes,
-    delays: SolvedDelays,
     heights: dict[str, float | None],
 ) -> None:
+    delays = routes.delays
     over = parallel_overlap(victim, aggressor)
     h = heights.get(victim.layer)
     if over is None or not h:
@@ -377,8 +398,8 @@ def _add(
     d = math.hypot(dist, dz)
     if d > D_OVER_H_MAX * h:
         return
-    assert victim.net is not None and aggressor.net is not None and g.rise_time is not None
-    c = out.setdefault((victim.net, aggressor.net), Coupling(victim.net, aggressor.net, g.name))
+    assert g.rise_time is not None
+    c = out.setdefault(names, Coupling(*names, g.name))
     c.length += length
     per_mm = delays.line_ps_per_mm(victim.layer, victim.width)
     if per_mm:
