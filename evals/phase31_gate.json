@@ -15,7 +15,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "43 passed in 9.99s"
+    "pytest": "43 passed in 12.21s"
   },
   "gate": "phase31",
   "gates": {
@@ -56,7 +56,7 @@
     "pass": true,
     "pyproject": "0.4.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.01s"
+    "wheel": "1 passed in 4.06s"
   },
   "verdicts": {
     "boards": {
@@ -66,8 +66,8 @@
         "undecided": 1
       },
       "butterstick": {
-        "findings": 62,
-        "true": 62,
+        "findings": 60,
+        "true": 60,
         "undecided": 0
       },
       "data-center-dram-tester": {

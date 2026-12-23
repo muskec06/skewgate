@@ -103,6 +103,7 @@ step files of the next phase from this list.
 | 31 | Release 0.4.0 | cited edge rate for the crosstalk screen or the recorded search; user documents against the current output; version 0.4.0; gate |
 | 32 | Crosstalk along the route | coupled noise per piece of the route in T2 and T3, trial on the real boards; pack limits in the emitted KiCad/Altium rules (`--board`); gate |
 | 33 | Rules in KiCad | KiCad 10 in the container; tuning profiles in the project file; pair skew and strobe skew as KiCad rules; gate |
+| 34 | Release 0.5.0 | missing package data in emitted rules; class priority in the reader; crosstalk along one path on nets with three pads; version 0.5.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

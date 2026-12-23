@@ -1,7 +1,7 @@
 {
   "board": {
     "exit": 1,
-    "findings": 384,
+    "findings": 382,
     "pass": true,
     "reason": "no fpga entry names an xdc or lpf file",
     "status": "skipped"

@@ -55,9 +55,9 @@
     "pass": true,
     "ranges_judged": true,
     "wall_s": {
-      "reference": 6.4,
-      "reference_mask_range": 6.5,
-      "zynq7035-som_mask_range": 5.6
+      "reference": 5.3,
+      "reference_mask_range": 6.6,
+      "zynq7035-som_mask_range": 6.4
     }
   },
   "tolerance": {
@@ -74,8 +74,8 @@
         "undecided": 1
       },
       "butterstick": {
-        "findings": 62,
-        "true": 62,
+        "findings": 60,
+        "true": 60,
         "undecided": 0
       },
       "data-center-dram-tester": {

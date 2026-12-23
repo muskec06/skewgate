@@ -2,12 +2,12 @@
   "butterstick": {
     "branches": {
       "not_checked_line": true,
-      "note": "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +81.9 to +123.3 ps (/FPGA-DDR3L/A7 +123.3, /FPGA-DDR3L/BA1 +101.8, /FPGA-DDR3L/A10 +99.9)",
+      "note": "branch ADDR_CMD/ADDR_CMD_R1: 22 shared nets, delay U12 - U11 +82.8 to +123.3 ps (/FPGA-DDR3L/A7 +123.3, /FPGA-DDR3L/BA1 +101.8, /FPGA-DDR3L/A10 +99.9)",
       "pass": true
     },
     "pass": true,
     "rank1": {
-      "findings": 22,
+      "findings": 21,
       "not_true": [],
       "pass": true
     }

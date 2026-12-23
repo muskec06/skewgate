@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 33 — Rules in KiCad.
+Phase 34 — Release 0.5.0.
