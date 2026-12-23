@@ -13,7 +13,7 @@ old behaviour; it also led to a real fault at program end, now fixed.
 | 38/01 own-outer-impedance | bad3d3f | outer-layer Z0 with solder mask; openEMS on request |
 | 38/02 solved-crosstalk-in-tier-2 | 6a0cc21 | victims over their bound are solved, one finding each |
 | 38/03 crosstalk-on-branched-nets | f25209c | counted: 6 of 70 findings at most depend on it; no code |
-| 38/04 phase38-gate | HASH | gate PASS; phase 39 written |
+| 38/04 phase38-gate | 9c47a1d | gate PASS; phase 39 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

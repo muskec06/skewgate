@@ -78,7 +78,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase38-gate — done (HASH)
+### 04-phase38-gate — done (9c47a1d)
 - What exists: scripts/gate_phase38.py -> evals/phase38_gate.json PASS; run times renewed; tier 3 waits for its process pool; phase-39 step files; report docs/reports/2026-12-23-phase-38-phase-end.md
 - Next step will use: checks/t3/field_solve.py `choose`, `_own_solver`, the note and gaps of `field_solve`; sim/select.py `select_sections`; schema.py `T3Budget`; docs/triage/*.yaml
 - Run: python3 scripts/run_gates.py 38

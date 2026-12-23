@@ -16,4 +16,4 @@
 | [01-own-outer-impedance](steps/phase-38/01-own-outer-impedance.md) | done | bad3d3f |
 | [02-solved-crosstalk-in-tier-2](steps/phase-38/02-solved-crosstalk-in-tier-2.md) | done | 6a0cc21 |
 | [03-crosstalk-on-branched-nets](steps/phase-38/03-crosstalk-on-branched-nets.md) | done | f25209c |
-| [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | done | HASH |
+| [04-phase38-gate](steps/phase-38/04-phase38-gate.md) | done | 9c47a1d |
