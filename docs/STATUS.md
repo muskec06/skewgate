@@ -52,7 +52,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-piecewise-screen](steps/phase-32/01-piecewise-screen.md) | done | 2c1196c |
 | [02-piecewise-solve](steps/phase-32/02-piecewise-solve.md) | done | 5715562 |
-| [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | done | HASH |
+| [03-emit-with-board](steps/phase-32/03-emit-with-board.md) | done | bde0c4c |
 | [04-phase32-gate](steps/phase-32/04-phase32-gate.md) | pending | |
 
 ## Open items
@@ -72,7 +72,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-emit-with-board — done (HASH)
+### 03-emit-with-board — done (bde0c4c)
 - What exists: cli.py `_emit_input`, `--board` for emit-kicad / emit-altium; tests/test_emit_board.py, tests/kicad_probe.py (drc_reads_rules); docs/workflows.md. Altium gets 6-29 rules on the four public boards, KiCad 0 or 1 (the rest is skew against a strobe or pair skew: comments)
 - Next step will use: scripts/gate_phase31.py as the model, scripts/run_gates.py 5 8..32, scripts/gate_phase5.py (changed in 32/02), the trial table in docs/triage/pack-sources.md
 - Run: uv run pytest -q tests/test_emit_board.py tests/test_kicad_dru.py
