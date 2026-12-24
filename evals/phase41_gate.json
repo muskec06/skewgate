@@ -60,9 +60,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 8.9,
+        "seconds": 10.9,
         "walls_s": [
-          8.9
+          10.9
         ]
       },
       "butterstick": {
@@ -78,9 +78,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 21.0,
+        "seconds": 20.8,
         "walls_s": [
-          21.0
+          20.8
         ]
       },
       "data-center-dram-tester": {
@@ -96,9 +96,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 14.6,
+        "seconds": 15.9,
         "walls_s": [
-          14.6
+          15.9
         ]
       },
       "zynq7020-som": {
@@ -114,9 +114,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 4.9,
+        "seconds": 3.7,
         "walls_s": [
-          4.9
+          3.7
         ]
       },
       "zynq7035-som": {
@@ -132,9 +132,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 23.6,
+        "seconds": 26.4,
         "walls_s": [
-          23.6
+          26.4
         ]
       }
     },
@@ -148,20 +148,20 @@
     "pass": true,
     "pyproject": "0.11.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.33s"
+    "wheel": "1 passed in 3.80s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.5,
-      "reference_mask_range": 6.9,
-      "zynq7035-som_mask_range": 7.5
+      "reference": 7.0,
+      "reference_mask_range": 7.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.1,
+    "t2_wall_s": 10.8,
     "t2_walls_s": [
-      11.1
+      10.8
     ]
   },
   "tolerance": {

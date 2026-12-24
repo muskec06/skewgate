@@ -48,7 +48,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1689.4
+    "wall_s": 1642.7
   },
   "init": {
     "boards": {
@@ -130,7 +130,7 @@
       "artix-dc-scm": {
         "groups": 7,
         "missing": 0,
-        "named_by_init": 48,
+        "named_by_init": 47,
         "nets": 48,
         "pass": true
       },
@@ -167,14 +167,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.5,
-      "reference_mask_range": 6.9,
-      "zynq7035-som_mask_range": 7.5
+      "reference": 7.0,
+      "reference_mask_range": 7.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.1,
+    "t2_wall_s": 10.8,
     "t2_walls_s": [
-      11.1
+      10.8
     ]
   },
   "triage": {

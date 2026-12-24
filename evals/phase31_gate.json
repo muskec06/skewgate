@@ -16,7 +16,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "45 passed in 11.47s"
+    "pytest": "45 passed in 15.91s"
   },
   "gate": "phase31",
   "gates": {
@@ -57,7 +57,7 @@
     "pass": true,
     "pyproject": "0.11.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.58s"
+    "wheel": "1 passed in 6.70s"
   },
   "verdicts": {
     "boards": {

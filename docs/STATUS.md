@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-51/04-phase51-gate](steps/phase-51/04-phase51-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-50-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
+**Next step:** [phase-52/01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-51-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51
 
 ## Phases
 
@@ -63,16 +63,17 @@ Rules: CLAUDE.md → "Session routine".
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
 | 49 | Blind runs | 9 | done (gate PASS) |
 | 50 | Third round, release 0.11.0 | 5 | done (gate PASS) |
-| 51 | DDR4 and x8 by the balls | 4 | active |
+| 51 | DDR4 and x8 by the balls | 4 | done (gate PASS) |
+| 52 | LPDDR4 | 4 | active |
 
-## Phase 51 — DDR4 and x8 by the balls
+## Phase 52 — LPDDR4
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | 3870a08 |
-| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | 3870a08 |
-| [03-fourth-round](steps/phase-51/03-fourth-round.md) | done | ce29d1b |
-| [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
+| [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | pending | |
+| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | pending | |
+| [03-fifth-round](steps/phase-52/03-fifth-round.md) | pending | |
+| [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
 
 ## Open items
 
@@ -90,6 +91,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase51-gate — done (HASH)
+- What exists: scripts/gate_phase51.py -> evals/phase51_gate.json PASS; phase-52 step files; report docs/reports/2026-12-24-phase-51-phase-end.md
+- Next step will use: rules/ddr4.yaml as the model; AMD UG583 v1.29 pp. 69-78 (outside the repo)
+- Run: python3 scripts/run_gates.py 51
+- Decision: D-234 (phase 52)
+- Open/problem: none
+
 ### 03-fourth-round — done (ce29d1b)
 - What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
 - Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`
@@ -103,10 +111,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ball_packages.py
 - Decision: D-232
 - Open/problem: the x8 tables rest on symbols alone, no board with x8 memories seen yet
-
-### 04-phase50-gate — done (23c1569)
-- What exists: scripts/gate_phase50.py -> evals/phase50_gate.json PASS; phase-51 step files; check.sh `fresh`; report docs/reports/2026-12-24-phase-50-phase-end.md
-- Next step will use: constraints/balls.py `_X16`, `drams`, `aliases`
-- Run: python3 scripts/run_gates.py 50
-- Decision: D-231 (phase 51)
-- Open/problem: none
