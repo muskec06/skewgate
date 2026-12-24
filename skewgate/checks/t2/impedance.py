@@ -31,6 +31,7 @@ MAX_NAMED = 20  # nets a message lists
 WIDTHS = (0.05, 3.0)  # mm, the trace widths the search for the target looks at
 WIDTH_ACCURACY = 5e-4  # of the target: 0.025 ohm at 50 ohm
 MESH_STEP = 2e-3  # accepted when the search does not settle: a new mesh can move Z by more than WIDTH_ACCURACY
+LAST_STEP = 5e-3  # so near after a full solve on an outer layer, the last step is not solved again
 MAX_SOLVES = 12
 MAX_HIDDEN = 5  # sections outside only at an end of the mask's range that the note names
 
@@ -106,6 +107,8 @@ def width_for(section: select.Section, ohm: float) -> float | None:
             full = at(x1, False) if coarse else y1
             if abs(full) < WIDTH_ACCURACY:
                 return math.exp(x1)
+            if coarse and abs(full) < LAST_STEP:  # the grids differ by a nearly constant factor
+                return math.exp(min(hi, max(lo, x1 - full / slope)))
             best = min(best, (abs(full), x1))
             shift, y1 = shift + full - y1, full
         x0, y0 = x1, y1
