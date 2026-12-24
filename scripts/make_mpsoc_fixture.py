@@ -109,7 +109,7 @@ class _Rows:
         self._pad("U1", net, 0.0, self.y, near, 0.3)
         self._pad(ref, net, LENGTH, self.y, far, 0.3)
         a, b = (NECK, self.y), (LENGTH - NECK, self.y)
-        top = self.y + detour / 2
+        top = self.y + detour / 2  # a detour on an inner row crosses its neighbours: for t1.skew alone (gate 47)
         mid = [a, b] if not detour else [a, (10.0, self.y), (10.0, top), (20.0, top), (20.0, self.y), b]
         self.b.track(net, [(0.0, self.y), a], width=NECK_W).track(net, mid, width=MAIN_W)
         self.b.track(net, [b, (LENGTH, self.y)], width=NECK_W)
@@ -124,15 +124,17 @@ class _Rows:
         self.y -= ROW + PAIR_PITCH
 
 
-def _lay() -> _Rows:
+FAULTS = {"PS_A3": DETOUR, "PL_DQ15": -DETOUR}  # net -> detour, up or down
+
+
+def _lay(detours: dict[str, float] = FAULTS) -> _Rows:
     rows = _Rows()
     for ref, bus in (("U2", ps_bus()), ("J1", list(OTHER)), ("U3", pl_bus())):
         for row in bus:
             if isinstance(row[0], tuple):
                 rows.pair(ref, row)  # type: ignore[arg-type]
             else:
-                detour = {"PS_A3": DETOUR, "PL_DQ15": -DETOUR}.get(row[0], 0.0)
-                rows.single(ref, row, detour)  # type: ignore[arg-type]
+                rows.single(ref, row, detours.get(row[0], 0.0))  # type: ignore[arg-type]
     b = rows.b
     for k, (net, function) in enumerate((("+1V2", "VCCO_64"), ("+1V8", "VCCO_65"), ("+1V2_PL", "VCCO_66"))):
         b.pad("U1", f"L{k + 1}", net, (-3.0, -ROW * k), size=(0.3, 0.3), function=function)
@@ -144,8 +146,8 @@ def _lay() -> _Rows:
     return rows
 
 
-def build() -> BoardBuilder:
-    return _lay().b
+def build(detours: dict[str, float] = FAULTS) -> BoardBuilder:
+    return _lay(detours).b
 
 
 def xdc() -> str:
