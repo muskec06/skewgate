@@ -69,7 +69,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
 | [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
 | [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
-| [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | HASH |
+| [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | d34135d |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
@@ -89,7 +89,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-lanes-by-pin — done (HASH)
+### 03b-lanes-by-pin — done (d34135d)
 - What exists: constraints/lanes.py `strobe_of(board, data, fpga)`; init.py `_pin_lanes`; tests/test_lanes_by_pin.py (strobes of zynq7020-som and artix-dc-scm renamed: same groups as by name)
 - Next step will use: scripts/make_flyby_fixture.py as model for the UltraScale+ fixture; the names of 03a and 03b in it
 - Run: uv run pytest -q tests/test_lanes_by_pin.py
