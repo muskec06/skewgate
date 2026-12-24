@@ -646,7 +646,7 @@ def _mask_hint(board: Board) -> list[str]:
 
 
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
-    """The constraints that the board's net names give; where a DDR3 memory's balls differ, those count (D-226)."""
+    """The constraints that the board's net names give; where a memory's balls differ, those count (D-226)."""
     result = _build(board, board_name, packs)
     if any(p in MEMORY_PACKS for p in packs) or not drams(board):
         return result

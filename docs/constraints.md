@@ -46,7 +46,7 @@ Two buses of one pack (DDR4 on the processor and on the logic) are written as a 
 `prefixes: {ddr4: [PL_DDR4_, PS_DDR4_]}`. Group names then end in the prefix (`DQ_lane0_PS_DDR4`), as they do whenever two
 buses would give the same name (D-215). A further bus counts when it has a DRAM's address nets, so NAND flash is left out.
 
-For DDR3 memories with 16 bits in the 96-ball package init compares its groups with what the balls are. Where net names say
+For DDR3 and DDR4 memories with 16 bits (96 balls) or 8 bits (78 balls) init compares its groups with what the balls are. Where net names say
 something else, it lists those nets under `names`, in the words of the packs, and the groups follow (D-226):
 
 ```yaml

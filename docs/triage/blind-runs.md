@@ -158,3 +158,9 @@ of U8 but three, and none of U7.
 All six and 17 are fixed (D-230). Twenty-three boards again: data 448 of 448, strobes 56 of 56, masks 56 of 56, commands 518 of 518,
 clocks 28 of 28, and both memories of leaf-rv1126 have their command group. gx85 of the second round now has its two clocks and all 28
 commands. These numbers are not blind any more; the table above is.
+
+### After 51/02
+
+DDR3 x8 and DDR4 have ball tables (D-232). The one for DDR4 x16 agrees with the pin functions of both memories of leaf-rv1126 on every
+ball that has one. The counts above stay but for iMX6-BareBones: `ODT1`, `CKE1`, `CS1` and `A15` go to test points there and are left
+out now, so three of the 518 commands. No board so far had DDR3 x8 or DDR4 x8; those tables rest on symbols.

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-51/01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-51/03-fourth-round](steps/phase-51/03-fourth-round.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-50-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
 
@@ -69,8 +69,8 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | pending | |
-| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | pending | |
+| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | HASH |
+| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | HASH |
 | [03-fourth-round](steps/phase-51/03-fourth-round.md) | pending | |
 | [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
 
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-ddr4-balls — done (HASH)
+- What exists: constraints/balls.py `PACKAGES` (four tables), `Dram.letters/bytes/strobe/mask`, `_without_straps`; steps 01 and 02 done together, the code is the same; tests/test_ball_packages.py
+- Next step will use: `drams`, `PACKAGES` for the count by balls; docs/triage/blind-runs.md
+- Run: uv run pytest -q tests/test_ball_packages.py
+- Decision: D-232
+- Open/problem: the x8 tables rest on symbols alone, no board with x8 memories seen yet
+
 ### 04-phase50-gate — done (23c1569)
 - What exists: scripts/gate_phase50.py -> evals/phase50_gate.json PASS; phase-51 step files; check.sh `fresh`; report docs/reports/2026-12-24-phase-50-phase-end.md
 - Next step will use: constraints/balls.py `_X16`, `drams`, `aliases`
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate --version
 - Decision: none
 - Open/problem: CI was red from 5c77b11 (49/03b) to 3c10fe7, a test needed a fetched board; local checks have the boards, so look at CI after each push
-
-### 03a-third-round-fixes — done (6bea04a)
-- What exists: constraints/pairs.py (`_low_forms`, `complement(net, names)`), balls.py `aliases` (second prefix), init.py `_controller`, packs.py `own_base`; board/model.py SERIES_OHM 51, split terminations; tests/test_third_round.py
-- Next step will use: CHANGELOG "Unreleased", tests/data/findings-0.9.0.json as the model for 0.10.0
-- Run: uv run pytest -q tests/test_third_round.py
-- Decision: D-230
-- Open/problem: none; the boards here keep init text and findings

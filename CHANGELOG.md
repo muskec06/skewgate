@@ -3,6 +3,11 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+- `constraints init` reads DDR3 x8, DDR4 x16 and DDR4 x8 memories by their balls too; a command ball that is tied off with a
+  resistor or goes to a test point only is no part of the bus (D-232).
+
 ## 0.11.0 — 2026-12-24
 
 Phases 49-50 (not published to a package index, D-093). `constraints init` was run on 39 public boards it had not been written for
