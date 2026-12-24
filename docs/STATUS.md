@@ -63,7 +63,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | HASH |
+| [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
 | [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | pending | |
 | [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | pending | |
 | [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
@@ -84,7 +84,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-stale-fills — done (HASH)
+### 01-stale-fills — done (625fd0b)
 - What exists: checks/t1/stale_fill.py `stale_fill`; board/samples.py `track_points`, `arc_points` (moved from checks/t2/reference.py); none on the five boards; tests/data/four_layer.kicad_pcb had a fill over a foreign via and pad, corrected
 - Next step will use: constraints/init.py `layer_roles`, `PLANE_COVER`, `NET_COVER`; board/model.py `Zone.fills`
 - Run: uv run pytest -q tests/test_stale_fill.py
