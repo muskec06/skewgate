@@ -66,7 +66,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | 3a6d188 |
 | [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | done | bebb357 |
-| [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | done | HASH |
+| [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | done | ac19c98 |
 | [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
 
 ## Open items
@@ -85,7 +85,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-gate-chain-time — done (HASH)
+### 03-gate-chain-time — done (ac19c98)
 - What exists: scripts/shared_runs.py (`timed`), scripts/gate_phase29.py (`within`), run_gates.py `TOGETHER`; chain 5, 8-45 in 27.0 min
 - Moved: T2 time of the reference board from gates 33-46 to gate 32 (once per code); a missed T1 (gates 29, 30), T2 or t2.impedance time (gate 40) is taken again alone, at most twice, all values in the JSON; gates 42 and later run three at once
 - Next step will use: scripts/gate_phase46.py `chain`, `ipc2581`
