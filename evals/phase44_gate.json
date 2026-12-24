@@ -108,7 +108,7 @@
       },
       "flyby-fixture": {
         "area_mm": 40.0,
-        "kb": 21,
+        "kb": 20,
         "linked": true,
         "mark_mm": 0.72,
         "marks": 8,
@@ -206,7 +206,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "25 passed in 5.45s"
+    "pytest": "25 passed in 7.49s"
   },
   "release": {
     "changelog": true,
@@ -216,20 +216,20 @@
     "pass": true,
     "pyproject": "0.9.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 5.83s"
+    "wheel": "1 passed in 8.33s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.2,
-      "reference_mask_range": 6.0,
-      "zynq7035-som_mask_range": 7.6
+      "reference": 7.8,
+      "reference_mask_range": 8.4,
+      "zynq7035-som_mask_range": 9.2
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 8.1,
+    "t2_wall_s": 11.8,
     "t2_walls_s": [
-      8.1
+      11.8
     ]
   },
   "triage": {
