@@ -3,7 +3,7 @@
     "clock_lag_findings": 16,
     "limits_outside_window": [],
     "open_rows": [],
-    "own_findings": 50,
+    "own_findings": 73,
     "pass": true,
     "topology": "dimm",
     "window_ps": [
@@ -49,11 +49,11 @@
   },
   "pass": true,
   "verdicts": {
-    "findings": 40,
+    "findings": 236,
     "open_rows": [],
     "pass": true,
     "verdicts": {
-      "true": 13,
+      "true": 209,
       "undecided": 27
     }
   }

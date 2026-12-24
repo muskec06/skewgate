@@ -114,24 +114,24 @@
   "pass": true,
   "rule_tests": {
     "pass": true,
-    "pytest": "18 passed, 40 deselected in 34.04s"
+    "pytest": "18 passed, 40 deselected in 34.15s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.4,
-      "reference_mask_range": 5.7,
-      "zynq7035-som_mask_range": 6.3
+      "reference": 5.0,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 6.6
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.6
+    "t2_wall_s": 7.7
   },
   "verdicts": {
     "boards": {
       "artix-dc-scm": {
-        "findings": 71,
-        "true": 70,
+        "findings": 80,
+        "true": 79,
         "undecided": 1
       },
       "butterstick": {
@@ -140,8 +140,8 @@
         "undecided": 0
       },
       "data-center-dram-tester": {
-        "findings": 50,
-        "true": 49,
+        "findings": 73,
+        "true": 72,
         "undecided": 1
       },
       "flyby-fixture": {
@@ -155,13 +155,13 @@
         "undecided": 0
       },
       "zynq7020-som": {
-        "findings": 24,
-        "true": 22,
+        "findings": 25,
+        "true": 23,
         "undecided": 2
       },
       "zynq7035-som": {
-        "findings": 40,
-        "true": 13,
+        "findings": 236,
+        "true": 209,
         "undecided": 27
       }
     },

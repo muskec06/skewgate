@@ -113,6 +113,7 @@ step files of the next phase from this list.
 | 41 | Tolerance and ranking | impedance over the mask's range; coupled noise listed without a limit; version 0.8.0; gate |
 | 42 | What would meet the limit | width and gap that meet the limit, in the finding; one line per cause; gate |
 | 43 | Planes as filled | zone fills read; reference plane, open nets and return vias on them; gate |
+| 44 | Release 0.9.0 | copper named in the gap; map of the findings in report.html; version 0.9.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

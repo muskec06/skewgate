@@ -1,0 +1,19 @@
+# Phase 43 — Planes as filled
+
+## Handoff notes
+
+### 01-read-zone-fills — done (10bd3a7)
+- What exists: board/model.py `Fill`, `Zone.fills`; board/planes.py `Planes(board, nets)` with `over(points, nets, layers)`, `contours(zone)`, `FILLED`, `OUTLINES`; board/graph.py `inside` in bands for large outlines
+- Next step will use: `Planes.over`; checks/t2/reference.py `reference_plane`; eval/seed.py `plane_gap` (must cut the fills as well)
+- Run: uv run pytest -q tests/test_planes.py
+- Decision: D-203
+- Open/problem: a fill older than the last routing cannot be seen from the file (docs/rules.md says it from 43/02 on)
+
+## Phase 43 — Planes as filled
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
+| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | b4b62bc |
+| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | a230e2e |
+| [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | done | HASH |

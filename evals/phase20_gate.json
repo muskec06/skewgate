@@ -23,7 +23,7 @@
     "boards": {
       "artix-dc-scm": {
         "exit": 1,
-        "findings": 282,
+        "findings": 291,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
@@ -45,14 +45,15 @@
       },
       "data-center-dram-tester": {
         "exit": 1,
-        "findings": 273,
+        "findings": 296,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
           "kicad-cli-drc",
           "layer-role",
           "routed-delay",
-          "via-stub-length"
+          "via-stub-length",
+          "zone-under-track"
         ],
         "without_method": []
       },

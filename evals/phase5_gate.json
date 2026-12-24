@@ -57,7 +57,7 @@
   },
   "findings": {
     "false": 0,
-    "true": 49,
+    "true": 72,
     "undecided": 1,
     "untriaged": 0
   },
@@ -75,10 +75,10 @@
     "status": "ok"
   },
   "tier_seconds": {
-    "1": 1.54,
-    "2": 31.53,
-    "3": 0.32
+    "1": 2.17,
+    "2": 33.64,
+    "3": 0.36
   },
-  "total_s": 28.73,
+  "total_s": 29.13,
   "triage_problems": []
 }

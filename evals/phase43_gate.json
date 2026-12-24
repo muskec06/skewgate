@@ -1,0 +1,228 @@
+{
+  "fills": {
+    "boards": {
+      "artix-dc-scm": {
+        "copper_share": 0.464,
+        "differ": 0,
+        "errors": 23,
+        "findings": 34,
+        "layers": 4,
+        "longest_mm": 4.332,
+        "pass": true,
+        "points": 80000,
+        "wrong": []
+      },
+      "butterstick": {
+        "copper_share": 0.495,
+        "differ": 0,
+        "errors": 0,
+        "findings": 0,
+        "layers": 5,
+        "longest_mm": 0.0,
+        "pass": true,
+        "points": 100000,
+        "wrong": []
+      },
+      "data-center-dram-tester": {
+        "copper_share": 0.626,
+        "differ": 0,
+        "errors": 0,
+        "findings": 23,
+        "layers": 12,
+        "longest_mm": 0.353,
+        "pass": true,
+        "points": 240000,
+        "wrong": []
+      },
+      "zynq7020-som": {
+        "copper_share": 0.421,
+        "differ": 0,
+        "errors": 0,
+        "findings": 1,
+        "layers": 7,
+        "longest_mm": 0.188,
+        "pass": true,
+        "points": 140000,
+        "wrong": []
+      },
+      "zynq7035-som": {
+        "copper_share": 0.621,
+        "differ": 0,
+        "errors": 107,
+        "findings": 196,
+        "layers": 6,
+        "longest_mm": 3.175,
+        "pass": true,
+        "points": 120000,
+        "wrong": []
+      }
+    },
+    "pass": true
+  },
+  "gate": "phase43",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase40": true,
+      "phase41": true,
+      "phase42": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "open_nets": {
+    "boards": {
+      "artix-dc-scm": {
+        "kicad": 0,
+        "ours": [],
+        "pass": true,
+        "unexplained": []
+      },
+      "butterstick": {
+        "kicad": 0,
+        "ours": [],
+        "pass": true,
+        "unexplained": []
+      },
+      "data-center-dram-tester": {
+        "kicad": 0,
+        "ours": [],
+        "pass": true,
+        "unexplained": []
+      },
+      "zynq7020-som": {
+        "kicad": 0,
+        "ours": [],
+        "pass": true,
+        "unexplained": []
+      },
+      "zynq7035-som": {
+        "kicad": 0,
+        "ours": [
+          "+1V5_DDR_2"
+        ],
+        "pass": true,
+        "unexplained": []
+      }
+    },
+    "pass": true
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "40 passed in 4.08s"
+  },
+  "seeded": {
+    "boards": {
+      "butterstick": {
+        "gap_mm": {
+          "/FPGA-DDR3L/A0": 1.088,
+          "/FPGA-DDR3L/A1": 0.995
+        },
+        "pass": true
+      },
+      "zynq7020-som": {
+        "gap_mm": {
+          "/Zynq_B502_DDR/DDR_A0": 1.086,
+          "/Zynq_B502_DDR/DDR_A0_T": 1.3
+        },
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 5.0,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 6.6
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 9.8
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 79,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 72,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 23,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 209,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  }
+}
