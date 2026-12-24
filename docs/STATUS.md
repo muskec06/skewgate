@@ -62,7 +62,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | e52b45b |
 | [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | done | 763b998 |
-| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | done | HASH |
+| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | done | 6cc6d4a |
 | [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
 
 ## Open items
@@ -81,7 +81,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-summary-by-group — done (HASH)
+### 03-summary-by-group — done (6cc6d4a)
 - What exists: report/causes.py `causes(findings) -> list[Cause]`, `Cause.text()`; report/model.py `Change`, `Finding.group`, `Finding.change`; block "per cause" in summary.txt, "Findings by cause" in report.html
 - Next step will use: scripts/gate_phase41.py (model for the gate; `_load`, `_with`, `triage`), checks/t2/impedance.py `width_for`, eval/seed.py for a seeded skew fault
 - Run: uv run pytest -q tests/test_causes.py
