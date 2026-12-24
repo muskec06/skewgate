@@ -25,6 +25,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skewgate.board.model import Board, Pad, Point
+from skewgate.board.once import once
 
 EPS = 1e-4  # mm
 MAX_TABLE = 2_000_000  # cells of one point-by-edge table
@@ -79,6 +80,8 @@ def _seg_dist(p: XY, a: XY, b: XY) -> float:
 
 
 def path_dist(p: XY, path: tuple[XY, ...]) -> float:
+    if len(path) == 2:  # nearly all tracks
+        return _seg_dist(p, path[0], path[1])
     return min(_seg_dist(p, a, b) for a, b in pairwise(path))
 
 
@@ -102,8 +105,11 @@ def _cross(a: XY, b: XY, c: XY, d: XY) -> bool:
 
 def path_gap(a: tuple[XY, ...], b: tuple[XY, ...]) -> float:
     """Smallest distance between two centerlines (straight parts of each path)."""
-    if len(a) == 2 and len(b) == 2 and _cross(a[0], a[1], b[0], b[1]):
-        return 0.0
+    if len(a) == 2 and len(b) == 2:
+        (a1, a2), (b1, b2) = a, b
+        if _cross(a1, a2, b1, b2):
+            return 0.0
+        return min(_seg_dist(a1, b1, b2), _seg_dist(a2, b1, b2), _seg_dist(b1, a1, a2), _seg_dist(b2, a1, a2))
     return min(min(path_dist(p, b) for p in a), min(path_dist(p, a) for p in b))
 
 
@@ -312,7 +318,11 @@ def _xy(p: Point) -> XY:
 
 
 def net_items(board: Board) -> dict[str, list[Item]]:
-    """All connectable items grouped by net name (items without a net are dropped)."""
+    """All connectable items grouped by net name (items without a net are dropped); worked out once per board."""
+    return once(board, "net_items", lambda: _net_items(board))
+
+
+def _net_items(board: Board) -> dict[str, list[Item]]:
     copper = board.copper_layers
     order = {name: i for i, name in enumerate(copper)}
     out: dict[str, list[Item]] = defaultdict(list)
@@ -351,7 +361,7 @@ def net_items(board: Board) -> dict[str, list[Item]]:
         elif zone.net and len(zone.outline) >= 3:
             outline = tuple(_xy(p) for p in zone.outline)
             out[zone.net].append(Item("zone", i, frozenset(zone.layers), _bbox(list(outline), EPS), outline=outline))
-    return out
+    return dict(out)
 
 
 def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:

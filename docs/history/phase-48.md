@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-second-round — done (db9f004)
+- What exists: docs/triage/blind-runs.md, second round: nine boards, init counted against the DRAM's balls (strobes 10 of 14, before the fixes 10 of 14); docs/reports/2026-12-24-phase-49-interim.md
+- Next step will use: constraints/lanes.py `strobe_of`, `_byte`; init.py `_pin_lanes`, `_group_lines`
+- Run: the count is a scratch script; 03b brings the ball map into the package
+- Decision: none
+- Open/problem: on OrangeCrab the lanes of 02b are wrong (strobe names swapped against the balls); 03b must fix it
+
 ### 02c-old-files — done (5963d90)
 - What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
 - Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`

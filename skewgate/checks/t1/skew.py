@@ -94,8 +94,12 @@ type _Lengths = dict[tuple[str, str] | None, dict[str, NetLength]]  # endpoints 
 
 def matched_nets(board: Board, constraints: Constraints) -> dict[str, list[str]]:
     names = sorted(n.name for n in board.nets)
-    groups = constraints.spec.groups
-    return {g.name: [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)] for g in groups}
+    out: dict[str, list[str]] = {}
+    for g in constraints.spec.groups:
+        globs = [p for p in g.nets if set(p) & set("*?[")]
+        plain = set(g.nets) - set(globs)
+        out[g.name] = [n for n in names if n in plain or any(fnmatch.fnmatchcase(n, p) for p in globs)]
+    return out
 
 
 def _measure(board: Board, constraints: Constraints, delays: SolvedDelays) -> _Lengths:

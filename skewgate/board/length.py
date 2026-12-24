@@ -30,6 +30,7 @@ from itertools import pairwise
 from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import EPS, Item, in_pad, net_items, path_dist, touching_pairs
 from skewgate.board.model import Board, Pad
+from skewgate.board.once import once
 
 type XY = tuple[float, float]
 type Key = tuple[str, int, str]  # (kind, id, layer)
@@ -131,9 +132,15 @@ def _project(p: XY, a: XY, b: XY) -> float:
 def build_length_graph(
     board: Board, net: str, delays: StackupDelays | None = None, items: list[Item] | None = None
 ) -> NetLengthGraph:
-    """Graph of one net; pass `items` (from net_items) when building many nets."""
+    """Graph of one net; `items` other than those of the board (net_items) can be given."""
     delays = delays or StackupDelays(board)
-    items = net_items(board).get(net, []) if items is None else items
+    own = net_items(board).get(net, [])
+    if (items is None or items is own) and delays.board is board:  # one graph per net and set of speeds
+        return once(delays, ("graph", net), lambda: _length_graph(board, net, delays, own))
+    return _length_graph(board, net, delays, own if items is None else items)
+
+
+def _length_graph(board: Board, net: str, delays: StackupDelays, items: list[Item]) -> NetLengthGraph:
     g = NetLengthGraph(net=net, board=board, items=items)
     copper = board.copper_layers
     pads = board.pads

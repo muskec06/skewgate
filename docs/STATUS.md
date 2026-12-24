@@ -4,7 +4,7 @@ Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
 **Next step:** [phase-49/04-phase49-gate](steps/phase-49/04-phase49-gate.md)
-**Report counter:** 7/8 finished steps (interim report at 4; phase report at phase end)
+**Report counter:** 8/9 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
-| 49 | Blind runs | 8 | active |
+| 49 | Blind runs | 9 | active |
 
 ## Phase 49 — Blind runs
 
@@ -74,6 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
 | [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | 898ce3b |
+| [03d-faster-t1](steps/phase-49/03d-faster-t1.md) | done | HASH |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -92,6 +93,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03d-faster-t1 — done (HASH)
+- What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it; run_gates.py starts gate 28 first in its batch
+- Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running
+- Run: uv run pytest -q tests/test_once.py
+- Decision: D-227
+- Open/problem: a tier 2 run is almost only KiCad's own DRC (80 of 81 s on zynq7035-som)
+
 ### 03c-series-parts — done (898ce3b)
 - What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
@@ -105,10 +113,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_balls.py
 - Decision: D-226
 - Open/problem: only DDR3 x16 (96 balls); resistor arrays (RN) between memory and controller are not joined, such a bus gets no groups
-
-### 03-second-round — done (db9f004)
-- What exists: docs/triage/blind-runs.md, second round: nine boards, init counted against the DRAM's balls (strobes 10 of 14, before the fixes 10 of 14); docs/reports/2026-12-24-phase-49-interim.md
-- Next step will use: constraints/lanes.py `strobe_of`, `_byte`; init.py `_pin_lanes`, `_group_lines`
-- Run: the count is a scratch script; 03b brings the ball map into the package
-- Decision: none
-- Open/problem: on OrangeCrab the lanes of 02b are wrong (strobe names swapped against the balls); 03b must fix it

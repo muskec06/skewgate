@@ -12,6 +12,8 @@ from itertools import pairwise
 
 from pydantic import BaseModel, ConfigDict
 
+from skewgate.board.once import once
+
 
 class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -193,7 +195,7 @@ class Board(_Frozen):
 
     @property
     def pads(self) -> tuple[Pad, ...]:
-        return tuple(pad for fp in self.footprints for pad in fp.pads)
+        return once(self, "pads", lambda: tuple(pad for fp in self.footprints for pad in fp.pads))
 
     def extent(self) -> tuple[float, float, float, float] | None:
         """x0, y0, x1, y1 around the pads, vias and tracks; None for a board without any."""
@@ -204,10 +206,13 @@ class Board(_Frozen):
         xs, ys = [p.x for p in points], [p.y for p in points]
         return round(min(xs), 3), round(min(ys), 3), round(max(xs), 3), round(max(ys), 3)
 
-    def joins(self) -> list[Join]:
+    def joins(self) -> tuple[Join, ...]:
         """Where one signal goes on under another net name: net-tie footprints (D-139) and series
         resistors (D-172): a part R<n> of at most SERIES_OHM between two signal nets. A net with a zone
         or more than SIGNAL_PADS pads is a supply; P and N of a pair are joined by a termination."""
+        return once(self, "joins", self._joins)
+
+    def _joins(self) -> tuple[Join, ...]:
         out = [Join(fp.refdes, group, 0.0) for fp in self.footprints for group in fp.net_tie_groups]
         count = Counter(p.net for p in self.pads if p.net)
         supply = {z.net for z in self.zones}
@@ -222,7 +227,7 @@ class Board(_Frozen):
                 continue
             a, b = (next(p for p in fp.pads if p.net == n).position for n in nets)
             out.append(Join(fp.refdes, tuple(p.pin for p in fp.pads), math.dist((a.x, a.y), (b.x, b.y))))
-        return out
+        return tuple(out)
 
     def tie_chains(self) -> dict[str, tuple[str, ...]]:
         """Net -> sorted nets it is joined to through `joins` (only nets in a chain)."""
