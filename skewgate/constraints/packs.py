@@ -178,9 +178,13 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
     for section in _SECTIONS:
         for entry in getattr(spec, section):
             merged[section][entry.name] = entry
+    related = {g.name for g in spec.groups if g.relative_to}
     clocked = {g.name for g in spec.groups if g.clock}  # a board group with its own clock (D-141)
     notes = [
-        n for n in notes if not (n.endswith("clock lag not checked") and any(f": {g} has no " in n for g in clocked))
+        n
+        for n in notes
+        if not (n.endswith("clock lag not checked") and any(f": {g} has no " in n for g in clocked))
+        and not (n.endswith("window skew used") and any(f": {g} has no " in n for g in related))
     ]
     try:
         new = ConstraintSet.model_validate(

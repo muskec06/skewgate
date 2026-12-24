@@ -45,6 +45,9 @@ Two buses of one pack (DDR4 on the processor and on the logic) are written as a 
 `prefixes: {ddr4: [PL_DDR4_, PS_DDR4_]}`. Group names then end in the prefix (`DQ_lane0_PS_DDR4`), as they do whenever two
 buses would give the same name (D-215). A further bus counts when it has a DRAM's address nets, so NAND flash is left out.
 
+When a lane's strobe has another name than the bus (`U2_LDQS+` beside `DDR_DQ0`), init takes strobe and mask from the
+memory's pins: the byte of the DRAM on which the lane's DQ nets end has its own DQS and DM pins (D-217). A note names them.
+
 `--pack ddr3` (or ddr4, ecp5-ddr3) forces the memory pack over the vendor choice.
 
 To review a hand-written file against what the board suggests (D-117):

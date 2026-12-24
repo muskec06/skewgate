@@ -38,6 +38,7 @@ from pathlib import Path
 
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
+from skewgate.constraints.lanes import strobe_of
 from skewgate.constraints.packs import bus_labels, derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, is_net_or_pair, pair_names, true_suffix
 from skewgate.constraints.schema import Group, Source, Topology
@@ -363,6 +364,55 @@ def buses(nets: list[str]) -> list[str]:
     return [p for p, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if n >= MIN_DQ]
 
 
+@dataclass
+class _PinLanes:
+    """Lanes whose strobe the net names do not give, written from the memory's pins (D-217)."""
+
+    endpoints: dict[str, tuple[str, str]] = field(default_factory=dict[str, tuple[str, str]])
+    lines: list[str] = field(default_factory=list[str])
+    notes: list[str] = field(default_factory=list[str])
+    nets: set[str] = field(default_factory=set[str])  # the strobe and mask nets
+
+
+def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: set[str]) -> _PinLanes:
+    out = _PinLanes()
+    nets = sorted(n.name for n in board.nets)
+    names = set(nets)
+    files = [load_pack(find_pack(pk)).for_topology("dimm" if pk in dimms else "component") for pk, _ in packs]
+    labels = bus_labels([(p, x) for p, (_, x) in zip(files, packs, strict=True)], nets)
+    for (_, prefix), p, label in zip(packs, files, labels, strict=True):
+        templates = {t.name: t for t in p.templates}
+        found: list[str] = []
+        pairs: dict[str, tuple[Group, str | None, set[str], tuple[str, str]]] = {}
+        for d in (d for d in p.derive if d.relative_to and "{lane}" in d.name and any(m.per for m in d.members)):
+            for g in derive_groups(p, d, nets, prefix, label)[0]:
+                data = {n for n in nets if any(fnmatch.fnmatchcase(n, x) for x in g.nets)}
+                strobe = strobe_of(board, data, first) if g.relative_to is None else None
+                if strobe is None:
+                    continue
+                lane = next(k for k in range(len(nets)) if d.name.format(lane=k) + label == g.name)
+                more = {*strobe.pair, *([strobe.mask] if strobe.mask else [])}
+                out.nets |= more
+                out.endpoints[g.name] = (first, strobe.device)
+                members = sorted(data | (more - set(strobe.pair)))
+                out.lines += _group_lines(templates[d.template], g.name, members, strobe.base)
+                found.append(f"{g.name} {strobe.base}")
+                for q in p.derive:
+                    if templates[q.template].pairs and any(re.fullmatch(m.regex, f"DQS{lane}_P") for m in q.members):
+                        options = (o.format(lane=lane, prefix=prefix) for o in (q.clock or "").split("|"))
+                        clock = next((o for o in options if o and is_net_or_pair(o, names)), None)
+                        name = q.name.format(lane=lane) + label
+                        old = pairs.get(name)
+                        both = {*strobe.pair, *(old[2] if old else ())}
+                        pairs[name] = (templates[q.template], clock, both, (first, strobe.device))
+        for name, (template, clock, both, ends) in pairs.items():
+            out.endpoints[name] = ends
+            out.lines += _group_lines(template, name, sorted(both), None, clock)
+        if found:
+            out.notes.append(f"strobes and masks taken from the memory's pins, not from net names: {', '.join(found)}")
+    return out
+
+
 def _has_addresses(prefix: str, nets: list[str]) -> bool:
     """The bus has a DRAM's address nets; NAND flash, eMMC and HyperRAM have DQ nets without them."""
     rx = re.compile(re.escape(prefix) + r"A(\d+)")
@@ -622,6 +672,12 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
                 notes.append(f"topology: {second} is a DIMM socket; {mem[0]} limits for FPGA to DIMM used")
             else:
                 notes.append(f"topology: {second} is a DIMM socket, but {mem[0]} has only component limits")
+        each = bus_packs or ([mem] if mem else [])
+        dimms = _dimm_packs(board, bus_packs, first)[0] if bus_packs else {pk for pk, _ in each if topology == "dimm"}
+        pins = _pin_lanes(board, each, first, dimms)
+        lane |= pins.nets
+        notes += pins.notes
+        ends = "".join(f"{_q(k)}: [{a}, {b}], " for k, (a, b) in pins.endpoints.items() if b != second or bus_packs)
         ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads, topology) if mem and not bus_packs else None
         if bus_packs:
             dimms, dimm_notes = _dimm_packs(board, bus_packs, first)
@@ -630,11 +686,12 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
                 lines.append(f"topology: {{{', '.join(f'{pk}: dimm' for pk in sorted(dimms))}}}")
             tied_ends, rank_lines, tied_notes = _tied_buses(board, bus_packs, first, dimms)
             notes += tied_notes
-            lines.append(f"endpoints: {{{', '.join(f'{_q(k)}: [{a}, {b}]' for k, (a, b) in tied_ends.items())}}}")
+            shown = ", ".join(f"{_q(k)}: [{a}, {b}]" for k, (a, b) in tied_ends.items() if k not in pins.endpoints)
+            lines.append(f"endpoints: {{{ends}{shown}}}")
         elif ranks:
             rank_lines = ranks[1]
             notes += ranks[2]
-            lines.append(f'endpoints: {{"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
+            lines.append(f'endpoints: {{{ends}"*_R1": [{first}, {ranks[0]}], "*": [{first}, {second}]}}')
             notes.append(f"ranks: {second} (rank 0) and {ranks[0]} (rank 1, groups *_R1) share the lane nets")
         else:
             flyby = _flyby(board, mem[0], mem[1], nets, (first, second), lane, topology) if mem else None
@@ -642,8 +699,9 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             if flyby:
                 rank_lines = flyby[1]
                 notes += flyby[2]
-                extra = "".join(f'"{k}": [{a}, {b}], ' for k, (a, b) in flyby[0].items())
-            lines.append(f'endpoints: {{{extra}"*": [{first}, {second}]}}')
+                extra = "".join(f'"{k}": [{a}, {b}], ' for k, (a, b) in flyby[0].items() if k not in pins.endpoints)
+            lines.append(f'endpoints: {{{ends}{extra}"*": [{first}, {second}]}}')
+        rank_lines += pins.lines
     elif mem:
         notes.append("endpoints: lane nets reach fewer than two footprints; set endpoints by hand")
     roles = layer_roles(board)
