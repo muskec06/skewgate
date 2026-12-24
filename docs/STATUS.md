@@ -63,7 +63,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
 | [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | b4b62bc |
-| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | HASH |
+| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | a230e2e |
 | [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | pending | |
 
 ## Open items
@@ -82,7 +82,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-connectivity-over-fills — done (HASH)
+### 03-connectivity-over-fills — done (a230e2e)
 - What exists: board/graph.py one item per filled area, `_on_zone` (one table per area), `_along`, `nearest_edge`; checks/t2/return_via.py `_Vias`; KiCad 10 counts 0 unconnected on the five boards with fills, skewgate 0 but for C111.1 on zynq7035-som (0.003 mm overlap, explained in its triage)
 - Next step will use: scripts/gate_phase42.py as model; `Planes.over`; eval/seed.py `plane_gap`; compare_triage
 - Run: uv run pytest -q tests/test_connectivity.py tests/test_return_via.py
