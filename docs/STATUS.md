@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
-| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | HASH |
+| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -91,7 +91,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-memory-balls — done (HASH)
+### 03b-memory-balls — done (e7ecfa4)
 - What exists: constraints/balls.py (`BALLS`, `drams`, `aliases`, `renamed`); constraints field `names`; init.py `build` compares `_build`'s groups with the balls; `CK`/`~{CK}` is a pair (pairs.py `_overbar`)
 - Next step will use: docs/triage/blind-runs.md (both rounds, six rows), tests of 02a-03b for gate 49
 - Run: uv run pytest -q tests/test_balls.py
