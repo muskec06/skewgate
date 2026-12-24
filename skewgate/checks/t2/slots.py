@@ -93,9 +93,12 @@ class Slots:
                 f"apart, copper {2 * a.radius:.2f} and {2 * b.radius:.2f} mm, clearance {ra - a.radius:.2f} and "
                 f"{rb - b.radius:.2f} mm); it stays "
             )
-            text += f"at a clearance of {clearance:.3f} mm or less, or " if clearance > 0 else ""
-            text += f"with the holes {needed:.2f} mm apart"
-            text += f" (zone width {least:g} mm or more)" if least else ""
-            change = Change(action="clearance", mm=clearance) if clearance > 0 else None
+            if least:
+                text += f"at a clearance of {clearance:.3f} mm or less, or " if clearance > 0 else ""
+                text += f"with the holes {needed:.2f} mm apart (zone width {least:g} mm or more)"
+            else:  # IPC-2581 does not hold it
+                text += "at a smaller clearance or with the holes farther apart; the file does not say how narrow the "
+                text += "plane may get"
+            change = Change(action="clearance", mm=clearance) if least and clearance > 0 else None
             found.append((clearance, Slot(text, change)))
         return max(found, key=lambda f: f[0])[1] if found else None

@@ -14,6 +14,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - A t2.reference_plane finding over a slot names the two vias whose clearance holes meet there and the clearance, or the
   distance, at which copper stays between them (`change`: `clearance`). A gap inside one clearance hole of another net's via
   is a warning now, as for the net's own vias.
+- IPC-2581 files: contours with their cutouts are read as filled copper, so the plane checks see slots and holes as in a KiCad
+  file. A file with drawn plane outlines is still checked by outline, and the report says so.
 
 ## 0.9.0 — 2026-12-24
 

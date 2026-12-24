@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-46/02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-46/03-gate-chain-time](steps/phase-46/03-gate-chain-time.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-45-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
 
@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | 3a6d188 |
-| [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | pending | |
+| [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | done | HASH |
 | [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | pending | |
 | [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
 
@@ -85,6 +85,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-ipc2581-planes — done (HASH)
+- What exists: board/ipc2581.py reads contours and `Cutout` as fills (`_ring`, `_one_contour`, `_drawn_outlines`); board/foreign.py `foreign_copper`, `items_by_layer` (moved from t1.stale_fill). Same findings of the four plane checks from the .kicad_pcb and its export on butterstick, zynq7020-som, zynq7035-som (196 of 196 on the last)
+- Next step will use: scripts/run_gates.py, scripts/shared_runs.py, evals/gate_runs.json
+- Run: uv run pytest -q tests/test_ipc2581.py
+- Decision: D-211
+- Open/problem: kicad-cli 10.0.9 does not finish the export of artix-dc-scm and data-center-dram-tester (stopped after 500 s), so gate 46 compares three boards; no export from Altium or Allegro was at hand
+
 ### 01-what-forms-the-slot — done (3a6d188)
 - What exists: checks/t2/slots.py `Slots(board, planes, nets)`, `.at`, `.hole_at`, `signal_holes`; `Change.action` "clearance"; `Zone.min_thickness`; scripts/gate_phase46.py `slots` (61 of 61 confirmed in the raw file), `refill` (KiCad refilled with the named 0.111 mm: 61 slots -> 0, 64 errors -> 0)
 - Next step will use: board/ipc2581.py `Contour` branch, `_outline`; board/model.py `Fill`; the export of a KiCad board has one Contour per island, no Cutout
@@ -98,10 +105,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 45
 - Decision: D-209 (phase 46)
 - Open/problem: nothing else may run on the machine while gates run (times)
-
-### 03-broadside-under-mask — done (fefb3c3)
-- What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
-- Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
-- Run: uv run pytest -q tests/test_coupled.py
-- Decision: D-208
-- Open/problem: none

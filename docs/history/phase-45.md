@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-broadside-under-mask — done (fefb3c3)
+- What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
+- Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
+- Run: uv run pytest -q tests/test_coupled.py
+- Decision: D-208
+- Open/problem: none
+
 ### 02-planes-in-init — done (8adb37e)
 - What exists: constraints/init.py `layer_roles` uses the fills when the file has them: all supplies on a layer count together, a net without copper there is not listed. Seven boards: same layers and roles as before; only butterstick In4 drops two nets without copper worth naming (+2V5, VDDAUXA)
 - Next step will use: sim/coupled.py `CoupledLine.sep`, `_grid`; sim/noise.py `piece_line`; docs/t3.md "Crosstalk under solder mask"

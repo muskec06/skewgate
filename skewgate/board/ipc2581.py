@@ -7,7 +7,9 @@ Our own reader on stdlib ``xml.etree``. Conventions of the board model are kept:
 - y points down as in KiCad (IPC-2581 y points up, so y is negated);
 - copper layers are renamed by stack order to F.Cu, In1.Cu, ..., B.Cu (the IPC names are
   kept in ``Board.layer_aliases``), so constraints written for KiCad names apply unchanged.
-Copper polygons become zones; their outline is the exported (usually filled) contour.
+Copper polygons become zones: the contour with its cutouts (IPC-2581C 3.4.4 and 3.4.6) is a fill, as exporters write the
+copper of a plane. A file whose contours run over the holes of other nets holds drawn outlines instead; its zones keep
+the outline only, as a KiCad file without fills does (D-211).
 Not read: net classes, pin functions, die lengths (not in the format), silkscreen, outline.
 """
 
@@ -19,9 +21,11 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
 
+from skewgate.board.foreign import foreign_copper, items_by_layer
 from skewgate.board.model import (
     Arc,
     Board,
+    Fill,
     Footprint,
     Layer,
     Net,
@@ -42,6 +46,8 @@ _Hole = tuple[str, Point, float, str | None, str]  # drill layer, pos, diameter,
 _SUFFIX = re.compile(r"(.+)_(\d+)")
 _NO_NET = {"", "no net", "no_net", "$none$"}
 _KEY = 1e-4  # mm; positions are matched on this grid
+CURVE_MM = 0.02  # steps along the curves of a copper contour
+DRAWN_SHARE = 0.05  # share of vias and pads inside foreign contours from which these are drawn outlines, no fills
 
 
 class Ipc2581Error(ValueError):
@@ -132,7 +138,35 @@ def load_ipc2581(path: str | Path) -> Board:
     if _tag(root) != "IPC-2581":
         raise Ipc2581Error(f"{path}: not an IPC-2581 file (root <{_tag(root)}>)")
     board = _Reader(root).board()
+    if _drawn_outlines(board):
+        board = board.model_copy(update={"zones": tuple(z.model_copy(update={"fills": None}) for z in board.zones)})
     return board.model_copy(update={"source": str(path)})
+
+
+def _curve(start: Point, mid: Point, end: Point, centre: Point) -> list[Point]:
+    """Points along an arc through `mid`, without its start."""
+    a0, am = (math.atan2(p.y - centre.y, p.x - centre.x) for p in (start, mid))
+    half = (am - a0 + math.pi) % (2 * math.pi) - math.pi  # half the sweep, at most half a turn
+    r = math.dist((start.x, start.y), (centre.x, centre.y))
+    n = max(2, math.ceil(2 * abs(half) * r / CURVE_MM))
+    turns = (a0 + 2 * half * k / n for k in range(1, n))
+    return [*(Point(x=centre.x + r * math.cos(a), y=centre.y + r * math.sin(a)) for a in turns), end]
+
+
+def _one_contour(rings: list[list[Point]]) -> tuple[float, ...]:
+    """The first ring with the others cut out of it: each is reached over a cut of no width, as KiCad writes holes."""
+    outer, *cuts = [r for r in rings if r] or [[]]
+    points = list(outer)
+    for cut in cuts:
+        points += [outer[0], *cut, cut[0]]
+    return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in (p.x, p.y))
+
+
+def _drawn_outlines(board: Board) -> bool:
+    """Whether the contours are outlines as drawn: many vias and pads of other nets lie inside them."""
+    holes = {i for items in (its for _, its in items_by_layer(board).values()) for i in items if i[0] != "track"}
+    inside = {i for f in foreign_copper(board) for i in f.items if i[0] != "track"}
+    return len(inside) > DRAWN_SHARE * len(holes)
 
 
 class _Reader:
@@ -329,7 +363,9 @@ class _Reader:
                     elif tag == "Contour":
                         poly = _kid(el, "Polygon")
                         if poly is not None:
-                            zones.append(Zone(net=net, layers=(layer,), outline=self._outline(poly)))
+                            rings = [self._ring(poly), *(self._ring(cut) for cut in _kids(el, "Cutout"))]
+                            fill = Fill(layer=layer, xy=_one_contour(rings))
+                            zones.append(Zone(net=net, layers=(layer,), outline=self._outline(poly), fills=(fill,)))
                     elif tag == "Pad":
                         loc = _kid(el, "Location")
                         pos = self.pt(loc) if loc is not None else Point(x=0, y=0)
@@ -367,6 +403,21 @@ class _Reader:
         if len(pts) > 1 and pts[0] == pts[-1]:
             pts.pop()
         return tuple(pts)
+
+    def _ring(self, poly: ET.Element) -> list[Point]:
+        """Corners of a closed polygon, curves in steps of CURVE_MM."""
+        pts: list[Point] = []
+        for el in poly:
+            tag = _tag(el)
+            if tag == "PolyStepCurve" and pts:
+                end, centre = self.pt(el), self.pt(el, "centerX", "centerY")
+                clockwise = (el.get("clockwise") or "false").lower() == "true"
+                pts += _curve(pts[-1], self.arc(pts[-1], end, centre, clockwise), end, centre)
+            elif tag in ("PolyBegin", "PolyStepSegment"):
+                pts.append(self.pt(el))
+        if len(pts) > 1 and pts[0] == pts[-1]:
+            pts.pop()
+        return pts
 
     def _polyline(self, el: ET.Element, layer: str, net: str | None, segments: list[Segment], arcs: list[Arc]) -> None:
         width = self.width(el)

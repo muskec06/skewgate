@@ -2,13 +2,17 @@
 # Copyright (C) 2026 Mustafa Keceli
 """IPC-2581 reader (D-047): the hand-written four_layer.xml is the design of four_layer.kicad_pcb."""
 
+import re
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from skewgate.board import BoardFormatError, load_board
+from skewgate.board.foreign import foreign_copper
 from skewgate.board.length import net_lengths
 from skewgate.board.model import Board
+from skewgate.board.planes import Planes
 from skewgate.pipeline import run_pipeline
 
 DATA = Path(__file__).parent / "data"
@@ -116,3 +120,31 @@ def test_exporter_suffix_undone(tmp_path: Path) -> None:
 def test_suffix_kept_without_collision(tmp_path: Path) -> None:
     nets = _renamed_nets(tmp_path, "GND1")
     assert "GND_2" in nets and "GND" not in nets
+
+
+FILLED = """<Contour>
+  <Polygon><PolyBegin x="0.1" y="-0.1"/><PolyStepSegment x="49.9" y="-0.1"/><PolyStepSegment x="49.9" y="-39.9"/>
+    <PolyStepSegment x="0.1" y="-39.9"/><PolyStepSegment x="0.1" y="-0.1"/></Polygon>
+  <Cutout><PolyBegin x="22.5" y="-22"/>
+    <PolyStepCurve x="21.5" y="-22" centerX="22" centerY="-22" clockwise="false"/>
+    <PolyStepCurve x="22.5" y="-22" centerX="22" centerY="-22" clockwise="false"/></Cutout>
+  <Cutout><PolyBegin x="38.9" y="-18.9"/><PolyStepSegment x="41.1" y="-18.9"/><PolyStepSegment x="41.1" y="-21.1"/>
+    <PolyStepSegment x="38.9" y="-21.1"/><PolyStepSegment x="38.9" y="-18.9"/></Cutout>
+</Contour>"""
+
+
+def test_contours_with_cutouts_are_fills(tmp_path: Path) -> None:
+    assert all(z.fills is None for z in load_board(IPC).zones)  # a drawn outline: it runs over the via and pad of DQ0
+    path = tmp_path / "filled.xml"
+    path.write_text(re.sub(r"<Contour>.*?</Contour>", FILLED, IPC.read_text(), count=1, flags=re.S))
+    board = load_board(path)
+    planes = Planes(board, ["GND"])
+    assert planes.filled
+    turns = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    ring = np.stack((np.cos(turns), np.sin(turns)), axis=1)
+    centre = np.array([22.0, 22.0])
+    assert not planes.over(centre + 0.49 * ring, ["GND"], ["In1.Cu"]).any()  # round, not the chord between its corners
+    assert planes.over(centre + 0.51 * ring, ["GND"], ["In1.Cu"]).all()
+    square = np.array([[40.0, 20.0], [41.0, 21.0], [41.2, 20.0], [10.0, 10.0], [22.0, 5.0], [50.5, 20.0]])
+    assert planes.over(square, ["GND"], ["In1.Cu"]).tolist() == [False, False, True, True, True, False]
+    assert foreign_copper(board) == []

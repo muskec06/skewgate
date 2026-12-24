@@ -7,7 +7,7 @@ model described here, not sign-off.
 | Rule | Tier | Measures | Against | Known limits of the model |
 | --- | --- | --- | --- | --- |
 | kicad.drc | 2 | KiCad's own DRC (`kicad-cli`) | the board's KiCad rules | skipped without kicad-cli; KiCad files only |
-| t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone fills; overlap counts) | 1 island | zones as filled in the board file, thermal spokes included; a file without fills: outlines, where a pad cut off inside a zone does not show (D-203) |
+| t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone fills; overlap counts) | 1 island | zones as filled in the board file, thermal spokes included; a file without fills, or IPC-2581 with drawn outlines (D-211): outlines, where a pad cut off inside a zone does not show (D-203) |
 | t1.stale_fill | 1 | tracks, vias and pads of other nets inside a zone fill, per zone net and layer | 0 | KiCad keeps fills clear of other nets, so this is a board changed after its last fill, or a short; a fill that became too small because copper went away is not seen (D-207) |
 | t1.delay_range | 1 | routed delay per net | group `min_delay` / `max_delay` | delay per layer from the stackup, outer layers as in t1.skew; package delay only with `fpga` data |
 | t1.skew | 1 | delay spread in a group, or offset from `relative_to` | `max_skew` | pad-to-pad between `endpoints`; package delay from `fpga.package_delays` or die lengths; groups `G` and `G_R1` (two ranks): branch delay rank 1 minus rank 0 on shared nets in the note, not judged (no limit); outer layers: solved speed with pair coupling when the stackup gives mask thickness and eps_r, else closed form (docs/t3.md, D-151); the note names the source |
