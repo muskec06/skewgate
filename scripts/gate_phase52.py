@@ -65,7 +65,7 @@ def pack() -> dict[str, object]:
         return float(text.split()[0])
 
     for row, template, fields in LIMITS:
-        want = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", rows[row])]
+        want = [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", rows[row].replace("+/-", ""))]
         if [number(groups[template][f]) for f in fields] != want or groups[template]["verified"] is not True:
             wrong.append(f"{template}: {', '.join(fields)}")
     targets = {i["name"]: i for i in data["impedance"]}
