@@ -407,7 +407,8 @@ class ConstraintSet(_Model):
     version: Literal[1] = 1
     board: BoardInfo | None = None
     includes: tuple[str, ...] = ()
-    prefixes: dict[str, str] = {}  # pack name -> the only net-name prefix its derivation accepts, e.g. "DDR3_"
+    # pack name -> the only net-name prefix its derivation accepts, e.g. "DDR3_"; several for several buses (D-215)
+    prefixes: dict[str, str | tuple[str, ...]] = {}
     # pack name -> what the FPGA is routed to: memory devices on the board (default) or a DIMM socket (D-146)
     topology: dict[str, Topology] = {}
     # group-name glob -> (driver, receiver) refdes globs: delay-group nets are measured pad to pad
@@ -419,6 +420,11 @@ class ConstraintSet(_Model):
             if fnmatch.fnmatchcase(group, pattern):
                 return ends
         return None
+
+    def prefixes_of(self, pack: str) -> tuple[str | None, ...]:
+        """The net-name prefix of each bus of `pack`; (None,) takes any prefix."""
+        given = self.prefixes.get(pack)
+        return (given,) if given is None or isinstance(given, str) else given
 
     layers: tuple[LayerRole, ...] = ()
     impedance: tuple[ImpedanceTarget, ...] = ()

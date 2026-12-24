@@ -41,6 +41,10 @@ Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (
 `prefixes` entry per bus and per-DRAM groups `<name>_<refdes>` on the chain nets that reach each
 DRAM; strobe pairs are written with that DRAM's clock net; endpoints are listed per group (D-141).
 
+Two buses of one pack (DDR4 on the processor and on the logic) are written as a list,
+`prefixes: {ddr4: [PL_DDR4_, PS_DDR4_]}`. Group names then end in the prefix (`DQ_lane0_PS_DDR4`), as they do whenever two
+buses would give the same name (D-215). A further bus counts when it has a DRAM's address nets, so NAND flash is left out.
+
 `--pack ddr3` (or ddr4, ecp5-ddr3) forces the memory pack over the vendor choice.
 
 To review a hand-written file against what the board suggests (D-117):

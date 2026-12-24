@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase46-gate — done (a8c5bb7)
+- What exists: scripts/gate_phase46.py -> evals/phase46_gate.json PASS; phase-47 step files; report docs/reports/2026-12-24-phase-46-phase-end.md
+- Next step will use: rules/zynq7.yaml as model; checks/t2/fpga_pins.py; UG571 v1.16 Table 1-77 (docs.amd.com/api/khub/documents/kFbaUC5HGcXyGNauhgU6Gw/content, pdftotext -layout)
+- Run: python3 scripts/run_gates.py 46
+- Decision: D-212 (phase 47)
+- Open/problem: none
+
 ### 03-gate-chain-time — done (ac19c98)
 - What exists: scripts/shared_runs.py (`timed`), scripts/gate_phase29.py (`within`), run_gates.py `TOGETHER`; chain 5, 8-45 in 27.0 min
 - Moved: T2 time of the reference board from gates 33-46 to gate 32 (once per code); a missed T1 (gates 29, 30), T2 or t2.impedance time (gate 40) is taken again alone, at most twice, all values in the JSON; gates 42 and later run three at once

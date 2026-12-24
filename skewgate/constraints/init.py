@@ -37,11 +37,12 @@ from pathlib import Path
 
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
-from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
+from skewgate.constraints.packs import bus_labels, derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
 
 MIN_DQ = 8
+MIN_ADDR = 10  # a DDR3 or DDR4 device has at least A0 to A13; a few may be named after their second function
 LEFT_SHOWN = 8  # nets named in the "fit no pattern" note
 PLANE_COVER = 0.5
 NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as plane nets
@@ -140,11 +141,13 @@ def _dq_prefixes(pack: str, nets: list[str]) -> Counter[str]:
 
 
 def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] | None:
-    """(pack, prefix) of the memory bus, or None when no prefix has MIN_DQ DQ nets."""
+    """(pack, prefix) of the memory bus, or None when no prefix has MIN_DQ DQ nets. A bus with address nets goes
+    before a larger one without (NAND flash)."""
     counts = _dq_prefixes(forced or "ddr3", nets)
     if not counts:
         return None
-    prefix, n = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+    enough = {p: n for p, n in counts.items() if n >= MIN_DQ} or counts
+    prefix, n = min(enough.items(), key=lambda kv: (not _has_addresses(kv[0], nets), -kv[1], kv[0]))
     if n < MIN_DQ:
         return None
     if forced:
@@ -356,6 +359,12 @@ def buses(nets: list[str]) -> list[str]:
     return [p for p, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if n >= MIN_DQ]
 
 
+def _has_addresses(prefix: str, nets: list[str]) -> bool:
+    """The bus has a DRAM's address nets; NAND flash, eMMC and HyperRAM have DQ nets without them."""
+    rx = re.compile(re.escape(prefix) + r"A(\d+)")
+    return len({m[1] for n in nets if (m := rx.match(n))}) >= MIN_ADDR
+
+
 def _common(names: list[str]) -> str:
     """Longest common leading characters of `names`."""
     lo, hi = min(names), max(names)
@@ -404,13 +413,33 @@ def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, 
     return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ddr3
 
 
+def _dimm_packs(board: Board, packs: list[tuple[str, str]], first: str) -> tuple[set[str], list[str]]:
+    """Packs whose DIMM limits apply: every bus of the pack ends at a DIMM socket. And notes for the rest."""
+    names = sorted({n.name for n in board.nets})
+    sockets: dict[str, list[bool]] = defaultdict(list)
+    for pack, prefix in packs:
+        mine = _lane_nets(pack, prefix, names)
+        pads = Counter(p.refdes for p in board.pads if p.net in mine and p.refdes != first)
+        most = min(pads, key=lambda r: (-pads[r], r), default="")
+        sockets[pack].append(_is_dimm(board, most))
+    dimms = {k for k, v in sockets.items() if all(v) and "dimm" in load_pack(find_pack(k)).topologies}
+    notes = [f"topology: {k} is routed to a DIMM socket; the pack's DIMM limits are used" for k in sorted(dimms)]
+    notes += [
+        f"topology: a bus of {k} ends at a DIMM socket, but the component limits are used for all its buses"
+        for k, v in sorted(sockets.items())
+        if any(v) and k not in dimms
+    ]
+    return dimms, notes
+
+
 def _tied_buses(
-    board: Board, packs: list[tuple[str, str]], first: str
+    board: Board, packs: list[tuple[str, str]], first: str, dimms: set[str]
 ) -> tuple[dict[str, tuple[str, str]], list[str], list[str]]:
     """(endpoints by group name, group lines, notes) for several buses and/or fly-by trunks cut by
     net ties (D-141): lane groups come from the packs at load and are measured to their own DRAM;
     every non-lane group is written per DRAM as `<name>_<refdes>` on the chain nets reaching that
-    DRAM; strobe groups with a clock are written with the clock net reaching their DRAM."""
+    DRAM; strobe groups with a clock are written with the clock net reaching their DRAM. `dimms`: packs whose
+    DIMM limits are used. Group names end in the bus's prefix where two buses would share them (D-215)."""
     chains = _chain_bases(board)
     in_chain = {n for c in chains.values() for n in c}
     refs, own = _refs_by_net(board), _refs_by_net(board)  # with every part of a chain under its base; per net
@@ -420,13 +449,15 @@ def _tied_buses(
     endpoints: dict[str, tuple[str, str]] = {}
     lines: list[str] = []
     notes: list[str] = []
-    for pack, prefix in packs:
-        p = load_pack(find_pack(pack))
+    board_nets = [n.name for n in board.nets]
+    files = [load_pack(find_pack(pack)).for_topology("dimm" if pack in dimms else "component") for pack, _ in packs]
+    labels = bus_labels([(p, prefix) for p, (_, prefix) in zip(files, packs, strict=True)], sorted(board_nets))
+    for (pack, prefix), p, label in zip(packs, files, labels, strict=True):
         lane_groups: list[tuple[Group, Group, list[str]]] = []  # template, derived, nets
         shared: list[tuple[Group, Group, list[str]]] = []
         for d in p.derive:
             template = next(t for t in p.templates if t.name == d.template)
-            groups, _ = derive_groups(p, d, names, prefix)
+            groups, _ = derive_groups(p, d, names, prefix, label)
             for g in groups:
                 raw = [n for n in names if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
                 (lane_groups if any(m.lane_from for m in d.members) else shared).append((template, g, raw))
@@ -441,8 +472,7 @@ def _tied_buses(
             if g.clock and _tap(g.clock, owner[g.name], chains, own) != g.clock:
                 clock = _tap(g.clock, owner[g.name], chains, own)
                 lines += _group_lines(template, g.name, raw, g.relative_to, clock)
-        board_nets = [n.name for n in board.nets]
-        at_load = {g.name for d in p.derive for g in derive_groups(p, d, board_nets, prefix)[0]}
+        at_load = {g.name for d in p.derive for g in derive_groups(p, d, board_nets, prefix, label)[0]}
         for template, g, raw in shared:
             written: set[str] = set()
             for ref in drams:
@@ -523,7 +553,8 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         ref = fpga[1].refdes if fpga else None
         ddr3, ps_pack = (family.memory.get("ddr3", "ddr3"), family.ps_pack) if family else ("ddr3", None)
         packs_of = [(_bus_pack(board, x, nets, ref, ddr3, ps_pack), x) for x in prefixes]
-        if tied or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
+        packs_of = [(pk, x) for pk, x in packs_of if x == mem[1] or tied or pk == PS_PACK or _has_addresses(x, nets)]
+        if tied or len(packs_of) > 1 or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
             bus_packs = packs_of
     includes: list[str] = []
     if bus_packs:
@@ -555,7 +586,11 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     rank_lines: list[str] = []
     if mem:
         each = bus_packs or [mem]
-        lines.append(f"prefixes: {{{', '.join(f'{pk}: {_q(x)}' for pk, x in each)}}}")
+        of: dict[str, list[str]] = defaultdict(list)
+        for pk, x in each:
+            of[pk].append(_q(x))
+        given = (f"{pk}: {xs[0] if len(xs) == 1 else '[' + ', '.join(xs) + ']'}" for pk, xs in of.items())
+        lines.append(f"prefixes: {{{', '.join(given)}}}")
         bases = _chain_bases(board) if bus_packs else {}
         in_chain = {n for c in bases.values() for n in c}
         named = sorted({*bases, *(n for n in nets if n not in in_chain)})  # a chain counts once, by its base
@@ -585,7 +620,11 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
                 notes.append(f"topology: {second} is a DIMM socket, but {mem[0]} has only component limits")
         ranks = _ranks(board, mem[0], mem[1], nets, (first, second), pads, topology) if mem and not bus_packs else None
         if bus_packs:
-            tied_ends, rank_lines, tied_notes = _tied_buses(board, bus_packs, first)
+            dimms, dimm_notes = _dimm_packs(board, bus_packs, first)
+            notes += dimm_notes
+            if dimms:
+                lines.append(f"topology: {{{', '.join(f'{pk}: dimm' for pk in sorted(dimms))}}}")
+            tied_ends, rank_lines, tied_notes = _tied_buses(board, bus_packs, first, dimms)
             notes += tied_notes
             lines.append(f"endpoints: {{{', '.join(f'{_q(k)}: [{a}, {b}]' for k, (a, b) in tied_ends.items())}}}")
         elif ranks:

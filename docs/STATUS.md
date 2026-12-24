@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-47/02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-47/03-ultrascale-board](steps/phase-47/03-ultrascale-board.md)
+**Report counter:** 3/5 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-46-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
 
@@ -67,7 +67,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
-| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | pending | |
+| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | HASH |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
@@ -87,6 +87,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02b-two-buses-one-pack — done (HASH)
+- What exists: packs.py `bus_labels(buses, nets)`, `derive_groups(..., bus)`; schema `prefixes_of(pack)`; init.py `_has_addresses`, `_dimm_packs`; tests/test_two_buses.py
+- Next step will use: `skewgate constraints init` on an UltraScale+ board; boards/README.md for the license record
+- Run: uv run pytest -q tests/test_two_buses.py
+- Decision: D-215 (names end in the prefix where two buses would share them; before, the later pack's group silently replaced the earlier)
+- Open/problem: impedance targets are per pack, not per bus: with ddr4 and ultrascale-ddr3 on one board every net is judged by all targets that match
+
 ### 02-ultrascale-init — done (f3c740f)
 - What exists: `FAMILIES["ultrascale"]`, `Family.ps_pack`; rules/ultrascale-ddr3.yaml; note in rules/ddr4.yaml; tests/test_ultrascale_init.py
 - Next step will use: packs.py `derive_groups(pack, derive, nets, only_prefix)`, `resolve`; init.py `buses`, `_bus_pack`, `_tied_buses`
@@ -100,10 +107,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ultrascale_pack.py
 - Decision: D-213; HD-only SSTL15_II and SSTL135_II take their voltage from UG571 Table 3-1
 - Open/problem: no real board yet (47/03); Spartan UltraScale+ XP5IO banks (UG861) not covered
-
-### 04-phase46-gate — done (a8c5bb7)
-- What exists: scripts/gate_phase46.py -> evals/phase46_gate.json PASS; phase-47 step files; report docs/reports/2026-12-24-phase-46-phase-end.md
-- Next step will use: rules/zynq7.yaml as model; checks/t2/fpga_pins.py; UG571 v1.16 Table 1-77 (docs.amd.com/api/khub/documents/kFbaUC5HGcXyGNauhgU6Gw/content, pdftotext -layout)
-- Run: python3 scripts/run_gates.py 46
-- Decision: D-212 (phase 47)
-- Open/problem: none

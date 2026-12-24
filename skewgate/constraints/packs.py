@@ -62,11 +62,11 @@ def _escape(net: str) -> str:
 
 
 def derive_groups(
-    pack: PackFile, derive: Derive, nets: list[str], only_prefix: str | None = None
+    pack: PackFile, derive: Derive, nets: list[str], only_prefix: str | None = None, bus: str = ""
 ) -> tuple[list[Group], list[str]]:
     """One group per lane found in the board's net names, from a pack template.
 
-    With `only_prefix`, nets whose `prefix` group differs are left out.
+    With `only_prefix`, nets whose `prefix` group differs are left out. `bus` (from `bus_labels`) ends the names.
     """
     template = next(t for t in pack.templates if t.name == derive.template)
     lanes: dict[int, set[str]] = defaultdict(set)
@@ -93,7 +93,7 @@ def derive_groups(
     notes: list[str] = []
     names = set(nets)
     for lane in sorted(lanes):
-        name = derive.name.format(lane=lane)
+        name = derive.name.format(lane=lane) + bus
         pre = sorted(prefixes[lane])
         if len(pre) > 1:
             shown = ", ".join(p or "(none)" for p in pre)
@@ -127,6 +127,24 @@ def derive_groups(
     return groups, notes
 
 
+def bus_labels(buses: list[tuple[PackFile, str | None]], nets: list[str]) -> list[str]:
+    """What each bus's group names end in: nothing, or `_<prefix>` for buses that would give a name twice (D-215).
+
+    `buses` are packs with a net-name prefix; a pack without one takes any net and keeps its names.
+    """
+    names = [
+        {g.name for d in pack.derive for g in derive_groups(pack, d, nets, pre)[0]} if pre is not None else set[str]()
+        for pack, pre in buses
+    ]
+    out: list[str] = []
+    for i, (_, pre) in enumerate(buses):
+        clash = any(names[i] & other for k, other in enumerate(names) if k != i)
+        text = re.sub(r"[^0-9A-Za-z]+", "_", pre or "").strip("_") or f"BUS{i}"
+        label = f"_{text}" if clash else ""
+        out.append(f"{label}_{i}" if label and label in out else label)
+    return out
+
+
 def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[str]]:
     """Merge included packs (and their derived lane groups) under the board's constraints."""
     spec = constraints.spec
@@ -136,6 +154,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
     merged: dict[str, dict[str, object]] = {section: {} for section in _SECTIONS}
     notes: list[str] = []
     nets = sorted(n.name for n in board.nets)
+    packs: list[PackFile] = []
     for name in spec.includes:
         pack = load_pack(find_pack(name, base))
         topology = spec.topology.get(name, "component")
@@ -145,11 +164,14 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
             raise ConstraintsError(f"topology: {exc}") from exc
         if topology != "component":
             notes.append(f"{name}: topology {topology}, the pack's limits for an FPGA routed to a DIMM socket")
+        packs.append(pack)
         for section in _SECTIONS:
             for entry in getattr(pack, section):
                 merged[section][entry.name] = entry
+    buses = [(pack, prefix) for pack in packs for prefix in spec.prefixes_of(pack.pack.name)]
+    for (pack, prefix), label in zip(buses, bus_labels(buses, nets), strict=True):
         for derive in pack.derive:
-            groups, derive_notes = derive_groups(pack, derive, nets, spec.prefixes.get(pack.pack.name))
+            groups, derive_notes = derive_groups(pack, derive, nets, prefix, label)
             notes += derive_notes
             for g in groups:
                 merged["groups"][g.name] = g
