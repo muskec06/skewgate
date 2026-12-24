@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
-| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | HASH |
+| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | 96156fc |
 | [03-triage](steps/phase-53/03-triage.md) | pending | |
 | [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
 
@@ -92,7 +92,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-polarfire-board — done (HASH)
+### 02-polarfire-board — done (96156fc)
 - What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
   (six boards in 19 s instead of whole trees).
 - Next step will use: tier 2 with its constraints: 14 s, deterministic; own findings are 34 t1.open_net, all else quiet.
