@@ -12,7 +12,7 @@ found a fault that was there since phase 3: t2.fpga_pins reported pins that the 
 | 48/01 seven-series | 6613e0c | Kintex-7, Virtex-7 and Spartan-7 in init, one I/O pack |
 | 48/02 release-0-10 | 3c222c8 | version 0.10.0 with changelog |
 | 48/02b open-pins | 2cbe12b | no finding for FPGA pins left open |
-| 48/03 phase48-gate | HASH | gate PASS; phase 49 written |
+| 48/03 phase48-gate | 22d2cac | gate PASS; phase 49 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

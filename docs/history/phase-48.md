@@ -16,4 +16,4 @@
 | [01-seven-series](steps/phase-48/01-seven-series.md) | done | 6613e0c |
 | [02-release-0-10](steps/phase-48/02-release-0-10.md) | done | 3c222c8 |
 | [02b-open-pins](steps/phase-48/02b-open-pins.md) | done | 2cbe12b |
-| [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | done | HASH |
+| [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | done | 22d2cac |

@@ -88,7 +88,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-phase48-gate — done (HASH)
+### 03-phase48-gate — done (22d2cac)
 - What exists: scripts/gate_phase48.py -> evals/phase48_gate.json PASS; phase-49 step files; report docs/reports/2026-12-24-phase-48-phase-end.md
 - Next step will use: `gh api -X GET search/code`, anonymous git clone; `skewgate constraints init`, tier 2
 - Run: python3 scripts/run_gates.py 48
