@@ -1,7 +1,6 @@
 # skewgate progress report — 2026-12-23 — phase 40 phase end
 
 At most 40 lines. Raw data: `python3 scripts/progress.py` and evals/phase40_gate.json.
-
 ## Summary
 Phase 40 (solved on every change) passed its gate. Impedance of every trace and pair is now solved in tier 2, and
 outer-layer crosstalk is solved under the solder mask. The mask raises coupling by 4 to 29 %, more than the margin of the

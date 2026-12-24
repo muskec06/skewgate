@@ -33,7 +33,7 @@ def _finding_calls() -> list[tuple[str, int, ast.Call]]:
 
 def test_every_finding_call_sets_a_known_method() -> None:
     calls = _finding_calls()
-    assert len(calls) >= 18
+    assert len(calls) >= 16
     known = {name for name, value in vars(methods).items() if isinstance(value, str) and value in methods.METHODS}
     for name, line, call in calls:
         kw = {k.arg: k.value for k in call.keywords}

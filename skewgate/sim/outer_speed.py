@@ -139,10 +139,10 @@ class SolvedDelays(StackupDelays):
             update={"thickness": self._at.get("thickness", thickness), "epsilon_r": self._at.get("eps_r", eps_r)}
         )
 
-    def corners(self) -> list[SolvedDelays]:
+    def corners(self, always: bool = False) -> list[SolvedDelays]:
         """The same board at each end of the mask's tolerance, both sides alike; empty without a range
-        or when no layer used so far has a solved speed."""
-        if self._mask is None or not self._solved:
+        or, unless `always`, when no layer used so far has a solved speed."""
+        if self._mask is None or not (self._solved or always):
             return []
         spans = [("thickness", self._mask.thickness_range), ("eps_r", self._mask.eps_r_range)]
         axes = [[(what, v) for v in dict.fromkeys(span)] for what, span in spans if span is not None]

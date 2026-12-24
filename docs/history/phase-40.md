@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-crosstalk-under-mask — done (389c351)
+- What exists: sim/microstrip.py `pair_kb`; `CoupledLine.mask/mask_eps_r` (sim/noise.py `piece_line`, `_kb`); `PartLines(board, mask)`; KB_TABLE bare and masked; impedance and crosstalk read `solder_mask` of the constraints
+- Next step will use: report/baseline.py `load_triage`, `compare`; the `triage` commands in cli.py; scripts/compare_triage.py; docs/triage/*.yaml; docs/review.md
+- Run: uv run python3 scripts/calibrate_crosstalk.py --check
+- Decision: D-193
+- Open/problem: outer broadside pieces are solved without mask
+
 ### 01-impedance-in-tier-2 — done (280a2d5)
 - What exists: checks/t2/impedance.py (`impedance`, `for_openems`, `subject`, `shared`); sim/select.py `impedance_sections`, `via_stub_sections`; checks/t3/field_solve.py without process pool; 42 triage rows renamed; gates 11, 18, 19, 38, 39 follow
 - Next step will use: sim/noise.py `cross_section`, `solve_part`, `kb_bound`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`; scripts/calibrate_crosstalk.py; scripts/gate_phase38.py `solved_crosstalk`

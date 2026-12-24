@@ -308,6 +308,10 @@ solder_mask:
   not set exit code 1; decide them with the fab's measured mask.
 - Over the limit only at an end: no finding; the check's note counts and names these nets.
 
+t2.impedance solves its outer-layer sections at the same ends (D-196). Its findings are always warnings; the message gives
+the range of Z0 or Zdiff and says when it lies within the tolerance for part of the mask's range. Sections outside the
+tolerance only at an end are named in the note. t2.crosstalk uses the nominal value.
+
 The nominal value is the one given here, else the stackup's, else the middle of the range. A stackup value
 outside the range is refused until the nominal is given here. Only the ends are judged, not the values
 between them. Without a range nothing changes.

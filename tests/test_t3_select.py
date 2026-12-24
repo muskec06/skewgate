@@ -158,3 +158,36 @@ def test_pair_nets_are_not_judged_alone_where_the_pair_is_solved() -> None:
         ("diff_impedance", 0.2, ("CK_P",)),
         ("impedance", 0.3, ("CK_N", "CK_P")),
     ]
+
+
+def test_a_finding_says_whether_it_holds_over_the_mask_range() -> None:
+    """phase-41/01 (D-196): the nominal mask decides, the ends of its range are named."""
+    b = BoardBuilder(dielectric=0.2)
+    b.track("A", [(0, 0), (12, 0)], layer="F.Cu", width=0.3)
+    board = b.build()
+    ranged: dict[str, object] = {"thickness": "0.02 mm", "eps_r": 3.5, "source": SRC}
+    ranged |= {"min_thickness": "0.006 mm", "max_thickness": "0.04 mm"}
+
+    def run(target: float, **mask: object) -> CheckResult:
+        limit = {"name": "se", "layers": ["*.Cu"], "target": f"{target} ohm", "tolerance": "10 %", "source": SRC}
+        res = t2.impedance(board, constraints_from_data(_c() | {"impedance": [limit]} | mask))
+        assert isinstance(res, CheckResult)
+        return res
+
+    def z0(thickness: float) -> float:
+        fixed = {"thickness": f"{thickness} mm", "eps_r": 3.5, "source": SRC}
+        return run(500, solder_mask=fixed).findings[0].measured or 0.0
+
+    thin, nominal, thick = z0(0.006), z0(0.02), z0(0.04)
+    assert thin > nominal + 0.5 > thick + 1.0  # more mask, less impedance
+    span = f"{thick:.1f} to {thin:.1f} ohm"
+
+    far = run(500, solder_mask=ranged)
+    assert f"; {span} over the mask's range;" in far.findings[0].message
+    assert far.findings[0].measured == pytest.approx(nominal, abs=0.01)
+    part = run((nominal + thin) / 2 / 0.9, solder_mask=ranged)  # the lower limit lies between nominal and thin mask
+    assert f"{span} over the mask's range, within the tolerance for part of it" in part.findings[0].message
+    assert "1 finding(s) do not hold over all of it" in (part.note or "")
+    inside = run((nominal + thick) / 2 / 0.9, solder_mask=ranged)
+    assert not inside.findings and "1 more outside only at an end: A F.Cu 0.3 mm" in (inside.note or "")
+    assert "mask" not in (run(500).note or "")  # no range given: as before
