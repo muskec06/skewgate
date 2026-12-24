@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | HASH |
+| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
@@ -86,7 +86,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-ultrascale-pack — done (HASH)
+### 01-ultrascale-pack — done (e70c09d)
 - What exists: rules/ultrascale.yaml (73 standards, `_(?:HD)?GC_` clock pins), tests/test_ultrascale_pack.py; values read twice from the PDF (pdftotext -layout and -raw), 0 differ
 - Next step will use: constraints/init.py `FAMILIES`, `PS_PACK`; UG583 for the PS DDR4 limits (docs.amd.com; D-061)
 - Run: uv run pytest -q tests/test_ultrascale_pack.py
