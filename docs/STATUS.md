@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-53/01-polarfire-pack](steps/phase-53/01-polarfire-pack.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-53/02-polarfire-board](steps/phase-53/02-polarfire-board.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-52-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
 
@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | pending | |
+| [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
 | [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | pending | |
 | [03-triage](steps/phase-53/03-triage.md) | pending | |
 | [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
@@ -92,6 +92,15 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-polarfire-pack — done (a84d159)
+- What exists: rules/polarfire-lpddr4.yaml; `PackFile.derive_from` (packs.py `load_pack`); init.py `FAMILIES["polarfire"]`, `Family.amd`,
+  `AMD_PACKS`; tests/test_polarfire_pack.py.
+- Next step will use: antmicro/polarfire-som 1c787f6 (Apache-2.0): init gives 11 groups, 54 `names`, endpoints U1, U12; no own finding but
+  34 t1.open_net with the new pack.
+- Run: `uv run pytest -q tests/test_polarfire_pack.py`
+- Decision: D-240. The guide was read in its web edition, not as a PDF.
+- Open/problem: DDR3 and DDR4 on PolarFire have limits in the same guide, no pack yet (docs/triage/pack-sources.md).
+
 ### 04-phase52-gate — done (a728da4)
 - What exists: scripts/gate_phase52.py -> evals/phase52_gate.json PASS; phase-53 step files; report docs/reports/2026-12-24-phase-52-phase-end.md
 - Next step will use: rules/lpddr4.yaml as the model; Microchip PolarFire Family Memory Controller User Guide rev. H, 7.4.2.3-4
@@ -106,11 +115,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_lpddr4_init.py`
 - Decision: D-238.
 - Open/problem: `DQ_S0_TA`/`DQ_S0_CA` is no pair by name (one board); init says so.
-
-### 02-lpddr4-init — done (028ea2b)
-- What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
-  (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.
-- Next step will use: `constraints init` as it is; count per channel from the balls (`lpddr4s(board)`), not only the names.
-- Run: `uv run pytest -q tests/test_lpddr4_init.py`
-- Decision: D-237. Six LPDDR4 boards of rounds three and four (not blind) have all groups, also with every net name made meaningless.
-- Open/problem: HaasoscopeProMax's file has the memory's supplies unconnected, so it is not recognised.

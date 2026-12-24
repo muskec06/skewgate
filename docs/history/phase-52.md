@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 02-lpddr4-init — done (028ea2b)
+- What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
+  (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.
+- Next step will use: `constraints init` as it is; count per channel from the balls (`lpddr4s(board)`), not only the names.
+- Run: `uv run pytest -q tests/test_lpddr4_init.py`
+- Decision: D-237. Six LPDDR4 boards of rounds three and four (not blind) have all groups, also with every net name made meaningless.
+- Open/problem: HaasoscopeProMax's file has the memory's supplies unconnected, so it is not recognised.
+
 ### 01-lpddr4-pack — done (fb055c3)
 - What exists: rules/lpddr4.yaml (UG583 v1.29 Tables 48 to 54), groups per channel `DQ_lane{n}_A`, `DQS{n}_A_pair`, `ADDR_CMD_A`, or
   without a channel for names numbered through; pairs.py `_CHANNEL` (`DQS0_T_A`); tests/test_lpddr4_pack.py.
