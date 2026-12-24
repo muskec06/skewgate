@@ -60,7 +60,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | done | 4c04d55 |
-| [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | HASH |
+| [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | 51c6f8b |
 | [03-release-0-8](steps/phase-41/03-release-0-8.md) | pending | |
 | [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | pending | |
 
@@ -80,7 +80,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-crosstalk-ranking — done (HASH)
+### 02-crosstalk-ranking — done (51c6f8b)
 - What exists: checks/t2/crosstalk.py `_largest`, `LISTED`; schema.py: rise_time may stand alone; `constraints init` says so in its note (no commented line: the lane groups come from packs)
 - Next step will use: pyproject.toml, uv.lock, CHANGELOG.md, tests/data/golden/*, docs/review.md; tests/test_package.py (-m package)
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
