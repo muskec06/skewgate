@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
-| [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | HASH |
+| [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | pending | |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02a-pair-names — done (HASH)
+### 02a-pair-names — done (b17f040)
 - What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
 - Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`
 - Run: uv run pytest -q tests/test_pair_signs.py
