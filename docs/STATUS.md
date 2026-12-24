@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
 | [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | 028ea2b |
-| [03-fifth-round](steps/phase-52/03-fifth-round.md) | done | HASH |
+| [03-fifth-round](steps/phase-52/03-fifth-round.md) | done | 611f349 |
 | [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
 
 ## Open items
@@ -91,7 +91,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-fifth-round — done (HASH)
+### 03-fifth-round — done (611f349)
 - What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
   `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.
 - Next step will use: the counts for the report: blind 464 of 480 data nets, 11 of 14 boards complete; now all data nets, 13 of 14.
