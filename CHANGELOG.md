@@ -21,6 +21,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   them, and a return via counts where it meets both planes (D-203).
 - A t2.reference_plane finding names the copper above and below the gap: none, or the plane of another net. findings.json:
   `over` holds these nets; the summary counts them per cause.
+- report.html shows where the findings lie: one small picture per layer, each mark links to its row. findings.json: `extent`
+  is the area of the board's pads and tracks.
 
 ## 0.8.0 — 2026-12-24
 

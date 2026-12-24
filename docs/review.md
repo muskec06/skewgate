@@ -146,7 +146,7 @@ uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
   --html out/report.html --baseline docs/triage/hdi-fixture.yaml --previous out/a/findings.json
 ```
 
-report.html is one self-contained file. Each finding row gets a verdict (true, false, undecided,
+report.html is one self-contained file. Its pictures, one per layer, mark where the findings lie; a mark links to its row. Each finding row gets a verdict (true, false, undecided,
 untriaged; `-` for kicad.*) and a change mark (new, changed); the header lists the baseline
 result, missed rows, the diff counts and the gone findings (D-099):
 

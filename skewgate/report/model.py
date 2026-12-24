@@ -114,6 +114,7 @@ class Report(BaseModel):
     tiers: tuple[int, ...]
     checks: tuple[CheckRun, ...] = ()
     findings: tuple[Finding, ...] = ()
+    extent: tuple[float, float, float, float] | None = None  # x0, y0, x1, y1 of the board's pads and tracks, mm
     notes: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
     devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-connectivity-over-fills — done (a230e2e)
+- What exists: board/graph.py one item per filled area, `_on_zone` (one table per area), `_along`, `nearest_edge`; checks/t2/return_via.py `_Vias`; KiCad 10 counts 0 unconnected on the five boards with fills, skewgate 0 but for C111.1 on zynq7035-som (0.003 mm overlap, explained in its triage)
+- Next step will use: scripts/gate_phase42.py as model; `Planes.over`; eval/seed.py `plane_gap`; compare_triage
+- Run: uv run pytest -q tests/test_connectivity.py tests/test_return_via.py
+- Decision: none (D-203)
+- Open/problem: none
+
 ### 02-reference-over-fills — done (b4b62bc)
 - What exists: checks/t2/reference.py `_tracks` (arcs too), `_holes`, `_off_plane`, `_gaps`, `Gap`; board/planes.py `voids`, `Hole`, `Planes.distances`, `around`, `joins`; eval/seed.py cuts fills; triage rows for 254 findings on four boards
 - Next step will use: board/graph.py `net_items`, `build_graph`; checks/t2/return_via.py `_refs`; `Planes.around`, `Planes.joins`

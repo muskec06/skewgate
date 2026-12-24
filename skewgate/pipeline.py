@@ -63,6 +63,7 @@ def run_board(
         tiers=tiers,
         checks=tuple(runs),
         findings=sort_findings(findings),
+        extent=board.extent(),
         notes=tuple(notes),
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
         devices=tuple(d for run in runs for d in run.devices),

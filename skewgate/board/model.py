@@ -193,6 +193,15 @@ class Board(_Frozen):
     def pads(self) -> tuple[Pad, ...]:
         return tuple(pad for fp in self.footprints for pad in fp.pads)
 
+    def extent(self) -> tuple[float, float, float, float] | None:
+        """x0, y0, x1, y1 around the pads, vias and tracks; None for a board without any."""
+        points = [p.position for p in (*self.pads, *self.vias)]
+        points += [p for t in (*self.segments, *self.arcs) for p in (t.start, t.end)]
+        if not points:
+            return None
+        xs, ys = [p.x for p in points], [p.y for p in points]
+        return round(min(xs), 3), round(min(ys), 3), round(max(xs), 3), round(max(ys), 3)
+
     def joins(self) -> list[Join]:
         """Where one signal goes on under another net name: net-tie footprints (D-139) and series
         resistors (D-172): a part R<n> of at most SERIES_OHM between two signal nets. A net with a zone

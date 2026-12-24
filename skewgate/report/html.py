@@ -12,6 +12,7 @@ from collections import Counter
 from html import escape
 
 from skewgate.report.baseline import compare
+from skewgate.report.board_map import board_map
 from skewgate.report.causes import causes
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
@@ -28,6 +29,13 @@ table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid 
 text-align:left;vertical-align:top}th{background:#f6f8fa}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .error{color:#cf222e;font-weight:600}.new{color:#8250df;font-weight:600}.false,.untriaged{color:#cf222e}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
 ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem}.maps figure{margin:0}
+.maps svg{box-sizing:border-box;width:100%;max-height:24rem;border:1px solid #d0d7de}
+.maps svg *{vector-effect:non-scaling-stroke}
+.maps .board{fill:#f6f8fa;stroke:#8c959f}.maps .part{fill:#0969da;fill-opacity:.2;stroke:#0969da}
+.maps .bar{stroke:#1b1f24;stroke-width:3}.maps .error rect{fill:#cf222e;fill-opacity:.75}
+.maps circle{fill:#fff;fill-opacity:.4;stroke-width:1.5}.maps .warning circle{stroke:#9a6700}
+.maps .info circle{stroke:#0969da}tr:target{background:#fff8c5}
 """.strip()
 
 
@@ -45,12 +53,14 @@ def _loc(f: Finding) -> str:
     return _e(f"({f.x:g}, {f.y:g})" + (f" {f.layer}" if f.layer else ""))
 
 
-def _table(head: list[str], rows: list[list[str]], numeric: set[int] | None = None) -> list[str]:
+def _table(
+    head: list[str], rows: list[list[str]], numeric: set[int] | None = None, ids: list[str] | None = None
+) -> list[str]:
     numeric = numeric or set()
     out = ["<table>", "<tr>" + "".join(f"<th>{_e(h)}</th>" for h in head) + "</tr>"]
-    for row in rows:
+    for k, row in enumerate(rows):
         cells = "".join(f'<td class="n">{c}</td>' if i in numeric else f"<td>{c}</td>" for i, c in enumerate(row))
-        out.append(f"<tr>{cells}</tr>")
+        out.append(f'<tr id="{ids[k]}">{cells}</tr>' if ids else f"<tr>{cells}</tr>")
     out.append("</table>")
     return out
 
@@ -120,6 +130,8 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
             level = cause.severity.value
             out.append(f'<li><span class="{level}">{level}</span> {_e(cause.text())}</li>')
         out.append("</ul>")
+    row_ids = {id(f): f"f{i}" for i, f in enumerate(sort_findings(list(report.findings)), start=1)}
+    out += board_map(report, row_ids)
     by_rule: dict[str, list[Finding]] = {}
     for f in sort_findings(list(report.findings)):
         by_rule.setdefault(f.rule_id, []).append(f)
@@ -159,7 +171,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
             "source",
             "message",
         ]
-        out += _table(head, rows, {3 + len(lead), 4 + len(lead)})
+        out += _table(head, rows, {3 + len(lead), 4 + len(lead)}, [row_ids[id(f)] for f in items])
     out.append("<h2>Checks</h2>")
     checks = sorted(report.checks, key=lambda c: (c.tier, c.rule_id))
     rows = [[_e(c.rule_id), _e(c.tier), _e(c.status), _e(c.findings), _e(c.reason or "")] for c in checks]

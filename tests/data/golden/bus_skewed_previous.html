@@ -8,7 +8,14 @@ h1{font-size:1.4rem;margin:0}h2{font-size:1.1rem;margin-top:2rem;border-bottom:1
 table{border-collapse:collapse;width:100%;margin:.5rem 0}th,td{border:1px solid #d0d7de;padding:.25rem .5rem;
 text-align:left;vertical-align:top}th{background:#f6f8fa}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .error{color:#cf222e;font-weight:600}.new{color:#8250df;font-weight:600}.false,.untriaged{color:#cf222e}.warning{color:#9a6700;font-weight:600}.info{color:#0969da}
-ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
+ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1rem}.maps figure{margin:0}
+.maps svg{box-sizing:border-box;width:100%;max-height:24rem;border:1px solid #d0d7de}
+.maps svg *{vector-effect:non-scaling-stroke}
+.maps .board{fill:#f6f8fa;stroke:#8c959f}.maps .part{fill:#0969da;fill-opacity:.2;stroke:#0969da}
+.maps .bar{stroke:#1b1f24;stroke-width:3}.maps .error rect{fill:#cf222e;fill-opacity:.75}
+.maps circle{fill:#fff;fill-opacity:.4;stroke-width:1.5}.maps .warning circle{stroke:#9a6700}
+.maps .info circle{stroke:#0969da}tr:target{background:#fff8c5}</style></head>
 <body>
 <h1>skewgate report: bus_skewed.kicad_pcb</h1>
 <p class="banner">skewgate 0.8.0: screening against the limits in the constraints, not sign-off. Each finding names the measured value, the limit and the source of the limit.</p>
@@ -30,11 +37,26 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
 <ul>
 <li><span class="error">error</span> t1.skew DQ: 1 finding, to shorten by 9.65 mm</li>
 </ul>
+<h2>Where the findings lie</h2>
+<p>One mark per finding: square error, circle warning or info; a click goes to its row. The bar is 1 mm.</p>
+<div class="maps">
+<figure><figcaption>the part of the board shown: x -2.0 to 2.0, y 3.6 to 7.6 mm</figcaption>
+<svg viewBox="-0.30 -0.30 30.60 11.55" role="img" aria-label="the part of the board shown, x -2.0 to 2.0, y 3.6 to 7.6 mm">
+<rect class="board" x="0.00" y="0.00" width="30.00" height="10.95"/>
+<rect class="part" x="-2.00" y="3.60" width="4.00" height="4.00"/>
+</svg></figure>
+<figure><figcaption>F.Cu: 1 finding</figcaption>
+<svg viewBox="-2.04 3.56 4.08 4.08" role="img" aria-label="F.Cu, 1 finding">
+<rect class="board" x="0.00" y="0.00" width="30.00" height="10.95"/>
+<a href="#f1" class="error"><title>error t1.skew DQ7 61.034 ps</title><rect x="-0.04" y="5.56" width="0.07" height="0.07"/></a>
+<path class="bar" d="M-1.96 7.56h1"/>
+</svg></figure>
+</div>
 <h2>Findings by rule</h2>
 <h3>t1.skew (1 error)</h3>
 <table>
 <tr><th>change</th><th>severity</th><th>net / refdes</th><th>location</th><th>measured</th><th>limit</th><th>unit</th><th>method</th><th>source</th><th>message</th></tr>
-<tr><td><span class="new">new</span></td><td><span class="error">error</span></td><td>DQ7</td><td>(0, 5.6) F.Cu</td><td class="n">61.034</td><td class="n">6</td><td>ps</td><td>routed-delay</td><td>skewgate fixture targets 1, tests/fixtures/README.md, bus</td><td>group DQ: delay 232.2 ps outside window [171.1, 177.1] ps (limit 6 ps); shorten by 55.0 ps (9.65 mm); package (pad-to-die) delay not included</td></tr>
+<tr id="f1"><td><span class="new">new</span></td><td><span class="error">error</span></td><td>DQ7</td><td>(0, 5.6) F.Cu</td><td class="n">61.034</td><td class="n">6</td><td>ps</td><td>routed-delay</td><td>skewgate fixture targets 1, tests/fixtures/README.md, bus</td><td>group DQ: delay 232.2 ps outside window [171.1, 177.1] ps (limit 6 ps); shorten by 55.0 ps (9.65 mm); package (pad-to-die) delay not included</td></tr>
 </table>
 <h2>Checks</h2>
 <table>
