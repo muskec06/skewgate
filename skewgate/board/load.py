@@ -273,6 +273,7 @@ class _Reader:
             name=value(node, "name"),
             fills=tuple(_fill(f) for f in children(node, "filled_polygon")) if self.filled else None,
             min_thickness=number(node, "min_thickness"),
+            teardrop=any(child(a, "teardrop") is not None for a in children(node, "attr")),
         )
 
     def board(self) -> Board:

@@ -579,9 +579,11 @@ def _tied_buses(
         for _, g, _ in lane_groups:
             endpoints[g.name] = (first, owner[g.name])
         for template, g, raw in lane_groups:
-            if g.clock and _tap(g.clock, owner[g.name], chains, own) != g.clock:
-                clock = _tap(g.clock, owner[g.name], chains, own)
-                lines += _group_lines(template, g.name, raw, g.relative_to, clock)
+            ref = owner[g.name]
+            here = [_tap(n, ref, chains, own) or n for n in raw]  # a cut data net: its part at the DRAM (D-229)
+            clock, base = _tap(g.clock, ref, chains, own), _tap(g.relative_to, ref, chains, own)
+            if here != raw or (g.clock and clock != g.clock):
+                lines += _group_lines(template, g.name, here, base or g.relative_to, clock)
         at_load = {g.name for d in p.derive for g in derive_groups(p, d, board_nets, prefix, label)[0]}
         for template, g, raw in shared:
             written: set[str] = set()

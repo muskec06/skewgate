@@ -11,6 +11,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - `constraints init` checks a DDR3 bus against the balls of x16 memories and lists nets whose names say something else under the
   new field `names` (D-226); `CK`/`~{CK}` is a pair.
 - Tier 1 takes about a third less time on a board with two DDR3 buses (D-227).
+- Each resistor of an array (RN<n>) joins its two nets as a single series resistor does; teardrops no longer count as supply
+  zones, which had kept series parts from being seen on boards with teardrops (D-229).
 - What a run lacked is said: a DRC without `.kicad_pro` used KiCad's default rules; `constraints init` says when no AMD or Lattice
   part was found for the memory pack's limits, and when the memory's supply has a plane. The refusal of a KiCad 5 file names
   `kicad-cli pcb upgrade`.

@@ -141,7 +141,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     filled: list[bool] = []
     tracks = track_points(board)
-    plane_nets = sorted({z.net for z in board.zones if z.net})
+    plane_nets = sorted({z.net for z in board.zones if z.net and not z.teardrop})
     everything = Planes(board, plane_nets)
     for g in groups:
         nets = sorted({n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)})

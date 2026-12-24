@@ -104,14 +104,16 @@ def _buses(chips: list[Dram], chains: _Chains) -> list[list[Dram]]:
     return out
 
 
-def _far_end(board: Board, bus: list[Dram]) -> str | None:
+def _far_end(board: Board, bus: list[Dram], chains: _Chains) -> str | None:
     """The one part besides the memories on most data nets of every device: the controller, or None."""
     chips = {c.refdes for c in bus}
-    on: dict[str, set[str]] = defaultdict(set)
+    on: dict[str, set[tuple[str, ...]]] = defaultdict(set)
     for p in board.pads:
         if p.net and p.refdes not in chips:
-            on[p.refdes].add(p.net)
-    fits = [r for r, nets in on.items() if all(len(nets & c.data(b)) >= 6 for c in bus for b in (0, 1))]
+            on[p.refdes].add(chains.get(p.net, (p.net,)))
+    fits = [
+        r for r, nets in on.items() if all(len(nets & _signals(c.data(b), chains)) >= 6 for c in bus for b in (0, 1))
+    ]
     return min(fits, key=lambda r: (-len(on[r]), r), default=None)
 
 
@@ -139,16 +141,26 @@ def _agrees(bus: list[Dram], groups: list[tuple[Group, set[str]]], names: set[st
     return lanes, all(set(c.commands().values()) <= timed and _suffixed(c.pair("CK")) for c in bus)
 
 
-def _lane_names(bus: list[Dram], prefix: str) -> dict[str, str]:
+def _cut(base: str, end: str, net: str, chains: _Chains) -> dict[str, str]:
+    """The name for every net of a signal: with several a letter before the ending, RAS_A_N and RAS_B_N, whose common
+    name is RAS_N."""
+    signal = chains.get(net, (net,))
+    return {n: f"{base}{'_' + chr(65 + i) if len(signal) > 1 else ''}{end}" for i, n in enumerate(signal)}
+
+
+def _at_dram(base: str, end: str, net: str, chains: _Chains) -> dict[str, str]:
+    """As _cut, but `net`, the part at the memory, keeps the plain name: a data net goes to one place."""
+    return _cut(base, end, net, chains) | {net: f"{base}{end}"}
+
+
+def _lane_names(bus: list[Dram], prefix: str, chains: _Chains) -> dict[str, str]:
     """Data, strobe and mask nets -> DQ<n>, DQS<k>_P/_N, DM<k>. A lane keeps the number its nets have, if any."""
     out: dict[str, str] = {}
     used: set[int] = set()
     lanes: list[tuple[Dram, int, int | None]] = []
     for c in bus:
         for b in (0, 1):
-            if c.nets[f"DQ{8 * b}"] in {d.nets[f"DQ{8 * k}"] for d, k, _ in lanes} or any(
-                c.data(b) == d.data(k) for d, k, _ in lanes
-            ):
+            if any(_signals(c.data(b), chains) & _signals(d.data(k), chains) for d, k, _ in lanes):
                 continue  # the second rank on the same data nets
             numbers = sorted(int(m[1]) if (m := re.search(r"(\d+)\D*$", n)) else -1 for n in c.data(b))
             k = numbers[0] // 8
@@ -161,17 +173,18 @@ def _lane_names(bus: list[Dram], prefix: str) -> dict[str, str]:
         for i in range(8):
             net = c.nets[f"DQ{8 * b + i}"]
             number = re.search(r"(\d+)\D*$", net)
-            out[net] = f"{prefix}DQ{int(number[1]) if own is not None and number else 8 * k + i}"
+            out |= _at_dram(f"{prefix}DQ{int(number[1]) if own is not None and number else 8 * k + i}", "", net, chains)
         x = "LU"[b]
-        out |= dict(zip(c.pair(f"{x}DQS"), (f"{prefix}DQS{k}_P", f"{prefix}DQS{k}_N"), strict=True))
+        for net, end in zip(c.pair(f"{x}DQS"), ("_P", "_N"), strict=True):
+            out |= _at_dram(f"{prefix}DQS{k}", end, net, chains)
         if f"{x}DM" in c.nets:
-            out[c.nets[f"{x}DM"]] = f"{prefix}DM{k}"
+            out |= _at_dram(f"{prefix}DM{k}", "", c.nets[f"{x}DM"], chains)
     return out
 
 
 def _command_names(bus: list[Dram], prefix: str, chains: _Chains) -> dict[str, str]:
-    """Command nets and clocks -> A<n>, RAS_N, CS<k>_N, CK<k>_P/_N; numbered when the devices have signals of their own.
-    The nets of a chain get a letter before the ending: RAS_A_N, RAS_B_N, whose common name is RAS_N."""
+    """Command nets and clocks -> A<n>, RAS_N, CS<k>_N, CK<k>_P/_N; numbered when the devices have signals of their
+    own."""
     of: dict[str, list[tuple[str, ...]]] = defaultdict(list)
     seen: set[tuple[str, ...]] = set()
     clocks: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
@@ -195,8 +208,7 @@ def _command_names(bus: list[Dram], prefix: str, chains: _Chains) -> dict[str, s
         named += [(base, end, signal) for end, signal in zip(("_P", "_N"), clock, strict=True)]
     out: dict[str, str] = {}
     for base, end, signal in named:
-        for i, net in enumerate(signal):
-            out[net] = f"{base}{'_' + chr(65 + i) if len(signal) > 1 else ''}{end}"
+        out |= _cut(base, end, signal[0], chains)
     return out
 
 
@@ -214,7 +226,7 @@ def aliases(board: Board, groups: tuple[Group, ...], prefixes: tuple[str, ...]) 
             continue
         refs = ", ".join(c.refdes for c in bus)
         data = {n for c in bus for b in (0, 1) for n in c.data(b)}
-        if _far_end(board, bus) is None:
+        if _far_end(board, bus, chains) is None:
             notes.append(
                 f"{refs}: no part shares the data nets with the memory (series resistors?); write groups by hand"
             )
@@ -222,7 +234,7 @@ def aliases(board: Board, groups: tuple[Group, ...], prefixes: tuple[str, ...]) 
         found = next((p for p in sorted(prefixes, key=len, reverse=True) if all(n.startswith(p) for n in data)), None)
         sheet = min(data)[: min(data).rfind("/") + 1]
         prefix = found if found is not None else sheet + (f"M{i}_" if len(buses) > 1 else "DDR_")
-        new = {} if lanes else _lane_names(bus, prefix)
+        new = {} if lanes else _lane_names(bus, prefix, chains)
         new |= {} if commands else _command_names(bus, prefix, chains)
         same_name = [k for k, n in Counter(new.values()).items() if n > 1]
         if same_name or {*new.values()} & (names - new.keys()) or new.keys() & out.keys():

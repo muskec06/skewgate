@@ -134,7 +134,7 @@ class Fill(_Frozen):
 class Zone(_Frozen):
     """A copper zone. `fills` is the copper of the last fill in the file: empty when nothing was filled there, None when
     the file holds no fills at all, so that only the outline is known (D-203). A fill has no part narrower than
-    `min_thickness`."""
+    `min_thickness`. `teardrop`: KiCad's widening of a track at a pad or via, no plane or supply."""
 
     net: str | None
     layers: tuple[str, ...]
@@ -142,6 +142,7 @@ class Zone(_Frozen):
     name: str | None = None
     fills: tuple[Fill, ...] | None = None
     min_thickness: float | None = None
+    teardrop: bool = False
 
 
 SERIES_OHM = 47.0  # larger values between signals are terminations, straps and dividers
@@ -164,6 +165,31 @@ def _ohm(value: str) -> float | None:
         if m := re.fullmatch(r"(\d+(?:\.\d+)?)(?:R|E|\u03a9|\u2126|OHMS?)(\d*)", p, re.IGNORECASE):
             return float(f"{m[1]}.{m[2]}" if m[2] and "." not in m[1] else m[1])
     return next((float(p) for p in parts if re.fullmatch(r"0|[1-9]\d*(?:\.\d+)?", p)), None)
+
+
+def _elements(fp: Footprint) -> list[tuple[Pad, ...]]:
+    """The resistors of a part: all pads of a part with two nets; of an array the pads whose pin functions are R<k>.1
+    and R<k>.2, or, without functions, pads that both lie opposite each other and add up to the pad count + 1.
+    Otherwise none."""
+    if len({p.net for p in fp.pads}) == 2:
+        return [fp.pads]
+    by: dict[str, list[Pad]] = {}
+    for p in fp.pads:
+        m = re.match(r"(R\d+)\.[12](?:_|$)", p.pin_function or "")
+        by.setdefault(m[1] if m else "", []).append(p)
+    if "" not in by:
+        return [tuple(ps) for ps in by.values()] if all(len(ps) == 2 for ps in by.values()) else []
+    pins = {int(p.pin): p for p in fp.pads if p.pin.isdecimal()}
+    n = len(fp.pads)
+    if len(by) > 1 or n % 2 or n < 4 or pins.keys() != set(range(1, n + 1)):
+        return []
+    pairs = [(pins[k], pins[n + 1 - k]) for k in range(1, n // 2 + 1)]
+    across = [(b.position.x - a.position.x, b.position.y - a.position.y) for a, b in pairs]
+    x, y = across[0]
+    parallel = all(math.dist(v, (x, y)) < 0.01 for v in across)
+    first, last = pairs[0][0].position, pairs[-1][0].position
+    square = abs((last.x - first.x) * x + (last.y - first.y) * y) < 0.01 * math.hypot(x, y)
+    return [*pairs] if parallel and square and math.hypot(x, y) > 0 else []
 
 
 def _is_pair(a: str, b: str) -> bool:
@@ -208,25 +234,29 @@ class Board(_Frozen):
 
     def joins(self) -> tuple[Join, ...]:
         """Where one signal goes on under another net name: net-tie footprints (D-139) and series
-        resistors (D-172): a part R<n> of at most SERIES_OHM between two signal nets. A net with a zone
-        or more than SIGNAL_PADS pads is a supply; P and N of a pair are joined by a termination."""
+        resistors (D-172), each element of an array for itself (D-229): R<n>, RN<n> of at most SERIES_OHM between two
+        signal nets. A net with a zone or more than SIGNAL_PADS pads is a supply; P and N of a pair are joined by a
+        termination."""
         return once(self, "joins", self._joins)
 
     def _joins(self) -> tuple[Join, ...]:
         out = [Join(fp.refdes, group, 0.0) for fp in self.footprints for group in fp.net_tie_groups]
         count = Counter(p.net for p in self.pads if p.net)
-        supply = {z.net for z in self.zones}
+        supply = {z.net for z in self.zones if not z.teardrop}
         for fp in self.footprints:
-            if not re.fullmatch(r"R\d+\w*", fp.refdes) or fp.net_tie_groups or any(p.net is None for p in fp.pads):
+            if not re.fullmatch(r"R[A-Z]?\d+\w*", fp.refdes) or fp.net_tie_groups:
                 continue
-            nets = sorted({p.net for p in fp.pads if p.net})
             ohm = _ohm(fp.value)
-            if len(nets) != 2 or ohm is None or ohm > SERIES_OHM or supply & {*nets}:
+            if ohm is None or ohm > SERIES_OHM:
                 continue
-            if any(count[n] > SIGNAL_PADS for n in nets) or _is_pair(*nets):
-                continue
-            a, b = (next(p for p in fp.pads if p.net == n).position for n in nets)
-            out.append(Join(fp.refdes, tuple(p.pin for p in fp.pads), math.dist((a.x, a.y), (b.x, b.y))))
+            for pads in _elements(fp):
+                nets = sorted({p.net for p in pads if p.net})
+                if len(nets) != 2 or any(p.net is None for p in pads) or supply & {*nets}:
+                    continue
+                if any(count[n] > SIGNAL_PADS for n in nets) or _is_pair(*nets):
+                    continue
+                a, b = (next(p for p in pads if p.net == n).position for n in nets)
+                out.append(Join(fp.refdes, tuple(p.pin for p in pads), math.dist((a.x, a.y), (b.x, b.y))))
         return tuple(out)
 
     def tie_chains(self) -> dict[str, tuple[str, ...]]:

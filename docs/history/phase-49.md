@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03c-series-parts — done (898ce3b)
+- What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
+- Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
+- Run: uv run pytest -q tests/test_balls.py
+- Decision: none (part of D-226)
+- Open/problem: resistor arrays are still not joined
+
 ### 03b-memory-balls — done (e7ecfa4)
 - What exists: constraints/balls.py (`BALLS`, `drams`, `aliases`, `renamed`); constraints field `names`; init.py `build` compares `_build`'s groups with the balls; `CK`/`~{CK}` is a pair (pairs.py `_overbar`)
 - Next step will use: docs/triage/blind-runs.md (both rounds, six rows), tests of 02a-03b for gate 49

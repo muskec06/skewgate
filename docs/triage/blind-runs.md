@@ -92,3 +92,6 @@ Its lane nets on both sides of the arrays would have to be joined first.
 A trial that the ball table cannot decide alone: on the four boards here with DDR3 x16 memories every bus net was given a name that says
 nothing (`/bus/w17`). Init found all 45 groups again, with the same nets, reference nets and limits as with the real names, on
 zynq7035-som for two buses with two memories each (since 03c; scripts/gate_phase49.py repeats it).
+
+Since 50/01 sbc_allwinner_a13 has its groups too: 16 of 16 data nets, 2 of 2 strobes and masks, the clock, and every command net but
+one of the count's 24. Second reason besides the arrays: its teardrops, which the file keeps as zones, made each signal look like a supply.

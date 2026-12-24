@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-50/01-resistor-arrays](steps/phase-50/01-resistor-arrays.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-50/02-third-round](steps/phase-50/02-third-round.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
 
@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | pending | |
+| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | HASH |
 | [02-third-round](steps/phase-50/02-third-round.md) | pending | |
 | [03-fixes-release](steps/phase-50/03-fixes-release.md) | pending | |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
@@ -89,6 +89,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-resistor-arrays — done (HASH)
+- What exists: board/model.py `_elements` (resistors of an array), `Zone.teardrop`; balls.py `_at_dram`; init writes lane groups on the nets at the DRAM
+- Next step will use: `skewgate constraints init`, tier 2; boards not run before (search: `gh api -X GET search/code`)
+- Run: uv run pytest -q tests/test_resistor_arrays.py
+- Decision: D-229
+- Open/problem: none
+
 ### 04-phase49-gate — done (dda0eeb)
 - What exists: scripts/gate_phase49.py -> evals/phase49_gate.json PASS; phase-50 step files; report docs/reports/2026-12-24-phase-49-phase-end.md
 - Next step will use: board/graph.py tie chains (`Board.tie_chains`), constraints/balls.py
@@ -102,10 +109,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_once.py
 - Decision: D-227
 - Open/problem: a tier 2 run is almost only KiCad's own DRC (80 of 81 s on zynq7035-som)
-
-### 03c-series-parts — done (898ce3b)
-- What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
-- Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
-- Run: uv run pytest -q tests/test_balls.py
-- Decision: none (part of D-226)
-- Open/problem: resistor arrays are still not joined
