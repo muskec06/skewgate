@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
 | [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
 | [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | 6bea04a |
-| [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | done | HASH |
+| [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | done | b7562e4 |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
 
 ## Open items
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-release-0-11 — done (HASH)
+### 03b-release-0-11 — done (b7562e4)
 - What exists: version 0.11.0 with changelog; tests/data/findings-0.10.0.json (flyby-fixture, tier 2, code a4e93d3); tests/test_findings_diff.py `test_reports_of_older_versions_are_read`; test_balls.py skips without fetched boards
 - Next step will use: gate_phase48.py `release`, `old_report`; gate_phase49.py `names`, `main`; run_gates.py
 - Run: uv run skewgate --version
