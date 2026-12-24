@@ -30,6 +30,7 @@ from skewgate.sim.outer_speed import SolvedDelays
 MAX_NAMED = 20  # nets a message lists
 WIDTHS = (0.05, 3.0)  # mm, the trace widths the search for the target looks at
 WIDTH_ACCURACY = 5e-4  # of the target: 0.025 ohm at 50 ohm
+MESH_STEP = 2e-3  # accepted when the search does not settle: a new mesh can move Z by more than WIDTH_ACCURACY
 MAX_SOLVES = 12
 MAX_HIDDEN = 5  # sections outside only at an end of the mask's range that the note names
 
@@ -93,6 +94,7 @@ def width_for(section: select.Section, ohm: float) -> float | None:
     lo, hi = (math.log(w) for w in WIDTHS)
     x0, y0 = math.log(section.width), math.log(ohm / target.target.value)
     shift = y0 - at(x0, True) if coarse else 0.0
+    best = (math.inf, x0)  # (|log Z / target|, log width) of the full solves
     slope = -0.5  # per unit of log width, for the first step
     for _ in range(MAX_SOLVES):
         x1 = min(hi, max(lo, x0 - y0 / slope))
@@ -100,12 +102,15 @@ def width_for(section: select.Section, ohm: float) -> float | None:
             return None  # at an end of WIDTHS and still off
         y1 = at(x1, coarse) + shift
         slope = min(-0.05, (y1 - y0) / (x1 - x0))
-        if abs(y1) < WIDTH_ACCURACY / 2:
+        if not coarse or abs(y1) < WIDTH_ACCURACY / 2:
             full = at(x1, False) if coarse else y1
             if abs(full) < WIDTH_ACCURACY:
                 return math.exp(x1)
+            best = min(best, (abs(full), x1))
             shift, y1 = shift + full - y1, full
         x0, y0 = x1, y1
+    if best[0] < MESH_STEP:
+        return math.exp(best[1])
     raise SolveError(f"no width found for {target.target.given} on {section.layer}")
 
 
@@ -136,7 +141,7 @@ def _advice(section: select.Section, width: float | None) -> str:
     if width is None:
         return f"; no width from {WIDTHS[0]:g} to {WIDTHS[1]:g} mm gives {value} in this cross-section"
     if math.isnan(width):
-        return ""
+        return f"; the search for the width that gives {value} did not settle"
     return f"; {value} at w {width:.3f} mm" + (" with this gap" if section.kind == "diff_impedance" else "")
 
 

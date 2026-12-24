@@ -14,10 +14,10 @@ from skewgate.checks.t2 import impedance as t2
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import constraints_from_data, load_constraints
 from skewgate.report.model import Finding
-from skewgate.sim.coupled import solve_extrapolated
+from skewgate.sim.coupled import SolveError, solve_extrapolated
 from skewgate.sim.microstrip import line_z0
 from skewgate.sim.openems import Microstrip, SimResult
-from skewgate.sim.select import crosstalk_candidates, select_sections
+from skewgate.sim.select import crosstalk_candidates, impedance_sections, select_sections
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import STUB, XTALK
@@ -239,3 +239,26 @@ def test_a_finding_names_the_width_that_gives_the_target(layer: str) -> None:
         assert s.coupled is not None
         assert solve_extrapolated(replace(s.coupled, width=width)).z0 == pytest.approx(40, abs=0.05)
     assert all("; no width from 0.05 to 3 mm gives" in f.message for f in run(500, 900))
+
+
+def test_the_width_search_accepts_a_jump_of_the_mesh(monkeypatch: pytest.MonkeyPatch) -> None:
+    """DIMM tester, In9.Cu pair: Z steps over the target by 0.13 % where the mesh changes (phase-42/04)."""
+    data = _c()
+    (section,) = impedance_sections(_width_board("In1.Cu"), constraints_from_data(data))
+    assert section.coupled is not None
+    middle = section.width
+
+    def stepped(jump: float) -> None:
+        def solve(s: object, outer: object, coarse: bool = False) -> float:
+            width = s.coupled.width  # type: ignore[attr-defined]
+            return 50.0 * (middle / width) ** 0.4 * (1 + jump if width < middle else 1 - jump)
+
+        monkeypatch.setattr(t2, "_solve", solve)
+
+    stepped(0.0007)
+    width = t2.width_for(replace(section, width=1.5 * middle), 50.0 * 1.5**-0.4)
+    assert width is not None
+    assert width == pytest.approx(middle, rel=0.005)
+    stepped(0.02)
+    with pytest.raises(SolveError):
+        t2.width_for(replace(section, width=1.5 * middle), 50.0 * 1.5**-0.4)
