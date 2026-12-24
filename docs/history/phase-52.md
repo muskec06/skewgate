@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase52-gate — done (a728da4)
+- What exists: scripts/gate_phase52.py -> evals/phase52_gate.json PASS; phase-53 step files; report docs/reports/2026-12-24-phase-52-phase-end.md
+- Next step will use: rules/lpddr4.yaml as the model; Microchip PolarFire Family Memory Controller User Guide rev. H, 7.4.2.3-4
+- Run: python3 scripts/run_gates.py 52
+- Decision: D-239 (phase 53)
+- Open/problem: none
+
 ### 03-fifth-round — done (611f349)
 - What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
   `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.

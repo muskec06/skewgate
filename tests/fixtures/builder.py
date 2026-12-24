@@ -217,6 +217,7 @@ class BoardBuilder:
                         size=(_r(pad.size[0]), _r(pad.size[1])),
                         drill=_r(pad.drill) if pad.drill else None,
                         die_length=_r(pad.die_length) if pad.die_length is not None else None,
+                        angle=0.0,
                         pin_function=pad.function,
                     )
                 )

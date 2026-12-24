@@ -1,0 +1,4 @@
+# Machine-readable triage for phase-53/03; human notes in polarfire-som.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: polarfire-som
+findings: []

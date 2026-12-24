@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from skewgate.board import load_board
-from skewgate.board.graph import Item, connectivity, touches
+from skewgate.board.graph import Item, connectivity, net_items, touches
 from skewgate.board.model import Fill, Point, Segment
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.open_net import open_net
@@ -126,6 +126,43 @@ def test_via_overlapping_pad_edge_joins() -> None:
     near = Item("via", 0, frozenset({"B.Cu"}), (0.5, 0.1, 0.9, 0.5), width=0.4, center=(0.75, 0.3))
     far = Item("via", 1, frozenset({"B.Cu"}), (0.7, 0.1, 1.1, 0.5), width=0.4, center=(0.95, 0.3))
     assert touches(pad, near) and not touches(pad, far)
+
+
+@pytest.mark.parametrize(
+    ("angle", "corner", "at", "joined"),
+    [
+        (0.0, 0.0, (0.0, 0.55), False),  # 0.41 beside the long side
+        (90.0, 0.0, (0.0, 0.55), True),  # on the end of the same pad when it is turned (polarfire-som)
+        (90.0, 0.0, (0.0, 0.594), False),  # reaches 0.006 mm into it
+        (45.0, 0.0, (0.38, -0.38), True),  # KiCad turns counter-clockwise, y points down
+        (45.0, 0.0, (0.38, 0.38), False),
+        (90.0, 0.14, (0.12, 0.55), True),  # beside an end with round corners
+        (90.0, 0.14, (0.26, 0.52), False),  # rings past the corner's copper, but not past a square one
+        (90.0, 0.0, (0.26, 0.52), True),
+        (None, 0.0, (0.0, 0.55), False),  # angle not known: the inscribed circle (D-058)
+    ],
+)
+def test_via_beside_a_long_pad(angle: float | None, corner: float, at: tuple[float, float], joined: bool) -> None:
+    layers, box = frozenset({"F.Cu"}), (-1.0, -1.0, 1.0, 1.0)
+    pad = Item("pad", 0, layers, box, center=(0.0, 0.0), half=(0.425, 0.14), angle=angle, corner=corner)
+    via = Item("via", 0, layers, box, width=0.35, center=at)
+    assert touches(via, pad) is joined and touches(pad, via) is joined
+
+
+def test_pad_angles_are_read_as_on_the_board(tmp_path: Path) -> None:
+    """The file's pad angle has the footprint's in it already."""
+    text = """(kicad_pcb (version 20241229) (generator "x") (net 0 "") (net 1 "N")
+      (layers (0 "F.Cu" signal) (2 "B.Cu" signal))
+      (footprint "L:P" (layer "F.Cu") (at 10 10 90)
+        (pad "1" smd roundrect (at 0 0 90) (size 0.85 0.28) (layers "F.Cu") (net 1 "N"))
+        (pad "2" smd circle (at 1 0 90) (size 0.4 0.4) (layers "F.Cu") (net 1 "N"))
+        (pad "3" smd rect (at 2 0) (size 0.4 0.4) (layers "F.Cu") (net 1 "N"))))"""
+    path = tmp_path / "b.kicad_pcb"
+    path.write_text(text)
+    board = load_board(path)
+    assert [p.angle for p in board.pads] == [90.0, 90.0, 0.0]
+    items = net_items(board)["N"]
+    assert [(i.angle, round(i.corner, 3)) for i in items] == [(90.0, 0.07), (None, 0.0), (0.0, 0.0)]
 
 
 def test_fills_of_a_zone_are_apart_unless_something_joins_them() -> None:

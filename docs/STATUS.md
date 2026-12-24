@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-53/03-triage](steps/phase-53/03-triage.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-53/04-phase53-gate](steps/phase-53/04-phase53-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-52-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
 
@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
 | [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | 96156fc |
-| [03-triage](steps/phase-53/03-triage.md) | pending | |
+| [03-triage](steps/phase-53/03-triage.md) | done | HASH |
 | [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
 
 ## Open items
@@ -92,6 +92,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-triage — done (HASH)
+- What exists: `Pad.angle` (model.py, load.py, ipc2581.py), graph.py `pad_gap`, `CORNER`, `OVERLAP_MM`; docs/triage/polarfire-som.md and .yaml
+  (no own finding).
+- Next step will use: scripts/gate_phase52.py as the model; polarfire-som is not in gate_phase29.BOARDS, so gate 53 runs it itself.
+- Run: `uv run pytest -q tests/test_connectivity.py`
+- Decision: D-241. The other boards here have the same findings as before.
+- Open/problem: none; impedance on this board is judged with a wide band (the guide leaves 40 or 50 ohm open).
+
 ### 02-polarfire-board — done (96156fc)
 - What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
   (six boards in 19 s instead of whole trees).
@@ -109,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_polarfire_pack.py`
 - Decision: D-240. The guide was read in its web edition, not as a PDF.
 - Open/problem: DDR3 and DDR4 on PolarFire have limits in the same guide, no pack yet (docs/triage/pack-sources.md).
-
-### 04-phase52-gate — done (a728da4)
-- What exists: scripts/gate_phase52.py -> evals/phase52_gate.json PASS; phase-53 step files; report docs/reports/2026-12-24-phase-52-phase-end.md
-- Next step will use: rules/lpddr4.yaml as the model; Microchip PolarFire Family Memory Controller User Guide rev. H, 7.4.2.3-4
-- Run: python3 scripts/run_gates.py 52
-- Decision: D-239 (phase 53)
-- Open/problem: none

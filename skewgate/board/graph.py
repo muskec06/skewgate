@@ -6,8 +6,9 @@ Rules (approximations, stated so reports can say what was assumed):
 - A track connects to another item on a shared copper layer when one of its
   ends lies on the other item (inside a pad, a via ring or a track's width).
 - A via spans every copper layer between its two layers.
-- A pad's copper shape is its size rectangle in either orientation (pad
-  rotation is not in the model); a through-hole pad joins all its layers.
+- A pad's copper shape is its size rectangle in either orientation; a through-hole pad joins all its layers.
+- A via joins a pad when its centre is in the pad, or its ring reaches 0.01 mm into the pad's copper as it is turned on
+  the board (D-241); for round pads, and where the angle is not known, the pad's inscribed circle (D-058).
 - A zone is its filled areas as the board file holds them (D-203): each area joins the same-net pads, vias and tracks it
   touches on its layer, and two areas of one zone are apart. A file without fills: the outline taken as filled.
 """
@@ -31,6 +32,14 @@ EPS = 1e-4  # mm
 MAX_TABLE = 2_000_000  # cells of one point-by-edge table
 BANDED = 200_000  # from this many cells on `inside` sorts points into bands
 BAND_POINTS = 64
+CORNER = {
+    "rect": 0.0,
+    "roundrect": 0.25,
+    "oval": 0.5,
+}  # corner radius over the smaller side; KiCad's default for roundrect
+OVERLAP_MM = (
+    0.01  # a via ring that reaches less than this into a pad beside it is no joint: fabrication moves holes more
+)
 ALONG_MM = 0.2  # between tested points of a track over a fill
 type XY = tuple[float, float]
 type Floats = NDArray[np.float64]
@@ -49,6 +58,8 @@ class Item:
     width: float = 0.0  # track width or via diameter
     center: XY | None = None  # pad / via center
     half: XY = (0.0, 0.0)  # pad half size
+    angle: float | None = None  # pad angle, None for a round pad or when it is not known
+    corner: float = 0.0  # radius of the pad's corners
     outline: tuple[XY, ...] = ()  # zone
     fill: bool = False  # the outline is one filled area of a zone, on one layer
 
@@ -90,6 +101,15 @@ def in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
     dx, dy = abs(p[0] - pad.center[0]), abs(p[1] - pad.center[1])
     hx, hy = pad.half[0] + grow + EPS, pad.half[1] + grow + EPS
     return (dx <= hx and dy <= hy) or (dx <= hy and dy <= hx)
+
+
+def pad_gap(p: XY, pad: Item) -> float:
+    """Distance from a point to the copper of a pad whose angle is known; 0 inside."""
+    assert pad.center is not None and pad.angle is not None
+    dx, dy = p[0] - pad.center[0], p[1] - pad.center[1]
+    cos, sin = math.cos(math.radians(pad.angle)), math.sin(math.radians(pad.angle))
+    hx, hy = pad.half[0] - pad.corner, pad.half[1] - pad.corner
+    return max(0.0, _rect_dist((dx * cos - dy * sin, dx * sin + dy * cos), 0.0, 0.0, hx, hy) - pad.corner)
 
 
 def _cross(a: XY, b: XY, c: XY, d: XY) -> bool:
@@ -300,7 +320,7 @@ def touches(a: Item, b: Item) -> bool:
     via, pad = (a, b) if a.kind == "via" else (b, a)
     assert via.center is not None
     assert pad.center is not None
-    if in_pad(via.center, pad):
+    if in_pad(via.center, pad) or (pad.angle is not None and pad_gap(via.center, pad) <= via.width / 2 - OVERLAP_MM):
         return True
     # via ring overlapping the pad: tested against the pad's inscribed circle so that a
     # dog-bone via next to a BGA ball does not short-cut its neck (D-058)
@@ -331,7 +351,11 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
             c = _xy(pad.position)
             half = (pad.size[0] / 2, pad.size[1] / 2)
             layers = frozenset(la for la in pad.layers if la in order)
-            out[pad.net].append(Item("pad", i, layers, _bbox([c], max(half) + EPS), center=c, half=half))
+            corner = CORNER.get(pad.shape)
+            angle = None if corner is None else pad.angle
+            box = _bbox([c], max(half) + EPS)
+            item = Item("pad", i, layers, box, center=c, half=half, angle=angle, corner=(corner or 0.0) * min(pad.size))
+            out[pad.net].append(item)
     for i, seg in enumerate(board.segments):
         if seg.net:
             ends = (_xy(seg.start), _xy(seg.end))

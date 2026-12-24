@@ -470,6 +470,7 @@ class _Reader:
                 shape=shape,
                 size=(w, h),
                 drill=hole[2] if hole is not None else None,
+                angle=0.0 if round(rot) % 90 == 0 else None,  # w and h are turned already
             )
         )
 

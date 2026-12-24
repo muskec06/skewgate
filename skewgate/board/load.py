@@ -235,6 +235,7 @@ class _Reader:
                     pin_function=value(pad, "pinfunction"),
                     die_length=number(pad, "die_length"),
                     die_delay=number(pad, "die_delay"),
+                    angle=float(local[2]) if len(local) > 2 else 0.0,  # the file has it with the footprint's added
                 )
             )
         return Footprint(

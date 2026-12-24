@@ -16,7 +16,7 @@ license for each board in the table below.
 | polarfire-som | https://github.com/antmicro/polarfire-som (Antmicro, PolarFire SoM) | 1c787f6b8bb91cfc65c87a11866b2d13cb3f11a0 | Apache-2.0 (LICENSE copied with the files; files unmodified) | phase 53 LPDDR4 board: MPFS250T + MT53D512M32D2 (x32, two channels, commands shared), 14 copper layers |
 | mpsoc-fixture | own work: `scripts/make_mpsoc_fixture.py` (this repo) | generated | AGPL-3.0-only (same as the code) | phase 47 synthetic Zynq UltraScale+ board: U1 with pin names in the form of UG1075 Table 1-4 (balls made up), one x16 DDR4 on the processor (strobes named after the chip, `+`/`-`, `#`), one on the logic, an XDC; four seeded faults (D-218); committed |
 
-Board files are not committed (over 90 MB); `bash scripts/fetch_boards.sh` downloads
+Board files are not committed (about 185 MB); `bash scripts/fetch_boards.sh` downloads
 them at the pinned commit into boards/<name>/ together with their LICENSE and
 README (D-035). Approved by the owner on 2026-12-08.
 

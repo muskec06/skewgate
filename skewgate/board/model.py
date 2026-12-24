@@ -109,6 +109,7 @@ class Pad(_Frozen):
     pin_function: str | None = None
     die_length: float | None = None
     die_delay: float | None = None  # ps, KiCad 10 pad-to-die delay (package delay given in the board, D-140)
+    angle: float | None = None  # degrees, counter-clockwise on screen, of `size` on the board; None: not known (D-241)
 
 
 class Footprint(_Frozen):

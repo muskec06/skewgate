@@ -5,6 +5,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- `t1.open_net` no longer reports a net open where a via sits on the end of a long pad (D-241).
 - New pack `polarfire-lpddr4`: Microchip's limits for LPDDR4 on PolarFire and PolarFire SoC; `constraints init` takes it for an `MPF` or
   `MPFS` part. A pack can use another pack's lane rules with `derive_from` (D-240).
 - New pack `lpddr4`: AMD's skew limits, clock window and impedance for LPDDR4 at the Zynq UltraScale+ PS (UG583), with groups per
