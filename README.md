@@ -48,6 +48,9 @@ lists all rule ids).
 `constraints init` knows these FPGAs by part name: AMD 7 series and Zynq-7000, UltraScale and UltraScale+ with Zynq
 UltraScale+, and Lattice ECP5. For other parts the memory limits still apply; the FPGA entry is written by hand.
 
+A DDR3 bus with x16 memories is found from the balls of the memory, whatever its nets are called. DDR3 x8 and DDR4 buses are
+found by their net names (docs/constraints.md); LPDDR4 has no pack.
+
 ## Documentation
 
 - [docs/quickstart.md](docs/quickstart.md): from a board file to a first report in five commands (tested)

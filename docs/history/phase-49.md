@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 01-resistor-arrays — done (9e8a2a9)
+- What exists: board/model.py `_elements` (resistors of an array), `Zone.teardrop`; balls.py `_at_dram`; init writes lane groups on the nets at the DRAM
+- Next step will use: `skewgate constraints init`, tier 2; boards not run before (search: `gh api -X GET search/code`)
+- Run: uv run pytest -q tests/test_resistor_arrays.py
+- Decision: D-229
+- Open/problem: none
+
 ### 04-phase49-gate — done (dda0eeb)
 - What exists: scripts/gate_phase49.py -> evals/phase49_gate.json PASS; phase-50 step files; report docs/reports/2026-12-24-phase-49-phase-end.md
 - Next step will use: board/graph.py tie chains (`Board.tie_chains`), constraints/balls.py

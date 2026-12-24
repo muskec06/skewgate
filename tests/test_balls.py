@@ -67,18 +67,22 @@ def _check(nets: dict[str, str], lanes: tuple[int, int], bases: tuple[str, str, 
     return text
 
 
-def test_balls_are_those_of_the_symbols() -> None:
+@pytest.mark.parametrize(
+    ("path", "ref"), [("artix-dc-scm/artix-dc-scm.kicad_pcb", "U7"), ("zynq7020-som/Zynq_SoM.kicad_pcb", "U1")]
+)
+def test_balls_are_those_of_the_symbols(path: str, ref: str) -> None:
     """The table against the pin functions of two makers' parts on boards here."""
-    for path, ref in (("artix-dc-scm/artix-dc-scm.kicad_pcb", "U7"), ("zynq7020-som/Zynq_SoM.kicad_pcb", "U1")):
-        board = load_board(ROOT / "boards" / path)
-        fp = next(f for f in board.footprints if f.refdes == ref)
-        seen = 0
-        for p in fp.pads:
-            f = re.sub(r"[~{}]|_[A-Z]\d+$|/.*", "", p.pin_function or "").replace("_", "")
-            if f and f != "NC":
-                assert BALLS[p.pin].rstrip("/") == re.sub(r"[#BN]$", "", f), (path, p.pin)
-                seen += 1
-        assert seen > 80 and [c.refdes for c in drams(board)] == [ref]
+    if not (ROOT / "boards" / path).exists():
+        pytest.skip(f"{path} missing; run bash scripts/fetch_boards.sh")
+    board = load_board(ROOT / "boards" / path)
+    fp = next(f for f in board.footprints if f.refdes == ref)
+    seen = 0
+    for p in fp.pads:
+        f = re.sub(r"[~{}]|_[A-Z]\d+$|/.*", "", p.pin_function or "").replace("_", "")
+        if f and f != "NC":
+            assert BALLS[p.pin].rstrip("/") == re.sub(r"[#BN]$", "", f), (path, p.pin)
+            seen += 1
+    assert seen > 80 and [c.refdes for c in drams(board)] == [ref]
 
 
 def test_good_names_stay() -> None:

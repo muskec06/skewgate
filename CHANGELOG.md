@@ -3,18 +3,29 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.11.0 — 2026-12-24
 
-- Pair names `DQS_P0`/`DQS_N0` and `DQS0P`/`DQS0N` are read like `DQS0_P`/`DQS0_N` (D-224).
+Phases 49-50 (not published to a package index, D-093). `constraints init` was run on 35 public boards it had not been written for
+(docs/triage/blind-runs.md) and now finds DDR3 buses from the balls of the memory, whatever the nets are called. Findings on a
+board with your own constraints change only where series resistors, arrays or teardrops are on its nets, or where a pair is named
+in one of the new ways.
+
+### Added
+
+- `constraints init` checks a DDR3 bus against the balls of x16 memories and lists nets whose names say something else under the
+  new field `names` (D-226).
 - `constraints init` finds a memory bus without `_` before the signal names (`/S0SDQ0`, `/S0SA0`) and one whose data nets
   are called `D<n>` (`RAM_D0` with `RAM_LDQS+`); masks may be called `DQM0` (D-225).
-- `constraints init` checks a DDR3 bus against the balls of x16 memories and lists nets whose names say something else under the
-  new field `names` (D-226); `CK`/`~{CK}` is a pair.
-- Pairs `DRAM_SDQS0`/`DRAM_SDQS0_B` and `ddr_ck_p`/`ddr_ck_n` are read; a DDR3 memory known by its balls is never taken for the
-  controller, nor a second controller for a memory; series resistors count up to 51 Ohm, split terminations never (D-230).
+- Pair names: `DQS_P0`/`DQS_N0` and `DQS0P`/`DQS0N` (D-224), `CK`/`~{CK}` (D-226), `DRAM_SDQS0`/`DRAM_SDQS0_B` and
+  `ddr_ck_p`/`ddr_ck_n` (D-230).
+- Each resistor of an array (RN<n>) joins its two nets as a single series resistor does (D-229).
+
+### Changed
+
+- Series resistors count up to 51 Ohm (47 before); the middle of a split termination joins nothing (D-230).
+- Teardrops no longer count as supply zones, which had kept series parts from being seen on boards with teardrops (D-229).
+- A DDR3 memory known by its balls is never taken for the controller, nor a second controller for a memory (D-230).
 - Tier 1 takes about a third less time on a board with two DDR3 buses (D-227).
-- Each resistor of an array (RN<n>) joins its two nets as a single series resistor does; teardrops no longer count as supply
-  zones, which had kept series parts from being seen on boards with teardrops (D-229).
 - What a run lacked is said: a DRC without `.kicad_pro` used KiCad's default rules; `constraints init` says when no AMD or Lattice
   part was found for the memory pack's limits, and when the memory's supply has a plane. The refusal of a KiCad 5 file names
   `kicad-cli pcb upgrade`.

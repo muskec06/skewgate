@@ -80,3 +80,12 @@ def test_threshold_severity_and_duplicates() -> None:
     assert [o.subject for o, _ in d.changed] == ["B"]  # 0.9 % is not a change, severity is
     assert [f.subject for f in d.new] == ["C"] and d.same == 2
     assert "| changed | t1.x | B |" in markdown(d)
+
+
+@pytest.mark.parametrize("version", ["0.9.0", "0.10.0"])
+def test_reports_of_older_versions_are_read(version: str) -> None:
+    """phase-50/03b: `--previous` with a report an older skewgate wrote."""
+    path = Path(__file__).parent / "data" / f"findings-{version}.json"
+    old = Report.model_validate_json(path.read_text(encoding="utf-8"))
+    assert old.tool_version == version and len(old.findings) > 0
+    assert diff_reports(old, old).counts()["same"] == len(old.findings)

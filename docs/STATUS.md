@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-50/03b-release-0-11](steps/phase-50/03b-release-0-11.md)
-**Report counter:** 3/5 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-50/04-phase50-gate](steps/phase-50/04-phase50-gate.md)
+**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
 
@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
 | [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
 | [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | 6bea04a |
-| [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | pending | |
+| [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | done | HASH |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
 
 ## Open items
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-release-0-11 — done (HASH)
+- What exists: version 0.11.0 with changelog; tests/data/findings-0.10.0.json (flyby-fixture, tier 2, code a4e93d3); tests/test_findings_diff.py `test_reports_of_older_versions_are_read`; test_balls.py skips without fetched boards
+- Next step will use: gate_phase48.py `release`, `old_report`; gate_phase49.py `names`, `main`; run_gates.py
+- Run: uv run skewgate --version
+- Decision: none
+- Open/problem: CI was red from 5c77b11 (49/03b) to 3c10fe7, a test needed a fetched board; local checks have the boards, so look at CI after each push
+
 ### 03a-third-round-fixes — done (6bea04a)
 - What exists: constraints/pairs.py (`_low_forms`, `complement(net, names)`), balls.py `aliases` (second prefix), init.py `_controller`, packs.py `own_base`; board/model.py SERIES_OHM 51, split terminations; tests/test_third_round.py
 - Next step will use: CHANGELOG "Unreleased", tests/data/findings-0.9.0.json as the model for 0.10.0
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: none (boards stay outside the repo)
 - Decision: none
 - Open/problem: no ball table for DDR4; one DDR4 x16 board read by names
-
-### 01-resistor-arrays — done (9e8a2a9)
-- What exists: board/model.py `_elements` (resistors of an array), `Zone.teardrop`; balls.py `_at_dram`; init writes lane groups on the nets at the DRAM
-- Next step will use: `skewgate constraints init`, tier 2; boards not run before (search: `gh api -X GET search/code`)
-- Run: uv run pytest -q tests/test_resistor_arrays.py
-- Decision: D-229
-- Open/problem: none
