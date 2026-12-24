@@ -7,7 +7,8 @@ from __future__ import annotations
 from typing import Literal
 
 from skewgate.report.causes import causes
-from skewgate.report.model import Change, Finding, Severity
+from skewgate.report.model import Change, Finding, Report, Severity
+from skewgate.report.write import MAX_LINES, summary
 
 Action = Literal["lengthen", "shorten", "width", "move away"]
 
@@ -48,3 +49,15 @@ def test_one_line_per_cause() -> None:
     assert causes(tuple(reversed(found)))[0].rule_id == "t1.skew"
     assert sum(len(c.findings) for c in causes(found)) == len(found)  # each finding once
     assert causes(()) == []
+
+
+def test_a_long_summary_still_says_what_was_not_checked() -> None:
+    """Gate 20 (phase-42/04): the causes had pushed the block off the end."""
+    found = tuple(_f(f"t9.rule{i}", "N", f"G{i}") for i in range(20))
+    notes = tuple(f"note {i}" for i in range(20))
+    gaps = tuple(f"gap {i}" for i in range(20))
+    report = Report(board="b", tool_version="0", tiers=(1,), findings=found, notes=notes, not_checked=gaps)
+    lines = summary(report).splitlines()
+    assert len(lines) == MAX_LINES
+    assert lines[-10].startswith("... ") and lines[-10].endswith(" more lines in findings.json")
+    assert lines[-9].startswith("not checked") and lines[-1] == "  ... 13 more in findings.json"

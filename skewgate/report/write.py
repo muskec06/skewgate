@@ -10,7 +10,7 @@ from pathlib import Path
 from skewgate.report.causes import causes
 from skewgate.report.model import DeviceRow, Finding, Report, Severity
 
-MAX_LINES = 30
+MAX_LINES = 40
 NOT_CHECKED_LINES = 8
 DEVICE_LINES = 8
 CAUSE_LINES = 12
@@ -83,7 +83,7 @@ def device_lines(report: Report) -> list[str]:
 
 
 def summary(report: Report) -> str:
-    """Text summary of at most MAX_LINES lines."""
+    """Text summary of at most MAX_LINES lines; what was not checked is never the part that is cut."""
     counts = report.counts()
     ok = sum(1 for r in report.checks if r.status == "ok")
     skipped = [r for r in report.checks if r.status != "ok"]
@@ -109,13 +109,14 @@ def summary(report: Report) -> str:
         worst = sorted(report.findings, key=lambda f: (f.severity.rank, -f.excess(), f.sort_key()))[:5]
         lines.extend(f"  {describe(f)}" for f in worst)
     gaps = list(report.not_checked)
+    tail: list[str] = []
     if gaps:
-        lines.append("not checked (screening covers only what is listed above):")
+        tail.append("not checked (screening covers only what is listed above):")
         some = gaps[:NOT_CHECKED_LINES] if len(gaps) <= NOT_CHECKED_LINES else gaps[: NOT_CHECKED_LINES - 1]
-        lines.extend(f"  {g}" for g in some)
+        tail.extend(f"  {g}" for g in some)
         if len(some) < len(gaps):
-            lines.append(f"  ... {len(gaps) - len(some)} more in findings.json")
-    if len(lines) > MAX_LINES:
-        extra = len(lines) - (MAX_LINES - 1)
-        lines = [*lines[: MAX_LINES - 1], f"... {extra} more lines in findings.json"]
-    return "\n".join(lines)
+            tail.append(f"  ... {len(gaps) - len(some)} more in findings.json")
+    room = MAX_LINES - len(tail)
+    if len(lines) > room:
+        lines = [*lines[: room - 1], f"... {len(lines) - (room - 1)} more lines in findings.json"]
+    return "\n".join([*lines, *tail])
