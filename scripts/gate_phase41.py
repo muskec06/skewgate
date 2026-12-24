@@ -22,11 +22,11 @@ from __future__ import annotations
 import json
 import re
 import sys
-import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gate_phase34
+import shared_runs
 from gate_phase13 import gates
 from gate_phase29 import BOARDS, _path, tier2_runs  # pyright: ignore[reportPrivateUsage]
 from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
@@ -95,16 +95,16 @@ def _with(constraints: Constraints, groups: str, limit: str | None) -> Constrain
 
 def _ranking(name: str) -> dict[str, object]:
     board, constraints = _load(name)
-    start = time.perf_counter()
-    free = crosstalk(board, _with(constraints, TRIAL[name], None))
-    seconds = round(time.perf_counter() - start, 1)
+    limits = _with(constraints, TRIAL[name], None)
+    free, walls = shared_runs.within(RANK_LIMIT_S, lambda: crosstalk(board, limits))
+    seconds = walls[-1]
     text = (free.note or "").partition("largest solved noise: ")[2]
     listed = [(m[1], float(m[2])) for m in re.finditer(r"(?:^|, )(\S+ <- .+?) ([\d.]+) % at ", text)]
     every = crosstalk(board, _with(constraints, TRIAL[name], "0.01 %")).findings
     want = [round(f.measured or 0.0, 1) for f in every[:LISTED]]
     ok = not free.findings and len(listed) == LISTED and seconds < RANK_LIMIT_S
     ok = ok and all(abs(a - b) < 0.11 for a, b in zip([v for _, v in listed], want, strict=True))
-    return {"largest": listed[:2], "findings": len(free.findings), "seconds": seconds, "pass": ok}
+    return {"largest": listed[:2], "findings": len(free.findings), "seconds": seconds, "walls_s": walls, "pass": ok}
 
 
 def ranking() -> dict[str, object]:

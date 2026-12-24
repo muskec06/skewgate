@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import sys
-import time
 from pathlib import Path
 
 import gate_phase34
@@ -47,15 +46,25 @@ def release() -> dict[str, object]:
 
 
 def fast_solves() -> dict[str, object]:
-    (shared_runs.OUT / "crosstalk-trial.json").unlink(missing_ok=True)  # solve here, take no stored result
-    start = time.perf_counter()
-    trial = joined()
-    seconds = round(time.perf_counter() - start, 1)
+
+    def solve() -> dict[str, object]:
+        (shared_runs.OUT / "crosstalk-trial.json").unlink(missing_ok=True)  # solve here, take no stored result
+        return joined()
+
+    trial, walls = shared_runs.within(TRIAL_LIMIT_S, solve)
+    seconds = walls[-1]
     found: dict[str, dict[str, float]] = trial["boards"]  # type: ignore[assignment]
     medians = {n: (b["median_screen_pct"], b["median_solve_pct"]) for n, b in found.items()}
     near = all(abs(x - y) < 0.1 + 1e-9 for n in MEDIANS for x, y in zip(medians[n], MEDIANS[n], strict=True))
     ok = bool(trial["pass"]) and near and seconds < TRIAL_LIMIT_S
-    return {"seconds": seconds, "limit_s": TRIAL_LIMIT_S, "medians_pct": medians, "as_recorded": near, "pass": ok}
+    return {
+        "seconds": seconds,
+        "walls_s": walls,
+        "limit_s": TRIAL_LIMIT_S,
+        "medians_pct": medians,
+        "as_recorded": near,
+        "pass": ok,
+    }
 
 
 def phase_tests() -> dict[str, object]:

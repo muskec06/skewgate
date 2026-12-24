@@ -24,6 +24,8 @@ UltraScale+ parts and nets named `+`/`-` and `#`. Gaps inside one clearance hole
 - Crosstalk between an outer strip and a strip on the next layer is solved under the solder mask, 1 to 14 % more than without
   it. None of the boards here has such a pair.
 - `constraints init` leaves a data bus without address nets (NAND) out when it looks for the memory (D-215).
+- t2.fpga_pins no longer reports I/O pins that the board leaves open: KiCad gives each a net of its own, which was taken for a
+  signal without a port (D-222).
 - The t1.skew note counts and names only groups with a delay limit.
 
 ### Added

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase47-gate — done (3a4de23)
+- What exists: scripts/gate_phase47.py -> evals/phase47_gate.json PASS; phase-48 step files; report docs/reports/2026-12-24-phase-47-phase-end.md
+- Next step will use: constraints/init.py `FAMILIES`; rules/artix7.yaml and zynq7.yaml (same table); UG471 v1.10 Table 1-55
+- Run: python3 scripts/run_gates.py 47
+- Decision: D-219 (phase 48); D-220: gates share test results (`shared_runs.pytest_files`), more of them side by side
+- Open/problem: no real UltraScale+ board with a license; the chain passed on its fourth run, 29.4 of 30 min on a slow day
+
 ### 03-ultrascale-board — done (a5aad49)
 - What exists: scripts/make_mpsoc_fixture.py, boards/mpsoc-fixture/ (board, project, constraints, pl.xdc), docs/triage/mpsoc-fixture.{md,yaml} (with the board search), tests/test_mpsoc_fixture.py; t1.skew counts and names only groups with a delay limit
 - Next step will use: `run_pipeline` on the fixture; triage yaml; scripts/gate_phase46.py as model

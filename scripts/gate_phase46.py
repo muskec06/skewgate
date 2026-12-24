@@ -236,7 +236,10 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase46", "times": times()}
-    result |= {"slots": slots(), "refill": refill(), "ipc2581": ipc2581(), "triage": triage(tier2_runs())}
+    with ProcessPoolExecutor(2) as pool:
+        parts = {"slots": pool.submit(slots), "refill": pool.submit(refill)}
+        result |= {"ipc2581": ipc2581(), "triage": triage(tier2_runs())}
+        result |= {name: part.result() for name, part in parts.items()}
     result |= {"phase_tests": phase_tests(), "gates": chain()}
     ok = all(bool(v["pass"]) for v in result.values() if isinstance(v, dict))
     result["pass"] = ok

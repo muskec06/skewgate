@@ -18,6 +18,7 @@ from pathlib import Path
 
 from skewgate.board.lpf import load_lpf
 from skewgate.board.model import Board, Footprint, Pad
+from skewgate.board.open_pins import open_pin_nets
 from skewgate.board.pinout import PinoutError, load_pinout
 from skewgate.board.xdc import XdcError, XdcPort, load_xdc
 from skewgate.checks.registry import CheckResult, SkipCheck, check
@@ -197,8 +198,9 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                     f"clock port {port.name} on pin {port.pin} ({func or 'no pin function'}) is not clock-capable",
                 )
             )
+    unused = open_pin_nets(ctx.board)
     for pad in sorted(ctx.fp.pads, key=lambda p: p.pin):
-        if pad.net and pad.pin not in used and ctx.is_io(pad) and pad.pin not in references:
+        if pad.net and pad.net not in unused and pad.pin not in used and ctx.is_io(pad) and pad.pin not in references:
             out.append(ctx.finding(pad.net, pad, f"net {pad.net} on I/O pin {pad.pin} has no port in the {ctx.kind}"))
     return out
 

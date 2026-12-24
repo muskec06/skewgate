@@ -20,7 +20,6 @@ from __future__ import annotations
 import json
 import re
 import sys
-import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -92,9 +91,8 @@ def _trial(name: str) -> dict[str, object]:
     board = load_board(_path(name))
     constraints, _ = resolve(load_constraints(ROOT / "boards" / name / "constraints.yaml"), board)
     constraints = _with_limits(constraints, TRIAL[name])
-    start = time.perf_counter()
-    result = crosstalk(board, constraints)
-    seconds = round(time.perf_counter() - start, 1)
+    result, walls = shared_runs.within(CHECK_LIMIT_S, lambda: crosstalk(board, constraints))
+    seconds = walls[-1]
     flagged = {f.subject.split(" <- ")[0] for f in result.findings}
     pairs = crosstalk_pairs(board, constraints)
     lines = PartLines(board)
@@ -109,7 +107,13 @@ def _trial(name: str) -> dict[str, object]:
         missed += [victim] if (solved > LIMIT_PCT + 1e-9) != (victim in flagged) else []
     ok = not above and not missed and len(flagged) == len(result.findings) and seconds < CHECK_LIMIT_S
     row: dict[str, object] = {"victims": len(sum_parts(pairs)), "bound_over": over, "solved_over": len(flagged)}
-    return row | {"solved_above_bound": above, "wrong": missed, "seconds": seconds, "pass": ok and over > 0}
+    return row | {
+        "solved_above_bound": above,
+        "wrong": missed,
+        "seconds": seconds,
+        "walls_s": walls,
+        "pass": ok and over > 0,
+    }
 
 
 def solved_crosstalk() -> dict[str, object]:

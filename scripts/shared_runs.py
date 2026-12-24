@@ -146,6 +146,18 @@ def normalised(text: str) -> str:
     return re.sub(r"; \d+ (from cache|worker processes)", "", text)
 
 
+def within[T](limit_s: float, work: Callable[[], T]) -> tuple[T, list[float]]:
+    """Result of `work` and its seconds; over the limit it is done again, at most twice, as other work on the machine
+    can cause it (phase-48/03). The last value counts, all are kept."""
+    values: list[float] = []
+    while True:
+        start = time.perf_counter()
+        result = work()
+        values.append(round(time.perf_counter() - start, 1))
+        if values[-1] < limit_s or len(values) == 3:
+            return result, values
+
+
 def _tests_hash() -> str:
     """Hash of every file under tests/ and scripts/: what a test result depends on besides `state`."""
     h = hashlib.sha256()

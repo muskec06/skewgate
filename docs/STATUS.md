@@ -4,7 +4,7 @@ Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
 **Next step:** [phase-48/03-phase48-gate](steps/phase-48/03-phase48-gate.md)
-**Report counter:** 2/3 finished steps (interim report at 4; phase report at phase end)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-47-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
 
@@ -60,7 +60,7 @@ Rules: CLAUDE.md → "Session routine".
 | 45 | Sound input | 4 | done (gate PASS) |
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
-| 48 | Release 0.10.0 | 3 | active |
+| 48 | Release 0.10.0 | 4 | active |
 
 ## Phase 48 — Release 0.10.0
 
@@ -68,6 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-seven-series](steps/phase-48/01-seven-series.md) | done | 6613e0c |
 | [02-release-0-10](steps/phase-48/02-release-0-10.md) | done | 3c222c8 |
+| [02b-open-pins](steps/phase-48/02b-open-pins.md) | done | HASH |
 | [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
 
 ## Open items
@@ -86,6 +87,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02b-open-pins — done (HASH)
+- What exists: board/open_pins.py `open_pin_nets`; t2.fpga_pins leaves these nets out (115 I/O pins of the XC7K160T); scripts/gate_phase48.py written, not run in the chain; `shared_runs.within`; tests/data/findings-0.9.0.json (flyby-fixture, code of 0.9.0)
+- Next step will use: python3 scripts/run_gates.py 5 and 8-48 after rm -rf out/shared-runs
+- Run: uv run pytest -q tests/test_fpga_pins.py
+- Decision: D-222
+- Open/problem: gate 36 hid this: its XDC named the open pins as ports
+
 ### 02-release-0-10 — done (3c222c8)
 - What exists: version 0.10.0; CHANGELOG entry; README names the FPGA families; findings.json written by the code of 0.9.0 is read by diff and --previous (artix-dc-scm and zynq7035-som T1: 37 same each; zynq7035-som T2: 43 changed, all plane errors that became warnings, 0 new, 0 gone); package test 1 passed
 - Next step will use: scripts/gate_phase44.py `release` and its 0.8.0 reader as model; `shared_runs.timed` for gates 37, 38, 41
@@ -99,10 +107,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_zynq7_family_pack.py
 - Decision: D-221
 - Open/problem: t2.fpga_pins has nothing to judge on data-center-dram-tester without an XDC
-
-### 04-phase47-gate — done (3a4de23)
-- What exists: scripts/gate_phase47.py -> evals/phase47_gate.json PASS; phase-48 step files; report docs/reports/2026-12-24-phase-47-phase-end.md
-- Next step will use: constraints/init.py `FAMILIES`; rules/artix7.yaml and zynq7.yaml (same table); UG471 v1.10 Table 1-55
-- Run: python3 scripts/run_gates.py 47
-- Decision: D-219 (phase 48); D-220: gates share test results (`shared_runs.pytest_files`), more of them side by side
-- Open/problem: no real UltraScale+ board with a license; the chain passed on its fourth run, 29.4 of 30 min on a slow day
