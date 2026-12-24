@@ -13,7 +13,7 @@ twenty DDR3 x16 boards, against 128 of 448 with 0.10.0. Seven smaller problems w
 | 50/02 third-round | fe16869 | 23 unseen boards, no crash, problems 11 to 17 |
 | 50/03a third-round-fixes | 6bea04a | pair names, second controller, 51 Ohm, split terminations |
 | 50/03b release-0-11 | b7562e4 | version 0.11.0; a report of 0.10.0 is still read |
-| 50/04 phase50-gate | HASH | gate PASS; check.sh also tests without fetched boards; phase 51 written |
+| 50/04 phase50-gate | 23c1569 | gate PASS; check.sh also tests without fetched boards; phase 51 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

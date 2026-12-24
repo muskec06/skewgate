@@ -17,4 +17,4 @@
 | [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
 | [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | 6bea04a |
 | [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | done | b7562e4 |
-| [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | done | HASH |
+| [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | done | 23c1569 |

@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase50-gate — done (HASH)
+### 04-phase50-gate — done (23c1569)
 - What exists: scripts/gate_phase50.py -> evals/phase50_gate.json PASS; phase-51 step files; check.sh `fresh`; report docs/reports/2026-12-24-phase-50-phase-end.md
 - Next step will use: constraints/balls.py `_X16`, `drams`, `aliases`
 - Run: python3 scripts/run_gates.py 50
