@@ -53,7 +53,7 @@
       "2d-solver",
       "2d-solver-coupled"
     ],
-    "seconds": 18.5
+    "seconds": 18.1
   },
   "pass": true,
   "phase_tests": {
@@ -65,46 +65,61 @@
       "artix-dc-scm": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 9.0,
+        "seconds": 8.1,
         "solved_above_bound": [],
         "solved_over": 7,
         "victims": 18,
+        "walls_s": [
+          8.1
+        ],
         "wrong": []
       },
       "butterstick": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 33.8,
+        "seconds": 36.4,
         "solved_above_bound": [],
         "solved_over": 17,
         "victims": 18,
+        "walls_s": [
+          36.4
+        ],
         "wrong": []
       },
       "data-center-dram-tester": {
         "bound_over": 54,
         "pass": true,
-        "seconds": 12.7,
+        "seconds": 16.4,
         "solved_above_bound": [],
         "solved_over": 6,
         "victims": 64,
+        "walls_s": [
+          16.4
+        ],
         "wrong": []
       },
       "zynq7020-som": {
         "bound_over": 16,
         "pass": true,
-        "seconds": 2.8,
+        "seconds": 3.9,
         "solved_above_bound": [],
         "solved_over": 0,
         "victims": 24,
+        "walls_s": [
+          3.9
+        ],
         "wrong": []
       },
       "zynq7035-som": {
         "bound_over": 106,
         "pass": true,
-        "seconds": 39.7,
+        "seconds": 44.5,
         "solved_above_bound": [],
         "solved_over": 46,
         "victims": 120,
+        "walls_s": [
+          44.5
+        ],
         "wrong": []
       }
     },
@@ -114,14 +129,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.9,
-      "reference_mask_range": 7.1,
-      "zynq7035-som_mask_range": 8.1
+      "reference": 7.4,
+      "reference_mask_range": 7.0,
+      "zynq7035-som_mask_range": 9.9
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.7,
+    "t2_wall_s": 10.3,
     "t2_walls_s": [
-      10.7
+      10.3
     ]
   },
   "verdicts": {

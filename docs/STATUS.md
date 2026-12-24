@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-48/03-phase48-gate](steps/phase-48/03-phase48-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-47-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
+**Next step:** [phase-49/01-first-round](steps/phase-49/01-first-round.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
 ## Phases
 
@@ -60,16 +60,17 @@ Rules: CLAUDE.md → "Session routine".
 | 45 | Sound input | 4 | done (gate PASS) |
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
-| 48 | Release 0.10.0 | 4 | active |
+| 48 | Release 0.10.0 | 4 | done (gate PASS) |
+| 49 | Blind runs | 4 | active |
 
-## Phase 48 — Release 0.10.0
+## Phase 49 — Blind runs
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-seven-series](steps/phase-48/01-seven-series.md) | done | 6613e0c |
-| [02-release-0-10](steps/phase-48/02-release-0-10.md) | done | 3c222c8 |
-| [02b-open-pins](steps/phase-48/02b-open-pins.md) | done | 2cbe12b |
-| [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
+| [01-first-round](steps/phase-49/01-first-round.md) | pending | |
+| [02-fixes](steps/phase-49/02-fixes.md) | pending | |
+| [03-second-round](steps/phase-49/03-second-round.md) | pending | |
+| [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
 
@@ -87,6 +88,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-phase48-gate — done (HASH)
+- What exists: scripts/gate_phase48.py -> evals/phase48_gate.json PASS; phase-49 step files; report docs/reports/2026-12-24-phase-48-phase-end.md
+- Next step will use: `gh api -X GET search/code`, anonymous git clone; `skewgate constraints init`, tier 2
+- Run: python3 scripts/run_gates.py 48
+- Decision: D-223 (phase 49)
+- Open/problem: none
+
 ### 02b-open-pins — done (2cbe12b)
 - What exists: board/open_pins.py `open_pin_nets`; t2.fpga_pins leaves these nets out (115 I/O pins of the XC7K160T); scripts/gate_phase48.py written, not run in the chain; `shared_runs.within`; tests/data/findings-0.9.0.json (flyby-fixture, code of 0.9.0)
 - Next step will use: python3 scripts/run_gates.py 5 and 8-48 after rm -rf out/shared-runs
@@ -100,10 +108,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate --version
 - Decision: none
 - Open/problem: none
-
-### 01-seven-series — done (6613e0c)
-- What exists: rules/7series.yaml (kintex7, virtex7, spartan7; UG471 v1.10 Table 1-55 read again, 79 of 79 equal); init.py `FAMILIES` with XC, XA and XQ forms; data-center-dram-tester includes it; check.sh runs the tests in three groups at once
-- Next step will use: CHANGELOG.md "Unreleased"; docs/steps/phase-44/03-release-0-9.md
-- Run: uv run pytest -q tests/test_zynq7_family_pack.py
-- Decision: D-221
-- Open/problem: t2.fpga_pins has nothing to judge on data-center-dram-tester without an XDC

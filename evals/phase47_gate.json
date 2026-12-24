@@ -46,7 +46,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1763.6
+    "wall_s": 1711.8
   },
   "init": {
     "boards": {
@@ -74,7 +74,8 @@
         "endpoints": true,
         "includes": true,
         "packs": [
-          "ddr4"
+          "ddr4",
+          "7series"
         ],
         "pass": true,
         "prefixes": true
@@ -125,7 +126,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "61 passed in 6 files"
+    "pytest": "68 passed in 6 files"
   },
   "pin_trial": {
     "found_without_fault": [],
@@ -182,14 +183,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.9,
-      "reference_mask_range": 7.1,
-      "zynq7035-som_mask_range": 8.1
+      "reference": 7.4,
+      "reference_mask_range": 7.0,
+      "zynq7035-som_mask_range": 9.9
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.7,
+    "t2_wall_s": 10.3,
     "t2_walls_s": [
-      10.7
+      10.3
     ]
   },
   "triage": {

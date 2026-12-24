@@ -54,7 +54,8 @@
       "data-center-dram-tester": {
         "committed_groups": 30,
         "committed_includes": [
-          "ddr4"
+          "ddr4",
+          "7series"
         ],
         "groups": 30,
         "groups_match": true,
