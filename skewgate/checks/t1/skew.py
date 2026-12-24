@@ -137,7 +137,7 @@ def _members(
         for net in matched[g.name]:
             r = lengths.get(net)
             if r is None:
-                if ends is not None and skipped is not None:
+                if ends is not None and skipped is not None and _judges_delay(g):
                     skipped.append(f"{net} (no pad on {' or '.join(ends)})")
                 continue  # net without copper or pads, or without both endpoints
             if r.delay_ps is None:
@@ -148,6 +148,12 @@ def _members(
             members.append(Member(net, r.delay_ps + (extra or 0.0), per_mm, r, extra))
         out[g.name] = members
     return out, refs
+
+
+def _judges_delay(g: Group) -> bool:
+    """The group has a delay limit; a group for the T2 checks alone does not need its nets measured."""
+    limits = (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay, g.min_clock_lag, g.max_clock_lag)
+    return any(x is not None for x in limits)
 
 
 def reference_nets(groups: list[Group], names: set[str]) -> set[str]:
@@ -435,7 +441,7 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         verdicts.judged, lengths, delays, lambda at: _judge(constraints, *_members(board, constraints, at)).judged
     )
     findings += verdicts.empty
-    groups = len(members)
+    groups = sum(_judges_delay(g) for g in constraints.spec.groups)
     used = any(m.package_ps is not None for ms in members.values() for m in ms)
     pkg_text = (
         f"FPGA package delay included for {', '.join(sorted(package_delays(constraints, board)))}" if used else NOTE

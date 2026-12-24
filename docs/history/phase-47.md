@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02b-two-buses-one-pack — done (590cd0e)
+- What exists: packs.py `bus_labels(buses, nets)`, `derive_groups(..., bus)`; schema `prefixes_of(pack)`; init.py `_has_addresses`, `_dimm_packs`; tests/test_two_buses.py
+- Next step will use: `skewgate constraints init` on an UltraScale+ board; boards/README.md for the license record
+- Run: uv run pytest -q tests/test_two_buses.py
+- Decision: D-215 (names end in the prefix where two buses would share them; before, the later pack's group silently replaced the earlier)
+- Open/problem: impedance targets are per pack, not per bus: with ddr4 and ultrascale-ddr3 on one board every net is judged by all targets that match
+
 ### 02-ultrascale-init — done (f3c740f)
 - What exists: `FAMILIES["ultrascale"]`, `Family.ps_pack`; rules/ultrascale-ddr3.yaml; note in rules/ddr4.yaml; tests/test_ultrascale_init.py
 - Next step will use: packs.py `derive_groups(pack, derive, nets, only_prefix)`, `resolve`; init.py `buses`, `_bus_pack`, `_tied_buses`

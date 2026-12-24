@@ -1,0 +1,20 @@
+# Machine-readable triage for phase-47/03; human notes in mpsoc-fixture.md.
+# verdict: true (real finding by the rule) | false (false alarm) | undecided
+board: mpsoc-fixture
+findings:
+- rule: t1.skew
+  subject: PS_A3
+  verdict: 'true'
+  reason: seeded fault 1, row PS_A3 runs 4 mm further than the clock of its bus; +27.9 ps against PS_CK, over the +/-8 ps UG583 limit
+- rule: t1.skew
+  subject: PL_DQ15
+  verdict: 'true'
+  reason: seeded fault 2, row PL_DQ15 runs 4 mm further than its strobe; +27.9 ps against PL_DQS1, over the +/-10 ps UG583 limit
+- rule: t2.fpga_pins
+  subject: led
+  verdict: 'true'
+  reason: seeded fault 3, LVCMOS33 in bank 65, supplied with 1.8 V; UG571 Table 1-77 has VCCO 3.3 V for LVCMOS33
+- rule: t2.fpga_pins
+  subject: refclk
+  verdict: 'true'
+  reason: seeded fault 4, the clock port sits on IO_L7P_T1L_N0_QBC_AD13P_65, a strobe pin without the GC function
