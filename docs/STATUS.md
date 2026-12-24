@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | HASH |
+| [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
 | [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | pending | |
 | [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | pending | |
 | [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | pending | |
@@ -82,7 +82,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-read-zone-fills — done (HASH)
+### 01-read-zone-fills — done (10bd3a7)
 - What exists: board/model.py `Fill`, `Zone.fills`; board/planes.py `Planes(board, nets)` with `over(points, nets, layers)`, `contours(zone)`, `FILLED`, `OUTLINES`; board/graph.py `inside` in bands for large outlines
 - Next step will use: `Planes.over`; checks/t2/reference.py `reference_plane`; eval/seed.py `plane_gap` (must cut the fills as well)
 - Run: uv run pytest -q tests/test_planes.py
