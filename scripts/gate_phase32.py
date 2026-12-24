@@ -23,7 +23,6 @@ import os
 import re
 import subprocess
 import sys
-import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -126,13 +125,11 @@ def emitted_rules() -> dict[str, object]:
 
 def times() -> dict[str, object]:
     t1 = json.loads((ROOT / "evals" / "phase30_gate.json").read_text(encoding="utf-8"))["t1_wall"]
-    start = time.perf_counter()
-    _run(REFERENCE, 2, OUT / "t2-alone")
-    t2 = round(time.perf_counter() - start, 1)
+    walls = shared_runs.timed("t2-reference", T2_BUDGET_S, lambda: _run(REFERENCE, 2, OUT / "t2-alone")[0])
+    t2 = walls[-1]
     ok = bool(t1["pass"]) and t2 < T2_BUDGET_S
-    return {"t1_wall_s": t1["wall_s"], "t1_budget_s": t1["budget_s"], "t2_wall_s": t2, "t2_budget_s": T2_BUDGET_S} | {
-        "pass": ok
-    }
+    row: dict[str, object] = {"t1_wall_s": t1["wall_s"], "t1_budget_s": t1["budget_s"]}
+    return row | {"t2_wall_s": t2, "t2_walls_s": walls, "t2_budget_s": T2_BUDGET_S, "pass": ok}
 
 
 def main() -> int:

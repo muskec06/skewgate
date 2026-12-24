@@ -10,7 +10,8 @@ exit code and the code hash: SHA-256 over the paths and bytes of every tracked o
 not ignored file under skewgate/, rules/ and boards/. A later gate counts an earlier one only
 when it passed on the current hash (gate_phase13.fresh). Exit 0 when every gate passed.
 
-Gates 21-28 measure no time and run three at once; gate_phase13.gates waits for the earlier gates
+Gates 21-28 and 42 and later measure no time themselves and run three at once (gate 32 measures the
+reference board's times for all, shared_runs.timed); gate_phase13.gates waits for the earlier gates
 that are still in flight. All others run alone, in the order given.
 """
 
@@ -30,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "evals" / "gate_runs.json"
 CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
-TOGETHER = range(21, 29)  # gates without a time limit of their own: JOBS at once (D-174)
+TOGETHER = {**dict.fromkeys(range(21, 29), 1), **dict.fromkeys(range(42, 200), 2)}  # no time limit of their own (D-174)
 JOBS = 3
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
@@ -71,7 +72,7 @@ def _batches(numbers: list[int]) -> list[list[int]]:
     """Runs of TOGETHER gates in one batch, every other gate alone."""
     out: list[list[int]] = []
     for n in numbers:
-        if out and n in TOGETHER and out[-1][-1] in TOGETHER:
+        if out and n in TOGETHER and TOGETHER.get(out[-1][-1]) == TOGETHER[n]:
             out[-1].append(n)
         else:
             out.append([n])

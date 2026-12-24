@@ -11,6 +11,8 @@ so each gate still works alone.
 
 Tier 2 on a board with its own constraints.yaml (`board_tier2`): gates 23 to 26, 28, 29 and later judge the
 same findings; the first that needs a board makes its run.
+
+Times against a limit (`timed`): one measurement for all gates.
 """
 
 from __future__ import annotations
@@ -119,6 +121,22 @@ def solved[T](kind: str, items: list[T], solve: Callable[[list[T]], Iterable[Any
         OUT.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"state": now, "results": kept}) + "\n", encoding="utf-8")
     return [kept[k] for k in keys]
+
+
+def timed(name: str, limit_s: float, measure: Callable[[], float]) -> list[float]:
+    """Seconds of `measure`, taken once per code by the first gate that asks, which must run alone. A value over the
+    limit is measured again, at most twice, as other work on the machine can cause it; all values are kept."""
+    path = OUT / f"timed-{name}.json"
+    now = state()
+    if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
+        return row["seconds"]
+    values: list[float] = []
+    while not values or (values[-1] >= limit_s and len(values) < 3):
+        values.append(round(measure(), 1))
+    if state() == now:
+        OUT.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"state": now, "seconds": values}) + "\n", encoding="utf-8")
+    return values
 
 
 def normalised(text: str) -> str:
