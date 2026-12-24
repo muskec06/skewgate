@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | 3a6d188 |
-| [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | done | HASH |
+| [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | done | bebb357 |
 | [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | pending | |
 | [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
 
@@ -85,7 +85,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-ipc2581-planes — done (HASH)
+### 02-ipc2581-planes — done (bebb357)
 - What exists: board/ipc2581.py reads contours and `Cutout` as fills (`_ring`, `_one_contour`, `_drawn_outlines`); board/foreign.py `foreign_copper`, `items_by_layer` (moved from t1.stale_fill). Same findings of the four plane checks from the .kicad_pcb and its export on butterstick, zynq7020-som, zynq7035-som (196 of 196 on the last)
 - Next step will use: scripts/run_gates.py, scripts/shared_runs.py, evals/gate_runs.json
 - Run: uv run pytest -q tests/test_ipc2581.py
