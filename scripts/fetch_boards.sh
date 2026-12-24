@@ -18,8 +18,9 @@ fetch() {  # name url commit files...
   local tmp; tmp=$(mktemp -d)
   git -C "$tmp" init -q
   git -C "$tmp" remote add origin "$url"
-  GIT_LFS_SKIP_SMUDGE=1 git -C "$tmp" fetch -q --depth 1 origin "$commit"
-  git -C "$tmp" checkout -q FETCH_HEAD
+  # only the named files are downloaded: some of these repositories have hundreds of MB
+  git -C "$tmp" fetch -q --depth 1 --filter=blob:none origin "$commit"
+  GIT_LFS_SKIP_SMUDGE=1 git -C "$tmp" checkout -q FETCH_HEAD -- "$@"
   mkdir -p "$dir"
   for f in "$@"; do cp "$tmp/$f" "$dir/"; done
   echo "$commit" > "$dir/.commit"
@@ -38,3 +39,5 @@ fetch zynq7035-som https://github.com/yangbrea/zynq7035-hardware 793bfe36fdf8b49
   som/XC7Z035.kicad_pcb som/XC7Z035.kicad_pro som/XC7Z035.kicad_dru LICENSE README.md THIRD_PARTY.md
 fetch zynq7020-som https://github.com/pinguz97/Zynq-SoM ad96951a225fbf9f263b555ef070a536b09ff710 \
   Zynq_SoM.kicad_pcb Zynq_SoM.kicad_pro Zynq_SoM.kicad_dru LICENSE README.md
+fetch polarfire-som https://github.com/antmicro/polarfire-som 1c787f6b8bb91cfc65c87a11866b2d13cb3f11a0 \
+  polarfire-som.kicad_pcb polarfire-som.kicad_pro polarfire-som.kicad_dru LICENSE README.md

@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 03-fifth-round — done (611f349)
+- What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
+  `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.
+- Next step will use: the counts for the report: blind 464 of 480 data nets, 11 of 14 boards complete; now all data nets, 13 of 14.
+- Run: `uv run pytest -q tests/test_lpddr4_init.py`
+- Decision: D-238.
+- Open/problem: `DQ_S0_TA`/`DQ_S0_CA` is no pair by name (one board); init says so.
+
 ### 02-lpddr4-init — done (028ea2b)
 - What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
   (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.

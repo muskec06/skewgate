@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-53/02-polarfire-board](steps/phase-53/02-polarfire-board.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-53/03-triage](steps/phase-53/03-triage.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-52-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
 
@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
-| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | pending | |
+| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | HASH |
 | [03-triage](steps/phase-53/03-triage.md) | pending | |
 | [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
 
@@ -92,6 +92,15 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-polarfire-board — done (HASH)
+- What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
+  (six boards in 19 s instead of whole trees).
+- Next step will use: tier 2 with its constraints: 14 s, deterministic; own findings are 34 t1.open_net, all else quiet.
+- Run: `uv run skewgate check boards/polarfire-som/polarfire-som.kicad_pcb --tier 2 --constraints boards/polarfire-som/constraints.yaml`
+- Open/problem: the 34 open nets look false: KiCad sees one missing connection. `graph.touches` joins a via and a pad only when the via's
+  ring meets the pad's inscribed circle (D-058), so a via on the end of a long narrow pad is left out; the model has no pad angle.
+  KiCad's one, DQ7 on In2.Cu, is a joint of two arcs 1e-6 mm apart. The board is not in the gates' list yet (53/04).
+
 ### 01-polarfire-pack — done (a84d159)
 - What exists: rules/polarfire-lpddr4.yaml; `PackFile.derive_from` (packs.py `load_pack`); init.py `FAMILIES["polarfire"]`, `Family.amd`,
   `AMD_PACKS`; tests/test_polarfire_pack.py.
@@ -107,11 +116,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 52
 - Decision: D-239 (phase 53)
 - Open/problem: none
-
-### 03-fifth-round — done (611f349)
-- What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
-  `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.
-- Next step will use: the counts for the report: blind 464 of 480 data nets, 11 of 14 boards complete; now all data nets, 13 of 14.
-- Run: `uv run pytest -q tests/test_lpddr4_init.py`
-- Decision: D-238.
-- Open/problem: `DQ_S0_TA`/`DQ_S0_CA` is no pair by name (one board); init says so.
