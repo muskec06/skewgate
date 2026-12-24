@@ -12,6 +12,7 @@ from __future__ import annotations
 import fnmatch
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from skewgate.board.model import Arc, Board, Pad, Segment, Via, Zone
@@ -84,12 +85,21 @@ def drams(board: Board) -> list[Dram]:
     return out
 
 
-def _buses(chips: list[Dram]) -> list[list[Dram]]:
-    """Devices that share address nets or data nets are on one bus."""
+type _Chains = dict[str, tuple[str, ...]]  # net -> the nets it is joined to through series parts, itself included
+
+
+def _signals(nets: Iterable[str], chains: _Chains) -> set[tuple[str, ...]]:
+    return {chains.get(n, (n,)) for n in nets}
+
+
+def _buses(chips: list[Dram], chains: _Chains) -> list[list[Dram]]:
+    """Devices that share address or data signals are on one bus."""
     out: list[list[Dram]] = []
     for chip in chips:
-        mine = {*chip.commands().values(), *chip.data(0)}
-        near = [b for b in out if any(len(mine & {*c.commands().values(), *c.data(0)}) >= 8 for c in b)]
+        mine = _signals([*chip.commands().values(), *chip.data(0)], chains)
+        near = [
+            b for b in out if any(len(mine & _signals([*c.commands().values(), *c.data(0)], chains)) >= 8 for c in b)
+        ]
         out = [b for b in out if b not in near] + [[*(c for b in near for c in b), chip]]
     return out
 
@@ -159,53 +169,61 @@ def _lane_names(bus: list[Dram], prefix: str) -> dict[str, str]:
     return out
 
 
-def _command_names(bus: list[Dram], prefix: str) -> dict[str, str]:
-    """Command nets and clocks -> A<n>, RAS_N, CS<k>_N, CK<k>_P/_N; numbered when the devices have nets of their own."""
-    of: dict[str, list[str]] = defaultdict(list)
-    seen: set[str] = set()
-    clocks: list[tuple[str, str]] = []
+def _command_names(bus: list[Dram], prefix: str, chains: _Chains) -> dict[str, str]:
+    """Command nets and clocks -> A<n>, RAS_N, CS<k>_N, CK<k>_P/_N; numbered when the devices have signals of their own.
+    The nets of a chain get a letter before the ending: RAS_A_N, RAS_B_N, whose common name is RAS_N."""
+    of: dict[str, list[tuple[str, ...]]] = defaultdict(list)
+    seen: set[tuple[str, ...]] = set()
+    clocks: list[tuple[tuple[str, ...], tuple[str, ...]]] = []
     for c in bus:
         for f, net in c.commands().items():
-            if net not in seen:
-                seen.add(net)
-                of[f].append(net)
-        if c.pair("CK") not in clocks:
-            clocks.append(c.pair("CK"))
+            signal = chains.get(net, (net,))
+            if signal not in seen:
+                seen.add(signal)
+                of[f].append(signal)
+        a, b = c.pair("CK")
+        clock = (chains.get(a, (a,)), chains.get(b, (b,)))
+        if clock not in clocks:
+            clocks.append(clock)
+    named = [
+        (f"{prefix}{f}{i if len(signals) > 1 else ''}", "_N" if f in _LOW else "", signal)
+        for f, signals in of.items()
+        for i, signal in enumerate(signals)
+    ]
+    for i, clock in enumerate(clocks):
+        base = f"{prefix}CK{i if len(clocks) > 1 else ''}"
+        named += [(base, end, signal) for end, signal in zip(("_P", "_N"), clock, strict=True)]
     out: dict[str, str] = {}
-    for f, nets in of.items():
-        for i, net in enumerate(nets):
-            out[net] = f"{prefix}{f}{i if len(nets) > 1 else ''}{'_N' if f in _LOW else ''}"
-    for i, pair in enumerate(clocks):
-        number = i if len(clocks) > 1 else ""
-        out |= dict(zip(pair, (f"{prefix}CK{number}_P", f"{prefix}CK{number}_N"), strict=True))
+    for base, end, signal in named:
+        for i, net in enumerate(signal):
+            out[net] = f"{base}{'_' + chr(65 + i) if len(signal) > 1 else ''}{end}"
     return out
 
 
 def aliases(board: Board, groups: tuple[Group, ...], prefixes: tuple[str, ...]) -> tuple[dict[str, str], list[str]]:
     """(net -> pack-style name, notes) for the DDR3 buses whose groups do not agree with the memory's balls."""
     names = {n.name for n in board.nets}
-    tied = board.tie_chains()
+    chains = board.tie_chains()
     with_nets = [(g, {n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)}) for g in groups]
     out: dict[str, str] = {}
     notes: list[str] = []
-    for bus in _buses(drams(board)):
+    buses = _buses(drams(board), chains)
+    for i, bus in enumerate(buses):
         lanes, commands = _agrees(bus, with_nets, names)
         if lanes and commands:
             continue
         refs = ", ".join(c.refdes for c in bus)
         data = {n for c in bus for b in (0, 1) for n in c.data(b)}
-        if any(n in tied for c in bus for n in c.nets.values()):
-            notes.append(f"{refs}: the groups differ from the memory's balls; nets behind series parts are not renamed")
-            continue
         if _far_end(board, bus) is None:
             notes.append(
                 f"{refs}: no part shares the data nets with the memory (series resistors?); write groups by hand"
             )
             continue
         found = next((p for p in sorted(prefixes, key=len, reverse=True) if all(n.startswith(p) for n in data)), None)
-        prefix = found if found is not None else min(data)[: min(data).rfind("/") + 1] + "DDR_"
+        sheet = min(data)[: min(data).rfind("/") + 1]
+        prefix = found if found is not None else sheet + (f"M{i}_" if len(buses) > 1 else "DDR_")
         new = {} if lanes else _lane_names(bus, prefix)
-        new |= {} if commands else _command_names(bus, prefix)
+        new |= {} if commands else _command_names(bus, prefix, chains)
         same_name = [k for k, n in Counter(new.values()).items() if n > 1]
         if same_name or {*new.values()} & (names - new.keys()) or new.keys() & out.keys():
             notes.append(

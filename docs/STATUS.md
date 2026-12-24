@@ -4,7 +4,7 @@ Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
 **Next step:** [phase-49/04-phase49-gate](steps/phase-49/04-phase49-gate.md)
-**Report counter:** 6/7 finished steps (interim report at 4; phase report at phase end)
+**Report counter:** 7/8 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
-| 49 | Blind runs | 7 | active |
+| 49 | Blind runs | 8 | active |
 
 ## Phase 49 — Blind runs
 
@@ -73,6 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
+| [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | HASH |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -91,6 +92,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03c-series-parts — done (HASH)
+- What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
+- Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
+- Run: uv run pytest -q tests/test_balls.py
+- Decision: none (part of D-226)
+- Open/problem: resistor arrays are still not joined
+
 ### 03b-memory-balls — done (e7ecfa4)
 - What exists: constraints/balls.py (`BALLS`, `drams`, `aliases`, `renamed`); constraints field `names`; init.py `build` compares `_build`'s groups with the balls; `CK`/`~{CK}` is a pair (pairs.py `_overbar`)
 - Next step will use: docs/triage/blind-runs.md (both rounds, six rows), tests of 02a-03b for gate 49
@@ -104,10 +112,3 @@ States: pending · partial · done · skipped · deferred
 - Run: the count is a scratch script; 03b brings the ball map into the package
 - Decision: none
 - Open/problem: on OrangeCrab the lanes of 02b are wrong (strobe names swapped against the balls); 03b must fix it
-
-### 02c-old-files — done (5963d90)
-- What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
-- Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`
-- Run: uv run pytest -q tests/test_kicad_drc.py tests/test_bus_names.py
-- Decision: none; the ground reference stays the guess (UG583 v1.29 p. 38, item 22: referenced to ground on the PCB)
-- Open/problem: findings under default DRC rules are only explained, not left out

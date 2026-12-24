@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02c-old-files — done (5963d90)
+- What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
+- Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`
+- Run: uv run pytest -q tests/test_kicad_drc.py tests/test_bus_names.py
+- Decision: none; the ground reference stays the guess (UG583 v1.29 p. 38, item 22: referenced to ground on the PCB)
+- Open/problem: findings under default DRC rules are only explained, not left out
+
 ### 02b-bus-names — done (5648c96)
 - What exists: packs.py `match_net(rx, net, bus, d_is_dq)`, `data_is_d`; init `_dq_prefixes` takes prefixes like `/S0S` and D<n> data when the prefix has addresses; packs know LDQS/UDQS, DQSL/DQSU, DQM<n>, LDM/UDM
 - Next step will use: skewgate/board/load.py (version error), checks with kicad-cli DRC, init notes

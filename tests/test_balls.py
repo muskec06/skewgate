@@ -136,6 +136,25 @@ def test_pair_named_the_other_way_round() -> None:
     _check(nets, (0, 1), ("s0", "s1", "run"))
 
 
+def test_commands_behind_series_resistors() -> None:
+    """phase-49/03c: a resistor in every command net; the nets on both sides are one signal."""
+    command = [f for f in GOOD if re.fullmatch(r"B?A\d+|RAS|CAS|WE|CS|CKE|ODT|CK/?", f)]
+    nets = {f: f"/mem/N{i:02}" for i, f in enumerate(GOOD)}
+    nets |= {"LDQS": "s0+", "LDQS/": "s0-", "UDQS": "s1+", "UDQS/": "s1-", "CK": "run+", "CK/": "run-"}
+    b = BoardBuilder()
+    for i, (ball, f) in enumerate(BALLS.items()):
+        b.pad("U2", ball, nets.get(f) or {"VSS": "GND", "VDD": "VDDQ"}.get(f[:3]) or f"nc-{ball}", (0, i))
+        if f in command:
+            b.pad(f"R{i}", "1", nets[f], (10, i)).pad(f"R{i}", "2", f"/far/{i}", (11, i)).value(f"R{i}", "22")
+        if f in nets:
+            b.pad("U1", f"P{i}", f"/far/{i}" if f in command else nets[f], (20, i))
+    groups, text, _ = _groups(b.build())
+    assert groups["DQ_lane0"].relative_to == "s0" and groups["DQ_lane1"].relative_to == "s1"
+    g = groups["ADDR_CMD_U2"]
+    assert g.relative_to == "run" and set(g.nets) == {nets[f] for f in command if not f.startswith("CK") or f == "CKE"}
+    assert '"/far/' in text.split("endpoints:")[0]  # both nets of a signal are named
+
+
 def test_series_parts_are_said() -> None:
     nets = {f: f"/mem/d-{f.lower().replace('/', '-')}" for f in GOOD}
     _, text, notes = _groups(_board(nets, far="RN"))

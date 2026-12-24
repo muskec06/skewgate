@@ -88,3 +88,7 @@ and 10 are gone on these boards. The two rows "after 03b" are no blind numbers: 
 the same ball table the count uses. They show that the result reaches the constraints, not how init does on the next board.
 One board stays without groups, sbc_allwinner_a13: its data nets end at resistor arrays between memory and controller. Init says so.
 Its lane nets on both sides of the arrays would have to be joined first.
+
+A trial that the ball table cannot decide alone: on the four boards here with DDR3 x16 memories every bus net was given a name that says
+nothing (`/bus/w17`). Init found all 45 groups again, with the same nets, reference nets and limits as with the real names, on
+zynq7035-som for two buses with two memories each (since 03c; scripts/gate_phase49.py repeats it).
