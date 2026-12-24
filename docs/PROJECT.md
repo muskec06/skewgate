@@ -117,6 +117,7 @@ step files of the next phase from this list.
 | 45 | Sound input | stale fills reported; planes in init from the fills; mask on broadside pairs; gate |
 | 46 | Planes to act on | vias that form a slot named; IPC-2581 planes as filled; shorter gate chain; gate |
 | 47 | UltraScale+ | I/O standards, init, a board or fixture; gate |
+| 48 | Release 0.10.0 | all 7-series parts in init; version 0.10.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

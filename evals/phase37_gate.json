@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "44 passed in 11.90s"
+    "pytest": "44 passed in 10.41s"
   },
   "fast_solves": {
     "as_recorded": true,
@@ -17,7 +17,7 @@
       ]
     },
     "pass": true,
-    "seconds": 37.7
+    "seconds": 38.7
   },
   "gate": "phase37",
   "gates": {
@@ -69,20 +69,20 @@
     "pass": true,
     "pyproject": "0.9.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.18s"
+    "wheel": "1 passed in 2.73s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.7,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 8.7
+      "reference": 6.9,
+      "reference_mask_range": 7.1,
+      "zynq7035-som_mask_range": 8.1
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.6,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      11.6
+      10.7
     ]
   },
   "verdicts": {

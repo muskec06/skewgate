@@ -38,17 +38,15 @@
       "phase43": true,
       "phase44": true,
       "phase45": true,
-      "phase46": false,
+      "phase46": true,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
     "limit_s": 1800.0,
-    "pass": false,
-    "stale": [
-      "phase46"
-    ],
-    "wall_s": 1940.8
+    "pass": true,
+    "stale": [],
+    "wall_s": 1763.6
   },
   "init": {
     "boards": {
@@ -124,7 +122,7 @@
     },
     "pass": true
   },
-  "pass": false,
+  "pass": true,
   "phase_tests": {
     "pass": true,
     "pytest": "61 passed in 6 files"
@@ -184,14 +182,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.7,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 8.7
+      "reference": 6.9,
+      "reference_mask_range": 7.1,
+      "zynq7035-som_mask_range": 8.1
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.6,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      11.6
+      10.7
     ]
   },
   "triage": {

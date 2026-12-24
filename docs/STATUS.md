@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-47/04-phase47-gate](steps/phase-47/04-phase47-gate.md)
-**Report counter:** 6/7 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-47-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
+**Next step:** [phase-48/01-seven-series](steps/phase-48/01-seven-series.md)
+**Report counter:** 0/3 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-47-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
 
 ## Phases
 
@@ -59,19 +59,16 @@ Rules: CLAUDE.md → "Session routine".
 | 44 | Release 0.9.0 | 4 | done (gate PASS) |
 | 45 | Sound input | 4 | done (gate PASS) |
 | 46 | Planes to act on | 4 | done (gate PASS) |
-| 47 | UltraScale+ | 4 | active |
+| 47 | UltraScale+ | 7 | done (gate PASS) |
+| 48 | Release 0.10.0 | 3 | active |
 
-## Phase 47 — UltraScale+
+## Phase 48 — Release 0.10.0
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
-| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
-| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
-| [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
-| [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | d34135d |
-| [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | done | a5aad49 |
-| [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
+| [01-seven-series](steps/phase-48/01-seven-series.md) | pending | |
+| [02-release-0-10](steps/phase-48/02-release-0-10.md) | pending | |
+| [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
 
 ## Open items
 
@@ -89,6 +86,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase47-gate — done (HASH)
+- What exists: scripts/gate_phase47.py -> evals/phase47_gate.json PASS; phase-48 step files; report docs/reports/2026-12-24-phase-47-phase-end.md
+- Next step will use: constraints/init.py `FAMILIES`; rules/artix7.yaml and zynq7.yaml (same table); UG471 v1.10 Table 1-55
+- Run: python3 scripts/run_gates.py 47
+- Decision: D-219 (phase 48); D-220: gates share test results (`shared_runs.pytest_files`), more of them side by side
+- Open/problem: no real UltraScale+ board with a license; the chain passed on its fourth run, 29.4 of 30 min on a slow day
+
 ### 03-ultrascale-board — done (a5aad49)
 - What exists: scripts/make_mpsoc_fixture.py, boards/mpsoc-fixture/ (board, project, constraints, pl.xdc), docs/triage/mpsoc-fixture.{md,yaml} (with the board search), tests/test_mpsoc_fixture.py; t1.skew counts and names only groups with a delay limit
 - Next step will use: `run_pipeline` on the fixture; triage yaml; scripts/gate_phase46.py as model
@@ -102,10 +106,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_lanes_by_pin.py
 - Decision: D-217 (memory pins, not FPGA pins: bytes may be swapped at the FPGA, as on zynq7020-som)
 - Open/problem: a strobe behind a series resistor or net tie is not followed by pin
-
-### 03a-pair-signs — done (0f7d577)
-- What exists: pairs.py `+`/`-`, `true_suffix`, `pair_base`; `#` in the packs' name patterns; fpga_pins `norm` (CK+ is ck_p, CS# is cs_n); init `PLANE_TRACKS`; tests/test_pair_signs.py
-- Next step will use: `derive_groups`, init `_flyby`; `Pad.pin_function` of FPGA and memory
-- Run: uv run pytest -q tests/test_pair_signs.py
-- Decision: D-216
-- Open/problem: the board that showed it (bbenchoff/UltrascaleSBC, XCZU3EG, two x16 DDR4) has no license and stays outside the repository

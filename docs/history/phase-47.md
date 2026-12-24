@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03a-pair-signs — done (0f7d577)
+- What exists: pairs.py `+`/`-`, `true_suffix`, `pair_base`; `#` in the packs' name patterns; fpga_pins `norm` (CK+ is ck_p, CS# is cs_n); init `PLANE_TRACKS`; tests/test_pair_signs.py
+- Next step will use: `derive_groups`, init `_flyby`; `Pad.pin_function` of FPGA and memory
+- Run: uv run pytest -q tests/test_pair_signs.py
+- Decision: D-216
+- Open/problem: the board that showed it (bbenchoff/UltrascaleSBC, XCZU3EG, two x16 DDR4) has no license and stays outside the repository
+
 ### 02b-two-buses-one-pack — done (590cd0e)
 - What exists: packs.py `bus_labels(buses, nets)`, `derive_groups(..., bus)`; schema `prefixes_of(pack)`; init.py `_has_addresses`, `_dimm_packs`; tests/test_two_buses.py
 - Next step will use: `skewgate constraints init` on an UltraScale+ board; boards/README.md for the license record
@@ -22,3 +29,15 @@
 - Run: uv run pytest -q tests/test_ultrascale_pack.py
 - Decision: D-213; HD-only SSTL15_II and SSTL135_II take their voltage from UG571 Table 3-1
 - Open/problem: no real board yet (47/03); Spartan UltraScale+ XP5IO banks (UG861) not covered
+
+## Phase 47 — UltraScale+
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
+| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
+| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
+| [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
+| [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | d34135d |
+| [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | done | a5aad49 |
+| [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | done | HASH |

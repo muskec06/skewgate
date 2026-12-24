@@ -55,20 +55,19 @@
     "pass": true,
     "ranges_judged": true,
     "wall_s": {
-      "reference": 6.7,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 8.7
+      "reference": 6.9,
+      "reference_mask_range": 7.1,
+      "zynq7035-som_mask_range": 8.1
     },
     "walls_s": {
       "reference": [
-        6.7
+        6.9
       ],
       "reference_mask_range": [
-        7.3
+        7.1
       ],
       "zynq7035-som_mask_range": [
-        10.2,
-        8.7
+        8.1
       ]
     }
   },
