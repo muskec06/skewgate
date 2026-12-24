@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-51/03-fourth-round](steps/phase-51/03-fourth-round.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-51/04-phase51-gate](steps/phase-51/04-phase51-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-50-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
 
@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | 3870a08 |
 | [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | 3870a08 |
-| [03-fourth-round](steps/phase-51/03-fourth-round.md) | pending | |
+| [03-fourth-round](steps/phase-51/03-fourth-round.md) | done | HASH |
 | [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
 
 ## Open items
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-fourth-round — done (HASH)
+- What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
+- Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`
+- Run: uv run pytest -q tests/test_third_round.py tests/test_ball_packages.py
+- Decision: D-233
+- Open/problem: x4 memories have no table; LPDDR4 has no pack
+
 ### 02-ddr4-balls — done (3870a08)
 - What exists: constraints/balls.py `PACKAGES` (four tables), `Dram.letters/bytes/strobe/mask`, `_without_straps`; steps 01 and 02 done together, the code is the same; tests/test_ball_packages.py
 - Next step will use: `drams`, `PACKAGES` for the count by balls; docs/triage/blind-runs.md
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 50
 - Decision: D-231 (phase 51)
 - Open/problem: none
-
-### 03b-release-0-11 — done (b7562e4)
-- What exists: version 0.11.0 with changelog; tests/data/findings-0.10.0.json (flyby-fixture, tier 2, code a4e93d3); tests/test_findings_diff.py `test_reports_of_older_versions_are_read`; test_balls.py skips without fetched boards
-- Next step will use: gate_phase48.py `release`, `old_report`; gate_phase49.py `names`, `main`; run_gates.py
-- Run: uv run skewgate --version
-- Decision: none
-- Open/problem: CI was red from 5c77b11 (49/03b) to 3c10fe7, a test needed a fetched board; local checks have the boards, so look at CI after each push

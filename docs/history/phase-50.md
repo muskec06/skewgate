@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03b-release-0-11 — done (b7562e4)
+- What exists: version 0.11.0 with changelog; tests/data/findings-0.10.0.json (flyby-fixture, tier 2, code a4e93d3); tests/test_findings_diff.py `test_reports_of_older_versions_are_read`; test_balls.py skips without fetched boards
+- Next step will use: gate_phase48.py `release`, `old_report`; gate_phase49.py `names`, `main`; run_gates.py
+- Run: uv run skewgate --version
+- Decision: none
+- Open/problem: CI was red from 5c77b11 (49/03b) to 3c10fe7, a test needed a fetched board; local checks have the boards, so look at CI after each push
+
 ### 03a-third-round-fixes — done (6bea04a)
 - What exists: constraints/pairs.py (`_low_forms`, `complement(net, names)`), balls.py `aliases` (second prefix), init.py `_controller`, packs.py `own_base`; board/model.py SERIES_OHM 51, split terminations; tests/test_third_round.py
 - Next step will use: CHANGELOG "Unreleased", tests/data/findings-0.9.0.json as the model for 0.10.0

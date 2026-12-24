@@ -7,6 +7,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - `constraints init` reads DDR3 x8, DDR4 x16 and DDR4 x8 memories by their balls too; a command ball that is tied off with a
   resistor or goes to a test point only is no part of the bus (D-232).
+- `constraints init` no longer writes DDR3 limits for an LPDDR4 bus with usual DQ names; it says that no pack has its limits. A
+  soldered memory whose footprint name has DIMM in it is no socket (D-233).
 
 ## 0.11.0 — 2026-12-24
 

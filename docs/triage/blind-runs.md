@@ -1,4 +1,4 @@
-# Blind runs (phases 49 and 50)
+# Blind runs (phases 49 to 51)
 
 Public boards that nobody had run through skewgate before, taken as they are: `constraints init`, then tier 2 with the file init
 wrote. The boards stay outside this repository. The tables are about skewgate, not about the boards: a finding on a board
@@ -163,4 +163,45 @@ commands. These numbers are not blind any more; the table above is.
 
 DDR3 x8 and DDR4 have ball tables (D-232). The one for DDR4 x16 agrees with the pin functions of both memories of leaf-rv1126 on every
 ball that has one. The counts above stay but for iMX6-BareBones: `ODT1`, `CKE1`, `CS1` and `A15` go to test points there and are left
-out now, so three of the 518 commands. No board so far had DDR3 x8 or DDR4 x8; those tables rest on symbols.
+out now, so three of the 518 commands. No board up to here had DDR3 x8 or DDR4 x8; those tables rest on symbols.
+
+## Fourth round (2026-12-24, code of cafab32, not changed for these boards)
+
+Found by a code search for DRAM part numbers and signal names in schematics. Ten boards have memories init can read, nine others have
+LPDDR4, x4 memories or none.
+
+| Board | Commit, license | Memories |
+| --- | --- | --- |
+| bbenchoff/UltrascaleSBC | cf042b5, none | DDR4 x16, 2 x H5ANAG6NCJR |
+| manvalan/MuonScope SchedaH616 (RK3568) | 87b2df0, none | DDR4 x16, K4AAG165WA |
+| ALENOC/DDR-Modules-Reference-Design UDIMM 1Rx8 | 385b65a, CERN-OHL-S-2.0 | DDR4 x8, 8 x MT40A2G8SA, edge connector |
+| Jegeva/FuzzyDuck | 55b1008, none | DDR3 x8, MT41K512M8DA |
+| akielaries/signalmesh_CAD MAIN_COMPUTE_BOARD | 029aa18, none | DDR3 x16, MT41K256M16 |
+| HexFud/OptiLogic-16-Pro | 0f2228b, none | DDR3 x16, MT41K256M16 |
+| KOEGlike/meko | 95e1275, GPL-3.0 | DDR3 x16, MT41K256M16 |
+| WesleyVong/oscope compute_module | ce975c7, none | DDR3 x16, MT41K256M16 |
+| kscz/imx6_dev | 6dcd955, none | DDR3 x16, no tracks |
+| scrameta/mega_videl | 7933dbf, none | DDR3 x16, 2 x MT41K256M16LY |
+
+| Ten boards of the fourth round | Data | Strobes | Masks | Address, command | Clock |
+| --- | --- | --- | --- | --- | --- |
+| 0.11.0 | 216 of 232 | 27 of 29 | 27 of 29 | 214 of 242 | 18 of 19 |
+| **now** | 232 of 232 | 29 of 29 | 29 of 29 | 242 of 242 | 19 of 19 |
+
+All ten are complete, and most were with 0.11.0: their net names are usual ones. The two that were not are the RK3568 board (nothing
+found by names) and FuzzyDuck (`DDR_NCAS`). Seven of the ten files have pin functions from the designers' symbols; none names another
+function for a signal ball. The UDIMM has none, so the DDR4 x8 table is checked on a board by its net names only. For DDR3 x8 there is
+one board with one memory, for DDR4 five memories in x16 and eight in x8, those of leaf-rv1126 included.
+
+Also run: ALENOC RDIMM 128 GB (36 memories x4, no table: no groups), CopperPilot/tau-zero-rpi-clone 769210b, jncronin/gk 32c2781,
+aqsnyder/fusion_nods 72a9356, qfreiman/qsbc f59a2f5, jmh8231-Dev/mes-main-board 5e13bb5, theBrutzler/BrutzelBoy_V2 4e502a9 and
+zephray/Sharket 077676c (LPDDR4), hamedroghani/ZU64DR_RFSOC_KiCad f3a4607 (no tracks; KiCad cannot load the file for its DRC, and the
+report says so). No crash; init took at most 5 s, tier 2 at most 122 s.
+
+### Problems
+
+18. The LPDDR4 bus of tau-zero-rpi-clone got the DDR3 pack and with it DDR3 limits, because its nets are called `DDR_DQ0`.
+19. The memories of the UDIMM were taken for a DIMM socket, as their footprint is called `FBGA-78_..._DIMM`; limits for a socket followed.
+20. A board with LPDDR4 was told that "fewer than 8 nets fit"; the reason was not said.
+
+All three are fixed (D-233): a bus with `CA0` to `CA5` and no address nets gets no pack and a note that says why.

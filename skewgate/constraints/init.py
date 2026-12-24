@@ -174,6 +174,8 @@ def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] |
     """(pack, prefix) of the memory bus, or None when no prefix has MIN_DQ DQ nets. A bus with address nets goes
     before a larger one without (NAND flash)."""
     counts = _dq_prefixes(forced or "ddr3", nets)
+    if not forced:
+        counts = {p: n for p, n in counts.items() if not _has_command_bus(p, nets)}
     if not counts:
         return None
     enough = {p: n for p, n in counts.items() if n >= MIN_DQ} or counts
@@ -223,10 +225,12 @@ LIMITS = (
 
 def _is_dimm(board: Board, ref: str) -> bool:
     """The footprint is a DIMM socket by its own name or value (the library nickname does not count:
-    data-center-dram-tester's is `...-rdimm-...` for every part)."""
-    return any(
+    data-center-dram-tester's is `...-rdimm-...` for every part). A memory known by its balls is none, whatever its
+    footprint is called."""
+    named = any(
         "DIMM" in f"{fp.lib_id.rsplit(':', 1)[-1]} {fp.value}".upper() for fp in board.footprints if fp.refdes == ref
     )
+    return named and ref not in {c.refdes for c in drams(board)}
 
 
 def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, clock: str | None = None) -> list[str]:
@@ -476,6 +480,12 @@ def _has_addresses(prefix: str, nets: list[str]) -> bool:
     return len({m[1] for n in nets if (m := rx.match(n))}) >= MIN_ADDR
 
 
+def _has_command_bus(prefix: str, nets: list[str]) -> bool:
+    """CA0 to CA5 and no address nets: LPDDR2 and later or DDR5, whose limits no pack has (D-233)."""
+    rx = re.compile(re.escape(prefix) + r"CA([0-5])(?:_[A-D])?")
+    return {m[1] for n in nets if (m := rx.fullmatch(n))} == set("012345") and not _has_addresses(prefix, nets)
+
+
 def _common(names: list[str]) -> str:
     """Longest common leading characters of `names`."""
     lo, hi = min(names), max(names)
@@ -714,7 +724,14 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     elif mem:
         includes.append(mem[0])
     else:
-        notes.append(f"no memory pack: fewer than {MIN_DQ} nets fit the DQ<n> lane pattern; write groups by hand")
+        starts = sorted({m[1] for n in wired if (m := re.fullmatch(r"(.*?)CA0(?:_[A-D])?", n))})
+        if low := [p for p in starts if _has_command_bus(p, wired)]:
+            notes.append(
+                f"no memory pack: {', '.join(low)}CA0 to CA5 are the command nets of an LPDDR or DDR5 memory, and no "
+                "pack has their limits; write groups by hand"
+            )
+        else:
+            notes.append(f"no memory pack: fewer than {MIN_DQ} nets fit the DQ<n> lane pattern; write groups by hand")
     if fpga and family and family.pack:
         includes.append(family.pack)
     elif fpga and family:

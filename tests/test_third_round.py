@@ -103,3 +103,21 @@ def test_ddr4_nets_with_both_names_and_a_second_sheet() -> None:
         b.pad(f"R{i}", "2", far, (11, 20 + i)).pad("U2", f"C{i}", far, (20, 20 + i))
     groups, _ = _groups(b.build())
     assert set(next(g for n, g in groups.items() if "ADDR_CMD" in n).nets) == {f"/M/Chips/D4_{n}_B" for n in command}
+
+
+def test_lpddr4_gets_no_ddr3_limits() -> None:
+    """tau-zero-rpi-clone (fourth round): DQ nets beside CA0 to CA5 are no DDR3 bus."""
+    b = BoardBuilder()
+    for i, n in enumerate([*(f"DQ{i}" for i in range(16)), *(f"CA{i}" for i in range(6)), "CK_P", "CK_N"]):
+        b.pad("U1", f"{i}", f"M_{n}", (0, i)).pad("U2", f"{i}", f"M_{n}", (20, i))
+    result = build(b.build(), "x.kicad_pcb")
+    assert "includes:" not in result.text and any("LPDDR or DDR5" in n for n in result.notes)
+    forced = build(b.build(), "x.kicad_pcb", packs=("ddr3",))
+    assert "includes: [ddr3]" in forced.text
+
+
+def test_a_soldered_memory_is_no_dimm_socket() -> None:
+    """The footprint of a module's memories may be called FBGA-78_..._DIMM (fourth round)."""
+    b = _bus(GOOD).value("U5", "FBGA-96_DIMM")
+    result = build(b.build(), "x.kicad_pcb")
+    assert "topology" not in result.text and not any("DIMM socket" in n for n in result.notes)
