@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-42/04-phase42-gate](steps/phase-42/04-phase42-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-41-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
+**Next step:** [phase-43/01-read-zone-fills](steps/phase-43/01-read-zone-fills.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-42-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
 
 ## Phases
 
@@ -54,16 +54,17 @@ Rules: CLAUDE.md → "Session routine".
 | 39 | Every section solved | 4 | done (gate PASS) |
 | 40 | Solved on every change | 4 | done (gate PASS) |
 | 41 | Tolerance and ranking | 4 | done (gate PASS) |
-| 42 | What would meet the limit | 4 | active |
+| 42 | What would meet the limit | 4 | done (gate PASS) |
+| 43 | Planes as filled | 4 | active |
 
-## Phase 42 — What would meet the limit
+## Phase 43 — Planes as filled
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | e52b45b |
-| [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | done | 763b998 |
-| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | done | 6cc6d4a |
-| [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
+| [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | pending | |
+| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | pending | |
+| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | pending | |
+| [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | pending | |
 
 ## Open items
 
@@ -81,6 +82,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase42-gate — done (HASH)
+- What exists: scripts/gate_phase42.py -> evals/phase42_gate.json PASS; `width_for` accepts a mesh step (`MESH_STEP`); phase-43 step files; report docs/reports/2026-12-24-phase-42-phase-end.md
+- Next step will use: board/model.py `Zone`; board/load.py `_zone`; board/graph.py `inside(points, poly)`; checks/t2/reference.py `reference_plane`
+- Run: python3 scripts/run_gates.py 42
+- Decision: D-202 (phase 43)
+- Open/problem: none
+
 ### 03-summary-by-group — done (6cc6d4a)
 - What exists: report/causes.py `causes(findings) -> list[Cause]`, `Cause.text()`; report/model.py `Change`, `Finding.group`, `Finding.change`; block "per cause" in summary.txt, "Findings by cause" in report.html
 - Next step will use: scripts/gate_phase41.py (model for the gate; `_load`, `_with`, `triage`), checks/t2/impedance.py `width_for`, eval/seed.py for a seeded skew fault
@@ -93,11 +101,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: report/write.py `summary`, `MAX_LINES`; report/html.py `render_html`; report/model.py `Finding`; messages of t1.skew (`shorten|lengthen by X ps (Y mm)`), t2.impedance (`at w X mm`)
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
 - Decision: D-200
-- Open/problem: none
-
-### 01-width-for-the-target — done (e52b45b)
-- What exists: checks/t2/impedance.py `width_for(section, ohm)`, `_shape`, `_advice`, `WIDTHS`; the width stands in every impedance finding; t1 skew findings already give the length in mm
-- Next step will use: checks/t2/crosstalk.py `solved_sum`, `PartLines`, `Coupling.pieces`; sim/noise.py `solve_part`, `piece_line`, `_kb`, `add_up`
-- Run: uv run pytest -q tests/test_t3_select.py
-- Decision: D-199
 - Open/problem: none

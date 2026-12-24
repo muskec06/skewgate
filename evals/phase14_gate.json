@@ -28,7 +28,7 @@
   },
   "multi_aggressor": {
     "pass": true,
-    "pytest": "9 passed in 5.69s"
+    "pytest": "9 passed in 5.75s"
   },
   "pass": true
 }
