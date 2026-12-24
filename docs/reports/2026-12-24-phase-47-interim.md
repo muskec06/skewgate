@@ -13,7 +13,7 @@ the repo showed that init did not understand its net names; two steps were added
 | 47/02b | 590cd0e | two memory buses may use one pack |
 | 47/03a | 0f7d577 | pairs named `+`/`-`, active-low names with `#`, planes with a few short tracks |
 | 47/03b | d34135d | strobe and mask of a lane from the memory's pins |
-| 47/03 | HASH | synthetic Zynq UltraScale+ board with four seeded faults |
+| 47/03 | a5aad49 | synthetic Zynq UltraScale+ board with four seeded faults |
 
 ## Measurements
 | Metric | Value | Previous | Target |

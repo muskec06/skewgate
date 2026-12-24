@@ -70,7 +70,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
 | [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
 | [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | d34135d |
-| [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | done | HASH |
+| [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | done | a5aad49 |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
 ## Open items
@@ -89,7 +89,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-ultrascale-board — done (HASH)
+### 03-ultrascale-board — done (a5aad49)
 - What exists: scripts/make_mpsoc_fixture.py, boards/mpsoc-fixture/ (board, project, constraints, pl.xdc), docs/triage/mpsoc-fixture.{md,yaml} (with the board search), tests/test_mpsoc_fixture.py; t1.skew counts and names only groups with a delay limit
 - Next step will use: `run_pipeline` on the fixture; triage yaml; scripts/gate_phase46.py as model
 - Run: uv run pytest -q tests/test_mpsoc_fixture.py
