@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
 | [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | 96156fc |
-| [03-triage](steps/phase-53/03-triage.md) | done | HASH |
+| [03-triage](steps/phase-53/03-triage.md) | done | 101391e |
 | [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
 
 ## Open items
@@ -92,7 +92,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-triage — done (HASH)
+### 03-triage — done (101391e)
 - What exists: `Pad.angle` (model.py, load.py, ipc2581.py), graph.py `pad_gap`, `CORNER`, `OVERLAP_MM`; docs/triage/polarfire-som.md and .yaml
   (no own finding).
 - Next step will use: scripts/gate_phase52.py as the model; polarfire-som is not in gate_phase29.BOARDS, so gate 53 runs it itself.
