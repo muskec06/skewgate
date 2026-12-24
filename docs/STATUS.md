@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-47/01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-47/02-ultrascale-init](steps/phase-47/02-ultrascale-init.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-46-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
 
@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | pending | |
+| [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | HASH |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
@@ -86,6 +86,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-ultrascale-pack — done (HASH)
+- What exists: rules/ultrascale.yaml (73 standards, `_(?:HD)?GC_` clock pins), tests/test_ultrascale_pack.py; values read twice from the PDF (pdftotext -layout and -raw), 0 differ
+- Next step will use: constraints/init.py `FAMILIES`, `PS_PACK`; UG583 for the PS DDR4 limits (docs.amd.com; D-061)
+- Run: uv run pytest -q tests/test_ultrascale_pack.py
+- Decision: D-213; HD-only SSTL15_II and SSTL135_II take their voltage from UG571 Table 3-1
+- Open/problem: no real board yet (47/03); Spartan UltraScale+ XP5IO banks (UG861) not covered
+
 ### 04-phase46-gate — done (a8c5bb7)
 - What exists: scripts/gate_phase46.py -> evals/phase46_gate.json PASS; phase-47 step files; report docs/reports/2026-12-24-phase-46-phase-end.md
 - Next step will use: rules/zynq7.yaml as model; checks/t2/fpga_pins.py; UG571 v1.16 Table 1-77 (docs.amd.com/api/khub/documents/kFbaUC5HGcXyGNauhgU6Gw/content, pdftotext -layout)
@@ -99,10 +106,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase46.py `chain`, `ipc2581`
 - Run: python3 scripts/run_gates.py 5 $(seq 8 46)
 - Open/problem: gates 37, 38, 41 time in-process work against 60 s without a second try (about 20 s here); t2.return_via was skipped in the 46/02 comparison (no board sets its limit): repeated with a 1 mm trial limit, 47, 39 and 19 findings, same in both files
-
-### 02-ipc2581-planes — done (bebb357)
-- What exists: board/ipc2581.py reads contours and `Cutout` as fills (`_ring`, `_one_contour`, `_drawn_outlines`); board/foreign.py `foreign_copper`, `items_by_layer` (moved from t1.stale_fill). Same findings of the four plane checks from the .kicad_pcb and its export on butterstick, zynq7020-som, zynq7035-som (196 of 196 on the last)
-- Next step will use: scripts/run_gates.py, scripts/shared_runs.py, evals/gate_runs.json
-- Run: uv run pytest -q tests/test_ipc2581.py
-- Decision: D-211
-- Open/problem: kicad-cli 10.0.9 does not finish the export of artix-dc-scm and data-center-dram-tester (stopped after 500 s), so gate 46 compares three boards; no export from Altium or Allegro was at hand

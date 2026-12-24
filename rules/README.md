@@ -17,6 +17,7 @@ of the same name.
 | ddr3.yaml | DQ lanes vs DQS, address/command vs CK, CK/DQS pair skew, impedance targets (UG586) | all values `verified: false` |
 | artix7.yaml | notes on package delay, bank VCCO, clock-capable pins | no limits yet |
 | zynq7.yaml | VCCO per I/O standard of the PL banks (UG471 Table 1-55) | bank VCCO |
+| ultrascale.yaml | VCCO per I/O standard of HP, HR and HD banks (UG571 Table 1-77), GC and HDGC clock pins | bank VCCO |
 
 A value is set to `verified: true` only after the owner has checked it
 against the cited document revision and section. Reports count unverified

@@ -75,7 +75,7 @@ with `"*_D<n>": [FPGA, DRAM n]`, and each lane group is measured to the DRAM tha
 ## Rule packs, prefixes and endpoints
 
 Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:
-Lattice FPGA-TN-02038 values; artix7, ecp5: FPGA family data). `prefixes` keeps
+Lattice FPGA-TN-02038 values; artix7, zynq7, ultrascale, ecp5: FPGA family data). `prefixes` keeps
 other buses out; `endpoints` measures delay pad to pad between two parts ("a|b" accepted in
 `relative_to` of packs).
 
@@ -239,7 +239,7 @@ decoupling:
 
 ## io_standards and fpga
 
-`io_standards` usually comes from a pack (artix7, ecp5). `fpga` names the FPGA, its pin file
+`io_standards` usually comes from a pack (artix7, zynq7, ultrascale, ecp5). `fpga` names the FPGA, its pin file
 for t2.fpga_pins (`xdc:` for Xilinx or `lpf:` for Lattice, not both) and its package delays: a
 Vivado `write_csv` file or, when the board stores pad die lengths, `die_length_ps_per_mm`.
 A footprint without an fpga entry whose pads carry a KiCad 10 `die_delay` (ps) gets that delay as
