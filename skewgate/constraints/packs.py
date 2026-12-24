@@ -104,7 +104,7 @@ def derive_groups(
         fields = {"lane": lane, "lane_name": lane_name, "prefix": pre[0]}
 
         def pick(spec: str, fields: Mapping[str, object] = fields) -> tuple[str | None, list[str]]:
-            """First `a|b` option that is a net or a pair (_P/_N, _T/_C) on the board, and all options."""
+            """First `a|b` option that is a net or a pair (_P/_N, _T/_C, +/-) on the board, and all options."""
             options = [o.format(**fields) for o in spec.split("|")]
             return next((o for o in options if is_net_or_pair(o, names)), None), options
 

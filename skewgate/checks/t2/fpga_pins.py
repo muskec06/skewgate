@@ -31,10 +31,14 @@ _VOLTS = (
     re.compile(r"(?<![0-9.])(\d+(?:\.\d+)?)V(?![0-9A-Za-z])"),
 )
 
+_SIGNS = {"+": "p", "-": "n", "#": "n"}
+
 
 def norm(name: str) -> str:
-    """Comparable form of a port or net name."""
-    return re.sub(r"[^0-9a-z]", "", name.rsplit("/", 1)[-1].lower())
+    """Comparable form of a port or net name; a net CK+, CK- or CS# is the port ck_p, ck_n or cs_n."""
+    name = name.rsplit("/", 1)[-1].lower()
+    name = name[:-1] + _SIGNS.get(name[-1:], name[-1:])
+    return re.sub(r"[^0-9a-z]", "", name)
 
 
 def net_volts(net: str, overrides: dict[str, float]) -> float | None:

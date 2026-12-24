@@ -6,12 +6,13 @@ from __future__ import annotations
 
 from collections.abc import Container
 
-# (true, complement); JEDEC DDR4 names CK_t/CK_c and DQS_t/DQS_c. The first match wins.
-PAIR_SUFFIXES = (("_P", "_N"), ("_T", "_C"))
+# (true, complement); JEDEC DDR4 names CK_t/CK_c and DQS_t/DQS_c, KiCad takes CK+/CK- as a pair too (D-216).
+# The first match wins.
+PAIR_SUFFIXES = (("_P", "_N"), ("_T", "_C"), ("+", "-"))
 
 
 def pair_names(base: str) -> tuple[tuple[str, str], ...]:
-    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C)."""
+    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-)."""
     return tuple((base + p, base + n) for p, n in PAIR_SUFFIXES)
 
 
@@ -36,6 +37,16 @@ def partner(net: str, names: Container[str]) -> str | None:
             if net.endswith(mine) and net[: -len(mine)] + other in names:
                 return net[: -len(mine)] + other
     return None
+
+
+def true_suffix(net: str) -> str:
+    """The suffix that makes `net` the true side of a pair, or ""."""
+    return next((p for p, _ in PAIR_SUFFIXES if net.endswith(p)), "")
+
+
+def pair_base(net: str) -> str:
+    """`net`, the true side of a pair, without its suffix: CK for CK_P, CK_T or CK+."""
+    return net.removesuffix(true_suffix(net))
 
 
 def same_pair(a: str, b: str) -> bool:

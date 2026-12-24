@@ -15,7 +15,7 @@ from skewgate.board.model import Board
 from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
-from skewgate.constraints.pairs import complement, find_pair
+from skewgate.constraints.pairs import complement, find_pair, pair_base
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
 from skewgate.report.model import Change, DeviceRow, Finding, Severity
@@ -501,7 +501,8 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[_Judged]:
         if abs(diff) > lim.value + 1e-9:
             longer = p if diff > 0 else n
             offset = abs(diff) - lim.value
-            text = f"pair {net[:-2]} {net[-1]}-{other[-1]} {diff:+.1f} ps, limit {lim} ({lim.given})"
+            sides = f"{net[-1]}-{other[-1]}" if net[-1].isalpha() else "(+ minus -)"
+            text = f"pair {pair_base(net)} {sides} {diff:+.1f} ps, limit {lim} ({lim.given})"
             found = _finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text)
         out.append(_Judged(("t1.pair_skew", g.name, net), abs(diff), found))
     return out

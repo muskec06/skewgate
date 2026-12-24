@@ -19,6 +19,7 @@ from dataclasses import replace
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.pairs import pair_base
 from skewgate.report import methods
 from skewgate.report.model import Change, Finding, Severity
 from skewgate.sim import select  # the module: it imports checks of this package itself
@@ -46,13 +47,13 @@ def subject(s: select.Section) -> str:
     """The net with the layer, width and target its group of nets shares: one net can be in several groups."""
     assert s.target is not None
     pair, gap = (" pair", f"/{s.coupled.gap:g}") if s.kind == "diff_impedance" and s.coupled else ("", "")
-    return f"{s.net[:-2] if pair else s.net}{pair} {s.layer} {s.width:g}{gap} mm ({s.target.name})"
+    return f"{pair_base(s.net) if pair else s.net}{pair} {s.layer} {s.width:g}{gap} mm ({s.target.name})"
 
 
 def shared(s: select.Section) -> str:
     """The other nets of the section, and how long the longest piece is."""
     text = f"longest {'run side by side' if s.kind == 'diff_impedance' else 'straight piece'} {s.length:.2f} mm"
-    names = [n[:-2] if s.kind == "diff_impedance" else n for n in s.nets[1:]]
+    names = [pair_base(n) if s.kind == "diff_impedance" else n for n in s.nets[1:]]
     if not names:
         return text
     more = f" and {len(names) - MAX_NAMED} more" if len(names) > MAX_NAMED else ""

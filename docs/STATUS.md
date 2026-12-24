@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-47/03-ultrascale-board](steps/phase-47/03-ultrascale-board.md)
-**Report counter:** 3/5 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-47/03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md)
+**Report counter:** 4/7 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-46-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
 
@@ -68,6 +68,8 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
 | [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
+| [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | HASH |
+| [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
@@ -87,6 +89,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03a-pair-signs — done (HASH)
+- What exists: pairs.py `+`/`-`, `true_suffix`, `pair_base`; `#` in the packs' name patterns; fpga_pins `norm` (CK+ is ck_p, CS# is cs_n); init `PLANE_TRACKS`; tests/test_pair_signs.py
+- Next step will use: `derive_groups`, init `_flyby`; `Pad.pin_function` of FPGA and memory
+- Run: uv run pytest -q tests/test_pair_signs.py
+- Decision: D-216
+- Open/problem: the board that showed it (bbenchoff/UltrascaleSBC, XCZU3EG, two x16 DDR4) has no license and stays outside the repository
+
 ### 02b-two-buses-one-pack — done (590cd0e)
 - What exists: packs.py `bus_labels(buses, nets)`, `derive_groups(..., bus)`; schema `prefixes_of(pack)`; init.py `_has_addresses`, `_dimm_packs`; tests/test_two_buses.py
 - Next step will use: `skewgate constraints init` on an UltraScale+ board; boards/README.md for the license record
@@ -100,10 +109,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ultrascale_init.py
 - Decision: D-214: UG583 has one set of limits for PL and PS, so no PS pack; DDR3 there differs from the 7-series pack, so a pack of its own
 - Open/problem: a second bus with the same pack is not written by init (new step 02b); Kintex-7, Virtex-7 and Spartan-7 parts are still unknown to init
-
-### 01-ultrascale-pack — done (e70c09d)
-- What exists: rules/ultrascale.yaml (73 standards, `_(?:HD)?GC_` clock pins), tests/test_ultrascale_pack.py; the 69 of Table 1-77 read twice (pdftotext -layout; -bbox by word position), 0 differ; the 4 HD-only ones once
-- Next step will use: constraints/init.py `FAMILIES`, `PS_PACK`; UG583 for the PS DDR4 limits (docs.amd.com; D-061)
-- Run: uv run pytest -q tests/test_ultrascale_pack.py
-- Decision: D-213; HD-only SSTL15_II and SSTL135_II take their voltage from UG571 Table 3-1
-- Open/problem: no real board yet (47/03); Spartan UltraScale+ XP5IO banks (UG861) not covered

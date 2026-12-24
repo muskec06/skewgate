@@ -29,6 +29,7 @@ the packs, which cite their documents. What it cannot decide is returned as note
 from __future__ import annotations
 
 import fnmatch
+import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Sequence
@@ -38,7 +39,7 @@ from pathlib import Path
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.constraints.packs import bus_labels, derive_groups, find_pack, load_pack, match_net
-from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
+from skewgate.constraints.pairs import PAIR_SUFFIXES, is_net_or_pair, pair_names, true_suffix
 from skewgate.constraints.schema import Group, Source, Topology
 
 MIN_DQ = 8
@@ -48,6 +49,8 @@ PLANE_COVER = 0.5
 NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as plane nets
 MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
+PLANE_TRACKS = 0.003  # or up to this share of the board under them: 22 nets on a ground plane of one board had 0.0019,
+# the layers written as mixed have 0.0038 to 0.030 (D-216)
 RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq-7000 PS controller, D-141)
 MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", PS_PACK)
@@ -112,20 +115,21 @@ def layer_roles(board: Board) -> list[tuple[str, str, list[str]]]:
             cover[fill.layer][z.net or ""] += _area(fill.xy[::2], fill.xy[1::2]) / box
         for layer in () if filled else z.layers:
             cover[layer][z.net or ""] += _area([p.x for p in z.outline], [p.y for p in z.outline]) / box
-    tracks: dict[str, set[str]] = defaultdict(set)
+    tracks: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for s in board.segments:
         if s.net:
-            tracks[s.layer].add(s.net)
+            length = math.dist((s.start.x, s.start.y), (s.end.x, s.end.y))
+            tracks[s.layer][s.net] += length * s.width / box
     out: list[tuple[str, str, list[str]]] = []
     for layer in board.copper_layers[1:-1]:
         nets = {n: c for n, c in cover.get(layer, {}).items() if n not in IGNORED_NETS}
         if not nets or (sum if filled else max)(nets.values()) < PLANE_COVER:
             continue
         plane = sorted(n for n, c in nets.items() if c >= NET_COVER)
-        foreign = tracks.get(layer, set()) - set(plane)
-        if len(foreign) > MAX_FOREIGN:
-            continue
-        out.append((layer, "mixed" if len(foreign) > PLANE_FOREIGN else "plane", plane))
+        foreign = [share for net, share in tracks.get(layer, {}).items() if net not in plane]
+        whole = len(foreign) <= PLANE_FOREIGN or sum(foreign) <= PLANE_TRACKS
+        if whole or len(foreign) <= MAX_FOREIGN:
+            out.append((layer, "plane" if whole else "mixed", plane))
     return out
 
 
@@ -152,7 +156,7 @@ def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] |
         return None
     if forced:
         return forced, prefix
-    ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N)?)\}?.*")
+    ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N|#)?)\}?.*")
     return ("ddr4" if any(ddr4.fullmatch(x) for x in nets) else "ddr3"), prefix
 
 
@@ -388,7 +392,7 @@ def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
 
 def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: dict[str, set[str]]) -> str | None:
     """The net of `base` that reaches `ref`: the chain net with a pad on it, or `base` itself; for a
-    pair base X (chains X_P, X_N or X_T, X_C) the tap pair's base."""
+    pair base X (chains X_P, X_N; X_T, X_C; X+, X-) the tap pair's base."""
     if base is None:
         return None
     if base in chains:
@@ -396,7 +400,7 @@ def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: d
     for true, _ in pair_names(base):
         if true in chains:
             p = _tap(true, ref, chains, refs)
-            return p[:-2] if p and complement(p) else None
+            return p.removesuffix(true_suffix(p)) if p and true_suffix(p) else None
     return base
 
 
@@ -409,7 +413,7 @@ def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, 
         for p in board.pads
     ):
         return ps_pack
-    ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N)?)\}?.*")
+    ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N|#)?)\}?.*")
     return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ddr3
 
 

@@ -61,7 +61,7 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t1.pair_skew": Explanation(
         1,
-        "P to N delay difference of a pair group (_P/_N or _T/_C names)",
+        "P to N delay difference of a pair group (_P/_N, _T/_C or +/- names)",
         (m.ROUTED_DELAY,),
         ("groups[].pairs", "groups[].max_pair_skew", "endpoints", "solder_mask", *_FPGA),
         ("no delay groups in constraints",),

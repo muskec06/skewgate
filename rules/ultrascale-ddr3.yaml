@@ -77,16 +77,16 @@ derive:
     name: ADDR_CMD
     relative_to: "{prefix}CK|{prefix}CLK|{prefix}CK0"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:~\{)?(?:A\d+|BA\d|RAS(?:_[NB])?|CAS(?:_[NB])?|WE(?:_[NB])?|CS\d*(?:_[NB])?|CK_?E\d*|ODT\d*)\}?', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:~\{)?(?:A\d+|BA\d|RAS(?:_[NB]|#)?|CAS(?:_[NB]|#)?|WE(?:_[NB]|#)?|CS\d*(?:_[NB]|#)?|CK_?E\d*|ODT\d*)\}?', lane_from: null}
   - template: dqs_pair
     name: "DQS{lane}_pair"
     clock: "{prefix}CK|{prefix}CLK|{prefix}CK0"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_[PN]'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PN]|\+|-)'}
   - template: diff_pair
     name: CK_pair
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_[PN]', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*(?:_[PN]|\+|-)', lane_from: null}
 
 impedance:
   # Most specific target wins (phase-9/02): breakout > nets > all. The L3 (between DRAMs) and L4 (to RTT) values
