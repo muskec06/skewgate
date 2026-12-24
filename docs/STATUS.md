@@ -83,7 +83,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase43-gate — done (HASH)
+### 04-phase43-gate — done (cf9b3cd)
 - What exists: scripts/gate_phase43.py -> evals/phase43_gate.json PASS; phase-44 step files; report docs/reports/2026-12-24-phase-43-phase-end.md
 - Next step will use: checks/t2/reference.py `reference_plane`, `Gap.at`, `_neighbours`; board/planes.py `Planes(board, nets).over(points, nets, layers)`; docs/triage/*.yaml reasons of t2.reference_plane
 - Run: python3 scripts/run_gates.py 43

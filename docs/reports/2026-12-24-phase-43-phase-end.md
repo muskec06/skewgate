@@ -13,7 +13,7 @@ Earlier versions missed such gaps on every board. Files without stored fills are
 | 43/01 read-zone-fills | 10bd3a7 | fills in the board model |
 | 43/02 reference-over-fills | b4b62bc | gaps in one piece over the filled copper |
 | 43/03 connectivity-over-fills | a230e2e | open nets and return vias use the fills |
-| 43/04 phase43-gate | HASH | gate PASS; phase 44 written |
+| 43/04 phase43-gate | cf9b3cd | gate PASS; phase 44 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

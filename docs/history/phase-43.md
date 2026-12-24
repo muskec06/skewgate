@@ -16,4 +16,4 @@
 | [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
 | [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | b4b62bc |
 | [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | a230e2e |
-| [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | done | HASH |
+| [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | done | cf9b3cd |
