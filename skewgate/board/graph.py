@@ -8,8 +8,8 @@ Rules (approximations, stated so reports can say what was assumed):
 - A via spans every copper layer between its two layers.
 - A pad's copper shape is its size rectangle in either orientation (pad
   rotation is not in the model); a through-hole pad joins all its layers.
-- A zone is treated as filled across its outline (its fills are not used here yet), so it
-  joins same-net pads, vias and track ends inside the outline on its layers.
+- A zone is its filled areas as the board file holds them (D-203): each area joins the same-net pads, vias and tracks it
+  touches on its layer, and two areas of one zone are apart. A file without fills: the outline taken as filled.
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ EPS = 1e-4  # mm
 MAX_TABLE = 2_000_000  # cells of one point-by-edge table
 BANDED = 200_000  # from this many cells on `inside` sorts points into bands
 BAND_POINTS = 64
+ALONG_MM = 0.2  # between tested points of a track over a fill
 type XY = tuple[float, float]
 type Floats = NDArray[np.float64]
 type Bools = NDArray[np.bool_]
@@ -48,6 +49,7 @@ class Item:
     center: XY | None = None  # pad / via center
     half: XY = (0.0, 0.0)  # pad half size
     outline: tuple[XY, ...] = ()  # zone
+    fill: bool = False  # the outline is one filled area of a zone, on one layer
 
     @cached_property
     def corners(self) -> Floats:
@@ -168,6 +170,30 @@ def _inside_banded(points: Floats, poly: Floats) -> Bools:
         crossed = (a[:, 1] > y) != (b[:, 1] > y)
         at = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
         out[part] = (crossed & (x < at)).sum(axis=1) % 2 == 1
+    return out
+
+
+def nearest_edge(points: Floats, poly: Floats, reach: float) -> Floats:
+    """`_ring_dist` for many points, infinite where the outline is more than `reach` away."""
+    nxt = np.roll(poly, -1, axis=0)
+    low, high = np.minimum(poly, nxt) - reach, np.maximum(poly, nxt) + reach
+    out = np.full(len(points), np.inf)
+    rows: Rows = np.argsort(points[:, 1], kind="stable")
+    for k in range(0, len(rows), BAND_POINTS):
+        part = rows[k : k + BAND_POINTS]
+        p = points[part]
+        near = (high[:, 1] >= p[0, 1]) & (low[:, 1] <= p[-1, 1])
+        near &= (high[:, 0] >= p[:, 0].min()) & (low[:, 0] <= p[:, 0].max())
+        a = poly[near]
+        if not len(a):
+            continue
+        d = nxt[near] - a
+        length2 = (d * d).sum(axis=1)
+        rel = p[:, None, :] - a[None, :, :]
+        t = np.clip((rel * d).sum(axis=2) / np.where(length2 == 0, 1.0, length2), 0.0, 1.0)
+        off = rel - t[:, :, None] * d
+        out[part] = np.sqrt((off * off).sum(axis=2).min(axis=1))
+    out[out > reach] = np.inf
     return out
 
 
@@ -316,15 +342,57 @@ def net_items(board: Board) -> dict[str, list[Item]]:
             layers = frozenset(copper[lo : hi + 1])
             out[via.net].append(Item("via", i, layers, _bbox([c], via.size), center=c, width=via.size))
     for i, zone in enumerate(board.zones):
-        if zone.net and len(zone.outline) >= 3:
+        if zone.net and zone.fills is not None:
+            for f in zone.fills:
+                corners = tuple(zip(f.xy[::2], f.xy[1::2], strict=True))
+                if len(corners) >= 3:
+                    box = _bbox(list(corners), EPS)
+                    out[zone.net].append(Item("zone", i, frozenset({f.layer}), box, outline=corners, fill=True))
+        elif zone.net and len(zone.outline) >= 3:
             outline = tuple(_xy(p) for p in zone.outline)
             out[zone.net].append(Item("zone", i, frozenset(zone.layers), _bbox(list(outline), EPS), outline=outline))
     return out
 
 
-def _near_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
+def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
+    """The items that join the zone (`touches`), in one table: a plane can have 50,000 corners and 2,000 vias."""
+    z = items[zone]
+    x0, y0, x1, y1 = z.bbox
+    owner: list[int] = []
+    points: list[XY] = []
+    reach: list[float] = []
+    for i in others:
+        item = items[i]
+        if not (item.layers & z.layers) or item.bbox[0] > x1 or item.bbox[2] < x0:
+            continue
+        if item.bbox[1] > y1 or item.bbox[3] < y0:
+            continue
+        pts = _along(item.path) if z.fill and item.kind == "track" else _points(item)
+        owner += [i] * len(pts)
+        points += pts
+        reach += [_reach(item)] * len(pts)
+    if not points:
+        return []
+    at, near = np.asarray(points, dtype=np.float64), np.asarray(reach, dtype=np.float64)
+    joined = inside(at, z.corners)
+    rest = np.flatnonzero(~joined)
+    if len(rest):
+        joined[rest] = nearest_edge(at[rest], z.corners, float(near.max()) + EPS) <= near[rest] + EPS
+    return sorted({owner[k] for k in np.flatnonzero(joined).tolist()})
+
+
+def _along(path: tuple[XY, ...]) -> tuple[XY, ...]:
+    """Points of a track at most ALONG_MM apart: a fill can join it anywhere on its way."""
+    out = [path[0]]
+    for a, b in pairwise(path):
+        n = max(1, math.ceil(math.dist(a, b) / ALONG_MM))
+        out += [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(1, n + 1)]
+    return tuple(out)
+
+
+def _near_pairs(items: list[Item], among: list[int] | None = None) -> Iterator[tuple[int, int]]:
     """Index pairs whose boxes meet, from a sweep on bbox x."""
-    order = sorted(range(len(items)), key=lambda i: items[i].bbox[0])
+    order = sorted(range(len(items)) if among is None else among, key=lambda i: items[i].bbox[0])
     for pos, i in enumerate(order):
         a = items[i]
         for j in order[pos + 1 :]:
@@ -351,9 +419,19 @@ def build_graph(net: str, items: list[Item]) -> NetGraph:
             i = parent[i]
         return i
 
-    for i, j in _near_pairs(items):
+    solid = [i for i, item in enumerate(items) if item.kind != "zone"]
+    zones = [i for i, item in enumerate(items) if item.kind == "zone"]
+    for i in zones:
+        for j in _on_zone(items, i, solid):
+            parent[find(i)] = find(j)
+    for i, j in _near_pairs(items, solid):
         ri, rj = find(i), find(j)
         if ri != rj and touches(items[i], items[j]):  # joined already: the answer changes nothing
+            parent[ri] = rj
+    for i, j in _near_pairs(items, zones):
+        a, b = items[i], items[j]
+        ri, rj = find(i), find(j)
+        if ri != rj and not (a.fill and a.index == b.index) and touches(a, b):  # the fills of one zone are apart
             parent[ri] = rj
     groups: dict[int, list[int]] = defaultdict(list)
     for i in range(len(items)):

@@ -10,7 +10,8 @@ Otherwise a via of a net that both sides share, spanning one reference layer of 
 lie within `max_return_via` (centre to centre). Transitions whose sides have no common net
 (e.g. GND to VDD) need a stitching capacitor, which is not checked here; they are counted in the
 note, as are vias with a side over no reference zone (t2.reference_plane reports those).
-Zones are taken as filled (D-022). Every finding cites the group's `max_return_via` source.
+The planes are the fills of the board file, else the zone outlines (D-203); a return via
+counts where it meets both planes. Every finding cites the group's `max_return_via` source.
 """
 
 from __future__ import annotations
@@ -18,34 +19,42 @@ from __future__ import annotations
 import fnmatch
 import math
 
+import numpy as np
+
 from skewgate.board.delay import StackupDelays
-from skewgate.board.graph import in_polygon, net_items
+from skewgate.board.graph import net_items
 from skewgate.board.model import Board, Via
+from skewgate.board.planes import FILLED, OUTLINES, Planes
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
-NOTE = "zone outlines treated as filled; stitching capacitors between plane nets not checked"
+NOTE = "stitching capacitors between plane nets not checked"
 
 
-def _refs(board: Board, layer: str, at: tuple[float, float], nets: tuple[str, ...]) -> dict[str, set[str]]:
-    """Reference layer -> nets of the zones covering `at` on the copper layers next to `layer`."""
-    copper = list(board.copper_layers)
-    i = copper.index(layer)
-    out: dict[str, set[str]] = {}
-    for j in (i - 1, i + 1):
-        if 0 <= j < len(copper):
-            for z in board.zones:
-                if (
-                    z.net in nets
-                    and copper[j] in z.layers
-                    and len(z.outline) >= 3
-                    and in_polygon(at, tuple((p.x, p.y) for p in z.outline))
-                ):
-                    out.setdefault(copper[j], set()).add(z.net)
-    return out
+class _Vias:
+    """What the planes of the reference nets look like at the board's vias: rows of `board.vias`."""
+
+    def __init__(self, board: Board, nets: tuple[str, ...]) -> None:
+        self.copper = list(board.copper_layers)
+        self.planes = Planes(board, nets)
+        at = np.asarray([(v.position.x, v.position.y) for v in board.vias], dtype=np.float64).reshape(-1, 2)
+        size = np.asarray([v.size / 2 for v in board.vias], dtype=np.float64)
+        layers = sorted({layer for z in board.zones if z.net in nets for layer in z.layers} & set(self.copper))
+        self.plane = {(n, la): self.planes.around(at, n, la) for n in nets for la in layers}
+        self.joined = {(n, la): self.planes.joins(at, size, n, la) for n in nets for la in layers}
+
+    def refs(self, layer: str, via: int) -> dict[str, set[str]]:
+        """Reference layer -> nets with a plane around the via on the copper layers next to `layer`."""
+        i = self.copper.index(layer)
+        near = [self.copper[j] for j in (i - 1, i + 1) if 0 <= j < len(self.copper)]
+        out: dict[str, set[str]] = {}
+        for (net, on), there in self.plane.items():
+            if on in near and there[via]:
+                out.setdefault(on, set()).add(net)
+        return out
 
 
 def _spans(board: Board, via: Via, a: str, b: str) -> bool:
@@ -60,19 +69,22 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
     if not groups:
         raise SkipCheck("no group has max_return_via")
     findings: list[Finding] = []
+    filled: list[bool] = []
     other_net = no_plane = checked = 0
     names = sorted(n.name for n in board.nets)
     by_net, delays = net_items(board), StackupDelays(board)  # once per board (phase-18/01)
     for g in groups:
         assert g.max_return_via is not None
         limit = g.max_return_via.value
+        seen = _Vias(board, g.reference)
+        filled.append(seen.planes.filled)
         for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
             for vi, _, used, _ in via_stubs(board, net, by_net, delays):
                 if len(used) < 2:
                     continue
                 via = board.vias[vi]
                 at = (via.position.x, via.position.y)
-                start, end = _refs(board, used[0], at, g.reference), _refs(board, used[-1], at, g.reference)
+                start, end = seen.refs(used[0], vi), seen.refs(used[-1], vi)
                 if not start or not end:
                     no_plane += 1
                     continue
@@ -84,9 +96,12 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                     continue
                 checked += 1
                 best = math.inf
-                for v in board.vias:
+                for i, v in enumerate(board.vias):
                     if v.net in shared and any(
-                        _spans(board, v, a, b) for a in start for b in end if v.net in start[a] & end[b]
+                        _spans(board, v, a, b) and seen.joined[v.net, a][i] and seen.joined[v.net, b][i]
+                        for a in start
+                        for b in end
+                        if v.net in start[a] & end[b]
                     ):
                         best = min(best, math.dist(at, (v.position.x, v.position.y)))
                 if best <= limit + 1e-9:
@@ -120,4 +135,4 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
         note += f", {other_net} between different plane nets (stitching capacitor, not checked)"
     if no_plane:
         note += f", {no_plane} with a side over no reference zone"
-    return CheckResult(findings, note=f"{note}; {NOTE}")
+    return CheckResult(findings, note=f"{note}; {FILLED if all(filled) else OUTLINES}; {NOTE}")

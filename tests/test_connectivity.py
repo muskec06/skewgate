@@ -8,6 +8,7 @@ import pytest
 
 from skewgate.board import load_board
 from skewgate.board.graph import Item, connectivity, touches
+from skewgate.board.model import Fill, Point, Segment
 from skewgate.checks.registry import CheckResult, CheckSpec
 from skewgate.checks.t1.open_net import open_net
 from skewgate.constraints import Constraints
@@ -125,3 +126,23 @@ def test_via_overlapping_pad_edge_joins() -> None:
     near = Item("via", 0, frozenset({"B.Cu"}), (0.5, 0.1, 0.9, 0.5), width=0.4, center=(0.75, 0.3))
     far = Item("via", 1, frozenset({"B.Cu"}), (0.7, 0.1, 1.1, 0.5), width=0.4, center=(0.95, 0.3))
     assert touches(pad, near) and not touches(pad, far)
+
+
+def test_fills_of_a_zone_are_apart_unless_something_joins_them() -> None:
+    """phase-43/03 (D-203): the outline spans both pads, the filled copper does not."""
+    b = BoardBuilder().pad("J1", "1", "GND", (2, 2)).pad("J2", "1", "GND", (18, 2)).pad("U1", "1", "VCC", (10, 8))
+    b.zone("GND", "F.Cu", [(0, 0), (20, 0), (20, 10), (0, 10)])
+    board = b.build()
+
+    def opened(*fills: tuple[float, ...], track: bool = False) -> int:
+        zone = board.zones[0].model_copy(update={"fills": tuple(Fill(layer="F.Cu", xy=xy) for xy in fills)})
+        extra = (Segment(start=Point(x=7, y=5), end=Point(x=13, y=5), width=0.2, layer="F.Cu", net="GND"),)
+        res = open_net(board.model_copy(update={"zones": (zone,), "segments": extra if track else ()}), Constraints())
+        assert isinstance(res, CheckResult)
+        return len(res.findings)
+
+    left, right = (0.0, 0.0, 9.0, 0.0, 9.0, 10.0, 0.0, 10.0), (11.0, 0.0, 20.0, 0.0, 20.0, 10.0, 11.0, 10.0)
+    assert opened((0.0, 0.0, 20.0, 0.0, 20.0, 10.0, 0.0, 10.0)) == 0
+    assert opened(left, right) == 1
+    assert opened(left, right, track=True) == 0  # the track crosses both areas, its ends lie in them
+    assert opened(left) == 1  # nothing filled at J2

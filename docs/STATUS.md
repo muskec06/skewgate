@@ -62,7 +62,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
-| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | HASH |
+| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | b4b62bc |
 | [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | HASH |
 | [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | pending | |
 
@@ -89,7 +89,7 @@ States: pending · partial · done · skipped · deferred
 - Decision: none (D-203)
 - Open/problem: none
 
-### 02-reference-over-fills — done (HASH)
+### 02-reference-over-fills — done (b4b62bc)
 - What exists: checks/t2/reference.py `_tracks` (arcs too), `_holes`, `_off_plane`, `_gaps`, `Gap`; board/planes.py `voids`, `Hole`, `Planes.distances`, `around`, `joins`; eval/seed.py cuts fills; triage rows for 254 findings on four boards
 - Next step will use: board/graph.py `net_items`, `build_graph`; checks/t2/return_via.py `_refs`; `Planes.around`, `Planes.joins`
 - Run: uv run pytest -q tests/test_reference.py
