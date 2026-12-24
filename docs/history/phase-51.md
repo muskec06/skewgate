@@ -16,4 +16,4 @@
 | [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | 3870a08 |
 | [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | 3870a08 |
 | [03-fourth-round](steps/phase-51/03-fourth-round.md) | done | ce29d1b |
-| [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | done | HASH |
+| [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | done | 1e19eb9 |

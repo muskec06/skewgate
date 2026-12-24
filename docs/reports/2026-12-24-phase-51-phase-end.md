@@ -11,7 +11,7 @@ boards every data, strobe, mask, command and clock net was grouped right. Two bo
 | --- | --- | --- |
 | 51/01, 51/02 ball tables | 3870a08 | DDR3 x8, DDR4 x16 and x8, told apart by their supplies |
 | 51/03 fourth-round | ce29d1b | ten boards counted, problems 18 to 20 found and fixed |
-| 51/04 phase51-gate | HASH | gate PASS; phase 52 written |
+| 51/04 phase51-gate | 1e19eb9 | gate PASS; phase 52 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
