@@ -13,7 +13,7 @@ from __future__ import annotations
 import fnmatch
 import re
 from collections import Counter, defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from skewgate.board.model import Arc, Board, Pad, Segment, Via, Zone
@@ -94,18 +94,19 @@ N VSS A11 PAR A17 A13 VDD
 """
 
 
-def _table(text: str) -> dict[str, str]:
+def table(text: str, columns: Sequence[str] = "123789") -> dict[str, str]:
+    """Ball -> function, from rows of a ball map."""
     rows = [row.split() for row in text.split("\n") if row]
-    return {f"{row[0]}{col}": f for row in rows for col, f in zip("123789", row[1:], strict=True)}
+    return {f"{row[0]}{col}": f for row in rows for col, f in zip(columns, row[1:], strict=True)}
 
 
-BALLS = _table(_X16)
+BALLS = table(_X16)
 # (table, the letter before DQS and DM for each byte)
 PACKAGES = {
     "ddr3 x16": (BALLS, ("L", "U")),
-    "ddr3 x8": (_table(_DDR3_X8), ("",)),
-    "ddr4 x16": (_table(_DDR4_X16), ("L", "U")),
-    "ddr4 x8": (_table(_DDR4_X8), ("",)),
+    "ddr3 x8": (table(_DDR3_X8), ("",)),
+    "ddr4 x16": (table(_DDR4_X16), ("L", "U")),
+    "ddr4 x8": (table(_DDR4_X8), ("",)),
 }
 COMMANDS = re.compile(r"(?:A|BA|BG)\d+|RAS|CAS|WE|ACT|PAR|(?:CS|ODT|CKE)1?")
 _LOW = {"RAS", "CAS", "WE", "ACT", "CS", "CS1"}
@@ -140,10 +141,8 @@ class Dram:
         return {f: n for f, n in self.nets.items() if COMMANDS.fullmatch(f)}
 
 
-def _as(
-    on: dict[str, str | None], balls: dict[str, str], letters: tuple[str, ...], pads_on: Counter[str]
-) -> dict[str, str] | None:
-    """Function -> net when the part fits the table: VSS on one net, no VDD on it, data and pairs connected."""
+def supplied(on: Mapping[str, str | None], balls: dict[str, str], pads_on: Counter[str]) -> dict[str, str] | None:
+    """Function -> net of the connected signals when the part has the table's supplies: VSS on one net, no VDD on it."""
     if not balls.keys() <= on.keys():
         return None
     power: dict[str, set[str]] = defaultdict(set)
@@ -154,7 +153,16 @@ def _as(
     if len(power["VSS"]) != 1 or power["VSS"] & supply:
         return None
     rails = power["VSS"] | supply
-    nets = {f: n for b, f in balls.items() if (n := on[b]) and f != "-" and n not in rails and pads_on[n] > 1}
+    return {f: n for b, f in balls.items() if (n := on[b]) and f != "-" and n not in rails and pads_on[n] > 1}
+
+
+def _as(
+    on: dict[str, str | None], balls: dict[str, str], letters: tuple[str, ...], pads_on: Counter[str]
+) -> dict[str, str] | None:
+    """Function -> net when the part fits the table: supplies as in the table, data and pairs connected."""
+    nets = supplied(on, balls, pads_on)
+    if nets is None:
+        return None
     pairs = [*(f"{x}DQS" for x in letters), "CK"]
     signals = [*(f"DQ{i}" for i in range(8 * len(letters))), *pairs, *(f"{x}/" for x in pairs)]
     return nets if all(f in nets for f in signals) and len({nets[f] for f in signals}) == len(signals) else None
@@ -195,19 +203,24 @@ def _buses(chips: list[Dram], chains: _Chains) -> list[list[Dram]]:
     return out
 
 
-def _without_straps(chips: list[Dram], board: Board, chains: _Chains) -> list[Dram]:
-    """The devices without command nets that end at a resistor: a PAR or ODT tied off is no signal of the bus. When
-    most command nets reach nothing else, the board is not finished and all stay."""
+def without_ties(board: Board, refdes: str, commands: dict[str, str], chains: _Chains) -> set[str]:
+    """The functions of `commands` (-> net) that reach no other part than small ones, as resistors: tied off. When most
+    command nets reach nothing else, the board is not finished: none."""
     size = {f.refdes: len(f.pads) for f in board.footprints}
     on: dict[tuple[str, ...], set[str]] = defaultdict(set)
     for p in board.pads:
         if p.net and size[p.refdes] > 8:
             on[chains.get(p.net, (p.net,))].add(p.refdes)
+    tied = {f for f, n in commands.items() if not on[chains.get(n, (n,))] - {refdes}}
+    return set[str]() if 2 * len(tied) > len(commands) else tied
+
+
+def _without_straps(chips: list[Dram], board: Board, chains: _Chains) -> list[Dram]:
+    """The devices without command nets that end at a resistor: a PAR or ODT tied off is no signal of the bus. When
+    most command nets reach nothing else, the board is not finished and all stay."""
     out: list[Dram] = []
     for c in chips:
-        tied = {f for f, n in c.commands().items() if not on[chains.get(n, (n,))] - {c.refdes}}
-        if 2 * len(tied) > len(c.commands()):
-            tied = set[str]()
+        tied = without_ties(board, c.refdes, c.commands(), chains)
         out.append(replace(c, nets={f: n for f, n in c.nets.items() if f not in tied}))
     return out
 

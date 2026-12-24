@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-52/02-lpddr4-init](steps/phase-52/02-lpddr4-init.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-52/03-fifth-round](steps/phase-52/03-fifth-round.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-51-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51
 
@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
-| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | pending | |
+| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | HASH |
 | [03-fifth-round](steps/phase-52/03-fifth-round.md) | pending | |
 | [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
 
@@ -91,6 +91,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-lpddr4-init — done (HASH)
+- What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
+  (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.
+- Next step will use: `constraints init` as it is; count per channel from the balls (`lpddr4s(board)`), not only the names.
+- Run: `uv run pytest -q tests/test_lpddr4_init.py`
+- Decision: D-237. Six LPDDR4 boards of rounds three and four (not blind) have all groups, also with every net name made meaningless.
+- Open/problem: HaasoscopeProMax's file has the memory's supplies unconnected, so it is not recognised.
+
 ### 01-lpddr4-pack — done (fb055c3)
 - What exists: rules/lpddr4.yaml (UG583 v1.29 Tables 48 to 54), groups per channel `DQ_lane{n}_A`, `DQS{n}_A_pair`, `ADDR_CMD_A`, or
   without a channel for names numbered through; pairs.py `_CHANNEL` (`DQS0_T_A`); tests/test_lpddr4_pack.py.
@@ -105,10 +113,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 51
 - Decision: D-234 (phase 52)
 - Open/problem: none
-
-### 03-fourth-round — done (ce29d1b)
-- What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
-- Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`
-- Run: uv run pytest -q tests/test_third_round.py tests/test_ball_packages.py
-- Decision: D-233
-- Open/problem: x4 memories have no table; LPDDR4 has no pack

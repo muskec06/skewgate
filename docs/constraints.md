@@ -36,6 +36,7 @@ Which packs init picks (D-121):
 | Lattice ECP5 (`LFE5U...`, `ECP5U...`) | DDR3 | ecp5-ddr3, ecp5, `fpga:` entry | FPGA-TN-02038 values; add `lpf:` and `pinout:` for t2.fpga_pins |
 | Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus; zynq7, `fpga:` entry | UG933 Table 5-9 for PS (D-141), UG471 Table 1-55 for PL banks (D-178) |
 | UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |
+| any | LPDDR4 | lpddr4 | UG583's limits for the Zynq UltraScale+ PS; a note for every other controller (D-237) |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one
@@ -55,13 +56,17 @@ names:
   "DDR_CASN": "DDR_CAS_N"
 ```
 
+LPDDR4 memories in the 200-ball package are read in the same way, each channel with its own commands and clock (D-237). Without
+such a package a bus with `CA0` to `CA5` and no address nets gets the lpddr4 pack; one with more `CA` nets (LPDDR3, LPDDR5, DDR5)
+gets no pack and a note.
+
 `names` can be written by hand for any pack. Findings and groups keep the board's own names. When the data nets end at series
 resistor arrays, init writes no groups for that bus and says so.
 
 When a lane's strobe has another name than the bus (`U2_LDQS+` beside `DDR_DQ0`), init takes strobe and mask from the
 memory's pins: the byte of the DRAM on which the lane's DQ nets end has its own DQS and DM pins (D-217). A note names them.
 
-`--pack ddr3` (or ddr4, ecp5-ddr3) forces the memory pack over the vendor choice.
+`--pack ddr3` (or ddr4, lpddr4, ecp5-ddr3) forces the memory pack over the vendor choice.
 
 To review a hand-written file against what the board suggests (D-117):
 

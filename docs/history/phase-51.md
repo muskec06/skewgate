@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-fourth-round — done (ce29d1b)
+- What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
+- Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`
+- Run: uv run pytest -q tests/test_third_round.py tests/test_ball_packages.py
+- Decision: D-233
+- Open/problem: x4 memories have no table; LPDDR4 has no pack
+
 ### 02-ddr4-balls — done (3870a08)
 - What exists: constraints/balls.py `PACKAGES` (four tables), `Dram.letters/bytes/strobe/mask`, `_without_straps`; steps 01 and 02 done together, the code is the same; tests/test_ball_packages.py
 - Next step will use: `drams`, `PACKAGES` for the count by balls; docs/triage/blind-runs.md

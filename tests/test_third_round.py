@@ -105,13 +105,14 @@ def test_ddr4_nets_with_both_names_and_a_second_sheet() -> None:
     assert set(next(g for n, g in groups.items() if "ADDR_CMD" in n).nets) == {f"/M/Chips/D4_{n}_B" for n in command}
 
 
-def test_lpddr4_gets_no_ddr3_limits() -> None:
-    """tau-zero-rpi-clone (fourth round): DQ nets beside CA0 to CA5 are no DDR3 bus."""
+def test_lpddr4_gets_its_own_limits() -> None:
+    """tau-zero-rpi-clone (fourth round): DQ nets beside CA0 to CA5 are no DDR3 bus; since phase 52 LPDDR4 has a
+    pack."""
     b = BoardBuilder()
     for i, n in enumerate([*(f"DQ{i}" for i in range(16)), *(f"CA{i}" for i in range(6)), "CK_P", "CK_N"]):
         b.pad("U1", f"{i}", f"M_{n}", (0, i)).pad("U2", f"{i}", f"M_{n}", (20, i))
     result = build(b.build(), "x.kicad_pcb")
-    assert "includes:" not in result.text and any("LPDDR or DDR5" in n for n in result.notes)
+    assert "includes: [lpddr4]" in result.text
     forced = build(b.build(), "x.kicad_pcb", packs=("ddr3",))
     assert "includes: [ddr3]" in forced.text
 
