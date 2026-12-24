@@ -17,4 +17,4 @@
 | [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
 | [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | 028ea2b |
 | [03-fifth-round](steps/phase-52/03-fifth-round.md) | done | 611f349 |
-| [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | done | HASH |
+| [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | done | a728da4 |

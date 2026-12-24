@@ -12,7 +12,7 @@ the 200-ball package. On 14 unseen boards 11 were complete in the blind run and 
 | 52/01 lpddr4-pack | fb055c3 | limits from UG583, groups per channel |
 | 52/02 lpddr4-init | 028ea2b | ball map of the 200-ball package, buses with CA nets |
 | 52/03 fifth-round | 611f349 | 14 boards counted, problems 21 to 24 found, three fixed |
-| 52/04 phase52-gate | HASH | gate PASS; phase 53 written |
+| 52/04 phase52-gate | a728da4 | gate PASS; phase 53 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
