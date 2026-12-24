@@ -25,7 +25,7 @@ class Change(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    action: Literal["lengthen", "shorten", "width", "move away"]
+    action: Literal["lengthen", "shorten", "width", "move away", "clearance"]
     mm: float
 
 

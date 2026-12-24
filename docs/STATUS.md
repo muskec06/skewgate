@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-46/01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-46/02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-45-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
 
@@ -64,7 +64,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | pending | |
+| [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | HASH |
 | [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | pending | |
 | [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | pending | |
 | [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
@@ -85,6 +85,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-what-forms-the-slot — done (HASH)
+- What exists: checks/t2/slots.py `Slots(board, planes, nets)`, `.at`, `.hole_at`, `signal_holes`; `Change.action` "clearance"; `Zone.min_thickness`; scripts/gate_phase46.py `slots` (61 of 61 confirmed in the raw file), `refill` (KiCad refilled with the named 0.111 mm: 61 slots -> 0, 64 errors -> 0)
+- Next step will use: board/ipc2581.py `Contour` branch, `_outline`; board/model.py `Fill`; the export of a KiCad board has one Contour per island, no Cutout
+- Run: uv run pytest -q tests/test_slots.py
+- Decision: D-210 (43 errors of zynq7035-som are warnings now)
+- Open/problem: 3 errors of zynq7035-som name no pair; 0.111 mm may be below what the board maker holds, skewgate does not judge it
+
 ### 04-phase45-gate — done (ef096be)
 - What exists: scripts/gate_phase45.py -> evals/phase45_gate.json PASS; phase-46 step files; report docs/reports/2026-12-24-phase-45-phase-end.md
 - Next step will use: checks/t2/reference.py `_gaps`, `_holes`; board/planes.py `voids`, `Hole`; report/model.py `Change`
@@ -98,10 +105,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_coupled.py
 - Decision: D-208
 - Open/problem: none
-
-### 02-planes-in-init — done (8adb37e)
-- What exists: constraints/init.py `layer_roles` uses the fills when the file has them: all supplies on a layer count together, a net without copper there is not listed. Seven boards: same layers and roles as before; only butterstick In4 drops two nets without copper worth naming (+2V5, VDDAUXA)
-- Next step will use: sim/coupled.py `CoupledLine.sep`, `_grid`; sim/noise.py `piece_line`; docs/t3.md "Crosstalk under solder mask"
-- Run: uv run pytest -q tests/test_constraints_init.py
-- Decision: no comment about tracks over a supply plane in the proposal: each t2.reference_plane finding names that copper since 44/01
-- Open/problem: IPC-2581 files still go by outline

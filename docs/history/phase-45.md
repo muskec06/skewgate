@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-planes-in-init — done (8adb37e)
+- What exists: constraints/init.py `layer_roles` uses the fills when the file has them: all supplies on a layer count together, a net without copper there is not listed. Seven boards: same layers and roles as before; only butterstick In4 drops two nets without copper worth naming (+2V5, VDDAUXA)
+- Next step will use: sim/coupled.py `CoupledLine.sep`, `_grid`; sim/noise.py `piece_line`; docs/t3.md "Crosstalk under solder mask"
+- Run: uv run pytest -q tests/test_constraints_init.py
+- Decision: no comment about tracks over a supply plane in the proposal: each t2.reference_plane finding names that copper since 44/01
+- Open/problem: IPC-2581 files still go by outline
+
 ### 01-stale-fills — done (625fd0b)
 - What exists: checks/t1/stale_fill.py `stale_fill`; board/samples.py `track_points`, `arc_points` (moved from checks/t2/reference.py); none on the five boards; tests/data/four_layer.kicad_pcb had a fill over a foreign via and pad, corrected
 - Next step will use: constraints/init.py `layer_roles`, `PLANE_COVER`, `NET_COVER`; board/model.py `Zone.fills`

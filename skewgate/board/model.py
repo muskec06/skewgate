@@ -131,13 +131,15 @@ class Fill(_Frozen):
 
 class Zone(_Frozen):
     """A copper zone. `fills` is the copper of the last fill in the file: empty when nothing was filled there, None when
-    the file holds no fills at all, so that only the outline is known (D-203)."""
+    the file holds no fills at all, so that only the outline is known (D-203). A fill has no part narrower than
+    `min_thickness`."""
 
     net: str | None
     layers: tuple[str, ...]
     outline: tuple[Point, ...]
     name: str | None = None
     fills: tuple[Fill, ...] | None = None
+    min_thickness: float | None = None
 
 
 SERIES_OHM = 47.0  # larger values between signals are terminations, straps and dividers

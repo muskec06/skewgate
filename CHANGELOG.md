@@ -11,6 +11,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   and a net whose zone has no copper there is not listed.
 - Crosstalk between an outer strip and a strip on the next layer is solved under the solder mask, 1 to 14 % more than without
   it. None of the boards here has such a pair.
+- A t2.reference_plane finding over a slot names the two vias whose clearance holes meet there and the clearance, or the
+  distance, at which copper stays between them (`change`: `clearance`). A gap inside one clearance hole of another net's via
+  is a warning now, as for the net's own vias.
 
 ## 0.9.0 — 2026-12-24
 

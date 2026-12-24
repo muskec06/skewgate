@@ -22,6 +22,7 @@ from skewgate.board.model import Board, Segment
 from skewgate.board.planes import FILLED, OUTLINES, Hole, Planes, voids
 from skewgate.board.samples import STEP_MM, TrackPoints, track_points
 from skewgate.checks.registry import CheckResult, SkipCheck, check
+from skewgate.checks.t2.slots import Slots, signal_holes
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
@@ -76,21 +77,6 @@ def _neighbours(board: Board, layer: str) -> list[str]:
         return []
     i = copper.index(layer)
     return [copper[j] for j in (i - 1, i + 1) if 0 <= j < len(copper)]
-
-
-def _holes(board: Board, nets: set[str]) -> list[Hole]:
-    copper = board.copper_layers
-    order = {name: i for i, name in enumerate(copper)}
-    out: list[Hole] = []
-    for v in board.vias:
-        if v.net in nets:
-            lo, hi = sorted(order.get(name, 0) for name in v.layers)
-            out.append(Hole(v.net or "", (v.position.x, v.position.y), v.size / 2, frozenset(copper[lo : hi + 1])))
-    for p in board.pads:
-        on = frozenset(la for la in p.layers if la in order)
-        if p.net in nets and len(on) > 1:
-            out.append(Hole(p.net or "", (p.position.x, p.position.y), min(p.size) / 2, on))
-    return out
 
 
 def _off_plane(board: Board, planes: Planes, nets: tuple[str, ...], tracks: list[TrackPoints]) -> dict[int, Bools]:
@@ -161,7 +147,8 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
         nets = sorted({n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)})
         planes = Planes(board, g.reference)
         filled.append(planes.filled)
-        holes = _holes(board, set(nets))
+        holes = signal_holes(board, set(nets))
+        slots = Slots(board, planes, g.reference)
         void = voids(planes, holes, g.reference, board.copper_layers)
         own: dict[str, list[Hole]] = defaultdict(list)
         for h in holes:
@@ -170,7 +157,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
         off_plane = _off_plane(board, planes, g.reference, [t for net in nets for t in tracks[net]])
         for net in nets:
             off: list[Bools] = []
-            one = 0.0  # diameter of the largest void around one of the net's vias
+            one = 0.0  # diameter of the largest void around one of the net's vias, later also of the via at the gap
             for t in tracks[net]:
                 near = _neighbours(board, t.layer)
                 bad = off_plane[id(t)]
@@ -183,6 +170,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
             if not gaps:
                 continue
             worst, total = gaps[0], sum(r.length for r in gaps)
+            one = max(one, slots.hole_at(worst.at, _neighbours(board, worst.layer)))
             small = worst.length <= one + STEP_MM
             text = f"{worst.length:.2f} mm of {net} not over {'/'.join(g.reference)} on an adjacent layer"
             if len(gaps) > 1:
@@ -194,10 +182,13 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
                 for la in _neighbours(board, worst.layer)
             ]
             text += "; there " + ", ".join(f"{la} has {'/'.join(on) or 'no copper'}" for la, on in there)
+            slot = None if small else slots.at(worst.at, _neighbours(board, worst.layer))
+            text += f"; {slot.text}" if slot else ""
             findings.append(
                 Finding(
                     rule_id="t2.reference_plane",
                     group=g.name,
+                    change=slot.change if slot else None,
                     over=tuple(sorted({n for _, on in there for n in on})),
                     method=methods.ZONE_UNDER_TRACK,
                     tier=2,

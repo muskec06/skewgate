@@ -270,6 +270,7 @@ class _Reader:
             outline=outline,
             name=value(node, "name"),
             fills=tuple(_fill(f) for f in children(node, "filled_polygon")) if self.filled else None,
+            min_thickness=number(node, "min_thickness"),
         )
 
     def board(self) -> Board:

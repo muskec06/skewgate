@@ -40,6 +40,7 @@ class Cause:
             layers = [f"{_span(fs, 'width')} on {la}" for la, fs in sorted(by_layer.items()) if _span(fs, "width")]
             return head + (f", target met at width {', '.join(layers)}" if layers else "")
         counts = Counter(f.change.action for f in self.findings if f.change)
+        slots = counts.pop("clearance", 0)
         for action in sorted(counts, key=lambda a: (-counts[a], a)):
             some = f"{counts[action]} " if counts[action] < n else ""
             parts.append(f"{some}{ACTIONS[action]} {_span(self.findings, action)}")
@@ -50,6 +51,9 @@ class Cause:
             parts.append(f"measured {lo if lo == hi else f'{lo} to {hi}'} {self.findings[0].unit or ''}".rstrip())
         for over, k in sorted(Counter(f.over for f in self.findings if f.over is not None).items()):
             parts.append(f"{k} over {'/'.join(over) or 'no copper'}")
+        if slots:
+            text = f"{slots} slot{'' if slots == 1 else 's'} between clearance holes"
+            parts.append(f"{text}, copper stays at a clearance of {_span(self.findings, 'clearance')} or less")
         return ", ".join(parts)
 
 
@@ -57,7 +61,7 @@ def _span(findings: tuple[Finding, ...] | list[Finding], action: str) -> str:
     values = [f.change.mm for f in findings if f.change and f.change.action == action]
     if not values:
         return ""
-    digits = 3 if action == "width" else 2
+    digits = 3 if action in ("width", "clearance") else 2
     lo, hi = f"{min(values):.{digits}f}", f"{max(values):.{digits}f}"
     return f"{lo} mm" if lo == hi else f"{lo} to {hi} mm"
 
