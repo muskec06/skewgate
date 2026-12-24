@@ -500,7 +500,7 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[_Judged]:
     out: list[_Judged] = []
     for net in sorted(by_net):
         lim = g.max_pair_skew
-        other = complement(net)
+        other = complement(net, by_net)
         if other is None or other not in by_net or lim is None:
             continue
         p, n = by_net[net], by_net[other]

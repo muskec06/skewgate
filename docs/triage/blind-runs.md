@@ -151,3 +151,10 @@ of U8 but three, and none of U7.
 14. Endpoints with the memory first when it has more pads on the bus than the controller has (iMX6-BareBones).
 15. DDR4 nets named after both functions, `A14_~{WE}`, fit no pattern (leaf-rv1126).
 16. Series resistors of 49.9 Ohm are above the 47 Ohm limit for series parts, so U7 behind them has no command group (leaf-rv1126).
+17. Pairs in lower case, `ddr_ck_p`, are none (sbc_nxp_ls1012a); init then left a name in the file that no net has.
+
+### After 03a
+
+All six and 17 are fixed (D-230). Twenty-three boards again: data 448 of 448, strobes 56 of 56, masks 56 of 56, commands 518 of 518,
+clocks 28 of 28, and both memories of leaf-rv1126 have their command group. gx85 of the second round now has its two clocks and all 28
+commands. These numbers are not blind any more; the table above is.

@@ -442,9 +442,10 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
 
 
 def _controller(board: Board, pads: Counter[str]) -> str:
-    """The part with most pads on the lane nets; a memory only when no other part has as many."""
+    """The part with most pads on the lane nets; a memory only when no other part has half as many."""
     memories = {c.refdes for c in drams(board)}
-    return max(pads, key=lambda r: (pads[r], r not in memories))
+    most = max(pads.values())
+    return max(pads, key=lambda r: (r not in memories and 2 * pads[r] >= most, pads[r]))
 
 
 def _supply_plane(
@@ -491,6 +492,9 @@ def _chain_bases(board: Board) -> dict[str, tuple[str, ...]]:
         tail = next((s for pair in PAIR_SUFFIXES for s in pair if all(n.endswith(s) for n in chain)), "")
         stems = [n[: len(n) - len(tail)] for n in chain]
         base = _common(stems).rstrip("_") + tail
+        if len({n.rpartition("/")[0] for n in chain}) > 1:  # parts on other sheets: the one the others are named after
+            local = _common([n.rpartition("/")[2] for n in stems]).rstrip("_") + tail
+            base = next((n for n in chain if n.rpartition("/")[2] == local), base)
         if base and (base not in names or base in chain) and base not in out:
             out[base] = chain
     return out
@@ -551,6 +555,7 @@ def _tied_buses(
     DRAM; strobe groups with a clock are written with the clock net reaching their DRAM. `dimms`: packs whose
     DIMM limits are used. Group names end in the bus's prefix where two buses would share them (D-215)."""
     chains = _chain_bases(board)
+    memories = {c.refdes for c in drams(board)}  # a second controller on the nets is none (phase-50/03a)
     in_chain = {n for c in chains.values() for n in c}
     refs, own = _refs_by_net(board), _refs_by_net(board)  # with every part of a chain under its base; per net
     for base, chain in chains.items():
@@ -572,10 +577,11 @@ def _tied_buses(
                 raw = [n for n in names if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
                 (lane_groups if any(m.lane_from for m in d.members) else shared).append((template, g, raw))
         lane_refs = {r for _, _, raw in lane_groups for n in raw for r in refs[n]} - {first}
+        lane_refs = lane_refs & memories or lane_refs
         owner = {
             g.name: max(sorted(lane_refs), key=lambda r: sum(r in refs[n] for n in raw)) for _, g, raw in lane_groups
         }
-        drams = sorted(set(owner.values()), key=_natural)
+        ends = sorted(set(owner.values()), key=_natural)
         for _, g, _ in lane_groups:
             endpoints[g.name] = (first, owner[g.name])
         for template, g, raw in lane_groups:
@@ -587,18 +593,18 @@ def _tied_buses(
         at_load = {g.name for d in p.derive for g in derive_groups(p, d, board_nets, prefix, label)[0]}
         for template, g, raw in shared:
             written: set[str] = set()
-            for ref in drams:
+            for ref in ends:
                 reach = [m for m in (_tap(n, ref, chains, own) for n in raw) if m and ref in own[m]]
                 if not reach:
                     continue
                 written |= {n for n in raw if _tap(n, ref, chains, own) in reach}
                 # the pack also derives g.name when nets on the FPGA side have pin names: one DRAM takes its place
-                name = g.name if len(drams) == 1 and g.name in at_load else f"{g.name}_{ref}"
+                name = g.name if len(ends) == 1 and g.name in at_load else f"{g.name}_{ref}"
                 endpoints[name] = (first, ref)
                 lines += _group_lines(template, name, sorted(reach), _tap(g.relative_to, ref, chains, own))
             if lost := [n for n in raw if n not in written]:
                 notes.append(f"group {g.name}: {', '.join(lost)} reach no DRAM pad and are not checked")
-        shown = ", ".join(drams)
+        shown = ", ".join(ends)
         notes.append(f"bus {prefix} ({pack}): DRAMs {shown}; non-lane groups written per DRAM as <name>_<refdes>")
     if chains:
         notes.append(
@@ -668,7 +674,7 @@ def _own_text(quoted: str, own: dict[str, str], real: set[str]) -> str:
     if text in own:
         return _q(_glob(own[text]))
     mine = own_base(text, own, real)
-    return quoted if mine is None or mine == text else _q(mine)
+    return quoted if mine == text else _q(mine)
 
 
 def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
@@ -760,7 +766,10 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     pads = Counter(p.refdes for p in board.pads if p.net in lane)
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else _controller(board, pads)
-        second = next(r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r != first)
+        memories = {c.refdes for c in drams(board)}  # before a second controller on the same nets
+        second = next(
+            r for r, _ in sorted(pads.items(), key=lambda kv: (kv[0] not in memories, -kv[1], kv[0])) if r != first
+        )
         topology: Topology = "component"
         if mem and not bus_packs and _is_dimm(board, second):
             if "dimm" in load_pack(find_pack(mem[0])).topologies:

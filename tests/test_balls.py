@@ -171,5 +171,5 @@ def test_names_in_constraints() -> None:
         resolve(constraints_from_data(data | {"names": {"M_A0": "M_A1"}}), board)
     odd = {f: {"LDQS": "one", "LDQS/": "two"}.get(f, n) for f, n in GOOD.items()}
     c, notes = resolve(constraints_from_data(data | {"names": {"one": "M_DQS0_P", "two": "M_DQS0_N"}}), _board(odd))
-    assert next(g for g in c.spec.groups if g.name == "DQ_lane0").relative_to is None
+    assert next(g for g in c.spec.groups if g.name == "DQ_lane0").relative_to == "one"
     assert any("are no pair by name" in n for n in notes)

@@ -233,11 +233,15 @@ def aliases(board: Board, groups: tuple[Group, ...], prefixes: tuple[str, ...]) 
             continue
         found = next((p for p in sorted(prefixes, key=len, reverse=True) if all(n.startswith(p) for n in data)), None)
         sheet = min(data)[: min(data).rfind("/") + 1]
-        prefix = found if found is not None else sheet + (f"M{i}_" if len(buses) > 1 else "DDR_")
-        new = {} if lanes else _lane_names(bus, prefix, chains)
-        new |= {} if commands else _command_names(bus, prefix, chains)
-        same_name = [k for k, n in Counter(new.values()).items() if n > 1]
-        if same_name or {*new.values()} & (names - new.keys()) or new.keys() & out.keys():
+        others = [sheet + (f"M{i}_" if len(buses) > 1 else "DDR_"), f"{sheet}BUS{i}_"]
+        for prefix in [found, *others] if found is not None else others:
+            keep = prefix == found  # under another prefix the nets that agree need their names there too
+            new = {} if lanes and keep else _lane_names(bus, prefix, chains)
+            new |= {} if commands and keep else _command_names(bus, prefix, chains)
+            twice = len(set(new.values())) < len(new)
+            if not twice and not {*new.values()} & (names - new.keys()) and not new.keys() & out.keys():
+                break
+        else:
             notes.append(
                 f"{refs}: the groups differ from the memory's balls, and the names for them are taken; set `names`"
             )

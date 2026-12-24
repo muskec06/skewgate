@@ -67,7 +67,7 @@ def strobe_of(board: Board, data: set[str], fpga: str) -> Strobe | None:
         byte = next(iter(bytes_))
         reached = {p.net for f in board.footprints if f.refdes == fpga for p in f.pads}
         nets = _on(device, "DQS", byte) & reached
-        pair = next(((n, c) for n in sorted(nets) if (c := complement(n)) in nets and c), None)
+        pair = next(((n, c) for n in sorted(nets) if (c := complement(n, nets)) in nets and c), None)
         if pair is None or len(nets) != 2:
             continue
         mask = _on(device, "DM", byte) & reached

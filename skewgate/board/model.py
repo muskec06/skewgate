@@ -145,7 +145,8 @@ class Zone(_Frozen):
     teardrop: bool = False
 
 
-SERIES_OHM = 47.0  # larger values between signals are terminations, straps and dividers
+# Larger values between signals are terminations, straps and dividers; 50 Ohm lines are matched in series too (D-230).
+SERIES_OHM = 51.0
 SIGNAL_PADS = 8  # a net with more pads is no point-to-point signal
 
 
@@ -243,6 +244,16 @@ class Board(_Frozen):
         out = [Join(fp.refdes, group, 0.0) for fp in self.footprints for group in fp.net_tie_groups]
         count = Counter(p.net for p in self.pads if p.net)
         supply = {z.net for z in self.zones if not z.teardrop}
+        parts: dict[str, list[str]] = {}
+        for p in self.pads:
+            if p.net:
+                parts.setdefault(p.net, []).append(re.sub(r"\d.*", "", p.refdes))
+        # two resistors and a capacitor alone: the middle of a split termination, where no signal goes on (D-230)
+        supply |= {
+            n
+            for n, on in parts.items()
+            if "C" in on and len(on) - on.count("C") > 1 and {*on} <= {"R", "RN", "RA", "RP", "C"}
+        }
         for fp in self.footprints:
             if not re.fullmatch(r"R[A-Z]?\d+\w*", fp.refdes) or fp.net_tie_groups:
                 continue

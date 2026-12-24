@@ -165,8 +165,9 @@ def derive_groups(
     return groups, notes
 
 
-def own_base(base: str, own: Mapping[str, str], names: Container[str]) -> str | None:
-    """The board's name for the net or pair `base` of the read names; `own`: read name -> the board's name."""
+def own_base(base: str, own: Mapping[str, str], names: Container[str]) -> str:
+    """The board's name for the net or pair `base` of the read names; `own`: read name -> the board's name. Two nets
+    that are no pair by name: the true one alone."""
     if base in own:
         return own[base]
     pair = next(((p, n) for p, n in pair_names(base) if p in own or n in own), None)
@@ -175,7 +176,7 @@ def own_base(base: str, own: Mapping[str, str], names: Container[str]) -> str | 
     real = (own.get(pair[0], pair[0]), own.get(pair[1], pair[1]))
     # either way round: the net called X+ may be on the complement ball
     bases = (pair_base(n) for n in real)
-    return next((b for b in bases if set(find_pair(b, names) or ()) == set(real)), None)
+    return next((b for b in bases if set(find_pair(b, names) or ()) == set(real)), real[0])
 
 
 def _own_group(g: Group, own: Mapping[str, str], names: Container[str], notes: list[str]) -> Group:
@@ -183,11 +184,10 @@ def _own_group(g: Group, own: Mapping[str, str], names: Container[str], notes: l
     update: dict[str, object] = {"nets": tuple(_escape(own.get(n, n)) for n in (_unescape(x) for x in g.nets))}
     for f in ("relative_to", "clock"):
         base: str | None = getattr(g, f)
-        if base is not None and own_base(base, own, names) is None:
-            notes.append(f"{g.name}: the two nets read as the pair {base} are no pair by name; {f} left out")
-        update[f] = own_base(base, own, names) if base is not None else None
-    if g.clock and update["clock"] is None:
-        update |= {"min_clock_lag": None, "max_clock_lag": None}
+        mine = own_base(base, own, names) if base is not None else None
+        if mine != base and base not in own and mine and mine in names and find_pair(mine, names) is None:
+            notes.append(f"{g.name}: the two nets read as the pair {base} are no pair by name; {f} is {mine} alone")
+        update[f] = mine
     return g.model_copy(update=update)
 
 

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-50/03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md)
-**Report counter:** 2/5 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-50/03b-release-0-11](steps/phase-50/03b-release-0-11.md)
+**Report counter:** 3/5 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
 
@@ -70,7 +70,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
 | [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
-| [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | pending | |
+| [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | HASH |
 | [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | pending | |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
 
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03a-third-round-fixes — done (HASH)
+- What exists: constraints/pairs.py (`_low_forms`, `complement(net, names)`), balls.py `aliases` (second prefix), init.py `_controller`, packs.py `own_base`; board/model.py SERIES_OHM 51, split terminations; tests/test_third_round.py
+- Next step will use: CHANGELOG "Unreleased", tests/data/findings-0.9.0.json as the model for 0.10.0
+- Run: uv run pytest -q tests/test_third_round.py
+- Decision: D-230
+- Open/problem: none; the boards here keep init text and findings
+
 ### 02-third-round — done (fe16869)
 - What exists: docs/triage/blind-runs.md "Third round": 23 boards, problems 11 to 16; DDR3 data 448 of 448, strobes 54 of 56, commands 503 of 518
 - Next step will use: problems 11-16; constraints/pairs.py, balls.py `aliases`, init.py `_controller`, `_tied_buses`, rules/ddr4.yaml, model.py SERIES_OHM
@@ -102,11 +109,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: `skewgate constraints init`, tier 2; boards not run before (search: `gh api -X GET search/code`)
 - Run: uv run pytest -q tests/test_resistor_arrays.py
 - Decision: D-229
-- Open/problem: none
-
-### 04-phase49-gate — done (dda0eeb)
-- What exists: scripts/gate_phase49.py -> evals/phase49_gate.json PASS; phase-50 step files; report docs/reports/2026-12-24-phase-49-phase-end.md
-- Next step will use: board/graph.py tie chains (`Board.tie_chains`), constraints/balls.py
-- Run: python3 scripts/run_gates.py 49
-- Decision: D-228 (phase 50)
 - Open/problem: none

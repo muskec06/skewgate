@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase49-gate — done (dda0eeb)
+- What exists: scripts/gate_phase49.py -> evals/phase49_gate.json PASS; phase-50 step files; report docs/reports/2026-12-24-phase-49-phase-end.md
+- Next step will use: board/graph.py tie chains (`Board.tie_chains`), constraints/balls.py
+- Run: python3 scripts/run_gates.py 49
+- Decision: D-228 (phase 50)
+- Open/problem: none
+
 ### 03d-faster-t1 — done (8983571)
 - What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running

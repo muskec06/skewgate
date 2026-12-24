@@ -170,7 +170,7 @@ def _pair_nets(board: Board, constraints: Constraints) -> list[tuple[str, str]]:
     names = {n.name for n in board.nets}
     pats = [p for g in constraints.spec.groups if g.pairs for p in g.nets]
     members = {n for n in names if any(fnmatch.fnmatchcase(n, p) for p in pats)}
-    return [(n, c) for n in sorted(members) if (c := complement(n)) is not None and c in members]
+    return [(n, c) for n in sorted(members) if (c := complement(n, members)) is not None and c in members]
 
 
 PAIR_GAP_MAX_H = 4.0  # side-by-side runs farther apart than 4 dielectric heights are not treated as a pair
@@ -335,7 +335,8 @@ def impedance_sections(board: Board, constraints: Constraints) -> list[Section]:
     """Traces and pairs with an impedance target, one section per layer, cross-section and target, worst first."""
     pairs = differential_candidates(board, constraints)
     # a trace solved with its partner is not judged again alone: Z0 of one trace leaves the partner out (D-188)
-    as_pair = {(n, s.layer, s.width) for s in pairs for n in (s.net, complement(s.net))}
+    names = {n.name for n in board.nets}
+    as_pair = {(n, s.layer, s.width) for s in pairs for n in (s.net, complement(s.net, names))}
     alone = [s for s in impedance_candidates(board, constraints) if (s.net, s.layer, s.width) not in as_pair]
     return sorted(_merge(alone + pairs), key=_worst_first)
 

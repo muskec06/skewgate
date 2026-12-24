@@ -176,7 +176,7 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
             name[n] = shown
             if shown in victim_group:
                 victim_group.setdefault(n, victim_group[shown])
-    pairs = {(name[a], name[b]) for a in name for b in (complement(a),) if b in name}
+    pairs = {(name[a], name[b]) for a in name for b in (complement(a, name),) if b in name}
     pairs |= {(b, a) for a, b in pairs}
     judged = [s.net in victim_group for s in segs]
     level = [copper.index(s.layer) for s in segs]
