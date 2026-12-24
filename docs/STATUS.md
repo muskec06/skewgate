@@ -63,7 +63,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
-| [02-board-map](steps/phase-44/02-board-map.md) | done | HASH |
+| [02-board-map](steps/phase-44/02-board-map.md) | done | 00ef577 |
 | [03-release-0-9](steps/phase-44/03-release-0-9.md) | pending | |
 | [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | pending | |
 
@@ -83,7 +83,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-board-map — done (HASH)
+### 02-board-map — done (00ef577)
 - What exists: report/board_map.py `board_map(report, rows)`; report/model.py `Report.extent`; board/model.py `Board.extent()`; rows of the finding tables have ids; looked at in a browser on artix-dc-scm and hdi-fixture (the page has a light scheme only)
 - Next step will use: docs/steps/phase-41/03-release-0-8.md; commit d246647 shows the files a version touches (pyproject.toml, uv.lock, CHANGELOG.md, docs/review.md, scripts/gate_phase41.py)
 - Run: uv run pytest -q tests/test_board_map.py
