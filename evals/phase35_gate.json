@@ -41,7 +41,7 @@
     },
     "limit_s": 2700.0,
     "pass": true,
-    "seconds": 1213.0,
+    "seconds": 948.5,
     "stale": []
   },
   "lengths": {
@@ -54,21 +54,21 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "26 passed in 0.54s"
+    "pytest": "26 passed in 0.52s"
   },
   "reader": {
     "limit_s": 180.0,
     "pass": true,
-    "pytest": "3 passed in 65.22s (0:01:05)",
-    "seconds": 65.4
+    "pytest": "3 passed in 64.79s (0:01:04)",
+    "seconds": 65.0
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 5.6,
-      "zynq7035-som_mask_range": 7.1
+      "reference_mask_range": 5.4,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
     "t2_wall_s": 7.4

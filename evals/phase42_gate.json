@@ -110,7 +110,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "36 passed in 27.62s"
+    "pytest": "36 passed in 27.21s"
   },
   "summary": {
     "boards": {
@@ -164,11 +164,11 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 5.6,
-      "zynq7035-som_mask_range": 7.1
+      "reference_mask_range": 5.4,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 8.3
+    "t2_wall_s": 7.4
   },
   "triage": {
     "boards": {

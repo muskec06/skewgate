@@ -43,7 +43,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "42 passed in 26.63s"
+    "pytest": "42 passed in 24.26s"
   },
   "ranking": {
     "boards": {
@@ -75,7 +75,7 @@
           ]
         ],
         "pass": true,
-        "seconds": 12.3
+        "seconds": 12.4
       },
       "data-center-dram-tester": {
         "findings": 0,
@@ -120,7 +120,7 @@
           ]
         ],
         "pass": true,
-        "seconds": 16.8
+        "seconds": 15.9
       }
     },
     "pass": true
@@ -133,18 +133,18 @@
     "pass": true,
     "pyproject": "0.9.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.93s"
+    "wheel": "1 passed in 2.61s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 5.6,
-      "zynq7035-som_mask_range": 7.1
+      "reference_mask_range": 5.4,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.4
+    "t2_wall_s": 7.3
   },
   "tolerance": {
     "note": "impedance: 7 trace and 3 pair cross-section(s) solved, 3 outside the tolerance; mask thickness 0.0127 to 0.0254 mm on 6 of them: 0 finding(s) do not hold over all of it",

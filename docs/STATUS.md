@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-45/04-phase45-gate](steps/phase-45/04-phase45-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-44-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
+**Next step:** [phase-46/01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-45-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45
 
 ## Phases
 
@@ -57,16 +57,17 @@ Rules: CLAUDE.md → "Session routine".
 | 42 | What would meet the limit | 4 | done (gate PASS) |
 | 43 | Planes as filled | 4 | done (gate PASS) |
 | 44 | Release 0.9.0 | 4 | done (gate PASS) |
-| 45 | Sound input | 4 | active |
+| 45 | Sound input | 4 | done (gate PASS) |
+| 46 | Planes to act on | 4 | active |
 
-## Phase 45 — Sound input
+## Phase 46 — Planes to act on
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
-| [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | 8adb37e |
-| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | done | fefb3c3 |
-| [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
+| [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | pending | |
+| [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | pending | |
+| [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | pending | |
+| [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
 
 ## Open items
 
@@ -84,6 +85,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase45-gate — done (HASH)
+- What exists: scripts/gate_phase45.py -> evals/phase45_gate.json PASS; phase-46 step files; report docs/reports/2026-12-24-phase-45-phase-end.md
+- Next step will use: checks/t2/reference.py `_gaps`, `_holes`; board/planes.py `voids`, `Hole`; report/model.py `Change`
+- Run: python3 scripts/run_gates.py 45
+- Decision: D-209 (phase 46)
+- Open/problem: nothing else may run on the machine while gates run (times)
+
 ### 03-broadside-under-mask — done (fefb3c3)
 - What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
 - Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
@@ -97,10 +105,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_constraints_init.py
 - Decision: no comment about tracks over a supply plane in the proposal: each t2.reference_plane finding names that copper since 44/01
 - Open/problem: IPC-2581 files still go by outline
-
-### 01-stale-fills — done (625fd0b)
-- What exists: checks/t1/stale_fill.py `stale_fill`; board/samples.py `track_points`, `arc_points` (moved from checks/t2/reference.py); none on the five boards; tests/data/four_layer.kicad_pcb had a fill over a foreign via and pad, corrected
-- Next step will use: constraints/init.py `layer_roles`, `PLANE_COVER`, `NET_COVER`; board/model.py `Zone.fills`
-- Run: uv run pytest -q tests/test_stale_fill.py
-- Decision: D-207
-- Open/problem: a fill that became too small because copper went away is not seen

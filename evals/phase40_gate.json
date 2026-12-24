@@ -47,7 +47,7 @@
         "artix-dc-scm": {
           "bound_over": 18,
           "pass": true,
-          "seconds": 6.7,
+          "seconds": 6.4,
           "solved_above_bound": [],
           "solved_over": 7,
           "victims": 18,
@@ -56,7 +56,7 @@
         "butterstick": {
           "bound_over": 18,
           "pass": true,
-          "seconds": 25.5,
+          "seconds": 25.0,
           "solved_above_bound": [],
           "solved_over": 17,
           "victims": 18,
@@ -65,7 +65,7 @@
         "data-center-dram-tester": {
           "bound_over": 54,
           "pass": true,
-          "seconds": 10.9,
+          "seconds": 10.4,
           "solved_above_bound": [],
           "solved_over": 6,
           "victims": 64,
@@ -74,7 +74,7 @@
         "zynq7020-som": {
           "bound_over": 16,
           "pass": true,
-          "seconds": 2.4,
+          "seconds": 2.3,
           "solved_above_bound": [],
           "solved_over": 0,
           "victims": 24,
@@ -83,7 +83,7 @@
         "zynq7035-som": {
           "bound_over": 106,
           "pass": true,
-          "seconds": 31.6,
+          "seconds": 29.7,
           "solved_above_bound": [],
           "solved_over": 46,
           "victims": 120,
@@ -97,7 +97,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "86 passed in 34.68s"
+    "pytest": "86 passed in 32.48s"
   },
   "tiers": {
     "boards": {
@@ -116,13 +116,13 @@
       "data-center-dram-tester": {
         "findings": 26,
         "pass": true,
-        "seconds": 2.0,
+        "seconds": 1.9,
         "status": "ok"
       },
       "flyby-fixture": {
         "findings": 5,
         "pass": true,
-        "seconds": 4.1,
+        "seconds": 6.5,
         "status": "ok"
       },
       "hdi-fixture": {
@@ -140,7 +140,7 @@
       "zynq7035-som": {
         "findings": 3,
         "pass": true,
-        "seconds": 1.8,
+        "seconds": 2.2,
         "status": "ok"
       }
     },
@@ -152,8 +152,8 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 4.8,
-      "reference_mask_range": 5.6,
-      "zynq7035-som_mask_range": 7.1
+      "reference_mask_range": 5.4,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
     "t2_wall_s": 7.5
