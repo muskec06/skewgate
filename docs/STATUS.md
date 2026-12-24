@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
-| [03-second-round](steps/phase-49/03-second-round.md) | done | HASH |
+| [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
@@ -91,7 +91,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-second-round — done (HASH)
+### 03-second-round — done (db9f004)
 - What exists: docs/triage/blind-runs.md, second round: nine boards, init counted against the DRAM's balls (strobes 10 of 14, before the fixes 10 of 14); docs/reports/2026-12-24-phase-49-interim.md
 - Next step will use: constraints/lanes.py `strobe_of`, `_byte`; init.py `_pin_lanes`, `_group_lines`
 - Run: the count is a scratch script; 03b brings the ball map into the package

@@ -14,7 +14,7 @@ balls instead of net names.
 | 49/02a pair-names | 178fe69 | DQS_P0 and DQS0P are pairs |
 | 49/02b bus-names | 68eeebe | buses without `_`, D<n> data, lettered strobes |
 | 49/02c old-files | afd94bd | the report says what a run lacked |
-| 49/03 second-round | HASH | nine boards more, counted against the DRAM's balls |
+| 49/03 second-round | db9f004 | nine boards more, counted against the DRAM's balls |
 
 ## Measurements
 | Metric | Value | Previous | Target |
