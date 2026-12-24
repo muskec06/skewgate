@@ -64,7 +64,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | HASH |
+| [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | 3a6d188 |
 | [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | pending | |
 | [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | pending | |
 | [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | pending | |
@@ -85,7 +85,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-what-forms-the-slot — done (HASH)
+### 01-what-forms-the-slot — done (3a6d188)
 - What exists: checks/t2/slots.py `Slots(board, planes, nets)`, `.at`, `.hole_at`, `signal_holes`; `Change.action` "clearance"; `Zone.min_thickness`; scripts/gate_phase46.py `slots` (61 of 61 confirmed in the raw file), `refill` (KiCad refilled with the named 0.111 mm: 61 slots -> 0, 64 errors -> 0)
 - Next step will use: board/ipc2581.py `Contour` branch, `_outline`; board/model.py `Fill`; the export of a KiCad board has one Contour per island, no Cutout
 - Run: uv run pytest -q tests/test_slots.py
