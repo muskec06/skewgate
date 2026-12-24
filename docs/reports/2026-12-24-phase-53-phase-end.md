@@ -12,7 +12,7 @@ LPDDR4 board is part of every gate run. It showed one false kind of finding, 34 
 | 53/01 polarfire-pack | a84d159 | limits from the memory controller guide, rev. H; packs can share lane rules |
 | 53/02 polarfire-board | 96156fc | antmicro/polarfire-som fetched; only the named files are downloaded |
 | 53/03 triage | 101391e | a via on the end of a long pad joins it; no own finding left |
-| 53/04 phase53-gate | HASH | gate PASS; phase 54 written |
+| 53/04 phase53-gate | 0e343ee | gate PASS; phase 54 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

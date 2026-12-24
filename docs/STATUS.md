@@ -93,7 +93,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase53-gate — done (HASH)
+### 04-phase53-gate — done (0e343ee)
 - What exists: scripts/gate_phase53.py -> evals/phase53_gate.json PASS; phase-54 step files; report docs/reports/2026-12-24-phase-53-phase-end.md
 - Next step will use: rules/polarfire-lpddr4.yaml as the model; the same guide, 7.1.1.2 and 7.3.2.1 (docs/triage/pack-sources.md)
 - Run: python3 scripts/run_gates.py 53

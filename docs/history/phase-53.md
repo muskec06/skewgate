@@ -18,4 +18,4 @@
 | [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
 | [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | 96156fc |
 | [03-triage](steps/phase-53/03-triage.md) | done | 101391e |
-| [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | done | HASH |
+| [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | done | 0e343ee |
