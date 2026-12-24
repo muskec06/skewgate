@@ -114,20 +114,20 @@
   "pass": true,
   "rule_tests": {
     "pass": true,
-    "pytest": "18 passed, 40 deselected in 47.04s"
+    "pytest": "18 passed, 40 deselected in 5 files"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.0,
-      "reference_mask_range": 7.2,
-      "zynq7035-som_mask_range": 9.0
+      "reference": 6.7,
+      "reference_mask_range": 7.3,
+      "zynq7035-som_mask_range": 8.7
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.4,
+    "t2_wall_s": 11.6,
     "t2_walls_s": [
-      10.4
+      11.6
     ]
   },
   "verdicts": {

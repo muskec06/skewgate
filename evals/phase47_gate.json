@@ -48,7 +48,7 @@
     "stale": [
       "phase46"
     ],
-    "wall_s": 2448.1
+    "wall_s": 1940.8
   },
   "init": {
     "boards": {
@@ -127,7 +127,7 @@
   "pass": false,
   "phase_tests": {
     "pass": true,
-    "pytest": "61 passed in 12.03s"
+    "pytest": "61 passed in 6 files"
   },
   "pin_trial": {
     "found_without_fault": [],
@@ -184,14 +184,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.0,
-      "reference_mask_range": 7.2,
-      "zynq7035-som_mask_range": 9.0
+      "reference": 6.7,
+      "reference_mask_range": 7.3,
+      "zynq7035-som_mask_range": 8.7
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.4,
+    "t2_wall_s": 11.6,
     "t2_walls_s": [
-      10.4
+      11.6
     ]
   },
   "triage": {

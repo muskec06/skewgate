@@ -10,7 +10,7 @@ exit code and the code hash: SHA-256 over the paths and bytes of every tracked o
 not ignored file under skewgate/, rules/ and boards/. A later gate counts an earlier one only
 when it passed on the current hash (gate_phase13.fresh). Exit 0 when every gate passed.
 
-The gates of one batch in BATCHES run three at once (gate 32 measures the reference board's times for all,
+The gates of one batch in BATCHES run four at once (gate 32 measures the reference board's times for all,
 shared_runs.timed); gate_phase13.gates waits for the earlier gates that are still in flight. All others run
 alone, in the order given.
 """
@@ -31,11 +31,12 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "evals" / "gate_runs.json"
 CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
-# Gates that may run side by side, by batch. Gates 37, 38 and 41 time work of their own against a tight limit; 35 has
-# twice the time its test needs alone, gate 40 measures again when it is over (D-174, phase-47/04).
-BATCHES = (range(21, 29), range(33, 37), (39, 40), range(42, 200))
+# Gates that may run side by side, by batch (D-174, phase-47/04). Gates 37, 38 and 41 time work of their own against a
+# tight limit and run alone. Gates 17 and 18 need a small part of their limits, 35 half of it; 40 measures again when over.
+# Gate 20 reads the run that 19 stores, so the two are in different batches.
+BATCHES = (range(17, 20), range(20, 29), range(33, 37), (39, 40), range(42, 200))
 TOGETHER = {n: k for k, batch in enumerate(BATCHES) for n in batch}
-JOBS = 3
+JOBS = 4
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
 
