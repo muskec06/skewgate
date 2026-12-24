@@ -8,7 +8,7 @@ Rules (approximations, stated so reports can say what was assumed):
 - A via spans every copper layer between its two layers.
 - A pad's copper shape is its size rectangle in either orientation (pad
   rotation is not in the model); a through-hole pad joins all its layers.
-- A zone is treated as filled across its outline (fills are not read), so it
+- A zone is treated as filled across its outline (its fills are not used here yet), so it
   joins same-net pads, vias and track ends inside the outline on its layers.
 """
 
@@ -28,9 +28,12 @@ from skewgate.board.model import Board, Pad, Point
 
 EPS = 1e-4  # mm
 MAX_TABLE = 2_000_000  # cells of one point-by-edge table
+BANDED = 200_000  # from this many cells on `inside` sorts points into bands
+BAND_POINTS = 64
 type XY = tuple[float, float]
 type Floats = NDArray[np.float64]
 type Bools = NDArray[np.bool_]
+type Rows = NDArray[np.intp]
 
 
 @dataclass(frozen=True)
@@ -137,6 +140,8 @@ def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
 
 def inside(points: Floats, poly: Floats) -> Bools:
     """`in_polygon` for many points (IPC-2581 fills have thousands of vertices, D-175)."""
+    if len(points) * len(poly) > BANDED:
+        return _inside_banded(points, poly)
     nxt = np.roll(poly, -1, axis=0)
     out = [np.zeros(0, dtype=np.bool_)]
     for part in _chunks(points, len(poly)):
@@ -146,6 +151,24 @@ def inside(points: Floats, poly: Floats) -> Bools:
             at = poly[:, 0] + (y - poly[:, 1]) * (nxt[:, 0] - poly[:, 0]) / (nxt[:, 1] - poly[:, 1])
         out.append((crossed & (x < at)).sum(axis=1) % 2 == 1)
     return np.concatenate(out)
+
+
+def _inside_banded(points: Floats, poly: Floats) -> Bools:
+    """`inside` for large tables: points in bands of y, each tested against the edges that reach into its band."""
+    nxt = np.roll(poly, -1, axis=0)
+    low, high = np.minimum(poly[:, 1], nxt[:, 1]), np.maximum(poly[:, 1], nxt[:, 1])
+    out = np.zeros(len(points), dtype=np.bool_)
+    rows: Rows = np.argsort(points[:, 1], kind="stable")
+    for k in range(0, len(rows), BAND_POINTS):
+        part = rows[k : k + BAND_POINTS]
+        ys = points[part, 1]
+        near = (high >= ys[0]) & (low <= ys[-1]) & (low < high)
+        a, b = poly[near], nxt[near]
+        x, y = points[part, 0:1], points[part, 1:2]
+        crossed = (a[:, 1] > y) != (b[:, 1] > y)
+        at = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
+        out[part] = (crossed & (x < at)).sum(axis=1) % 2 == 1
+    return out
 
 
 def _ring_dist(p: XY, poly: Floats) -> float:

@@ -24,8 +24,7 @@ Gate 40 failed next: the width search took t2.impedance over its 10 s on one boa
 | Test count / state | 639 fast + 39 kicad | 631 fast + 39 kicad | green |
 | T1 wall, reference board | 5.4 s | 4.7 s | < 10 s |
 | T2 wall, reference board | 9.1 s | 8.3 s | < 300 s |
-| Width put back into the solve, 42 findings, worst | 0.221 % off target | - | < 0.4 % |
-| Trial crosstalk findings with a distance (5 % limit, not a cited one) | 68 of 76 | - | - |
+| Width put back into the solve, 42 findings, worst; trial crosstalk findings with a distance | 0.221 % off; 68 of 76 | - | < 0.4 % |
 | Own findings of the reference board in the summary | 71 in 8 lines | per rule only | <= 15 lines |
 | Own findings of a tier 2 run, seven boards | 259: 228 true, 31 undecided | same | none open |
 | Gate reruns (5, 8-42), run times added up | 34 min | 30 min | < 45 min |

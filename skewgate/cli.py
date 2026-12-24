@@ -159,7 +159,8 @@ def info(board: Annotated[Path, typer.Argument(help="Path to a .kicad_pcb file."
     typer.echo(f"segments: {len(b.segments)} (+{len(b.arcs)} arcs)")
     typer.echo(f"vias: {len(b.vias)}")
     typer.echo(f"pads: {len(b.pads)} on {len(b.footprints)} footprints")
-    typer.echo(f"zones: {len(b.zones)}")
+    fills = sum(len(z.fills or ()) for z in b.zones)
+    typer.echo(f"zones: {len(b.zones)}" + (f", {fills} filled areas" if fills else ", no fills in the file"))
 
 
 @app.command()

@@ -121,13 +121,23 @@ class Footprint(_Frozen):
     net_tie_groups: tuple[tuple[str, ...], ...] = ()
 
 
+class Fill(_Frozen):
+    """One contour of filled copper as the board file stores it; a hole is joined to the contour by a slit. `xy` is
+    flat (x0, y0, x1, y1, ...): a board can hold several 100,000 points."""
+
+    layer: str
+    xy: tuple[float, ...]
+
+
 class Zone(_Frozen):
-    """A copper zone outline (fill polygons are not read)."""
+    """A copper zone. `fills` is the copper of the last fill in the file: empty when nothing was filled there, None when
+    the file holds no fills at all, so that only the outline is known (D-203)."""
 
     net: str | None
     layers: tuple[str, ...]
     outline: tuple[Point, ...]
     name: str | None = None
+    fills: tuple[Fill, ...] | None = None
 
 
 SERIES_OHM = 47.0  # larger values between signals are terminations, straps and dividers

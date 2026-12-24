@@ -15,6 +15,7 @@ from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
     Board,
+    Fill,
     Footprint,
     Layer,
     Net,
@@ -89,6 +90,12 @@ def _pt(node: list[Node] | None) -> Point:
     return Point(x=float(args[0]), y=float(args[1]))
 
 
+def _fill(node: list[Node]) -> Fill:
+    pts = child(node, "pts") or []
+    xy = tuple(float(v) for p in pts if isinstance(p, list) and p[0] == "xy" for v in p[1:3] if isinstance(v, str))
+    return Fill(layer=value(node, "layer") or "", xy=xy)
+
+
 def _copper_order(name: str) -> int:
     if name == "F.Cu":
         return 0
@@ -108,6 +115,8 @@ class _Reader:
             args = atoms(node)
             if len(args) >= 2:
                 self.codes[args[0]] = args[1]
+        # one filled zone: the file was saved with fills, a zone without any holds no copper (D-203)
+        self.filled = any(child(z, "filled_polygon") for z in children(root, "zone"))
         self.layers = self._layers()
         self.copper = tuple(layer.name for layer in self.layers if layer.is_copper)
 
@@ -260,6 +269,7 @@ class _Reader:
             layers=self.expand(atoms(layer_node)) if layer_node else (),
             outline=outline,
             name=value(node, "name"),
+            fills=tuple(_fill(f) for f in children(node, "filled_polygon")) if self.filled else None,
         )
 
     def board(self) -> Board:

@@ -12,6 +12,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - summary.txt, the terminal output and report.html sum up findings by cause, one line per rule and group with the range of
   what would meet the limit; the "per rule" counts of summary.txt are gone. findings.json: each finding has `group` and
   `change` (D-201).
+- The board model holds the filled copper of zones as the board file stores it; `skewgate info` prints how many filled areas
+  there are (D-203).
 
 ## 0.8.0 — 2026-12-24
 
