@@ -69,8 +69,8 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | HASH |
-| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | HASH |
+| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | 3870a08 |
+| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | 3870a08 |
 | [03-fourth-round](steps/phase-51/03-fourth-round.md) | pending | |
 | [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
 
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-ddr4-balls — done (HASH)
+### 02-ddr4-balls — done (3870a08)
 - What exists: constraints/balls.py `PACKAGES` (four tables), `Dram.letters/bytes/strobe/mask`, `_without_straps`; steps 01 and 02 done together, the code is the same; tests/test_ball_packages.py
 - Next step will use: `drams`, `PACKAGES` for the count by balls; docs/triage/blind-runs.md
 - Run: uv run pytest -q tests/test_ball_packages.py
