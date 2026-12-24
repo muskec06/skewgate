@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from skewgate.board import kicad_drc
-from skewgate.checks.registry import SkipCheck, file_check
+from skewgate.checks.registry import CheckResult, SkipCheck, file_check
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
@@ -43,11 +43,15 @@ def to_findings(report: kicad_drc.DrcReport) -> list[Finding]:
 
 
 @file_check("kicad.drc", 2)
-def kicad_drc_check(path: Path) -> list[Finding]:
+def kicad_drc_check(path: Path) -> CheckResult:
     """KiCad DRC on the board file; runs in a background thread next to the own checks (D-097).
 
     Tier 2: on a large board the DRC alone takes longer than the T1 budget (D-148)."""
     exe = kicad_drc.find_kicad_cli()
     if exe is None:
         raise SkipCheck("kicad-cli not found")
-    return to_findings(kicad_drc.run_drc(path, exe))
+    project = path.with_suffix(".kicad_pro")
+    note = None
+    if not project.is_file():
+        note = f"kicad.drc: no {project.name} next to the board, so KiCad judged by its default rules, not the design's"
+    return CheckResult(to_findings(kicad_drc.run_drc(path, exe)), note)

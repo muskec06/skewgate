@@ -425,6 +425,28 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
     return out
 
 
+def _supply_plane(
+    board: Board, lane: set[str], roles: list[tuple[str, str, list[str]]], group: str, gnd: str
+) -> list[str]:
+    """A note when the memory's supply has a plane. AMD's guide references these nets to ground on the board (UG583
+    v1.29, Ch. 2, item 22 of the general routing list, p. 38);
+    another controller's guide may allow the supply (phase 49)."""
+    on = Counter(p.refdes for p in board.pads if p.net in lane)
+    supplies: Counter[str] = Counter()
+    for ref in (r for r, _ in on.most_common(3)):
+        pads = [p.net for p in board.pads if p.refdes == ref and p.net]
+        if len(pads) <= 200:  # a DRAM, not the controller
+            supplies.update(n for n in pads if n not in lane and "GND" not in n.upper())
+    net = min(supplies, key=lambda n: (-supplies[n], n), default=None)
+    layers = [layer for layer, _, plane in roles if net in plane]
+    if not layers:
+        return []
+    return [
+        f"group {group}: reference is {gnd} alone; {net}, the memory's supply, has a plane on {', '.join(layers)}: "
+        "add it to `reference` if your controller's guide lets memory nets run over it"
+    ]
+
+
 def _has_addresses(prefix: str, nets: list[str]) -> bool:
     """The bus has a DRAM's address nets; NAND flash, eMMC and HyperRAM have DQ nets without them."""
     rx = re.compile(re.escape(prefix) + r"A(\d+)")
@@ -640,6 +662,11 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     else:
         known = ", ".join(f.label for f in FAMILIES.values())
         notes.append(f"no FPGA family pack: no footprint names a known part ({known}); add an fpga entry by hand")
+        if mem and not forced:
+            notes.append(
+                f"memory pack {mem[0]}: its limits are AMD's for its own memory controllers, and no such part was "
+                "found; compare them with the guide of your controller's maker"
+            )
     includes += [p for p in packs if p not in includes]
     src = f"{{document: {_q(board_name)}, revision: skewgate constraints init, section: "
     lines = [
@@ -735,6 +762,8 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     gnd = next((p for _, role, plane in roles if role == "plane" for p in plane if "GND" in p.upper()), None)
     if lane and gnd:
         name = kind
+        if not fpga:
+            notes += _supply_plane(board, lane, roles, name, gnd)
         lines += [
             "",
             "groups:",

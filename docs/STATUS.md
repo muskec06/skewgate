@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/02c-old-files](steps/phase-49/02c-old-files.md)
-**Report counter:** 3/6 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-49/03-second-round](steps/phase-49/03-second-round.md)
+**Report counter:** 4/6 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -70,7 +70,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
-| [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
+| [02c-old-files](steps/phase-49/02c-old-files.md) | done | HASH |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02c-old-files — done (HASH)
+- What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
+- Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`
+- Run: uv run pytest -q tests/test_kicad_drc.py tests/test_bus_names.py
+- Decision: none; the ground reference stays the guess (UG583 v1.29 p. 38, item 22: referenced to ground on the PCB)
+- Open/problem: findings under default DRC rules are only explained, not left out
+
 ### 02b-bus-names — done (5648c96)
 - What exists: packs.py `match_net(rx, net, bus, d_is_dq)`, `data_is_d`; init `_dq_prefixes` takes prefixes like `/S0S` and D<n> data when the prefix has addresses; packs know LDQS/UDQS, DQSL/DQSU, DQM<n>, LDM/UDM
 - Next step will use: skewgate/board/load.py (version error), checks with kicad-cli DRC, init notes
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_pair_signs.py
 - Decision: D-224
 - Open/problem: init and tier 2 of the eight boards here unchanged; scalingRF 4 of 4, H616 2 of 2 strobes (these through the pins)
-
-### 01-first-round — done (e3031e1)
-- What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
-- Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`
-- Run: skewgate constraints init <board> --out c.yaml; skewgate check <board> --tier 2 --constraints c.yaml
-- Decision: 02 is split into 02a (pair names), 02b (bus names), 02c (KiCad 5, project file, foreign controller)
-- Open/problem: five of the seven boards are routed (two of them with open nets); LPDDR4 has no pack

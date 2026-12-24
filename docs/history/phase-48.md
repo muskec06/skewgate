@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 01-first-round — done (e3031e1)
+- What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
+- Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`
+- Run: skewgate constraints init <board> --out c.yaml; skewgate check <board> --tier 2 --constraints c.yaml
+- Decision: 02 is split into 02a (pair names), 02b (bus names), 02c (KiCad 5, project file, foreign controller)
+- Open/problem: five of the seven boards are routed (two of them with open nets); LPDDR4 has no pack
+
 ### 03-phase48-gate — done (22d2cac)
 - What exists: scripts/gate_phase48.py -> evals/phase48_gate.json PASS; phase-49 step files; report docs/reports/2026-12-24-phase-48-phase-end.md
 - Next step will use: `gh api -X GET search/code`, anonymous git clone; `skewgate constraints init`, tier 2

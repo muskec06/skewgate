@@ -77,7 +77,9 @@ def load_board(path: str | Path) -> Board:
     version = int(raw_version)
     if version < MIN_VERSION:
         raise BoardFormatError(
-            f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 6); open and save the board in KiCad 10"
+            f"{path}: file version {version} is older than {MIN_VERSION} (KiCad 6); run "
+            "`kicad-cli pcb upgrade <copy of the board>` (KiCad 10), or open the project in KiCad 10 and save the "
+            "board, which keeps its design rules too"
         )
     board = _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
     return board.model_copy(update={"source": str(path)})

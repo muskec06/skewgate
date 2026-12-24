@@ -89,3 +89,20 @@ def test_d_beside_dq_is_not_data() -> None:
     names = [*(f"DQ{i}" for i in range(8)), "DQS0_P", "DQS0_N", *COMMAND, *(f"D{i}" for i in range(14))]
     lanes = [g for n, g in _groups(_board(names, "SoC"), "ddr3").items() if n.startswith("DQ_lane")]
     assert [set(g.nets) for g in lanes] == [{f"DQ{i}" for i in range(8)}]
+
+
+def test_notes_on_a_foreign_controller() -> None:
+    """phase-49/02c: whose limits are used, and a plane of the memory's supply; both only without a known FPGA."""
+    names = [f"/S0S{n}" for n in [*(f"DQ{i}" for i in range(8)), "DQS0_P", "DQS0_N", *COMMAND]]
+    b = BoardBuilder()
+    for i, net in enumerate([*names, *["VDDQ"] * 4, "GND"]):
+        b.pad("U1", f"A{i}", net, (i, 0)).pad("U2", f"B{i}", net, (i, 20))
+    area = ((0, 0), (40, 0), (40, 20), (0, 20))
+    b.zone("GND", "In1.Cu", area).zone("VDDQ", "In2.Cu", area)
+    board = b.build()
+    notes = init_build(board, "x.kicad_pcb").notes
+    assert any("its limits are AMD's" in n for n in notes)
+    assert any("reference is GND alone; VDDQ, the memory's supply, has a plane on In2.Cu" in n for n in notes)
+    feet = tuple(f.model_copy(update={"value": "XC7A100T"}) if f.refdes == "U1" else f for f in board.footprints)
+    known = init_build(board.model_copy(update={"footprints": feet}), "x.kicad_pcb").notes
+    assert not any("AMD's" in n or "supply" in n for n in known)

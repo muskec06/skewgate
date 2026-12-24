@@ -99,3 +99,19 @@ def test_real_kicad_cli_on_fixture(tmp_path: Path) -> None:
     path = FIXTURES["open_net"]().write(tmp_path / "open_net.kicad_pcb")
     report = kicad_drc.run_drc(path, exe)
     assert any(v.type == "unconnected_items" for v in report.violations)
+
+
+@pytest.mark.parametrize("with_project", [True, False])
+def test_note_without_project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, with_project: bool) -> None:
+    """phase-49/02c: without the .kicad_pro KiCad judges by its default rules, and the summary says so."""
+
+    def drc(path: Path, exe: str) -> kicad_drc.DrcReport:
+        del path, exe
+        return kicad_drc.DrcReport(kicad_version="10.0.9", violations=())
+
+    monkeypatch.setattr(kicad_drc, "find_kicad_cli", lambda: "kicad-cli")
+    monkeypatch.setattr(kicad_drc, "run_drc", drc)
+    if with_project:
+        (tmp_path / "x.kicad_pro").write_text("{}")
+    note = kicad_drc_check(tmp_path / "x.kicad_pcb").note
+    assert (note is None) if with_project else (note is not None and "no x.kicad_pro" in note)
