@@ -14,6 +14,11 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   `change` (D-201).
 - The board model holds the filled copper of zones as the board file stores it; `skewgate info` prints how many filled areas
   there are (D-203).
+- t2.reference_plane tests tracks and arcs against the copper as filled in the board file, not the zone outlines: slots,
+  clearance holes that run into each other and areas of other nets are found. A finding gives the longest gap in one piece
+  instead of the sum. Expect new findings on filled boards; files without fills are checked as before (D-203, D-204).
+- t1.open_net and t2.return_via use the same filled copper: two filled areas of one zone are apart unless something joins
+  them, and a return via counts where it meets both planes (D-203).
 
 ## 0.8.0 — 2026-12-24
 

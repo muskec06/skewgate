@@ -2,9 +2,10 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Checks t2.layer_role (tracks on plane layers) and t2.reference_plane (gaps under group nets).
 
-Zones are read as outlines and treated as filled (D-022): fills, antipads and
-thermal reliefs are not modelled, so a gap is only found where no outline of
-a reference net covers the track.
+The planes are the fills stored in the board file, else the zone outlines (skewgate/board/planes.py). The void that a
+plane leaves around a net's own vias is part of every layer change and not counted; what is left is measured per gap
+(D-204). A gap longer than such a void is an error; a shorter one, mostly the edge of another via's clearance hole, a
+warning.
 """
 
 from __future__ import annotations
@@ -12,18 +13,20 @@ from __future__ import annotations
 import fnmatch
 import math
 from collections import defaultdict
+from dataclasses import dataclass, replace
 
 import numpy as np
 
-from skewgate.board.graph import inside
-from skewgate.board.model import Board, Segment
+from skewgate.board.graph import EPS, Bools, Floats
+from skewgate.board.length import arc_length
+from skewgate.board.model import Arc, Board, Segment
+from skewgate.board.planes import FILLED, OUTLINES, Hole, Planes, voids
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
-STEP_MM = 0.1
-NOTE = "zone outlines treated as filled; fills and antipads not modelled"
+STEP_MM = 0.1  # between tested points; a shorter gap cannot be told from the edge of a clearance hole
 type XY = tuple[float, float]
 
 
@@ -76,13 +79,115 @@ def _neighbours(board: Board, layer: str) -> list[str]:
     return [copper[j] for j in (i - 1, i + 1) if 0 <= j < len(copper)]
 
 
-def _samples(seg: Segment) -> list[XY]:
-    length = math.dist((seg.start.x, seg.start.y), (seg.end.x, seg.end.y))
-    n = max(1, math.ceil(length / STEP_MM))
-    return [
-        (seg.start.x + (seg.end.x - seg.start.x) * k / n, seg.start.y + (seg.end.y - seg.start.y) * k / n)
-        for k in range(n + 1)
-    ]
+def _arc_points(arc: Arc, n: int) -> list[XY]:
+    """n + 1 points evenly along the arc through start, mid and end."""
+    (x1, y1), (x2, y2), (x3, y3) = ((p.x - arc.start.x, p.y - arc.start.y) for p in (arc.start, arc.mid, arc.end))
+    d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
+    if abs(d) < 1e-12:  # straight
+        return [(arc.start.x + x3 * k / n, arc.start.y + y3 * k / n) for k in range(n + 1)]
+    ux = ((x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / d
+    uy = ((x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / d
+    turn = arc_length((x1, y1), (x2, y2), (x3, y3)) / math.hypot(ux, uy)
+    a1 = math.atan2(y1 - uy, x1 - ux)
+    if (math.atan2(y2 - uy, x2 - ux) - a1) % (2 * math.pi) > turn:
+        turn = -turn
+    r, cx, cy = math.hypot(ux, uy), arc.start.x + ux, arc.start.y + uy
+    return [(cx + r * math.cos(a1 + turn * k / n), cy + r * math.sin(a1 + turn * k / n)) for k in range(n + 1)]
+
+
+@dataclass(frozen=True)
+class _Track:
+    """A track or arc as points at most STEP_MM apart, both ends included."""
+
+    layer: str
+    points: Floats
+    step: float
+
+
+def _tracks(board: Board) -> dict[str, list[_Track]]:
+    out: dict[str, list[_Track]] = defaultdict(list)
+    for s in board.segments:
+        a, b = (s.start.x, s.start.y), (s.end.x, s.end.y)
+        length = math.dist(a, b)
+        if s.net and length > 0:
+            n = max(1, math.ceil(length / STEP_MM))
+            pts = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
+            out[s.net].append(_Track(s.layer, np.asarray(pts, dtype=np.float64), length / n))
+    for arc in board.arcs:
+        length = arc_length(*((p.x, p.y) for p in (arc.start, arc.mid, arc.end)))
+        if arc.net and length > 0:
+            n = max(1, math.ceil(length / STEP_MM))
+            out[arc.net].append(_Track(arc.layer, np.asarray(_arc_points(arc, n), dtype=np.float64), length / n))
+    return out
+
+
+def _holes(board: Board, nets: set[str]) -> list[Hole]:
+    copper = board.copper_layers
+    order = {name: i for i, name in enumerate(copper)}
+    out: list[Hole] = []
+    for v in board.vias:
+        if v.net in nets:
+            lo, hi = sorted(order.get(name, 0) for name in v.layers)
+            out.append(Hole(v.net or "", (v.position.x, v.position.y), v.size / 2, frozenset(copper[lo : hi + 1])))
+    for p in board.pads:
+        on = frozenset(la for la in p.layers if la in order)
+        if p.net in nets and len(on) > 1:
+            out.append(Hole(p.net or "", (p.position.x, p.position.y), min(p.size) / 2, on))
+    return out
+
+
+def _off_plane(board: Board, planes: Planes, nets: tuple[str, ...], tracks: list[_Track]) -> dict[int, Bools]:
+    """id of a track -> which of its points have no copper of `nets` above or below; one query per layer."""
+    out: dict[int, Bools] = {}
+    for layer in sorted({t.layer for t in tracks}):
+        here = [t for t in tracks if t.layer == layer]
+        bad = ~planes.over(np.concatenate([t.points for t in here]), nets, _neighbours(board, layer))
+        at = 0
+        for t in here:
+            out[id(t)] = bad[at : at + len(t.points)]
+            at += len(t.points)
+    return out
+
+
+@dataclass(frozen=True)
+class Gap:
+    """Track in one piece without the reference plane above or below."""
+
+    length: float
+    at: XY
+    layer: str
+
+
+def _gaps(tracks: list[_Track], off: list[Bools]) -> list[Gap]:
+    """Runs of points off the plane, joined where the tracks of one layer meet; longest first."""
+    runs: list[Gap] = []
+    parent: list[int] = []
+    ends: dict[tuple[str, float, float], int] = {}
+
+    def root(i: int) -> int:
+        while parent[i] != i:
+            i = parent[i]
+        return i
+
+    for t, bad in zip(tracks, off, strict=True):
+        last = len(bad) - 1
+        edges = np.flatnonzero(np.diff(np.concatenate(([False], bad, [False])).astype(np.int8)))
+        for a, b in zip(edges[::2].tolist(), (edges[1::2] - 1).tolist(), strict=True):
+            # a point off the plane stands for half a step to each side
+            length = (b - a + 1 - 0.5 * ((a == 0) + (b == last))) * t.step
+            x, y = t.points[(a + b) // 2].tolist()
+            runs.append(Gap(length, (x, y), t.layer))
+            parent.append(len(parent))
+            for k in {a, b} & {0, last}:
+                ex, ey = t.points[k].tolist()
+                key = (t.layer, round(ex, 4), round(ey, 4))
+                parent[root(len(parent) - 1)] = root(ends.setdefault(key, len(parent) - 1))
+    joined: dict[int, list[Gap]] = defaultdict(list)
+    for i, run in enumerate(runs):
+        joined[root(i)].append(run)
+    parts = joined.values()
+    out = [replace(max(p, key=lambda r: (r.length, r.at)), length=sum(r.length for r in p)) for p in parts]
+    return sorted(out, key=lambda r: (-r.length, r.layer, r.at))
 
 
 @check("t2.reference_plane", 2)
@@ -91,52 +196,56 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
     if not groups:
         raise SkipCheck("no group names a reference")
     findings: list[Finding] = []
+    filled: list[bool] = []
+    tracks = _tracks(board)
     for g in groups:
         nets = sorted({n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)})
-        zones = [
-            (set(z.layers), np.asarray([(p.x, p.y) for p in z.outline], dtype=np.float64))
-            for z in board.zones
-            if z.net in g.reference and len(z.outline) >= 3
-        ]
+        planes = Planes(board, g.reference)
+        filled.append(planes.filled)
+        holes = _holes(board, set(nets))
+        void = voids(planes, holes, g.reference, board.copper_layers)
+        own: dict[str, list[Hole]] = defaultdict(list)
+        for h in holes:
+            own[h.net].append(h)
         source = next((str(lim.source) for _, lim in g.limits()), str(g.source) if g.source else "constraints")
+        off_plane = _off_plane(board, planes, g.reference, [t for net in nets for t in tracks[net]])
         for net in nets:
-            gap_len = 0.0
-            first: tuple[float, float, str] | None = None
-            for seg in (s for s in board.segments if s.net == net):
-                layers = set(_neighbours(board, seg.layer))
-                pts = _samples(seg)
-                step = math.dist((seg.start.x, seg.start.y), (seg.end.x, seg.end.y)) / max(1, len(pts) - 1)
-                tested = np.asarray(pts[1:], dtype=np.float64)
-                over = np.zeros(len(tested), dtype=np.bool_)
-                for on, corners in zones:
-                    if layers & on:
-                        over |= inside(tested, corners)
-                for p, covered in zip(pts[1:], over, strict=True):
-                    if not covered:
-                        gap_len += step
-                        if first is None:
-                            first = (p[0], p[1], seg.layer)
-            if first is None:
+            off: list[Bools] = []
+            one = 0.0  # diameter of the largest void around one of the net's vias
+            for t in tracks[net]:
+                near = _neighbours(board, t.layer)
+                bad = off_plane[id(t)]
+                for h in own[net] if bad.any() else ():
+                    radius = max((void.get((h.at, la), 0.0) for la in near), default=0.0)
+                    one = max(one, 2 * radius)
+                    bad &= np.hypot(t.points[:, 0] - h.at[0], t.points[:, 1] - h.at[1]) > radius + EPS
+                off.append(bad)
+            gaps = [r for r in _gaps(tracks[net], off) if r.length > STEP_MM + EPS]  # one point is not a length
+            if not gaps:
                 continue
+            worst, total = gaps[0], sum(r.length for r in gaps)
+            small = worst.length <= one + STEP_MM
+            text = f"{worst.length:.2f} mm of {net} not over {'/'.join(g.reference)} on an adjacent layer"
+            if len(gaps) > 1:
+                text += f", the longest of {len(gaps)} gaps with {total:.2f} mm in all"
+            if small:
+                text += f"; no longer than the clearance hole around one via ({one:.2f} mm)"
             findings.append(
                 Finding(
                     rule_id="t2.reference_plane",
                     group=g.name,
                     method=methods.ZONE_UNDER_TRACK,
                     tier=2,
-                    severity=Severity.ERROR,
+                    severity=Severity.WARNING if small else Severity.ERROR,
                     subject=net,
-                    x=round(first[0], 3),
-                    y=round(first[1], 3),
-                    layer=first[2],
-                    measured=round(gap_len, 3),
+                    x=round(worst.at[0], 3),
+                    y=round(worst.at[1], 3),
+                    layer=worst.layer,
+                    measured=round(worst.length, 3),
                     limit=0.0,
                     unit="mm",
                     source=source,
-                    message=(
-                        f"group {g.name}: {gap_len:.2f} mm of {net} not over {'/'.join(g.reference)} "
-                        f"on an adjacent layer; first at ({first[0]:.2f}, {first[1]:.2f})"
-                    ),
+                    message=f"group {g.name}: {text}",
                 )
             )
-    return CheckResult(findings, note=f"reference planes: {NOTE}")
+    return CheckResult(findings, note=f"reference planes: {FILLED if all(filled) else OUTLINES}")

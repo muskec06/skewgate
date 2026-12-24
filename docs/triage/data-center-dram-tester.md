@@ -17,6 +17,7 @@ consistent with the routing. A Vivado package delay file would replace the assum
 | --- | --- | --- | --- |
 | t1.skew DQ_lane0-3, CB_lane | 39 | retired | true when triaged against 5 ps, within the 10 ps of UG583 since phase-8/01 (D-061): each DQS is 1.06 mm (about 7 ps) shorter than its DQ nets in total length; uniform per lane, looks intended |
 | t1.skew ADDR_CMD | 5 | true | all ADDR_CMD nets match CK0 in total length (60.585 mm) but BA0, ~{ACT}, ~{CS0}, ~{CS3}, ODT1 run on In5.Cu with a different microstrip share: 19-23 ps by delay (24-29 ps before D-167) |
+| t2.reference_plane over the filled copper (phase-43/02, D-204) | 23 | true | warnings: DQS pairs and data nets pass the edge of another via's clearance hole, at most 0.35 mm in one piece |
 | t2.via_stub CKE0, ODT0 | 2 | true | F.Cu-B.Cu through via used to In2.Cu: 1.43 mm stub against the 1 mm triage screen (not a vendor limit; no backdrill data) |
 | t2.layer_role 3V3_SYS | 1 | true | 21.9 mm of 3V3_SYS track on In3.Cu, a GND plane layer by its zones |
 | t1.open_net 1V0_SYS | 1 | retired | false alarm, fixed in phase-8/03: via on the In2.Cu zone edge was not joined; KiCad DRC: 0 unconnected |

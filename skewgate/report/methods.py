@@ -30,7 +30,8 @@ METHODS: dict[str, str] = {
     ROUTED_DELAY: "routed length per layer x stackup delay per mm, plus via, die and package delay where given",
     SEGMENT_GAP: "edge-to-edge gap of parallel track segments of two nets over the overlap length",
     LAYER_ROLE: "tracks found on a layer whose role in the constraints is plane",
-    ZONE_UNDER_TRACK: "track points tested against reference-net zone outlines (taken as filled) on adjacent layers",
+    ZONE_UNDER_TRACK: "track points at most 0.1 mm apart tested against the reference nets' copper on adjacent layers: "
+    "the fills in the board file, else zone outlines; longest gap",
     VIA_STUB: "via barrel length below the deepest copper layer the net uses at that via",
     CROSSTALK_SCREEN: "closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range",
     DECOUPLING_COUNT: "capacitors (C*, power and ground pad) per device, each given to the nearest power pin",

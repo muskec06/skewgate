@@ -95,7 +95,7 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t2.reference_plane": Explanation(
         2,
-        "group track length without a zone of the reference net above or below",
+        "longest piece of group track without copper of the reference net above or below",
         (m.ZONE_UNDER_TRACK,),
         ("groups[].reference",),
         ("no group names a reference",),

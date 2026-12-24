@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-43/02-reference-over-fills](steps/phase-43/02-reference-over-fills.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-43/04-phase43-gate](steps/phase-43/04-phase43-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-42-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42
 
@@ -62,8 +62,8 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-read-zone-fills](steps/phase-43/01-read-zone-fills.md) | done | 10bd3a7 |
-| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | pending | |
-| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | pending | |
+| [02-reference-over-fills](steps/phase-43/02-reference-over-fills.md) | done | HASH |
+| [03-connectivity-over-fills](steps/phase-43/03-connectivity-over-fills.md) | done | HASH |
 | [04-phase43-gate](steps/phase-43/04-phase43-gate.md) | pending | |
 
 ## Open items
@@ -82,23 +82,23 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-connectivity-over-fills — done (HASH)
+- What exists: board/graph.py one item per filled area, `_on_zone` (one table per area), `_along`, `nearest_edge`; checks/t2/return_via.py `_Vias`; KiCad 10 counts 0 unconnected on the five boards with fills, skewgate 0 but for C111.1 on zynq7035-som (0.003 mm overlap, explained in its triage)
+- Next step will use: scripts/gate_phase42.py as model; `Planes.over`; eval/seed.py `plane_gap`; compare_triage
+- Run: uv run pytest -q tests/test_connectivity.py tests/test_return_via.py
+- Decision: none (D-203)
+- Open/problem: none
+
+### 02-reference-over-fills — done (HASH)
+- What exists: checks/t2/reference.py `_tracks` (arcs too), `_holes`, `_off_plane`, `_gaps`, `Gap`; board/planes.py `voids`, `Hole`, `Planes.distances`, `around`, `joins`; eval/seed.py cuts fills; triage rows for 254 findings on four boards
+- Next step will use: board/graph.py `net_items`, `build_graph`; checks/t2/return_via.py `_refs`; `Planes.around`, `Planes.joins`
+- Run: uv run pytest -q tests/test_reference.py
+- Decision: D-204
+- Open/problem: zynq7035-som goes from 0 to 196 findings (107 errors), confirmed on KiCad's own plot; owner may want VDDQ as reference
+
 ### 01-read-zone-fills — done (10bd3a7)
 - What exists: board/model.py `Fill`, `Zone.fills`; board/planes.py `Planes(board, nets)` with `over(points, nets, layers)`, `contours(zone)`, `FILLED`, `OUTLINES`; board/graph.py `inside` in bands for large outlines
 - Next step will use: `Planes.over`; checks/t2/reference.py `reference_plane`; eval/seed.py `plane_gap` (must cut the fills as well)
 - Run: uv run pytest -q tests/test_planes.py
 - Decision: D-203
 - Open/problem: a fill older than the last routing cannot be seen from the file (docs/rules.md says it from 43/02 on)
-
-### 04-phase42-gate — done (2df405b)
-- What exists: scripts/gate_phase42.py -> evals/phase42_gate.json PASS; `width_for` accepts a mesh step (`MESH_STEP`); phase-43 step files; report docs/reports/2026-12-24-phase-42-phase-end.md
-- Next step will use: board/model.py `Zone`; board/load.py `_zone`; board/graph.py `inside(points, poly)`; checks/t2/reference.py `reference_plane`
-- Run: python3 scripts/run_gates.py 42
-- Decision: D-202 (phase 43)
-- Open/problem: none
-
-### 03-summary-by-group — done (6cc6d4a)
-- What exists: report/causes.py `causes(findings) -> list[Cause]`, `Cause.text()`; report/model.py `Change`, `Finding.group`, `Finding.change`; block "per cause" in summary.txt, "Findings by cause" in report.html
-- Next step will use: scripts/gate_phase41.py (model for the gate; `_load`, `_with`, `triage`), checks/t2/impedance.py `width_for`, eval/seed.py for a seeded skew fault
-- Run: uv run pytest -q tests/test_causes.py
-- Decision: D-201
-- Open/problem: none

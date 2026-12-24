@@ -22,7 +22,8 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | t1.skew DDR3_DQ15 vs DQS1 | 1 | undecided | 5.1 ps against ±5 ps. The outer-layer speed does not matter: DQ15 and DQS1 both have 1.31 mm on F.Cu, so 5.1 to 5.3 ps with any mask. The Vivado min/max range of the two pins alone is about ±1 ps, more than the 0.1 ps over; new since the length fix of D-147, looked at again in phase-29/03. |
 | t1.skew ADDR/CMD vs CLK, with Vivado package delays | 18 | true | 26.7–84.3 ps short of CLK against ±25 ps. |
 | t1.pair_skew DDR3_CLK P−N 19.5 ps, DDR3_DQS0 P−N 3.4 ps | 2 | true | Board P/N difference plus the package P/N difference, against 2 ps. |
-| t2.reference_plane on B.Cu (25 DDR3 nets, 37 mm in total) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |
+| t2.reference_plane over the filled copper (phase-43/02, D-204): 23 errors, 11 warnings | 34 | true | 25 on B.Cu as before (next row), RAS longest with 4.33 mm; 9 data nets pass the edge of another via's clearance hole, 0.18 to 0.38 mm. |
+| of these on B.Cu (25 DDR3 nets) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |
 | t2.layer_role VCC3V3 3.55 mm on In1.Cu (GND plane) | 1 | true | A real track on the plane layer; may be an intended escape (set `max_escape`). |
 
 ## Rule gaps for the owner

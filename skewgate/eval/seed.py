@@ -18,7 +18,7 @@ from itertools import pairwise
 
 from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import connectivity
-from skewgate.board.model import Board, Point, Segment, Via, Zone
+from skewgate.board.model import Board, Fill, Point, Segment, Via, Zone
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import pair_names
 
@@ -122,6 +122,18 @@ def _clip(poly: tuple[Point, ...], axis: str, at: float, keep_low: bool) -> tupl
     return tuple(out)
 
 
+def _side(z: Zone, axis: str, at: float, keep_low: bool) -> Zone:
+    """The part of the zone, outline and fills, on one side of the line."""
+
+    def fill(f: Fill) -> Fill:
+        corners = tuple(Point(x=x, y=y) for x, y in zip(f.xy[::2], f.xy[1::2], strict=True))
+        kept = _clip(corners, axis, at, keep_low)
+        return f.model_copy(update={"xy": tuple(v for p in kept for v in (p.x, p.y))})
+
+    fills = None if z.fills is None else tuple(fill(f) for f in z.fills)
+    return z.model_copy(update={"outline": _clip(z.outline, axis, at, keep_low), "fills": fills})
+
+
 def plane_gap(board: Board, constraints: Constraints, baseline: set[tuple[str, str]], n: int) -> list[Variant]:
     """Cut a 1 mm slot across the reference zones under the longest inner-layer segment of a net."""
     out: list[Variant] = []
@@ -152,8 +164,7 @@ def plane_gap(board: Board, constraints: Constraints, baseline: set[tuple[str, s
             for z in board.zones:
                 lo, hi = span(z)
                 if z.net in g.reference and set(z.layers) & near and lo < at < hi:
-                    zones.append(z.model_copy(update={"outline": _clip(z.outline, axis, at - 0.5, True)}))
-                    zones.append(z.model_copy(update={"outline": _clip(z.outline, axis, at + 0.5, False)}))
+                    zones += [_side(z, axis, at - 0.5, True), _side(z, axis, at + 0.5, False)]
                 else:
                     zones.append(z)
             zones = [z for z in zones if len(z.outline) >= 3]

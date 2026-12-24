@@ -26,6 +26,98 @@ findings:
   subject: 3V3_SYS
   verdict: 'true'
   reason: 3V3_SYS track (21.9 mm) on In3.Cu, a GND plane layer in this triage; cuts the plane under it
+- rule: t2.reference_plane
+  subject: CK0_N
+  verdict: 'true'
+  reason: "0.15 mm on F.Cu at (185.24, 77.56) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS0_N
+  verdict: 'true'
+  reason: "0.29 mm on F.Cu at (192.26, 83.49) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS0_P
+  verdict: 'true'
+  reason: "0.35 mm on In9.Cu at (192.01, 83.04) without GND copper above or below in the board's own fill: In8.Cu and In10.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS10_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (194.32, 84.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS11_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (196.34, 83.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS12_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (194.32, 79.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS14_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (176.95, 78.35) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS15_N
+  verdict: 'true'
+  reason: "0.17 mm on F.Cu at (179.07, 82.39) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS16_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (180.95, 84.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS1_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (195.32, 82.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS1_P
+  verdict: 'true'
+  reason: "0.17 mm on F.Cu at (230.75, 60.70) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS2_N
+  verdict: 'true'
+  reason: "0.23 mm on F.Cu at (221.71, 60.62) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS2_P
+  verdict: 'true'
+  reason: "0.23 mm on F.Cu at (221.41, 60.62) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS3_N
+  verdict: 'true'
+  reason: "0.17 mm on F.Cu at (212.38, 60.70) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS3_P
+  verdict: 'true'
+  reason: "0.17 mm on F.Cu at (212.05, 60.70) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS4_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (179.95, 77.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS5_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (178.95, 79.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS6_N
+  verdict: 'true'
+  reason: "0.17 mm on F.Cu at (179.02, 83.32) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS7_N
+  verdict: 'true'
+  reason: "0.27 mm on F.Cu at (179.95, 85.37) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS8_N
+  verdict: 'true'
+  reason: "0.15 mm on F.Cu at (203.01, 60.62) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS8_P
+  verdict: 'true'
+  reason: "0.15 mm on F.Cu at (202.71, 60.62) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS9_N
+  verdict: 'true'
+  reason: "0.29 mm on In9.Cu at (192.29, 84.18) without GND copper above or below in the board's own fill: In8.Cu and In10.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DQS9_P
+  verdict: 'true'
+  reason: "0.34 mm on In9.Cu at (192.02, 84.06) without GND copper above or below in the board's own fill: In8.Cu and In10.Cu are cleared there; no longer than one via's clearance hole"
 - rule: t2.via_stub
   subject: CKE0
   verdict: 'true'

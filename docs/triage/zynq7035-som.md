@@ -3,6 +3,17 @@
 Board: https://github.com/yangbrea/zynq7035-hardware `som/XC7Z035.kicad_pcb` at 793bfe36
 (CERN-OHL-W-2.0; fetched by scripts/fetch_boards.sh, not committed; boards/README.md).
 
+## Ground plane as filled (phase-43/02, D-204)
+
+196 findings of t2.reference_plane (0 by the zone outlines before): 107 errors, 89 warnings, all true by geometry. The
+clearance holes of the vias under the DRAMs and at the terminations run into each other and leave slots in GND In1, In4 and
+In6, up to 5 mm long; address and data tracks cross them, PL_DDR_A12_S0 with 3.18 mm in one piece. KiCad's own plot of
+In4.Cu at (95.2, 73.9) shows the slot. Smaller clearance holes for these vias would close most of them; whether the board
+suffers is not something this check says.
+
+t1.open_net over the fills finds the same single place as before (C111.1); KiCad 10 counts 0 unconnected items there, it
+joins the 0.003 mm overlap. On the other four boards with fills both count 0.
+
 ## Verdicts with solved outer-layer speeds (phase-29/03, D-151, D-152)
 
 37 findings (14 before): 10 true, 27 undecided (zynq7035-som.yaml). 26 are new, 3 gone (PL DQ8, DQ12; PS

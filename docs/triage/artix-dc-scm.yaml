@@ -150,110 +150,6 @@ findings:
   subject: DDR3_WE
   verdict: 'true'
   reason: 55.7 ps vs 25 ps with Vivado package delays (D-096)
-- rule: t2.layer_role
-  subject: VCC3V3
-  verdict: 'true'
-  reason: track on the GND plane layer In1.Cu
-- rule: t2.reference_plane
-  subject: DDR3_A0
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A1
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A10
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A11
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A12
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A13
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A14
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A2
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A3
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A4
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A5
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A6
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A7
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A8
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_A9
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_BA0
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_BA1
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_BA2
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_CAS
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_CKE
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_CLK_N
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_CLK_P
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_ODT
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_RAS
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
-- rule: t2.reference_plane
-  subject: DDR3_WE
-  verdict: 'true'
-  reason: B.Cu termination tail over VTT/VCC3V3 on In6, not GND
 - rule: t2.impedance
   subject: DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended)
   verdict: 'true'
@@ -286,3 +182,143 @@ findings:
   subject: DDR3_CLK pair F.Cu 0.1/0.1 mm (ddr3-differential)
   verdict: 'true'
   reason: 'solved 112.5 ohm against 80 ohm +/- 10 %, the inner-layer solver as microstrip (sim/coupled.py) 112.7 ohm: both outside the limit; longest run side by side 5.96 mm; geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t2.layer_role
+  subject: VCC3V3
+  verdict: 'true'
+  reason: track on the GND plane layer In1.Cu
+- rule: t2.reference_plane
+  subject: DDR3_A0
+  verdict: 'true'
+  reason: "1.13 mm on B.Cu at (101.58, 148.47) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_A1
+  verdict: 'true'
+  reason: "0.97 mm on B.Cu at (102.58, 145.62) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A10
+  verdict: 'true'
+  reason: "0.87 mm on B.Cu at (99.78, 142.42) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_A11
+  verdict: 'true'
+  reason: "1.05 mm on B.Cu at (103.58, 145.52) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A12
+  verdict: 'true'
+  reason: "1.45 mm on B.Cu at (101.56, 145.37) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A13
+  verdict: 'true'
+  reason: "3.40 mm on B.Cu at (104.17, 147.42) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A14
+  verdict: 'true'
+  reason: "1.10 mm on B.Cu at (106.58, 144.92) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A2
+  verdict: 'true'
+  reason: "1.05 mm on B.Cu at (102.38, 148.93) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A3
+  verdict: 'true'
+  reason: "0.91 mm on B.Cu at (101.19, 147.29) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_A4
+  verdict: 'true'
+  reason: "0.97 mm on B.Cu at (102.17, 142.82) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A5
+  verdict: 'true'
+  reason: "2.32 mm on B.Cu at (104.17, 146.38) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A6
+  verdict: 'true'
+  reason: "1.05 mm on B.Cu at (102.97, 142.92) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A7
+  verdict: 'true'
+  reason: "1.50 mm on B.Cu at (102.97, 148.44) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A8
+  verdict: 'true'
+  reason: "1.13 mm on B.Cu at (104.17, 142.71) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_A9
+  verdict: 'true'
+  reason: "1.30 mm on B.Cu at (103.78, 148.57) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_BA0
+  verdict: 'true'
+  reason: "0.98 mm on B.Cu at (100.26, 147.36) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_BA1
+  verdict: 'true'
+  reason: "0.73 mm on B.Cu at (101.17, 141.76) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_BA2
+  verdict: 'true'
+  reason: "1.28 mm on B.Cu at (100.58, 148.78) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_CAS
+  verdict: 'true'
+  reason: "1.82 mm on B.Cu at (98.67, 148.57) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_CKE
+  verdict: 'true'
+  reason: "1.68 mm on B.Cu at (98.92, 143.83) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_CLK_N
+  verdict: 'true'
+  reason: "1.15 mm on B.Cu at (105.28, 146.97) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_CLK_P
+  verdict: 'true'
+  reason: "1.16 mm on B.Cu at (105.88, 147.01) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: DDR3_DM1
+  verdict: 'true'
+  reason: "0.36 mm on In2.Cu at (94.97, 146.12) without GND copper above or below in the board's own fill: copper of VCC1V35 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ0
+  verdict: 'true'
+  reason: "0.30 mm on In2.Cu at (95.78, 146.18) without GND copper above or below in the board's own fill: copper of VCC1V35 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ10
+  verdict: 'true'
+  reason: "0.30 mm on In2.Cu at (94.17, 146.18) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ11
+  verdict: 'true'
+  reason: "0.30 mm on In2.Cu at (92.58, 146.18) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ14
+  verdict: 'true'
+  reason: "0.38 mm on F.Cu at (93.38, 146.13) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ3
+  verdict: 'true'
+  reason: "0.30 mm on F.Cu at (95.78, 146.18) without GND copper above or below in the board's own fill: In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ6
+  verdict: 'true'
+  reason: "0.29 mm on In2.Cu at (97.38, 146.16) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQ8
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (94.88, 130.63) without GND copper above or below in the board's own fill: copper of VCC1V35 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_DQS1_P
+  verdict: 'true'
+  reason: "0.18 mm on In5.Cu at (94.67, 130.72) without GND copper above or below in the board's own fill: copper of VCC3V3 on In6.Cu, In4.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: DDR3_ODT
+  verdict: 'true'
+  reason: "1.18 mm on B.Cu at (99.52, 147.12) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_RAS
+  verdict: 'true'
+  reason: "4.33 mm on B.Cu at (96.93, 148.18) without GND copper above or below in the board's own fill: copper of /DDR3/DDR3_VTT on In6.Cu"
+- rule: t2.reference_plane
+  subject: DDR3_WE
+  verdict: 'true'
+  reason: "1.55 mm on B.Cu at (99.91, 148.44) without GND copper above or below in the board's own fill: In6.Cu is cleared there"

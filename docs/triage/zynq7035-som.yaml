@@ -162,3 +162,787 @@ findings:
   subject: PS_DDR_DQS1_N F.Cu 0.09 mm (ddr3-single-ended)
   verdict: 'true'
   reason: 'solved 51.2 ohm against 40 ohm +/- 10 %, Hammerstad/Jensen 1980 53.7 ohm: both outside the limit; longest straight piece 0.54 mm, the same on 3 other net(s); geometry and stackup as in the board file, no stackup of the maker at hand (phase-39/01)'
+- rule: t2.reference_plane
+  subject: PL_DDR_A0_S0
+  verdict: 'true'
+  reason: "0.50 mm on In5.Cu at (96.78, 61.59) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A0_S1
+  verdict: 'true'
+  reason: "1.20 mm on In5.Cu at (95.18, 73.89) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A0_TERM
+  verdict: 'true'
+  reason: "0.38 mm on In2.Cu at (95.58, 74.75) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A10_S0
+  verdict: 'true'
+  reason: "0.45 mm on In5.Cu at (97.32, 65.45) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A10_S1
+  verdict: 'true'
+  reason: "1.28 mm on F.Cu at (96.75, 74.19) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A10_TERM
+  verdict: 'true'
+  reason: "0.40 mm on In2.Cu at (97.05, 77.92) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A11_S0
+  verdict: 'true'
+  reason: "1.28 mm on B.Cu at (94.36, 62.00) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A11_S1
+  verdict: 'true'
+  reason: "1.19 mm on F.Cu at (93.61, 74.11) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A11_TERM
+  verdict: 'true'
+  reason: "0.40 mm on F.Cu at (94.36, 78.55) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A12_S0
+  verdict: 'true'
+  reason: "3.17 mm on B.Cu at (99.91, 62.02) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A12_S1
+  verdict: 'true'
+  reason: "1.20 mm on F.Cu at (95.20, 74.14) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A12_TERM
+  verdict: 'true'
+  reason: "0.39 mm on F.Cu at (95.95, 78.65) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A13_S0
+  verdict: 'true'
+  reason: "1.34 mm on In5.Cu at (93.38, 62.19) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A13_S1
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (93.05, 62.52) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A13_TERM
+  verdict: 'true'
+  reason: "0.45 mm on In2.Cu at (92.98, 74.58) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A14_S0
+  verdict: 'true'
+  reason: "0.42 mm on B.Cu at (93.05, 65.46) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A14_S1
+  verdict: 'true'
+  reason: "0.40 mm on F.Cu at (93.06, 65.72) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A14_TERM
+  verdict: 'true'
+  reason: "0.39 mm on F.Cu at (93.56, 78.64) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A1_S0
+  verdict: 'true'
+  reason: "0.65 mm on B.Cu at (120.72, 65.59) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A1_S1
+  verdict: 'true'
+  reason: "1.19 mm on F.Cu at (94.41, 74.14) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A1_TERM
+  verdict: 'true'
+  reason: "0.47 mm on F.Cu at (95.20, 78.59) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A2_S0
+  verdict: 'true'
+  reason: "1.80 mm on In5.Cu at (95.46, 61.99) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A2_S1
+  verdict: 'true'
+  reason: "1.21 mm on In5.Cu at (94.38, 73.89) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A2_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (94.78, 74.77) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A3_S0
+  verdict: 'true'
+  reason: "0.45 mm on F.Cu at (95.72, 61.45) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A3_S1
+  verdict: 'true'
+  reason: "1.19 mm on In2.Cu at (95.18, 65.95) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A3_TERM
+  verdict: 'true'
+  reason: "1.21 mm on In2.Cu at (95.18, 74.48) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A4_S0
+  verdict: 'true'
+  reason: "1.24 mm on B.Cu at (96.94, 62.10) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A4_S1
+  verdict: 'true'
+  reason: "1.19 mm on B.Cu at (94.41, 74.15) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A4_TERM
+  verdict: 'true'
+  reason: "0.40 mm on B.Cu at (94.66, 78.71) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A5_S0
+  verdict: 'true'
+  reason: "0.43 mm on In5.Cu at (94.91, 61.46) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A5_S1
+  verdict: 'true'
+  reason: "1.21 mm on In2.Cu at (94.38, 62.28) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A5_TERM
+  verdict: 'true'
+  reason: "1.36 mm on In2.Cu at (94.38, 74.46) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A6_S0
+  verdict: 'true'
+  reason: "1.17 mm on B.Cu at (95.16, 62.05) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A6_S1
+  verdict: 'true'
+  reason: "0.40 mm on B.Cu at (93.86, 66.52) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A6_TERM
+  verdict: 'true'
+  reason: "0.40 mm on B.Cu at (93.86, 78.71) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A7_S0
+  verdict: 'true'
+  reason: "0.51 mm on In5.Cu at (93.91, 61.34) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A7_S1
+  verdict: 'true'
+  reason: "1.19 mm on In2.Cu at (93.58, 65.97) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A7_TERM
+  verdict: 'true'
+  reason: "1.20 mm on In2.Cu at (93.29, 74.18) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A8_S0
+  verdict: 'true'
+  reason: "1.23 mm on B.Cu at (93.61, 62.04) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A8_S1
+  verdict: 'true'
+  reason: "0.45 mm on B.Cu at (93.04, 66.53) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A8_TERM
+  verdict: 'true'
+  reason: "0.41 mm on B.Cu at (93.05, 78.71) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_A9_S0
+  verdict: 'true'
+  reason: "1.18 mm on In5.Cu at (94.38, 61.71) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A9_S1
+  verdict: 'true'
+  reason: "1.28 mm on In5.Cu at (93.58, 65.99) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_A9_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (93.85, 74.72) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA0_S0
+  verdict: 'true'
+  reason: "0.43 mm on In2.Cu at (96.25, 61.46) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA0_S1
+  verdict: 'true'
+  reason: "0.43 mm on In2.Cu at (96.25, 73.65) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA0_TERM
+  verdict: 'true'
+  reason: "1.21 mm on In2.Cu at (95.98, 74.48) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA1_S0
+  verdict: 'true'
+  reason: "0.42 mm on B.Cu at (95.71, 66.26) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA1_S1
+  verdict: 'true'
+  reason: "1.28 mm on B.Cu at (95.16, 74.17) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA1_TERM
+  verdict: 'true'
+  reason: "0.41 mm on B.Cu at (95.71, 78.71) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA2_S0
+  verdict: 'true'
+  reason: "0.40 mm on F.Cu at (96.81, 61.67) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA2_S1
+  verdict: 'true'
+  reason: "1.22 mm on F.Cu at (95.95, 73.87) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_BA2_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (96.38, 74.77) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CAS_B_S0
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (98.11, 62.26) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CAS_B_S1
+  verdict: 'true'
+  reason: "0.53 mm on In5.Cu at (97.58, 74.70) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CAS_B_TERM
+  verdict: 'true'
+  reason: "0.48 mm on In2.Cu at (95.98, 78.59) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CKE_S0
+  verdict: 'true'
+  reason: "0.60 mm on In5.Cu at (98.38, 65.62) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CKE_S1
+  verdict: 'true'
+  reason: "0.45 mm on In5.Cu at (98.12, 79.24) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CKE_TERM
+  verdict: 'true'
+  reason: "0.45 mm on In5.Cu at (97.98, 79.58) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_S0_N
+  verdict: 'true'
+  reason: "0.94 mm on In2.Cu at (117.99, 64.62) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_S0_P
+  verdict: 'true'
+  reason: "0.79 mm on In2.Cu at (119.06, 65.87) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_S1_N
+  verdict: 'true'
+  reason: "0.41 mm on In2.Cu at (98.11, 77.65) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_S1_P
+  verdict: 'true'
+  reason: "0.47 mm on In2.Cu at (98.67, 65.70) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_TERM_N
+  verdict: 'true'
+  reason: "0.37 mm on In2.Cu at (98.10, 77.90) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CLK_TERM_P
+  verdict: 'true'
+  reason: "0.37 mm on In2.Cu at (98.66, 77.90) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CS_B_S0
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (97.31, 61.46) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_CS_B_S1
+  verdict: 'true'
+  reason: "1.28 mm on F.Cu at (97.61, 65.97) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_CS_B_TERM
+  verdict: 'true'
+  reason: "1.20 mm on In5.Cu at (96.78, 74.48) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DM0
+  verdict: 'true'
+  reason: "0.47 mm on In2.Cu at (103.18, 67.17) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DM2
+  verdict: 'true'
+  reason: "0.19 mm on In2.Cu at (116.75, 73.72) without GND copper above or below in the board's own fill: copper of +1V0 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DM3
+  verdict: 'true'
+  reason: "0.39 mm on F.Cu at (103.16, 73.82) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ1
+  verdict: 'true'
+  reason: "0.48 mm on In2.Cu at (102.38, 67.19) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ10
+  verdict: 'true'
+  reason: "0.36 mm on F.Cu at (105.16, 66.02) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ13
+  verdict: 'true'
+  reason: "0.36 mm on F.Cu at (104.81, 60.76) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ14
+  verdict: 'true'
+  reason: "0.39 mm on F.Cu at (105.12, 66.77) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ17
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (113.95, 76.72) without GND copper above or below in the board's own fill: copper of +1V0 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ19
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (105.11, 78.18) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ20
+  verdict: 'true'
+  reason: "1.57 mm on In2.Cu at (100.67, 74.18) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ21
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (105.14, 78.98) without GND copper above or below in the board's own fill: copper of +1V0 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ22
+  verdict: 'true'
+  reason: "0.18 mm on In2.Cu at (100.78, 73.02) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ23
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (115.60, 73.96) without GND copper above or below in the board's own fill: copper of +1V0 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ27
+  verdict: 'true'
+  reason: "0.30 mm on F.Cu at (103.95, 73.01) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ29
+  verdict: 'true'
+  reason: "0.30 mm on F.Cu at (104.81, 73.01) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ30
+  verdict: 'true'
+  reason: "0.28 mm on F.Cu at (105.17, 78.20) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ5
+  verdict: 'true'
+  reason: "0.54 mm on In2.Cu at (100.78, 65.66) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQ8
+  verdict: 'true'
+  reason: "0.40 mm on F.Cu at (101.56, 65.61) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQS0_N
+  verdict: 'true'
+  reason: "0.74 mm on In2.Cu at (101.03, 62.02) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQS0_P
+  verdict: 'true'
+  reason: "1.16 mm on In2.Cu at (114.10, 66.40) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_DQS2_P
+  verdict: 'true'
+  reason: "0.66 mm on In2.Cu at (114.30, 73.29) without GND copper above or below in the board's own fill: copper of +1V0 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_ODT_S1
+  verdict: 'true'
+  reason: "0.49 mm on F.Cu at (98.41, 65.59) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_ODT_TERM
+  verdict: 'true'
+  reason: "0.40 mm on F.Cu at (98.41, 77.79) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_RAS_B_S0
+  verdict: 'true'
+  reason: "2.07 mm on In5.Cu at (100.37, 61.99) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_RAS_B_S1
+  verdict: 'true'
+  reason: "0.44 mm on In5.Cu at (98.64, 62.53) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_RAS_B_TERM
+  verdict: 'true'
+  reason: "1.20 mm on In5.Cu at (97.58, 78.17) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_WE_B_S0
+  verdict: 'true'
+  reason: "0.49 mm on In2.Cu at (96.78, 61.60) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PL_DDR_WE_B_S1
+  verdict: 'true'
+  reason: "1.21 mm on In2.Cu at (96.78, 73.89) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PL_DDR_WE_B_TERM
+  verdict: 'true'
+  reason: "0.55 mm on In2.Cu at (95.18, 78.65) without GND copper above or below in the board's own fill: copper of +1V5_DDR_1 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A0_S0
+  verdict: 'true'
+  reason: "0.44 mm on In5.Cu at (155.98, 77.64) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A0_S1
+  verdict: 'true'
+  reason: "1.19 mm on In2.Cu at (156.52, 74.21) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A0_TERM
+  verdict: 'true'
+  reason: "0.43 mm on In2.Cu at (156.26, 65.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A10_S0
+  verdict: 'true'
+  reason: "0.66 mm on B.Cu at (133.06, 75.89) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A10_S1
+  verdict: 'true'
+  reason: "0.49 mm on B.Cu at (154.09, 65.59) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A10_TERM
+  verdict: 'true'
+  reason: "0.44 mm on B.Cu at (154.51, 62.19) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A11_S0
+  verdict: 'true'
+  reason: "0.39 mm on In5.Cu at (157.72, 74.76) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A11_S1
+  verdict: 'true'
+  reason: "1.20 mm on F.Cu at (158.09, 66.06) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A11_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (157.85, 62.52) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A12_S0
+  verdict: 'true'
+  reason: "1.95 mm on B.Cu at (154.13, 78.16) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A12_S1
+  verdict: 'true'
+  reason: "1.14 mm on B.Cu at (156.36, 74.34) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A12_TERM
+  verdict: 'true'
+  reason: "1.85 mm on B.Cu at (156.36, 62.15) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A13_S0
+  verdict: 'true'
+  reason: "0.67 mm on B.Cu at (134.29, 80.03) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A13_S1
+  verdict: 'true'
+  reason: "1.21 mm on In2.Cu at (158.12, 66.29) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A13_TERM
+  verdict: 'true'
+  reason: "0.41 mm on In2.Cu at (158.70, 65.59) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A14_S0
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (158.65, 74.72) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A14_S1
+  verdict: 'true'
+  reason: "1.21 mm on In5.Cu at (158.12, 73.89) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A14_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (158.71, 62.39) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A1_S0
+  verdict: 'true'
+  reason: "0.48 mm on In5.Cu at (148.52, 72.99) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A1_S1
+  verdict: 'true'
+  reason: "1.18 mm on F.Cu at (157.29, 65.92) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A1_TERM
+  verdict: 'true'
+  reason: "2.17 mm on In2.Cu at (158.00, 61.99) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A2_S0
+  verdict: 'true'
+  reason: "1.17 mm on In5.Cu at (157.32, 78.61) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A2_S1
+  verdict: 'true'
+  reason: "1.17 mm on B.Cu at (158.15, 74.22) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A2_TERM
+  verdict: 'true'
+  reason: "0.43 mm on In2.Cu at (157.06, 65.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A3_S0
+  verdict: 'true'
+  reason: "0.75 mm on In5.Cu at (155.68, 78.78) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A3_S1
+  verdict: 'true'
+  reason: "1.29 mm on F.Cu at (156.50, 74.17) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A3_TERM
+  verdict: 'true'
+  reason: "1.01 mm on F.Cu at (156.50, 61.64) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A4_S0
+  verdict: 'true'
+  reason: "0.90 mm on In5.Cu at (156.48, 73.98) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A4_S1
+  verdict: 'true'
+  reason: "1.20 mm on In5.Cu at (156.52, 62.28) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A4_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (157.05, 61.46) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A5_S0
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (156.79, 78.72) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A5_S1
+  verdict: 'true'
+  reason: "1.27 mm on B.Cu at (157.29, 74.20) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A5_TERM
+  verdict: 'true'
+  reason: "1.68 mm on F.Cu at (156.66, 62.12) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A6_S0
+  verdict: 'true'
+  reason: "2.00 mm on In5.Cu at (157.04, 74.18) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A6_S1
+  verdict: 'true'
+  reason: "1.20 mm on In5.Cu at (157.32, 66.06) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A6_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (157.85, 61.46) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A7_S0
+  verdict: 'true'
+  reason: "1.14 mm on In5.Cu at (157.52, 78.15) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A7_S1
+  verdict: 'true'
+  reason: "1.21 mm on B.Cu at (158.15, 77.88) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A7_TERM
+  verdict: 'true'
+  reason: "1.17 mm on B.Cu at (158.09, 65.72) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A8_S0
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (158.65, 73.91) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A8_S1
+  verdict: 'true'
+  reason: "0.43 mm on In5.Cu at (158.52, 73.59) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A8_TERM
+  verdict: 'true'
+  reason: "0.45 mm on In2.Cu at (158.66, 61.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_A9_S0
+  verdict: 'true'
+  reason: "1.21 mm on B.Cu at (157.32, 78.48) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A9_S1
+  verdict: 'true'
+  reason: "1.20 mm on In2.Cu at (157.32, 74.12) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_A9_TERM
+  verdict: 'true'
+  reason: "0.45 mm on In2.Cu at (157.86, 65.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA0_S0
+  verdict: 'true'
+  reason: "0.41 mm on B.Cu at (155.19, 78.71) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA0_S1
+  verdict: 'true'
+  reason: "0.92 mm on In2.Cu at (155.12, 78.14) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA0_TERM
+  verdict: 'true'
+  reason: "0.94 mm on F.Cu at (155.70, 61.55) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA1_S0
+  verdict: 'true'
+  reason: "0.40 mm on B.Cu at (156.00, 73.91) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA1_S1
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (155.99, 73.65) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA1_TERM
+  verdict: 'true'
+  reason: "0.31 mm on B.Cu at (156.18, 61.32) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA2_S0
+  verdict: 'true'
+  reason: "1.22 mm on In2.Cu at (155.72, 78.48) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA2_S1
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (155.45, 65.72) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_BA2_TERM
+  verdict: 'true'
+  reason: "0.44 mm on In2.Cu at (155.46, 65.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CAS_B_S0
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (153.59, 77.92) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CAS_B_S1
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (153.59, 65.72) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_CAS_B_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In2.Cu at (153.85, 65.46) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CKE_S0
+  verdict: 'true'
+  reason: "0.43 mm on In5.Cu at (153.53, 72.98) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CKE_S1
+  verdict: 'true'
+  reason: "0.49 mm on In5.Cu at (154.92, 65.58) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_CKE_TERM
+  verdict: 'true'
+  reason: "0.44 mm on In5.Cu at (153.72, 60.60) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CS_B_S0
+  verdict: 'true'
+  reason: "0.44 mm on In2.Cu at (154.52, 78.78) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_CS_B_S1
+  verdict: 'true'
+  reason: "1.15 mm on F.Cu at (154.15, 77.92) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_CS_B_TERM
+  verdict: 'true'
+  reason: "0.99 mm on F.Cu at (154.15, 62.43) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DM1
+  verdict: 'true'
+  reason: "0.19 mm on F.Cu at (146.48, 61.98) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DM2
+  verdict: 'true'
+  reason: "0.19 mm on In2.Cu at (146.50, 73.38) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ0
+  verdict: 'true'
+  reason: "0.48 mm on In2.Cu at (150.92, 66.40) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ1
+  verdict: 'true'
+  reason: "0.61 mm on In2.Cu at (150.12, 62.40) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ10
+  verdict: 'true'
+  reason: "0.38 mm on F.Cu at (149.34, 65.55) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ13
+  verdict: 'true'
+  reason: "0.20 mm on F.Cu at (147.72, 67.25) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ15
+  verdict: 'true'
+  reason: "0.29 mm on F.Cu at (148.50, 67.16) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ17
+  verdict: 'true'
+  reason: "0.17 mm on In2.Cu at (150.03, 72.73) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ18
+  verdict: 'true'
+  reason: "0.40 mm on In2.Cu at (150.92, 74.59) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ19
+  verdict: 'true'
+  reason: "0.17 mm on In2.Cu at (138.66, 71.91) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ2
+  verdict: 'true'
+  reason: "0.19 mm on In2.Cu at (151.72, 67.16) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ20
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (148.89, 78.18) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ21
+  verdict: 'true'
+  reason: "0.78 mm on In2.Cu at (150.12, 77.78) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ25
+  verdict: 'true'
+  reason: "1.62 mm on F.Cu at (146.15, 73.84) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ26
+  verdict: 'true'
+  reason: "0.39 mm on F.Cu at (149.29, 72.95) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ27
+  verdict: 'true'
+  reason: "0.37 mm on F.Cu at (148.53, 72.92) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ30
+  verdict: 'true'
+  reason: "0.18 mm on F.Cu at (147.25, 78.97) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ31
+  verdict: 'true'
+  reason: "0.29 mm on F.Cu at (146.90, 79.41) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ4
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (147.25, 65.99) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ5
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (141.85, 61.19) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ6
+  verdict: 'true'
+  reason: "0.20 mm on In2.Cu at (138.31, 69.25) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ7
+  verdict: 'true'
+  reason: "0.18 mm on In2.Cu at (136.28, 68.05) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQ9
+  verdict: 'true'
+  reason: "0.62 mm on F.Cu at (146.50, 61.22) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQS0_P
+  verdict: 'true'
+  reason: "0.40 mm on In2.Cu at (138.29, 68.29) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQS2_N
+  verdict: 'true'
+  reason: "0.39 mm on In2.Cu at (138.29, 76.01) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_DQS2_P
+  verdict: 'true'
+  reason: "0.65 mm on In2.Cu at (136.99, 75.60) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_ODT_S0
+  verdict: 'true'
+  reason: "0.44 mm on In2.Cu at (153.72, 79.58) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_ODT_S1
+  verdict: 'true'
+  reason: "1.24 mm on In2.Cu at (154.12, 78.22) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_ODT_TERM
+  verdict: 'true'
+  reason: "0.42 mm on In5.Cu at (153.85, 67.06) without GND copper above or below in the board's own fill: In4.Cu and In6.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_RAS_B_S0
+  verdict: 'true'
+  reason: "0.43 mm on In2.Cu at (152.79, 77.92) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_RAS_B_S1
+  verdict: 'true'
+  reason: "0.44 mm on In2.Cu at (152.92, 77.58) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_RAS_B_TERM
+  verdict: 'true'
+  reason: "0.45 mm on In2.Cu at (153.32, 65.00) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"
+- rule: t2.reference_plane
+  subject: PS_DDR_WE_B_S0
+  verdict: 'true'
+  reason: "1.15 mm on In2.Cu at (154.72, 78.22) without GND copper above or below in the board's own fill: copper of +1V5_DDR_2 on In3.Cu, In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_WE_B_S1
+  verdict: 'true'
+  reason: "0.49 mm on F.Cu at (155.70, 73.79) without GND copper above or below in the board's own fill: In1.Cu is cleared there"
+- rule: t2.reference_plane
+  subject: PS_DDR_WE_B_TERM
+  verdict: 'true'
+  reason: "0.44 mm on In2.Cu at (154.66, 65.45) without GND copper above or below in the board's own fill: In1.Cu and In3.Cu are cleared there; no longer than one via's clearance hole"

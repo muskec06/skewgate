@@ -98,3 +98,7 @@ findings:
   subject: "/Zynq_B502_DDR/DDR_~{WE}_T"
   verdict: 'undecided'
   reason: "25.1 ps vs 10 ps; still over the limit by hand in six of seven speed assumptions, but its U2 die length is so long that the seventh (package 7.5 ps/mm with slow outer layers) brings it under 10 ps; the package's real delay decides"
+- rule: t2.reference_plane
+  subject: '/Zynq_B502_DDR/DDR_~{CAS}'
+  verdict: 'true'
+  reason: "0.19 mm on B.Cu at (133.15, 117.10) without GND copper above or below in the board's own fill: In6.Cu is cleared there; no longer than one via's clearance hole"

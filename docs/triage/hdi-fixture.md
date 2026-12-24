@@ -26,6 +26,6 @@ board fault.
 - kicad.unconnected_items GND and kicad.via_dangling GND (two micro vias, four buried GND
   return vias since phase-15/01): the file carries zone
   outlines without fill (BoardBuilder writes no filled_polygon) and the check runs without
-  --refill-zones (new in KiCad 10), so the In1.Cu GND plane is empty for KiCad; our reader treats outlines as filled (D-022).
+  --refill-zones (new in KiCad 10), so the In1.Cu GND plane is empty for KiCad; the file holds no fills, so skewgate takes the outlines as filled (D-203).
 Fixed for KiCad: buried vias are written with the "blind" keyword of file version 20241229
 (kicad-cli 9 rejects "buried"), an Edge.Cuts rectangle and priorities on the touching In6.Cu zones.
