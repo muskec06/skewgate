@@ -5,7 +5,7 @@
 
 Parts (all must pass):
 1. Names (phase-49/03b): on the boards here with DDR3 x16 memories every net of the bus gets a name that says nothing;
-   init must find the same groups as with the real names, from the memory's balls alone.
+   init must find the same groups as with the real names, from the memory's balls alone (but for TIED).
 2. Init: gate 47's part, on the boards as they are.
 3. Triage: each board's run compares OK with its file.
 4. The tests of this phase pass, none skipped.
@@ -39,6 +39,8 @@ from skewgate.constraints.pairs import find_pair
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMED = ("artix-dc-scm", "butterstick", "zynq7020-som", "zynq7035-som")
+# Nets on a command ball that end at a resistor and are left out where the balls are read (D-232); the names keep them.
+TIED = {"artix-dc-scm": frozenset({"DDR3_CS"})}  # to its termination R184 only
 TESTS = tuple(f"tests/test_{n}.py" for n in ("balls", "bus_names", "pair_signs", "kicad_drc", "board_load"))
 
 type _Groups = set[tuple[frozenset[str], frozenset[str], str, str]]
@@ -76,6 +78,8 @@ def names() -> dict[str, object]:
         new |= {n: f"/far/w{i}" for i, n in enumerate(far)}
         want, before = _groups(board, {})
         got, named = _groups(renamed(board, new), {v: k for k, v in new.items()})
+        tied = TIED.get(name, frozenset[str]())
+        want, got = ({(nets - tied, *rest) for nets, *rest in groups} for groups in (want, got))
         ok = got == want and before == 0 and named >= 40
         rows[name] = {
             "nets": len(new),

@@ -26,6 +26,7 @@ import math
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import cast
 
@@ -116,10 +117,12 @@ def main() -> int:
     if not BOARD.exists():
         print("gate phase5: board missing; run bash scripts/fetch_boards.sh")
         return 1
-    check = validate()
-    start = time.perf_counter()
-    report = run_pipeline(BOARD, 3, CONSTRAINTS)
-    total = time.perf_counter() - start
+    with ThreadPoolExecutor(1) as pool:  # openEMS beside the board's run, whose budget is four hours
+        validation = pool.submit(validate)
+        start = time.perf_counter()
+        report = run_pipeline(BOARD, 3, CONSTRAINTS)
+        total = time.perf_counter() - start
+    check = validation.result()
     tiers = {t: round(sum(c.seconds for c in report.checks if c.tier == t), 2) for t in (1, 2, 3)}
     t3 = next((c for c in report.checks if c.rule_id == "t3.field_solve"), None)
     t3_state = {"status": t3.status if t3 else "missing", "reason": t3.reason if t3 else None}

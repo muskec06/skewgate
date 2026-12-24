@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shared_runs
@@ -88,7 +89,8 @@ def runtimes() -> dict[str, object]:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    reports = {name: _run(name) for name in BOARDS}
+    with ThreadPoolExecutor(2) as pool:
+        reports = dict(zip(BOARDS, pool.map(_run, BOARDS), strict=True))
     result: dict[str, object] = {
         "gate": "phase20",
         "not_checked": not_checked(reports[REF]),

@@ -95,8 +95,13 @@ def _emit(name: str) -> tuple[Path, str]:
     return board, rules.read_text(encoding="utf-8")
 
 
-def _skew(board: Path, rules: str) -> dict[str, tuple[float, str]]:
-    """net -> (ps against the longest net of its rule, that net), from KiCad's skew violations."""
+def _skew(src: Path, rules: str, name: str) -> dict[str, tuple[float, str]]:
+    """net -> (ps against the longest net of its rule, that net), from KiCad's skew violations. Each run has a copy of
+    the board, so that two can run side by side."""
+    folder = src.parent / name
+    folder.mkdir()
+    board = Path(shutil.copy(src, folder))
+    shutil.copy(src.with_suffix(".kicad_pro"), folder)
     board.with_suffix(".kicad_dru").write_text(rules, encoding="utf-8")
     out: dict[str, tuple[float, str]] = {}
     for v in run_drc(board).violations:
@@ -116,6 +121,10 @@ def agreement(name: str, findings: list[dict[str, Any]]) -> dict[str, object]:
         raise RuntimeError(f"{name}: skew rules without a known name")
     if not limits:
         return {"rules": 0, "pass": name not in ROUTED}
+    pool = ThreadPoolExecutor(2)
+    strict = pool.submit(_skew, board, re.sub(r"(\(constraint skew \(max )[\d.]+ps", r"\g<1>0.001ps", text), "strict")
+    as_is = pool.submit(_skew, board, text, "as_is")
+    pool.shutdown(wait=False)
     model = load_board(_path(name))
     c, _ = resolve(load_constraints(_path(name).parent / "constraints.yaml"), model)
     members, _ = _members(model, c, _measure(model, c, SolvedDelays(model, c.spec.solder_mask)))
@@ -130,7 +139,7 @@ def agreement(name: str, findings: list[dict[str, Any]]) -> dict[str, object]:
     def tolerance(*nets: str) -> float:
         return PAIR_TOLERANCE_PS if pairs & {*nets} else TOLERANCE_PS
 
-    exact = _skew(board, re.sub(r"(\(constraint skew \(max )[\d.]+ps", r"\g<1>0.001ps", text))
+    exact = strict.result()
     off = {n: abs(ps - (own[n] - own[target])) for n, (ps, target) in exact.items()}
     apart = sorted(n for n, d in off.items() if d > tolerance(n, exact[n][1]))
     silent = sorted(  # a net KiCad does not list has to be the longest of its rule, or as long
@@ -138,7 +147,7 @@ def agreement(name: str, findings: list[dict[str, Any]]) -> dict[str, object]:
     )
     spread = max(max(own[n] for n in sets[g]) - min(own[n] for n in sets[g]) for g in limits)
 
-    real = _skew(board, text)
+    real = as_is.result()
     unexplained: list[str] = []
     for g, limit in limits.items():
         longest = max(sets[g], key=lambda n: own[n])
