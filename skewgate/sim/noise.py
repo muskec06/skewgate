@@ -177,6 +177,13 @@ def _gap(offset: float, width: float, broadside: bool = False) -> float:
     return down if gap <= 0 or down > 0 else gap
 
 
+def _masked(line: CoupledLine, delays: StackupDelays, layer: str) -> CoupledLine:
+    mask = delays.solder_mask(layer)
+    if mask is None or not (mask.thickness and mask.epsilon_r):
+        return line
+    return replace(line, mask=mask.thickness, mask_eps_r=mask.epsilon_r)
+
+
 def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | None:
     """Cross-section of one parallel piece; None for touching edges, a two-layer
     broadside pair or a stackup without dielectric data. An inner layer becomes a stripline with
@@ -207,11 +214,12 @@ def piece_line(board: Board, delays: StackupDelays, c: Piece) -> CoupledLine | N
         else:
             return None
         er = sum(h * e for h, e in parts) / sum(h for h, _ in parts)
-        return CoupledLine(c.width, _gap(c.offset, c.width, broadside=True), below[0], er, copper, top=top, sep=sep[0])
-    line, mask = cross_section(board, delays, layer, c.width, _gap(c.d, c.width)), delays.solder_mask(layer)
-    if line is None or line.top is not None or mask is None or not (mask.thickness and mask.epsilon_r):
-        return line
-    return replace(line, mask=mask.thickness, mask_eps_r=mask.epsilon_r)
+        gap = _gap(c.offset, c.width, broadside=True)
+        line = CoupledLine(c.width, gap, below[0], er, copper, top=top, sep=sep[0])
+        outer = {layer, c.agg_layer} & {order[0], order[-1]}
+        return line if top is not None or not outer else _masked(line, delays, outer.pop())
+    side = cross_section(board, delays, layer, c.width, _gap(c.d, c.width))
+    return side if side is None or side.top is not None else _masked(side, delays, layer)
 
 
 @dataclass(frozen=True)
@@ -227,9 +235,9 @@ class CrosstalkPart:
 
 @lru_cache(maxsize=1024)
 def _kb(cl: CoupledLine) -> float:
-    """Kb of a cross-section, side-by-side outer strips under their solder mask (D-193); summed victims share
+    """Kb of a cross-section, outer strips under their solder mask (D-193, D-208); summed victims share
     aggressor cross-sections (D-085)."""
-    if cl.mask > 0:
+    if cl.mask > 0 and cl.sep is None:
         return pair_kb(OuterSection(cl.width, cl.height, cl.eps_r, cl.copper, cl.gap, cl.mask, cl.mask_eps_r))
     return solve_extrapolated(cl).kb
 

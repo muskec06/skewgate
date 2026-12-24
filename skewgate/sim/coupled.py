@@ -49,7 +49,8 @@ class CoupledLine:
     copper: float = 0.035
     top: float | None = None
     sep: float | None = None
-    mask: float = 0.0  # solder mask on side-by-side outer strips: solved by sim/microstrip.py (D-193)
+    mask: float = 0.0  # solder mask: side-by-side outer strips are solved by sim/microstrip.py (D-193), an outer strip
+    # over an inner one here, with a flat mask that also fills the copper layer beside the strip (D-208)
     mask_eps_r: float = 1.0
 
     @property
@@ -134,8 +135,8 @@ def _rows(height: float, d: float, grow: float = 1.0) -> np.ndarray:
 def _grid(cl: CoupledLine, cells: int, air: bool, refine: int = 1) -> _Grid:
     """Grid with a line on every horizontal material edge. `refine` splits each cell: the same cross-section on a
     finer grid, so that two solves differ by the grid alone."""
-    if cl.mask > 0:
-        raise ValueError("this grid has no solder mask; use sim/microstrip.py")
+    if cl.mask > 0 and (cl.sep is None or cl.top is not None):
+        raise ValueError("this grid has a solder mask over broadside outer strips only; use sim/microstrip.py")
     sizes = [cl.width, cl.height, cl.top or cl.height]
     if cl.sep is None or cl.gap > 0:
         sizes.append(abs(cl.gap))
@@ -160,6 +161,9 @@ def _grid(cl: CoupledLine, cells: int, air: bool, refine: int = 1) -> _Grid:
         layers = [(cl.height, er), (cl.copper, over), (above, over)]
     else:
         layers = [(cl.height, er), (cl.copper, er), (cl.sep, er), (cl.copper, over), (above, over)]
+        if cl.mask > 0:
+            cover = 1.0 if air else cl.mask_eps_r
+            layers[3:4] = [(cl.copper, cover), (cl.mask, cover)]
     cells_z = [_rows(h, d, grow if n == len(layers) - 1 else 1.0) for n, (h, _) in enumerate(layers)]
     counts = [refine * len(c) for c in cells_z]
     dz = np.repeat(np.concatenate(cells_z) / refine, refine)

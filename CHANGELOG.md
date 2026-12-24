@@ -9,6 +9,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   nets are shorted). The plane checks rest on these fills.
 - `constraints init` proposes plane layers from the zone fills in the board file: supplies that share a layer count together,
   and a net whose zone has no copper there is not listed.
+- Crosstalk between an outer strip and a strip on the next layer is solved under the solder mask, 1 to 14 % more than without
+  it. None of the boards here has such a pair.
 
 ## 0.9.0 — 2026-12-24
 

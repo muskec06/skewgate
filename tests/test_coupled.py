@@ -115,6 +115,25 @@ def test_outer_broadside_section(tmp_path: Path, victim: str, aggressor: str) ->
     cl = secs[0].coupled
     assert cl is not None and cl.sep == pytest.approx(0.1) and cl.top is None
     assert cl.height == pytest.approx(0.1) and cl.gap == pytest.approx(-0.05)
+    mask = "solder_mask: {thickness: 0.02 mm, eps_r: 3.5, source: {document: d, revision: r, section: s}}\n"
+    path.write_text(_BROADSIDE + mask)
+    under = next(s.coupled for s in crosstalk_candidates(b.build(), load_constraints(path)) if s.coupled is not None)
+    assert (under.mask, under.mask_eps_r) == (0.02, 3.5)
+    assert 1.02 < solve_extrapolated(under).kb / solve_extrapolated(cl).kb < 1.10
+
+
+def test_flat_mask_over_an_outer_broadside_strip() -> None:
+    """phase-45/03: a mask of air changes nothing, a thicker or denser one couples more, and two grids agree."""
+
+    def kb(mask: float, eps_r: float, cells: int = 10) -> float:
+        line = CoupledLine(0.1, 0.05, 0.1, 4.2, 0.035, sep=0.1, mask=mask, mask_eps_r=eps_r)
+        return solve_extrapolated(line, cells).kb
+
+    assert kb(0.02, 1.0) == pytest.approx(kb(0.0, 1.0), rel=0.001)
+    assert kb(0.0, 1.0) < kb(0.0127, 3.5) < kb(0.0254, 3.5) < kb(0.0254, 4.2)
+    assert kb(0.0254, 3.5, 5) == pytest.approx(kb(0.0254, 3.5), rel=0.01)
+    with pytest.raises(ValueError, match="solder mask"):
+        solve_extrapolated(CoupledLine(0.1, 0.1, 0.1, 4.2, 0.035, mask=0.02, mask_eps_r=3.5))
 
 
 @pytest.mark.parametrize(

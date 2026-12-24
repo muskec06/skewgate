@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase44-gate — done (80a72ab)
+- What exists: scripts/gate_phase44.py -> evals/phase44_gate.json PASS; phase-45 step files; report docs/reports/2026-12-24-phase-44-phase-end.md
+- Next step will use: board/planes.py `Planes(board, nets).over(points, nets, layers)`; checks/t2/reference.py `_tracks(board)`; checks/t1/open_net.py as model of a check
+- Run: python3 scripts/run_gates.py 44
+- Decision: D-206 (phase 45)
+- Open/problem: none
+
 ### 03-release-0-9 — done (e4d2ed0)
 - What exists: version 0.9.0; a findings.json written by the code of 0.8.0 is read by diff and --previous (artix-dc-scm 9 new, 25 changed, 0 gone; zynq7035-som 196 new); package test 1 passed
 - Next step will use: scripts/gate_phase41.py `release` and scripts/gate_phase43.py as models; report/board_map.py; docs/triage reasons of t2.reference_plane

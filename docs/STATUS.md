@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-45/03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-45/04-phase45-gate](steps/phase-45/04-phase45-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-44-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
 
@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
 | [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | 8adb37e |
-| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | pending | |
+| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | done | HASH |
 | [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
 
 ## Open items
@@ -84,6 +84,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-broadside-under-mask — done (HASH)
+- What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
+- Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
+- Run: uv run pytest -q tests/test_coupled.py
+- Decision: D-208
+- Open/problem: none
+
 ### 02-planes-in-init — done (8adb37e)
 - What exists: constraints/init.py `layer_roles` uses the fills when the file has them: all supplies on a layer count together, a net without copper there is not listed. Seven boards: same layers and roles as before; only butterstick In4 drops two nets without copper worth naming (+2V5, VDDAUXA)
 - Next step will use: sim/coupled.py `CoupledLine.sep`, `_grid`; sim/noise.py `piece_line`; docs/t3.md "Crosstalk under solder mask"
@@ -97,10 +104,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_stale_fill.py
 - Decision: D-207
 - Open/problem: a fill that became too small because copper went away is not seen
-
-### 04-phase44-gate — done (80a72ab)
-- What exists: scripts/gate_phase44.py -> evals/phase44_gate.json PASS; phase-45 step files; report docs/reports/2026-12-24-phase-44-phase-end.md
-- Next step will use: board/planes.py `Planes(board, nets).over(points, nets, layers)`; checks/t2/reference.py `_tracks(board)`; checks/t1/open_net.py as model of a check
-- Run: python3 scripts/run_gates.py 44
-- Decision: D-206 (phase 45)
-- Open/problem: none
