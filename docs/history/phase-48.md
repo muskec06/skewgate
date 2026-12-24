@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02a-pair-names — done (b17f040)
+- What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
+- Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`
+- Run: uv run pytest -q tests/test_pair_signs.py
+- Decision: D-224
+- Open/problem: init and tier 2 of the eight boards here unchanged; scalingRF 4 of 4, H616 2 of 2 strobes (these through the pins)
+
 ### 01-first-round — done (e3031e1)
 - What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
 - Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`

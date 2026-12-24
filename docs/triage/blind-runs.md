@@ -40,3 +40,42 @@ No crash. KiCad 5 files were read after `kicad-cli pcb upgrade` on a copy.
 5. **Limits of an FPGA vendor on another maker's controller**: on H616 the DDR3 pack's limits (UG586) are used and nothing says that
    the controller is not the one they were written for.
 
+## Second round (2026-12-24, code of afd94bd, not changed for these boards)
+
+| Board | Commit, license | Parts | State of the routing |
+| --- | --- | --- | --- |
+| KazmirFahrier/gx85-ecp5-fpga-board | f6e620d, own text | LFE5UM5G-85F, 2 x MT41K64M16 (two ranks) | complete |
+| juliancoy/zynqPCB | 5cb7c70, MIT | XC7Z020, 2 x MT41K256M16 | complete |
+| lusher00/stm32mp135-ddr3l-linux-som | bea7a0f, none | STM32MP135, MT41K256M16 | in work, 209 nets open |
+| vd-rd/sbc_allwinner_a13 | d2f264b, none | Allwinner A13, DDR3L x16 | complete |
+| servomouse/A13_test_project | 6428543, none | Allwinner A13, AS4C256M16D3 | complete |
+
+Also run, without a DRAM or with an unfinished net list: RasmusStagsted/ArtixDevBoard 800523e, AAWO/CPArti-FPGA-Development-Board
+67110ed, leesanghun-droid/Zynq_TEST_PCB 4ec4bb4, andreadamiano/LTE-Companion-Board 5e8c6b9. No crash; init and tier 2 took 28 s at
+most.
+
+### What init gets right, measured
+
+The truth does not use net names: all these DRAMs are x16 parts in the 96-ball package, whose balls have fixed functions. Counted per
+DRAM: data nets in a lane with only their own byte, strobes and masks of that byte, address, command and control nets in the
+command group, and the clock pair as its reference. A strobe or clock counts only when both nets are found as a pair.
+
+| | Data | Strobes | Masks | Address, command | Clock |
+| --- | --- | --- | --- | --- | --- |
+| First-round boards, 0.10.0 | 48 of 128 | 0 of 16 | 4 of 16 | 24 of 128 | 2 of 8 |
+| First-round boards, after 02a-02c | 128 of 128 | 14 of 16 | 16 of 16 | 101 of 128 | 7 of 8 |
+| **Second-round boards, 0.10.0** | 80 of 112 | 10 of 14 | 8 of 14 | 73 of 124 | 5 of 7 |
+| **Second-round boards, after 02a-02c** | 96 of 112 | 10 of 14 | 12 of 14 | 96 of 124 | 5 of 7 |
+
+The first-round rows leave out the board with a DIMM socket. The fixes were made for the first-round boards; the second-round rows
+show what they are worth elsewhere, and that is less: no strobe more.
+
+### What is left
+
+6. **Names mislead.** On OrangeCrab the pair `RAM_LDQS` is on the DRAM's UDQS balls, beside D8 to D15. After 02b init pairs
+   it with D0 to D7. No name rule can see that; the balls can.
+7. Pairs named `DDR3_CK` and `DDR3_~{CK}` are not pairs for skewgate (A13_test_project).
+8. Lower-case names with `-`: `ddr-d13`, `ddr-dqs0-` (sbc_allwinner_a13): no bus found.
+9. `DDR_CASN`, `DDR_CSN`, `DDR_RASN`, `DDR_WEN` are not taken as command nets (stm32mp135).
+10. Addresses under another prefix than the data (H616, first round).
+

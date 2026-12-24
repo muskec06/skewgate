@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/03-second-round](steps/phase-49/03-second-round.md)
-**Report counter:** 4/6 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
+**Next step:** [phase-49/03b-memory-balls](steps/phase-49/03b-memory-balls.md)
+**Report counter:** 5/7 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-49-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
 ## Phases
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
-| 49 | Blind runs | 6 | active |
+| 49 | Blind runs | 7 | active |
 
 ## Phase 49 — Blind runs
 
@@ -71,7 +71,8 @@ Rules: CLAUDE.md → "Session routine".
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
-| [03-second-round](steps/phase-49/03-second-round.md) | pending | |
+| [03-second-round](steps/phase-49/03-second-round.md) | done | HASH |
+| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -90,6 +91,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-second-round — done (HASH)
+- What exists: docs/triage/blind-runs.md, second round: nine boards, init counted against the DRAM's balls (strobes 10 of 14, before the fixes 10 of 14); docs/reports/2026-12-24-phase-49-interim.md
+- Next step will use: constraints/lanes.py `strobe_of`, `_byte`; init.py `_pin_lanes`, `_group_lines`
+- Run: the count is a scratch script; 03b brings the ball map into the package
+- Decision: none
+- Open/problem: on OrangeCrab the lanes of 02b are wrong (strobe names swapped against the balls); 03b must fix it
+
 ### 02c-old-files — done (5963d90)
 - What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
 - Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`
@@ -103,10 +111,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_bus_names.py
 - Decision: D-225
 - Open/problem: H616 DDR3 has data in `/DRAM/` and addresses in `/DRAM/S`: its addresses stay without a group
-
-### 02a-pair-names — done (b17f040)
-- What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
-- Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`
-- Run: uv run pytest -q tests/test_pair_signs.py
-- Decision: D-224
-- Open/problem: init and tier 2 of the eight boards here unchanged; scalingRF 4 of 4, H616 2 of 2 strobes (these through the pins)
