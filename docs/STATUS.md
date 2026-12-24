@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | done | 4c04d55 |
 | [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | 51c6f8b |
-| [03-release-0-8](steps/phase-41/03-release-0-8.md) | done | HASH |
+| [03-release-0-8](steps/phase-41/03-release-0-8.md) | done | d246647 |
 | [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | pending | |
 
 ## Open items
@@ -80,7 +80,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-8 — done (HASH)
+### 03-release-0-8 — done (d246647)
 - What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
 - Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md
 - Run: uv run pytest -q -m package
