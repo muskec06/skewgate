@@ -16,4 +16,4 @@
 | [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | e52b45b |
 | [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | done | 763b998 |
 | [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | done | 6cc6d4a |
-| [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | done | HASH |
+| [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | done | 2df405b |

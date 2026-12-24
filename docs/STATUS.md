@@ -82,7 +82,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase42-gate — done (HASH)
+### 04-phase42-gate — done (2df405b)
 - What exists: scripts/gate_phase42.py -> evals/phase42_gate.json PASS; `width_for` accepts a mesh step (`MESH_STEP`); phase-43 step files; report docs/reports/2026-12-24-phase-42-phase-end.md
 - Next step will use: board/model.py `Zone`; board/load.py `_zone`; board/graph.py `inside(points, poly)`; checks/t2/reference.py `reference_plane`
 - Run: python3 scripts/run_gates.py 42

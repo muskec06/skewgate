@@ -16,7 +16,7 @@ Gate 40 failed next: the width search took t2.impedance over its 10 s on one boa
 | 42/01 width-for-the-target | e52b45b | impedance findings name the width |
 | 42/02 gap-for-the-limit | 763b998 | crosstalk findings name the distance |
 | 42/03 summary-by-group | 6cc6d4a | one line per cause in every report |
-| 42/04 phase42-gate | HASH | gate PASS; phase 43 written |
+| 42/04 phase42-gate | 2df405b | gate PASS; phase 43 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
