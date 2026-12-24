@@ -15,7 +15,7 @@ gate times are high because other work ran on the machine.
 | 41/01 impedance-over-tolerance | 4c04d55 | outer sections solved at the ends of the mask's range |
 | 41/02 crosstalk-ranking | 51c6f8b | five largest solved noises listed, not judged |
 | 41/03 release-0-8 | d246647 | version 0.8.0 |
-| 41/04 phase41-gate | HASH | gate PASS; phase 42 written |
+| 41/04 phase41-gate | 29932a0 | gate PASS; phase 42 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

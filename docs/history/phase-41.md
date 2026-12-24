@@ -16,4 +16,4 @@
 | [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | done | 4c04d55 |
 | [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | 51c6f8b |
 | [03-release-0-8](steps/phase-41/03-release-0-8.md) | done | d246647 |
-| [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | done | HASH |
+| [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | done | 29932a0 |
