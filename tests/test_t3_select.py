@@ -2,14 +2,20 @@
 # Copyright (C) 2026 Mustafa Keceli
 """T3 section selection and t3.field_solve; openEMS is replaced where it is asked for."""
 
+import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck
 from skewgate.checks.t2 import impedance as t2
 from skewgate.checks.t3 import field_solve as fs
 from skewgate.constraints import constraints_from_data, load_constraints
+from skewgate.report.model import Finding
+from skewgate.sim.coupled import solve_extrapolated
+from skewgate.sim.microstrip import line_z0
 from skewgate.sim.openems import Microstrip, SimResult
 from skewgate.sim.select import crosstalk_candidates, select_sections
 from tests.fixtures.boards import FIXTURES
@@ -191,3 +197,45 @@ def test_a_finding_says_whether_it_holds_over_the_mask_range() -> None:
     inside = run((nominal + thick) / 2 / 0.9, solder_mask=ranged)
     assert not inside.findings and "1 more outside only at an end: A F.Cu 0.3 mm" in (inside.note or "")
     assert "mask" not in (run(500).note or "")  # no range given: as before
+
+
+def _width_board(layer: str) -> Board:
+    b = BoardBuilder(dielectric=0.1)
+    b.track("A", [(0, 0), (12, 0)], layer=layer, width=0.5)
+    for net, y in (("B_P", 10.0), ("B_N", 10.4)):
+        b.track(net, [(0, y), (12, y)], layer=layer, width=0.25)
+    return b.build()
+
+
+@pytest.mark.parametrize("layer", ["F.Cu", "In1.Cu"])
+def test_a_finding_names_the_width_that_gives_the_target(layer: str) -> None:
+    """phase-42/01 (D-199): the width, put back into the forward solve, meets the target."""
+
+    def run(ohm: float, zdiff: float) -> list[Finding]:
+        limit = {"name": "se", "layers": ["*.Cu"], "target": f"{ohm} ohm", "tolerance": "10 %", "source": SRC}
+        pair = limit | {"name": "diff", "target": f"{zdiff} ohm", "differential": True}
+        groups = [
+            {"name": "G", "nets": ["A"], "source": SRC},
+            {"name": "P", "nets": ["B_?"], "pairs": True, "source": SRC},
+        ]
+        data = _c() | {"groups": groups, "impedance": [limit, pair]}
+        res = t2.impedance(_width_board(layer), constraints_from_data(data))
+        assert isinstance(res, CheckResult)
+        return sorted(res.findings, key=lambda f: f.subject)
+
+    single, pair = run(40, 85)
+    for f, ohm, words in ((single, 40, ";"), (pair, 85, " with this gap;")):
+        got = re.search(rf"; {ohm} ohm at w (\d\.\d+) mm{words}", f.message)
+        assert got is not None and 0.05 < float(got[1]) < 0.3
+    groups = [{"name": "G", "nets": ["A"], "source": SRC}]
+    target = {"name": "se", "layers": ["*.Cu"], "target": "40 ohm", "tolerance": "10 %", "source": SRC}
+    one = _c() | {"groups": groups, "impedance": [target]}
+    (s,) = select_sections(_width_board(layer), constraints_from_data(one))
+    width = t2.width_for(s, single.measured or 0.0)
+    assert width is not None
+    if s.outer is not None:
+        assert line_z0(replace(s.outer, width=width)) == pytest.approx(40, abs=0.05)
+    else:
+        assert s.coupled is not None
+        assert solve_extrapolated(replace(s.coupled, width=width)).z0 == pytest.approx(40, abs=0.05)
+    assert all("; no width from 0.05 to 3 mm gives" in f.message for f in run(500, 900))

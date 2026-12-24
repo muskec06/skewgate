@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-42/01-width-for-the-target](steps/phase-42/01-width-for-the-target.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-42/02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-41-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
 
@@ -60,7 +60,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | pending | |
+| [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | HASH |
 | [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | pending | |
 | [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | pending | |
 | [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
@@ -81,6 +81,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-width-for-the-target — done (HASH)
+- What exists: checks/t2/impedance.py `width_for(section, ohm)`, `_shape`, `_advice`, `WIDTHS`; the width stands in every impedance finding; t1 skew findings already give the length in mm
+- Next step will use: checks/t2/crosstalk.py `solved_sum`, `PartLines`, `Coupling.pieces`; sim/noise.py `solve_part`, `piece_line`, `_kb`, `add_up`
+- Run: uv run pytest -q tests/test_t3_select.py
+- Decision: D-199
+- Open/problem: none
+
 ### 04-phase41-gate — done (29932a0)
 - What exists: scripts/gate_phase41.py -> evals/phase41_gate.json PASS; phase-42 step files; report docs/reports/2026-12-24-phase-41-phase-end.md
 - Next step will use: checks/t2/impedance.py `_solve(section, outer)`, `_finding(section, ohm, extra)`; sim/microstrip.py `line_z0`, `pair_zdiff`; sim/coupled.py `solve_extrapolated`, `single_line`
@@ -93,11 +100,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md
 - Run: uv run pytest -q -m package
 - Decision: none
-- Open/problem: none
-
-### 02-crosstalk-ranking — done (51c6f8b)
-- What exists: checks/t2/crosstalk.py `_largest`, `LISTED`; schema.py: rise_time may stand alone; `constraints init` says so in its note (no commented line: the lane groups come from packs)
-- Next step will use: pyproject.toml, uv.lock, CHANGELOG.md, tests/data/golden/*, docs/review.md; tests/test_package.py (-m package)
-- Run: uv run pytest -q tests/test_crosstalk_sum.py
-- Decision: D-197
 - Open/problem: none

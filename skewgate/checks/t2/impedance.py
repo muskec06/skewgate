@@ -6,12 +6,14 @@ One section per layer, cross-section and target (skewgate.sim.select, D-188), ea
 traces on outer layers with the solder mask the stackup describes (D-184), inner traces between their planes (D-084),
 pairs as Zdiff = 2 Zodd at their longest side-by-side run (phase-10/01, D-190).
 A mask range in the constraints (D-155) is solved at its ends too: a finding says whether it holds there (D-196).
+Each finding names the trace width that would give the target in this cross-section (D-199), a number for a person.
 With `t3.openems` and openEMS on PATH the worst `t3.max_sections` outer-layer traces are left to tier 3.
 Each result is a section solve against the target, not sign-off.
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
 from skewgate.board.model import Board
@@ -26,6 +28,9 @@ from skewgate.sim.openems import find_openems
 from skewgate.sim.outer_speed import SolvedDelays
 
 MAX_NAMED = 20  # nets a message lists
+WIDTHS = (0.05, 3.0)  # mm, the trace widths the search for the target looks at
+WIDTH_ACCURACY = 5e-4  # of the target: 0.025 ohm at 50 ohm
+MAX_SOLVES = 12
 MAX_HIDDEN = 5  # sections outside only at an end of the mask's range that the note names
 
 
@@ -59,14 +64,57 @@ def _outside(section: select.Section, ohm: float) -> bool:
     return abs(ohm - target.target.value) / target.target.value * 100 > target.tolerance.value + 1e-9
 
 
-def _solve(section: select.Section, outer: OuterSection | None) -> float:
+def _solve(section: select.Section, outer: OuterSection | None, coarse: bool = False) -> float:
     """Z0 of a trace, Zdiff of a pair; `outer` is the cross-section on an outer layer, with its solder mask."""
     if outer is not None:
-        return line_z0(outer) if outer.gap is None else pair_zdiff(outer)
+        level = 0 if coarse else 1
+        return line_z0(outer, level) if outer.gap is None else pair_zdiff(outer, level)
     cl = section.coupled
     assert cl is not None
     solved = solve_extrapolated(cl)  # for a trace, cl is a single_line cross-section (select._stripline)
     return 2 * solved.z_odd if section.kind == "diff_impedance" else solved.z0
+
+
+def width_for(section: select.Section, ohm: float) -> float | None:
+    """Trace width in mm at which this layer gives the target, everything else as drawn (a pair keeps its gap); None
+    when no width of WIDTHS does (D-199). Secant steps on log Z over log width, nearly a straight falling line, from
+    the drawn width and its impedance `ohm`. On outer layers the steps use the coarse grid, scaled to the full solve
+    at the last width it was made for."""
+    target = section.target
+    assert target is not None
+    coarse = section.outer is not None
+
+    def at(x: float, coarse: bool) -> float:
+        width = math.exp(x)
+        outer = None if section.outer is None else replace(section.outer, width=width)
+        coupled = None if section.coupled is None else replace(section.coupled, width=width)
+        return math.log(_solve(replace(section, outer=outer, coupled=coupled), outer, coarse) / target.target.value)
+
+    lo, hi = (math.log(w) for w in WIDTHS)
+    x0, y0 = math.log(section.width), math.log(ohm / target.target.value)
+    shift = y0 - at(x0, True) if coarse else 0.0
+    slope = -0.5  # per unit of log width, for the first step
+    for _ in range(MAX_SOLVES):
+        x1 = min(hi, max(lo, x0 - y0 / slope))
+        if x1 == x0:
+            return None  # at an end of WIDTHS and still off
+        y1 = at(x1, coarse) + shift
+        slope = min(-0.05, (y1 - y0) / (x1 - x0))
+        if abs(y1) < WIDTH_ACCURACY / 2:
+            full = at(x1, False) if coarse else y1
+            if abs(full) < WIDTH_ACCURACY:
+                return math.exp(x1)
+            shift, y1 = shift + full - y1, full
+        x0, y0 = x1, y1
+    raise SolveError(f"no width found for {target.target.given} on {section.layer}")
+
+
+def _shape(section: select.Section) -> tuple[object, ...]:
+    """What the width search depends on: the layer's cross-section without the drawn width, and the target."""
+    outer = None if section.outer is None else replace(section.outer, width=1.0)
+    coupled = None if section.coupled is None else replace(section.coupled, width=1.0)
+    assert section.target is not None
+    return section.kind, outer, coupled, section.target.target.value
 
 
 def _at_ends(section: select.Section, ends: list[SolvedDelays]) -> list[OuterSection]:
@@ -80,6 +128,16 @@ def _at_ends(section: select.Section, ends: list[SolvedDelays]) -> list[OuterSec
             return []
         out.append(replace(section.outer, mask=mask.thickness, mask_eps_r=mask.epsilon_r))
     return out
+
+
+def _advice(section: select.Section, width: float | None) -> str:
+    assert section.target is not None
+    value = section.target.target.given
+    if width is None:
+        return f"; no width from {WIDTHS[0]:g} to {WIDTHS[1]:g} mm gives {value} in this cross-section"
+    if math.isnan(width):
+        return ""
+    return f"; {value} at w {width:.3f} mm" + (" with this gap" if section.kind == "diff_impedance" else "")
 
 
 def _finding(section: select.Section, ohm: float, extra: str) -> Finding:
@@ -134,6 +192,7 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     hidden: list[str] = []  # inside the tolerance with the nominal mask, outside at an end of its range
     kinds: dict[str, int] = {}
+    widths: dict[tuple[object, ...], float | None] = {}  # findings of one layer and target share the search
     ranged = parted = 0
     for s in sections:
         if s in left:
@@ -157,7 +216,12 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
                 "" if all(outside) else ", within the tolerance for part of it"
             )
             parted += not all(outside)
-        findings.append(_finding(s, ohm, extra))
+        if (shape := _shape(s)) not in widths:
+            try:
+                widths[shape] = width_for(s, ohm)
+            except SolveError:
+                widths[shape] = math.nan
+        findings.append(_finding(s, ohm, extra + _advice(s, widths[shape])))
     traces, pairs = kinds.get("impedance", 0), kinds.get("diff_impedance", 0)
     note = f"impedance: {traces} trace and {pairs} pair cross-section(s) solved, {len(findings)} outside the tolerance"
     if ranged:
