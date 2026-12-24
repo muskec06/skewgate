@@ -66,7 +66,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
-| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | HASH |
+| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
 | [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
@@ -87,7 +87,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-ultrascale-init — done (HASH)
+### 02-ultrascale-init — done (f3c740f)
 - What exists: `FAMILIES["ultrascale"]`, `Family.ps_pack`; rules/ultrascale-ddr3.yaml; note in rules/ddr4.yaml; tests/test_ultrascale_init.py
 - Next step will use: packs.py `derive_groups(pack, derive, nets, only_prefix)`, `resolve`; init.py `buses`, `_bus_pack`, `_tied_buses`
 - Run: uv run pytest -q tests/test_ultrascale_init.py
