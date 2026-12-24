@@ -1,0 +1,215 @@
+{
+  "gate": "phase41",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase40": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "36 passed in 17.84s"
+  },
+  "ranking": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 0,
+        "largest": [
+          [
+            "DDR3_DQ3 <- DDR3_ODT + DDR3_CAS",
+            15.2
+          ],
+          [
+            "DDR3_DQ8 <- DDR3_DQ10 + DDR3_DM1",
+            10.9
+          ]
+        ],
+        "pass": true,
+        "seconds": 8.0
+      },
+      "butterstick": {
+        "findings": 0,
+        "largest": [
+          [
+            "/FPGA-DDR3L/UDM <- /FPGA-DDR3L/DQ10 + /FPGA-DDR3L/DQ8",
+            27.3
+          ],
+          [
+            "/FPGA-DDR3L/DQ8 <- /FPGA-DDR3L/DQ9 + /FPGA-DDR3L/UDM",
+            25.9
+          ]
+        ],
+        "pass": true,
+        "seconds": 17.0
+      },
+      "data-center-dram-tester": {
+        "findings": 0,
+        "largest": [
+          [
+            "DQ54 <- DQS6_P + DQ55",
+            9.8
+          ],
+          [
+            "DQ48 <- DQ49 + DQ53",
+            7.9
+          ]
+        ],
+        "pass": true,
+        "seconds": 5.8
+      },
+      "zynq7020-som": {
+        "findings": 0,
+        "largest": [
+          [
+            "/Zynq_B502_DDR/DDR_BA1_T <- /Zynq_B502_DDR/DDR_A12_T + /Zynq_B502_DDR/DDR_A11_T",
+            3.5
+          ],
+          [
+            "/Zynq_B502_DDR/DDR_A4_T <- /Zynq_B502_DDR/DDR_BA0_T + /Zynq_B502_DDR/DDR_A2_T",
+            3.5
+          ]
+        ],
+        "pass": true,
+        "seconds": 4.2
+      },
+      "zynq7035-som": {
+        "findings": 0,
+        "largest": [
+          [
+            "PL_DDR_A13_TAP0 <- PL_DDR_A7_TAP0 + PL_DDR_DRST_B",
+            14.0
+          ],
+          [
+            "PL_DDR_A7_TAP0 <- PL_DDR_A13_TAP0 + PL_DDR_A9_TAP0",
+            14.0
+          ]
+        ],
+        "pass": true,
+        "seconds": 16.3
+      }
+    },
+    "pass": true
+  },
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.8.0",
+    "entry_0_5_0": true,
+    "entry_0_8_0": true,
+    "pass": true,
+    "pyproject": "0.8.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 2.81s"
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 4.7,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 5.9
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 8.3
+  },
+  "tolerance": {
+    "note": "impedance: 7 trace and 3 pair cross-section(s) solved, 3 outside the tolerance; mask thickness 0.0127 to 0.0254 mm on 6 of them: 0 finding(s) do not hold over all of it",
+    "pass": true,
+    "same_findings": true,
+    "spans_ohm": {
+      "PS_DDR_DQS0_N F.Cu 0.1121 mm (ddr3-single-ended)": [
+        45.1,
+        46.3
+      ],
+      "PS_DDR_DQS1_N F.Cu 0.09 mm (ddr3-single-ended)": [
+        49.8,
+        51.2
+      ]
+    }
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 70,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 49,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 22,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 13,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  }
+}

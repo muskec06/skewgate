@@ -52,7 +52,7 @@ def crosstalk(runs: dict[str, dict[str, Any]]) -> dict[str, object]:
     checks = {n: next((c for c in d.get("checks", []) if c["rule_id"] == "t2.crosstalk"), {}) for n, d in runs.items()}
     status = {n: str(c.get("status", "missing")) for n, c in checks.items()}
     ran = sorted(n for n, s in status.items() if s == "ok")
-    named = all("cited edge rate and noise limit" in str(c.get("reason", "")) for c in checks.values())
+    named = all("cited edge rate" in str(c.get("reason", "")) for c in checks.values())
     searched = SEARCH in (ROOT / "docs" / "triage" / "pack-sources.md").read_text(encoding="utf-8")
     all_skipped = set(status.values()) == {"skipped"}
     ok = bool(ran) or (all_skipped and named and searched)

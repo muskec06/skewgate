@@ -111,6 +111,7 @@ step files of the next phase from this list.
 | 39 | Every section solved | no budget for own solves; pair impedance under solder mask; version 0.7.0; gate |
 | 40 | Solved on every change | impedance solves in tier 2; crosstalk under solder mask; triage files that match the run; gate |
 | 41 | Tolerance and ranking | impedance over the mask's range; coupled noise listed without a limit; version 0.8.0; gate |
+| 42 | What would meet the limit | width and gap that meet the limit, in the finding; one line per cause; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

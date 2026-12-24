@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-41/04-phase41-gate](steps/phase-41/04-phase41-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-40-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+**Next step:** [phase-42/01-width-for-the-target](steps/phase-42/01-width-for-the-target.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-41-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
 
 ## Phases
 
@@ -53,22 +53,23 @@ Rules: CLAUDE.md → "Session routine".
 | 38 | Solve instead of screen | 4 | done (gate PASS) |
 | 39 | Every section solved | 4 | done (gate PASS) |
 | 40 | Solved on every change | 4 | done (gate PASS) |
-| 41 | Tolerance and ranking | 4 | active |
+| 41 | Tolerance and ranking | 4 | done (gate PASS) |
+| 42 | What would meet the limit | 4 | active |
 
-## Phase 41 — Tolerance and ranking
+## Phase 42 — What would meet the limit
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | done | 4c04d55 |
-| [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | 51c6f8b |
-| [03-release-0-8](steps/phase-41/03-release-0-8.md) | done | d246647 |
-| [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | pending | |
+| [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | pending | |
+| [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | pending | |
+| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | pending | |
+| [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
 
 ## Open items
 
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
-- t2.crosstalk is off on all boards (D-158, D-161): no cited DDR noise limit. Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
+- t2.crosstalk judges no committed board (D-158, D-161): no cited DDR noise limit; with a rise time alone it lists the largest noise (D-197). Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -79,6 +80,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 04-phase41-gate — done (HASH)
+- What exists: scripts/gate_phase41.py -> evals/phase41_gate.json PASS; phase-42 step files; report docs/reports/2026-12-24-phase-41-phase-end.md
+- Next step will use: checks/t2/impedance.py `_solve(section, outer)`, `_finding(section, ohm, extra)`; sim/microstrip.py `line_z0`, `pair_zdiff`; sim/coupled.py `solve_extrapolated`, `single_line`
+- Run: python3 scripts/run_gates.py 41
+- Decision: D-198 (phase 42)
+- Open/problem: none
 
 ### 03-release-0-8 — done (d246647)
 - What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
@@ -92,11 +100,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: pyproject.toml, uv.lock, CHANGELOG.md, tests/data/golden/*, docs/review.md; tests/test_package.py (-m package)
 - Run: uv run pytest -q tests/test_crosstalk_sum.py
 - Decision: D-197
-- Open/problem: none
-
-### 01-impedance-over-tolerance — done (4c04d55)
-- What exists: checks/t2/impedance.py `_solve(section, outer)`, `_at_ends`, `_outside`, `_finding`; `SolvedDelays.corners(always=True)`
-- Next step will use: checks/t2/crosstalk.py `solved_sum`, `sum_parts`, `crosstalk`; schema.py `Group._check` (rise_time and max_crosstalk go together); init.py notes
-- Run: uv run pytest -q tests/test_t3_select.py
-- Decision: D-196
 - Open/problem: none
