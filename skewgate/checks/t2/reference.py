@@ -198,6 +198,8 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
     findings: list[Finding] = []
     filled: list[bool] = []
     tracks = _tracks(board)
+    plane_nets = sorted({z.net for z in board.zones if z.net})
+    everything = Planes(board, plane_nets)
     for g in groups:
         nets = sorted({n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in g.nets)})
         planes = Planes(board, g.reference)
@@ -230,10 +232,16 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
                 text += f", the longest of {len(gaps)} gaps with {total:.2f} mm in all"
             if small:
                 text += f"; no longer than the clearance hole around one via ({one:.2f} mm)"
+            there = [
+                (la, [n for n in plane_nets if everything.over(np.asarray([worst.at]), [n], [la])[0]])
+                for la in _neighbours(board, worst.layer)
+            ]
+            text += "; there " + ", ".join(f"{la} has {'/'.join(on) or 'no copper'}" for la, on in there)
             findings.append(
                 Finding(
                     rule_id="t2.reference_plane",
                     group=g.name,
+                    over=tuple(sorted({n for _, on in there for n in on})),
                     method=methods.ZONE_UNDER_TRACK,
                     tier=2,
                     severity=Severity.WARNING if small else Severity.ERROR,

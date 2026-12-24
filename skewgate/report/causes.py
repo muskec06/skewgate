@@ -48,6 +48,8 @@ class Cause:
         if not counts and values and len(units) == 1:
             lo, hi = f"{min(values):.4g}", f"{max(values):.4g}"
             parts.append(f"measured {lo if lo == hi else f'{lo} to {hi}'} {self.findings[0].unit or ''}".rstrip())
+        for over, k in sorted(Counter(f.over for f in self.findings if f.over is not None).items()):
+            parts.append(f"{k} over {'/'.join(over) or 'no copper'}")
         return ", ".join(parts)
 
 

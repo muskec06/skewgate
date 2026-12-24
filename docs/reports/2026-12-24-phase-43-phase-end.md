@@ -6,7 +6,7 @@ At most 40 lines. Raw data: `python3 scripts/progress.py` and evals/phase43_gate
 Phase 43 (planes as filled) passed its gate. The plane checks now use the copper that KiCad filled, not the outline of
 each zone. That was a blind spot: zynq7035-som had no reference plane finding and has 196 now, 107 of them errors, because
 clearance holes of its vias run into each other and leave slots in the ground planes. KiCad's own plot shows them.
-Earlier versions missed such gaps on every board. Files without stored fills are still checked by outline, and say so.
+Earlier versions could not see such gaps on any board. Files without stored fills are still checked by outline, and say so.
 ## Finished steps (this period)
 | Step | Commit | One sentence |
 | --- | --- | --- |

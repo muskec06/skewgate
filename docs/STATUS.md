@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-44/01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-44/02-board-map](steps/phase-44/02-board-map.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-43-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
 
@@ -62,7 +62,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | pending | |
+| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | HASH |
 | [02-board-map](steps/phase-44/02-board-map.md) | pending | |
 | [03-release-0-9](steps/phase-44/03-release-0-9.md) | pending | |
 | [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | pending | |
@@ -83,6 +83,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-copper-in-the-gap — done (HASH)
+- What exists: checks/t2/reference.py names the copper above and below the gap; report/model.py `Finding.over`; report/causes.py counts it per cause; agrees with all 254 triage reasons
+- Next step will use: report/html.py `render_html`, `_table`; report/model.py `Report`; pipeline.py `run_board`
+- Run: uv run pytest -q tests/test_reference.py
+- Decision: none
+- Open/problem: none
+
 ### 04-phase43-gate — done (cf9b3cd)
 - What exists: scripts/gate_phase43.py -> evals/phase43_gate.json PASS; phase-44 step files; report docs/reports/2026-12-24-phase-43-phase-end.md
 - Next step will use: checks/t2/reference.py `reference_plane`, `Gap.at`, `_neighbours`; board/planes.py `Planes(board, nets).over(points, nets, layers)`; docs/triage/*.yaml reasons of t2.reference_plane
@@ -96,10 +103,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_connectivity.py tests/test_return_via.py
 - Decision: none (D-203)
 - Open/problem: none
-
-### 02-reference-over-fills — done (b4b62bc)
-- What exists: checks/t2/reference.py `_tracks` (arcs too), `_holes`, `_off_plane`, `_gaps`, `Gap`; board/planes.py `voids`, `Hole`, `Planes.distances`, `around`, `joins`; eval/seed.py cuts fills; triage rows for 254 findings on four boards
-- Next step will use: board/graph.py `net_items`, `build_graph`; checks/t2/return_via.py `_refs`; `Planes.around`, `Planes.joins`
-- Run: uv run pytest -q tests/test_reference.py
-- Decision: D-204
-- Open/problem: zynq7035-som goes from 0 to 196 findings (107 errors), confirmed on KiCad's own plot; owner may want VDDQ as reference

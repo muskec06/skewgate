@@ -19,6 +19,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   instead of the sum. Expect new findings on filled boards; files without fills are checked as before (D-203, D-204).
 - t1.open_net and t2.return_via use the same filled copper: two filled areas of one zone are apart unless something joins
   them, and a return via counts where it meets both planes (D-203).
+- A t2.reference_plane finding names the copper above and below the gap: none, or the plane of another net. findings.json:
+  `over` holds these nets; the summary counts them per cause.
 
 ## 0.8.0 — 2026-12-24
 

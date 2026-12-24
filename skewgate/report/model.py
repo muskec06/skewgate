@@ -49,6 +49,7 @@ class Finding(BaseModel):
     method: str | None = None  # how `measured` was obtained: an id of skewgate.report.methods.METHODS
     group: str | None = None  # group of the constraints, for t2.impedance the target's name
     change: Change | None = None
+    over: tuple[str, ...] | None = None  # t2.reference_plane: nets whose copper lies in the gap; empty: no copper
 
     def sort_key(self) -> tuple[int, str, str, float, float, str]:
         return (

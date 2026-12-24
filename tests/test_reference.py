@@ -13,6 +13,7 @@ from skewgate.checks.registry import CheckResult
 from skewgate.checks.t2.reference import layer_role, reference_plane
 from skewgate.constraints import Constraints, constraints_from_data, load_constraints
 from skewgate.pipeline import run_pipeline
+from skewgate.report.causes import causes
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import CONSTRAINTS, PLANE, TIER2
@@ -116,3 +117,20 @@ def test_arcs_are_followed() -> None:
         assert isinstance(result, CheckResult)
         assert result.findings[0].measured == pytest.approx(math.pi * 5, abs=0.11)
         assert (result.findings[0].x, result.findings[0].y) == (pytest.approx(0, abs=0.1), pytest.approx(5, abs=0.1))
+
+
+def test_the_finding_names_the_copper_in_the_gap() -> None:
+    """phase-44/01: a supply plane in the gap needs another fix than a slot."""
+    b = BoardBuilder(copper=4).track("S", [(0, 0), (20, 0)])
+    b.zone("GND", "In1.Cu", [(-1, -1), (10, -1), (10, 1), (-1, 1)])
+    c = _c(groups=[{"name": "G", "nets": ["S"], "reference": ["GND"]}])
+    for supply in (False, True):
+        if supply:
+            b.zone("VCC", "In1.Cu", [(10, -1), (21, -1), (21, 1), (10, 1)])
+        result = reference_plane(b.build(), c)
+        assert isinstance(result, CheckResult)
+        (f,) = result.findings
+        assert f.message.endswith("there In1.Cu has VCC" if supply else "there In1.Cu has no copper")
+        assert f.over == (("VCC",) if supply else ())
+        (cause,) = causes((f,))
+        assert cause.text().endswith("1 over VCC" if supply else "1 over no copper")

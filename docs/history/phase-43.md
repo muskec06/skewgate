@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-reference-over-fills — done (b4b62bc)
+- What exists: checks/t2/reference.py `_tracks` (arcs too), `_holes`, `_off_plane`, `_gaps`, `Gap`; board/planes.py `voids`, `Hole`, `Planes.distances`, `around`, `joins`; eval/seed.py cuts fills; triage rows for 254 findings on four boards
+- Next step will use: board/graph.py `net_items`, `build_graph`; checks/t2/return_via.py `_refs`; `Planes.around`, `Planes.joins`
+- Run: uv run pytest -q tests/test_reference.py
+- Decision: D-204
+- Open/problem: zynq7035-som goes from 0 to 196 findings (107 errors), confirmed on KiCad's own plot; owner may want VDDQ as reference
+
 ### 01-read-zone-fills — done (10bd3a7)
 - What exists: board/model.py `Fill`, `Zone.fills`; board/planes.py `Planes(board, nets)` with `over(points, nets, layers)`, `contours(zone)`, `FILLED`, `OUTLINES`; board/graph.py `inside` in bands for large outlines
 - Next step will use: `Planes.over`; checks/t2/reference.py `reference_plane`; eval/seed.py `plane_gap` (must cut the fills as well)
