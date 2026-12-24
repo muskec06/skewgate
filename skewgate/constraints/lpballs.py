@@ -50,7 +50,7 @@ COMMANDS = re.compile(r"(?:CA|CS|CKE)\d_[AB]")
 class Lpddr4:
     refdes: str
     nets: dict[str, str]  # function -> net, signals with at least two pads only
-    channels: str  # "AB", or the one that is connected
+    channels: str  # "AB", or the one whose data nets are connected
 
     @property
     def bytes(self) -> list[tuple[int, str]]:
@@ -60,22 +60,18 @@ class Lpddr4:
         k, c = byte
         return {self.nets[f"DQ{8 * k + i}_{c}"] for i in range(8)}
 
-    def pair(self, name: str) -> tuple[str, str]:
-        return self.nets[f"{name}_P"], self.nets[f"{name}_N"]
+    def pair(self, name: str) -> tuple[str, str] | None:
+        """The nets of a strobe or clock, None when one of them ends at the memory."""
+        p, n = self.nets.get(f"{name}_P"), self.nets.get(f"{name}_N")
+        return (p, n) if p and n else None
 
     def commands(self, channel: str) -> dict[str, str]:
         return {f: n for f, n in self.nets.items() if COMMANDS.fullmatch(f) and f.endswith(channel)}
 
 
-def _signals(channel: str) -> list[str]:
-    return [
-        *(f"DQ{i}_{channel}" for i in range(16)),
-        *(f"{n}_{channel}_{s}" for n in ("DQS0", "DQS1", "CK") for s in "PN"),
-    ]
-
-
 def lpddr4s(board: Board) -> list[Lpddr4]:
-    """The devices on the 200-ball land pattern with at least one channel connected."""
+    """The devices on the 200-ball land pattern: a channel counts with all its data nets, and one of them has its
+    strobes and clock too."""
     pads_on = Counter(p.net for p in board.pads if p.net)
     out: list[Lpddr4] = []
     for fp in sorted(board.footprints, key=lambda f: f.refdes):
@@ -84,11 +80,13 @@ def lpddr4s(board: Board) -> list[Lpddr4]:
         nets = supplied({p.pin: p.net for p in reversed(fp.pads)}, LPDDR4_BALLS, pads_on)
         if nets is None:
             continue
-        channels = [c for c in "AB" if len({nets[f] for f in _signals(c) if f in nets}) == len(_signals(c))]
-        both = {n for c in channels for n in (nets[f] for f in _signals(c)[:20])}  # a clock may serve both
-        if channels and len(both) == 20 * len(channels):
-            kept = {f: n for f, n in nets.items() if re.search(rf"_[{''.join(channels)}](?:_[PN])?$", f)}
-            out.append(Lpddr4(fp.refdes, kept, "".join(channels)))
+        channels = "".join(c for c in "AB" if all(f"DQ{i}_{c}" in nets for i in range(16)))
+        kept = {f: n for f, n in nets.items() if channels and re.search(rf"_[{channels}](?:_[PN])?$", f)}
+        data = [n for f, n in kept.items() if f.startswith("D")]  # a clock or a command may serve both channels
+        chip = Lpddr4(fp.refdes, kept, channels)
+        whole = any(all(chip.pair(f"{x}_{c}") for x in ("DQS0", "DQS1", "CK")) for c in channels)
+        if whole and len(set(data)) == len(data):
+            out.append(chip)
     return out
 
 
@@ -97,8 +95,8 @@ def memories(board: Board) -> set[str]:
     return {c.refdes for c in (*drams(board), *lpddr4s(board))}
 
 
-def _suffixed(pair: tuple[str, str]) -> bool:
-    return any(pair_base(n) != n for n in pair)
+def _suffixed(pair: tuple[str, str] | None) -> bool:
+    return pair is None or any(pair_base(n) != n for n in pair)
 
 
 def _agrees(chip: Lpddr4, groups: list[tuple[Group, set[str]]], names: set[str]) -> tuple[bool, bool]:
@@ -110,9 +108,11 @@ def _agrees(chip: Lpddr4, groups: list[tuple[Group, set[str]]], names: set[str])
         want, strobe = chip.data((k, c)), chip.pair(f"DQS{k}_{c}")
         mask = {m} if (m := chip.nets.get(f"DMI{k}_{c}")) else set[str]()
         lanes &= _suffixed(strobe) and any(
-            want | mask <= nets and not nets & (every - want) and pairs[g.name] == set(strobe) for g, nets in groups
+            want | mask <= nets and not nets & (every - want) and pairs[g.name] == set(strobe or ())
+            for g, nets in groups
         )
-    clocks = [set(chip.pair(f"CK_{c}")) for c in chip.channels]
+        lanes &= strobe is None or any(set(strobe) <= nets for g, nets in groups if not g.relative_to)
+    clocks = [set(p) for c in chip.channels if (p := chip.pair(f"CK_{c}"))]
     timed = {n for g, nets in groups if pairs[g.name] in clocks for n in nets}
     for c in chip.channels:
         commands &= _suffixed(chip.pair(f"CK_{c}")) and set(chip.commands(c).values()) <= timed
@@ -153,6 +153,12 @@ def lpddr4_aliases(
             board, chip.refdes, {f: n for c in chip.channels for f, n in chip.commands(c).items()}, chains
         )
         chip = Lpddr4(chip.refdes, {f: n for f, n in chip.nets.items() if f not in tied}, chip.channels)
+        pairs = [f"{x}_{c}" for c in chip.channels for x in ("DQS0", "DQS1", "CK")]
+        if open_pairs := [x for x in pairs if chip.pair(x) is None]:
+            notes.append(
+                f"{chip.refdes}: {', '.join(open_pairs)} of the memory reach no other part, while the data nets of the "
+                "channel do; check the net names"
+            )
         lanes, commands = _agrees(chip, with_nets, names)
         if lanes and commands:
             continue

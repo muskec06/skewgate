@@ -15,7 +15,8 @@ _NUMBERED = (("_P", "_N"), ("_T", "_C"), ("P", "N"), ("_p", "_n"), ("_t", "_c"))
 _NUMBER = re.compile(r"(.*?)(\d*)")
 _TIMED = re.compile(r"(?:DQS|CK|CLK)_?\d*$", re.IGNORECASE)  # NXP: DRAM_SDQS0 and DRAM_SDQS0_B, DRAM_SDCLK_0_B
 
-_CHANNEL = re.compile(r"(.*(?:DQS|CK|CLK)\d*(?:_[PNTCpntc])?)(_[AB])")  # LPDDR4: DQS0_t_A, CK_c_B (phase-52/01)
+# LPDDR4: DQS0_t_A, CK_c_b, DQS0P_A (phase-52/01, 03)
+_CHANNEL = re.compile(r"(.*(?:DQS|CK|CLK)\d*(?:_?[PNTC])?)(_[AB])", re.IGNORECASE)
 
 
 def _split(net: str) -> tuple[str, str]:

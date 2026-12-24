@@ -178,7 +178,9 @@ def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] |
     before a larger one without (NAND flash)."""
     counts = _dq_prefixes(forced or "ddr3", nets)
     if not forced:
-        counts = {p: n for p, n in counts.items() if not _command_bus(p, nets)}
+        counts = {
+            p: n for p, n in counts.items() if not _command_bus(p, nets) and (n >= 2 * MIN_DQ or _is_dram(p, nets))
+        }
         low = {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if n >= MIN_DQ and _command_bus(p, nets) == LP_BITS}
         if low and max(counts.values(), default=0) < MIN_DQ:
             return LP_PACK, min(low, key=lambda p: (-low[p], p))
@@ -487,6 +489,11 @@ def _has_addresses(prefix: str, nets: list[str]) -> bool:
     return len({m[1] for n in nets if (m := rx.match(n))}) >= MIN_ADDR
 
 
+def _is_dram(prefix: str, nets: list[str]) -> bool:
+    """A strobe or addresses beside the data nets: a HyperRAM or parallel flash has neither (fifth blind round)."""
+    return _has_addresses(prefix, nets) or any(re.match(re.escape(prefix) + r"\w*DQS", n) for n in nets)
+
+
 def _command_bus(prefix: str, nets: list[str]) -> frozenset[int]:
     """The CA<n> of a bus without address nets that has at least CA0 to CA5: LPDDR2 and later or DDR5, else none. LPDDR4
     has these six (LP_BITS), LPDDR5 seven, LPDDR3 ten, DDR5 more."""
@@ -758,7 +765,10 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 "limits; write groups by hand"
             )
         else:
-            notes.append(f"no memory pack: fewer than {MIN_DQ} nets fit the DQ<n> lane pattern; write groups by hand")
+            notes.append(
+                f"no memory pack: no {MIN_DQ} nets that fit the DQ<n> lane pattern have strobes or addresses beside "
+                "them; write groups by hand"
+            )
     if fpga and family and family.pack:
         includes.append(family.pack)
     elif fpga and family:

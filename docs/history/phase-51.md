@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase51-gate — done (1e19eb9)
+- What exists: scripts/gate_phase51.py -> evals/phase51_gate.json PASS; phase-52 step files; report docs/reports/2026-12-24-phase-51-phase-end.md
+- Next step will use: rules/ddr4.yaml as the model; AMD UG583 v1.29 pp. 69-78 (outside the repo)
+- Run: python3 scripts/run_gates.py 51
+- Decision: D-234 (phase 52)
+- Open/problem: none
+
 ### 03-fourth-round — done (ce29d1b)
 - What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
 - Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-52/03-fifth-round](steps/phase-52/03-fifth-round.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-52/04-phase52-gate](steps/phase-52/04-phase52-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-51-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51
 
@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
 | [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | 028ea2b |
-| [03-fifth-round](steps/phase-52/03-fifth-round.md) | pending | |
+| [03-fifth-round](steps/phase-52/03-fifth-round.md) | done | HASH |
 | [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
 
 ## Open items
@@ -91,6 +91,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-fifth-round — done (HASH)
+- What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
+  `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.
+- Next step will use: the counts for the report: blind 464 of 480 data nets, 11 of 14 boards complete; now all data nets, 13 of 14.
+- Run: `uv run pytest -q tests/test_lpddr4_init.py`
+- Decision: D-238.
+- Open/problem: `DQ_S0_TA`/`DQ_S0_CA` is no pair by name (one board); init says so.
+
 ### 02-lpddr4-init — done (028ea2b)
 - What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
   (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.
@@ -106,10 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_lpddr4_pack.py`
 - Decision: D-236. Findings of the eight boards here are unchanged.
 - Open/problem: init still says that no pack has LPDDR4 limits (D-233) until 52/02.
-
-### 04-phase51-gate — done (1e19eb9)
-- What exists: scripts/gate_phase51.py -> evals/phase51_gate.json PASS; phase-52 step files; report docs/reports/2026-12-24-phase-51-phase-end.md
-- Next step will use: rules/ddr4.yaml as the model; AMD UG583 v1.29 pp. 69-78 (outside the repo)
-- Run: python3 scripts/run_gates.py 51
-- Decision: D-234 (phase 52)
-- Open/problem: none

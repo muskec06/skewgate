@@ -205,3 +205,48 @@ report says so). No crash; init took at most 5 s, tier 2 at most 122 s.
 20. A board with LPDDR4 was told that "fewer than 8 nets fit"; the reason was not said.
 
 All three are fixed (D-233): a bus with `CA0` to `CA5` and no address nets gets no pack and a note that says why.
+
+## Fifth round, LPDDR4 (2026-12-24, code of cfde5ad, not changed for these boards)
+
+Found by a code search for LPDDR4 signal names and part numbers in KiCad files. Licenses were read first: one board whose license
+allows home and research use only was left out. Fourteen boards have the 200-ball package.
+
+| Board | Commit, license | Memories |
+| --- | --- | --- |
+| antmicro/lpddr4-testbed | 93e67cf, Apache-2.0 | MT53E1G32D2NP, channel A, edge connector |
+| antmicro/arvsom | ec9ef74, Apache-2.0 | 2 x MT53D1024M32D4DT |
+| antmicro/osm-l-bmc-som | 241e7d2, Apache-2.0 | MT53E2G32D4DE |
+| antmicro/polarfire-som | 1c787f6, Apache-2.0 | MT53D512M32D2 |
+| groupgets/kimchi-micro | 1afeb30, CERN-OHL-S-2.0 | MT53E256M32D2DS |
+| nzevh/barebones | 90c73e0, CERN-OHL-S-2.0 | 2 x K4UCE3Q4AA |
+| Gherkin/stm32mp2-core | 8d8814f, none | MT53E1G32D2FW, no tracks |
+| GoTouchGra55/GREG SBC | b2c9d9c, MIT | K4F6E3S4HM |
+| animede/arm | 1fef595, Apache-2.0 | MT53E1G16D1, channel A |
+| emb3rcia/spark-nas | d091c69, CERN-OHL-W-2.0 | B3221XM3BDGVI, few tracks |
+| johonkanen/efinix_soc_board | e69d9a7, none | H9HCNNN8KUMLHR |
+| WilliamSanchez/Hardware IMX8MQ, IMX8ML_plus | e377d88, none | IS43LQ32256A; MT53E1536M32D4DT |
+| midarubiccube/RK3576 | 97a5f60, none | LPDDR4/4X |
+
+| Fourteen boards, 30 channels | Data | Strobes | Masks | Command | Clock |
+| --- | --- | --- | --- | --- | --- |
+| cfde5ad (blind) | 464 of 480 | 50 of 58 | 58 of 58 | 203 of 238 | 26 of 30 |
+| **now** | 480 of 480 | 56 of 58 | 58 of 58 | 238 of 238 | 30 of 30 |
+
+The truth is the ball map (`LPDDR4_BALLS`), counted per channel. Pin functions in the designers' symbols, on 12 boards, name the same
+signal for every ball, spelling apart. Two bytes of one board have strobes that end at the memory; they count for their data only. Eleven
+boards were complete in the blind run, thirteen are now. Also run: antmicro/lpddr4-test-board 5c8b5d3 (memory on a socketed module, so
+no LPDDR4 package on this board). No crash; init took at most 7 s, tier 2 at most 60 s.
+
+Limits and notes: all fourteen got the lpddr4 pack and the note that its limits are AMD's, which is right, as none has an AMD controller.
+
+### Problems
+
+21. `DQS0_t_a` (lower-case channel) and `DQS0P_A` (no `_` before the side) were not read as pairs: two boards had no pair for any strobe
+    or clock. Fixed, in the pack's groups too.
+22. A channel whose strobe names differ between memory and controller was not seen at all, with its 16 data nets. Fixed: the data nets
+    decide, and init names the strobes that reach no other part.
+23. The HyperRAM of lpddr4-test-board got the DDR3 pack because it has eight `DQ` nets. Fixed: fewer than 16 data nets
+    need a strobe (`DQS`) or addresses beside them (D-238).
+24. `DQ_S0_TA`/`DQ_S0_CA` is no pair by name: `relative_to` names one net, and init says so. One board only; left as it is.
+
+The boards of the earlier rounds have the same counts as before.

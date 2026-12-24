@@ -158,6 +158,58 @@ def test_a_clock_with_series_resistors(name: str) -> None:
     _check(b.value("U1", "SoC").build(), net)
 
 
+def _renamed(board: Board, new: Named) -> Board:
+    b = BoardBuilder()
+    for f in board.footprints:
+        for p in f.pads:
+            b.pad(f.refdes, p.pin, new.get(p.net or "", p.net), (p.position.x, p.position.y))
+    return b.build()
+
+
+@pytest.mark.parametrize("form", ["{x}_{s}_{c}", "{x}{S}_{C}"])
+def test_side_before_the_channel(form: str) -> None:
+    """DQS0_t_a and DQS0P_A are pairs by name (fifth blind round)."""
+    board, net = _board("LP4_{f}")
+    sides = {"P": ("t", "P"), "N": ("c", "N")}
+    new = dict[str, str]()
+    for f, n in net.items():
+        if m := re.fullmatch(r"(DQS\d|CK)_([AB])_([PN])", f):
+            low, up = sides[m[3]]
+            new[n] = "LP4_" + form.format(x=m[1], s=low, S=up, c=m[2].lower(), C=m[2])
+    result = _check(_renamed(board, new), {f: new.get(n, n) for f, n in net.items()})
+    assert not any("no pair by name" in n for n in result.notes)
+
+
+def test_strobes_that_end_at_the_memory() -> None:
+    """The data nets of channel B count without its strobes, and init says which are missing."""
+    board, net = _board("LP4_{f}")
+    b = BoardBuilder()
+    for f in board.footprints:
+        for p in f.pads:
+            b.pad(
+                f.refdes,
+                p.pin,
+                "nc-" + p.pin if f.refdes == "U1" and (p.net or "").startswith("LP4_DQS1_B") else p.net,
+                (p.position.x, p.position.y),
+            )
+    cut = b.build()
+    assert lpddr4s(cut)[0].channels == "AB"
+    result, groups, _ = _made(cut)
+    assert any(n.startswith("U2: DQS1_B of the memory reach no other part") for n in result.notes)
+    want = {net[f"DQ{i}_B"] for i in range(8, 16)} | {net["DMI1_B"]}
+    assert want in [nets for nets, _ in groups.values()]
+
+
+@pytest.mark.parametrize(("extra", "packs"), [([], []), (["H_DQS"], ["ddr3"])])
+def test_eight_data_nets_alone_are_no_dram(extra: list[str], packs: list[str]) -> None:
+    """A HyperRAM has eight data nets and no strobe pair or address (fifth blind round)."""
+    b = BoardBuilder()
+    for i, n in enumerate([*(f"H_DQ{i}" for i in range(8)), "H_CKP", "H_CKN", "H_RWDS", *extra]):
+        b.pad("U1", str(i), n, (0, i)).pad("U2", str(i), n, (9, i))
+    result = build(b.build(), "b.kicad_pcb")
+    assert result.packs == packs and any("no memory pack" in n for n in result.notes) != bool(packs)
+
+
 @pytest.mark.parametrize(("value", "told"), [("XCZU3EG-SBVA484", False), ("XC7A100T", True), ("SoC", True)])
 def test_whose_limits_they_are(value: str, told: bool) -> None:
     result = build(_board("LP4_{f}", value=value)[0], "b.kicad_pcb")

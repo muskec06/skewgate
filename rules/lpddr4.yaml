@@ -86,14 +86,14 @@ derive:
     clock: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
     members:
       - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_A(?:_[PNTCpntc]|[PN]|\+|-)'}
-      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_[PNTCpntc]_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_?[PNTCpntc]_A'}
       - {regex: '(?P<prefix>(?:.*?_)?)DQS_?A(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
   - template: dqs_pair
     name: "DQS{lane}_B_pair"
     clock: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
     members:
       - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_B(?:_[PNTCpntc]|[PN]|\+|-)'}
-      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_[PNTCpntc]_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_?[PNTCpntc]_B'}
       - {regex: '(?P<prefix>(?:.*?_)?)DQS_?B(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
   - template: dqs_pair
     name: "DQS{lane}_pair"
@@ -109,7 +109,7 @@ derive:
     name: "CK_pair"
     members:
       - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?(?:_[AB])?(?:_[PNTCpntc]|[PN]|\+|-)', lane_from: null}
-      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?_[PNTCpntc]_[AB]', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?_?[PNTCpntc]_[AB]', lane_from: null}
 
 impedance:
   - name: lpddr4-single-ended
