@@ -57,7 +57,7 @@
     "pass": true,
     "pyproject": "0.11.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 6.66s"
+    "wheel": "1 passed in 7.75s"
   },
   "verdicts": {
     "boards": {

@@ -123,6 +123,7 @@ step files of the next phase from this list.
 | 51 | DDR4 and x8 by the balls | ball tables for DDR3 x8, DDR4 x16 and x8; fourth blind round; gate |
 | 52 | LPDDR4 | pack from UG583; init by names and balls; fifth blind round; gate |
 | 53 | PolarFire and an LPDDR4 board | pack from Microchip's guide; polarfire-som here; triage; gate |
+| 54 | PolarFire DDR and 0.12.0 | DDR3 and DDR4 packs; room in the gate chain; release 0.12.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

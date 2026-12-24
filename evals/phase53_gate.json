@@ -1,0 +1,323 @@
+{
+  "gate": "phase53",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase40": true,
+      "phase41": true,
+      "phase42": true,
+      "phase43": true,
+      "phase44": true,
+      "phase45": true,
+      "phase46": true,
+      "phase47": true,
+      "phase48": true,
+      "phase49": true,
+      "phase5": true,
+      "phase50": true,
+      "phase51": true,
+      "phase52": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "limit_s": 1800.0,
+    "pass": true,
+    "stale": [],
+    "wall_s": 1704.6
+  },
+  "init": {
+    "boards": {
+      "artix-dc-scm": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3",
+          "artix7"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "butterstick": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ecp5-ddr3",
+          "ecp5"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "data-center-dram-tester": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr4",
+          "7series"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "flyby-fixture": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "mpsoc-fixture": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr4",
+          "ultrascale"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "zynq7020-som": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "zynq-ps-ddr3",
+          "zynq7"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "zynq7035-som": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3",
+          "zynq-ps-ddr3",
+          "zynq7"
+        ],
+        "pass": true,
+        "prefixes": true
+      }
+    },
+    "pass": true
+  },
+  "lpddr4": {
+    "groups": 11,
+    "longer_net_found": true,
+    "memories": [
+      [
+        "U12",
+        "AB"
+      ]
+    ],
+    "missing": 0,
+    "named_by_init": 54,
+    "open_net_found": true,
+    "pass": true,
+    "t2_checks_s": 35.2
+  },
+  "memories": {
+    "boards": {
+      "artix-dc-scm": [
+        "U7"
+      ],
+      "butterstick": [
+        "U11",
+        "U12"
+      ],
+      "data-center-dram-tester": [],
+      "flyby-fixture": [],
+      "hdi-fixture": [],
+      "zynq7020-som": [
+        "U1"
+      ],
+      "zynq7035-som": [
+        "U10",
+        "U12",
+        "U13",
+        "U9"
+      ]
+    },
+    "pass": true
+  },
+  "names": {
+    "boards": {
+      "artix-dc-scm": {
+        "groups": 7,
+        "missing": 0,
+        "named_by_init": 47,
+        "nets": 48,
+        "pass": true
+      },
+      "butterstick": {
+        "groups": 9,
+        "missing": 0,
+        "named_by_init": 54,
+        "nets": 54,
+        "pass": true
+      },
+      "zynq7020-som": {
+        "groups": 6,
+        "missing": 0,
+        "named_by_init": 72,
+        "nets": 72,
+        "pass": true
+      },
+      "zynq7035-som": {
+        "groups": 23,
+        "missing": 0,
+        "named_by_init": 348,
+        "nets": 348,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "pack": {
+    "compared": 7,
+    "pass": true,
+    "wrong": []
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "103 passed in 5 files"
+  },
+  "series": {
+    "boards": {
+      "artix-dc-scm": {
+        "chains": 32,
+        "pairs_joined": 0
+      },
+      "butterstick": {
+        "chains": 2,
+        "pairs_joined": 0
+      },
+      "data-center-dram-tester": {
+        "chains": 57,
+        "pairs_joined": 0
+      },
+      "flyby-fixture": {
+        "chains": 0,
+        "pairs_joined": 0
+      },
+      "hdi-fixture": {
+        "chains": 0,
+        "pairs_joined": 0
+      },
+      "zynq7020-som": {
+        "chains": 30,
+        "pairs_joined": 0
+      },
+      "zynq7035-som": {
+        "chains": 57,
+        "pairs_joined": 0
+      }
+    },
+    "pass": true
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 6.1,
+      "reference_mask_range": 7.7,
+      "zynq7035-som_mask_range": 8.3
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 11.3,
+    "t2_walls_s": [
+      11.3
+    ]
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 79,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 72,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "mpsoc-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 4
+      },
+      "polarfire-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 23,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 209,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  }
+}

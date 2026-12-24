@@ -1,0 +1,21 @@
+# Phase 53 — PolarFire and an LPDDR4 board
+
+## Handoff notes
+
+### 01-polarfire-pack — done (a84d159)
+- What exists: rules/polarfire-lpddr4.yaml; `PackFile.derive_from` (packs.py `load_pack`); init.py `FAMILIES["polarfire"]`, `Family.amd`,
+  `AMD_PACKS`; tests/test_polarfire_pack.py.
+- Next step will use: antmicro/polarfire-som 1c787f6 (Apache-2.0): init gives 11 groups, 54 `names`, endpoints U1, U12; no own finding but
+  34 t1.open_net with the new pack.
+- Run: `uv run pytest -q tests/test_polarfire_pack.py`
+- Decision: D-240. The guide was read in its web edition, not as a PDF.
+- Open/problem: DDR3 and DDR4 on PolarFire have limits in the same guide, no pack yet (docs/triage/pack-sources.md).
+
+## Phase 53 — PolarFire and an LPDDR4 board
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | done | a84d159 |
+| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | done | 96156fc |
+| [03-triage](steps/phase-53/03-triage.md) | done | 101391e |
+| [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | done | HASH |

@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 53 — PolarFire and an LPDDR4 board.
+Phase 54 — PolarFire DDR and 0.12.0.
