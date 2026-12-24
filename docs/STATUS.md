@@ -70,7 +70,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
 | [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
-| [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | HASH |
+| [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | 6bea04a |
 | [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | pending | |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
 
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03a-third-round-fixes — done (HASH)
+### 03a-third-round-fixes — done (6bea04a)
 - What exists: constraints/pairs.py (`_low_forms`, `complement(net, names)`), balls.py `aliases` (second prefix), init.py `_controller`, packs.py `own_base`; board/model.py SERIES_OHM 51, split terminations; tests/test_third_round.py
 - Next step will use: CHANGELOG "Unreleased", tests/data/findings-0.9.0.json as the model for 0.10.0
 - Run: uv run pytest -q tests/test_third_round.py
