@@ -64,7 +64,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
 | [02-board-map](steps/phase-44/02-board-map.md) | done | 00ef577 |
-| [03-release-0-9](steps/phase-44/03-release-0-9.md) | done | HASH |
+| [03-release-0-9](steps/phase-44/03-release-0-9.md) | done | e4d2ed0 |
 | [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | pending | |
 
 ## Open items
@@ -83,7 +83,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0-9 — done (HASH)
+### 03-release-0-9 — done (e4d2ed0)
 - What exists: version 0.9.0; a findings.json written by the code of 0.8.0 is read by diff and --previous (artix-dc-scm 9 new, 25 changed, 0 gone; zynq7035-som 196 new); package test 1 passed
 - Next step will use: scripts/gate_phase41.py `release` and scripts/gate_phase43.py as models; report/board_map.py; docs/triage reasons of t2.reference_plane
 - Run: uv run pytest -q -m package
