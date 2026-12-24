@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""phase-53/01 (D-240): Microchip's LPDDR4 limits for PolarFire, and packs that share derive rules."""
+"""phase-53/01, 54/01 (D-240): Microchip's limits for PolarFire, and packs that share derive rules."""
 
 from __future__ import annotations
 
@@ -72,21 +72,49 @@ def test_other_parts_are_no_polarfire(value: str) -> None:
     assert build(_board(value), "b.kicad_pcb").packs == ["lpddr4"]
 
 
-def test_ddr3_on_polarfire_says_whose_limits() -> None:
-    nets = [
-        *(f"D_DQ{i}" for i in range(8)),
-        "D_DQS0_P",
-        "D_DQS0_N",
-        *(f"D_A{i}" for i in range(14)),
-        "D_CK_P",
-        "D_CK_N",
-    ]
+COMMANDS = ("BA0", "BA1", "RAS_N", "CAS_N", "WE_N", "CS_N", "CKE", "ODT")
+
+
+def _ddr(kind: str, value: str, buses: tuple[str, ...] = ("D_",)) -> Board:
+    more = ("BA2",) if kind == "ddr3" else ("BG0", "ACT_N")
     b = BoardBuilder()
-    for i, n in enumerate(nets):
-        b.pad("U1", str(i), n, (0, i)).pad("U2", str(i), n, (9, i))
-    result = build(b.value("U1", "MPF300T-FCG1152").build(), "b.kicad_pcb")
-    assert result.packs == ["ddr3"]
-    assert any(n.startswith("memory pack ddr3: its limits are AMD's") and "U1" in n for n in result.notes)
+    for k, prefix in enumerate(buses):
+        nets = [*(f"DQ{i}" for i in range(16)), *(f"DQS{i}_{s}" for i in (0, 1) for s in "PN"), "DM0", "DM1"]
+        nets += [*(f"A{i}" for i in range(14)), *COMMANDS, *more, "CK_P", "CK_N"]
+        for i, n in enumerate(nets):
+            b.pad("U1", f"{k}-{i}", prefix + n, (0, i + 60 * k)).pad(f"U{k + 2}", str(i), prefix + n, (9, i + 60 * k))
+    return b.value("U1", value).build()
+
+
+@pytest.mark.parametrize("kind", ["ddr3", "ddr4"])
+@pytest.mark.parametrize("buses", [("D_",), ("P_", "Q_")])
+def test_ddr3_and_ddr4(kind: str, buses: tuple[str, ...]) -> None:
+    result, groups, _ = _made(_ddr(kind, "MPF300T-FCG1152", buses))
+    assert result.packs == [f"polarfire-{kind}"]
+    assert not any("limits are AMD's" in n for n in result.notes)
+    skew = {n[:7]: g.max_skew.value for n, (_, g) in groups.items() if g.max_skew}
+    assert skew == {"DQ_lane": 25.0, "ADDR_CM": 100.0}
+    assert sum(len(nets) for n, (nets, _) in groups.items() if n.startswith("DQ_lane")) == 18 * len(buses)
+    assert all(g.relative_to for _, g in groups.values() if g.max_skew)
+    assert all(g.max_pair_skew is None and g.max_clock_lag is None for _, g in groups.values())
+
+
+@pytest.mark.parametrize("kind", ["ddr3", "ddr4"])
+def test_the_lanes_are_those_of_the_base_pack(kind: str) -> None:
+    pack = load_pack(find_pack(f"polarfire-{kind}"))
+    assert pack.derive == load_pack(find_pack(kind)).derive
+    low, high = {"ddr3": (0.9 * 40, 1.1 * 50), "ddr4": (45.0, 55.0)}[kind]
+    (single,) = [i for i in pack.impedance if not i.differential]
+    assert single.target and single.tolerance
+    band = [single.target.value * (1 + k * single.tolerance.value / 100) for k in (-1, 1)]
+    assert band == pytest.approx([low, high], abs=0.1)
+
+
+def test_ddr4_on_ecp5_says_whose_limits() -> None:
+    """Lattice's DDR3 pack is no DDR4 pack: AMD's limits, and a note that they are."""
+    result = build(_ddr("ddr4", "LFE5UM5G-85F"), "b.kicad_pcb")
+    assert result.packs[0] == "ddr4"
+    assert any(n.startswith("memory pack ddr4: its limits are AMD's") and "U1" in n for n in result.notes)
 
 
 def test_the_length_limit_is_checked(tmp_path: Path) -> None:

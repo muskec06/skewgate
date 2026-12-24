@@ -19,6 +19,7 @@ of the same name.
 | 7series.yaml | Kintex-7, Virtex-7, Spartan-7: VCCO per I/O standard (UG471 Table 1-55) | bank VCCO |
 | zynq7.yaml | VCCO per I/O standard of the PL banks (UG471 Table 1-55) | bank VCCO |
 | ultrascale.yaml | VCCO per I/O standard of HP, HR and HD banks (UG571 Table 1-77), GC and HDGC clock pins | bank VCCO |
+| polarfire-ddr3.yaml, polarfire-ddr4.yaml | DDR3 and DDR4 on Microchip PolarFire (same guide, 7.1 and 7.3); derive rules of ddr3.yaml and ddr4.yaml | skew, impedance |
 | polarfire-lpddr4.yaml | LPDDR4 on Microchip PolarFire (memory controller guide rev. H, 7.4.2); derive rules of lpddr4.yaml | skew, CK to DQS, length, impedance |
 | ultrascale-ddr3.yaml | DDR3 on UltraScale and UltraScale+, PL and PS (UG583 Tables 29-34, 40, 41) | skew, CK to DQS, impedance |
 

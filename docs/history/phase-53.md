@@ -2,6 +2,15 @@
 
 ## Handoff notes
 
+### 02-polarfire-board — done (96156fc)
+- What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
+  (six boards in 19 s instead of whole trees).
+- Next step will use: tier 2 with its constraints: 14 s, deterministic; own findings are 34 t1.open_net, all else quiet.
+- Run: `uv run skewgate check boards/polarfire-som/polarfire-som.kicad_pcb --tier 2 --constraints boards/polarfire-som/constraints.yaml`
+- Open/problem: the 34 open nets look false: KiCad sees one missing connection. `graph.touches` joins a via and a pad only when the via's
+  ring meets the pad's inscribed circle (D-058), so a via on the end of a long narrow pad is left out; the model has no pad angle.
+  KiCad's one, DQ7 on In2.Cu, is a joint of two arcs 1e-6 mm apart. The board is not in the gates' list yet (53/04).
+
 ### 01-polarfire-pack — done (a84d159)
 - What exists: rules/polarfire-lpddr4.yaml; `PackFile.derive_from` (packs.py `load_pack`); init.py `FAMILIES["polarfire"]`, `Family.amd`,
   `AMD_PACKS`; tests/test_polarfire_pack.py.

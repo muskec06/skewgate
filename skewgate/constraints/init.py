@@ -70,7 +70,8 @@ RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's 
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq-7000 PS controller, D-141)
 LP_PACK = "lpddr4"
 LP_BITS = frozenset(range(6))  # CA0 to CA5
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, "polarfire-lpddr4", PS_PACK)
+POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polarfire-lpddr4"}
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *POLARFIRE.values())
 AMD_PACKS = ("ddr3", "ddr4", LP_PACK)  # taken for a controller of any maker that has no pack of its own
 
 
@@ -110,7 +111,7 @@ FAMILIES = {
         "Microchip PolarFire",
         re.compile(r"(?<![A-Z0-9])MPFS?\d{3}", re.IGNORECASE),
         None,
-        {LP_PACK: "polarfire-lpddr4"},
+        POLARFIRE,
     ),
 }
 IGNORED_NETS = {"", "NC"}
@@ -761,7 +762,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             (pk, x) for pk, x in packs_of if x == mem[1] or tied or pk in (PS_PACK, LP_PACK) or _has_addresses(x, nets)
         ]
         if family:
-            packs_of = [(family.memory.get(pk, pk) if pk == LP_PACK else pk, x) for pk, x in packs_of]
+            packs_of = [(family.memory.get(pk, pk), x) for pk, x in packs_of]
         if tied or len(packs_of) > 1 or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
             bus_packs = packs_of
     includes: list[str] = []

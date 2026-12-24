@@ -1,0 +1,50 @@
+# DDR4 rule pack for the DDR controller of PolarFire SoC and PolarFire FPGAs (Microchip).
+# Values read verbatim from the maker's web edition of the guide (phase-54/01, D-240); no PDF of revision H was at hand.
+# Net names and lanes are those of rules/ddr4.yaml.
+version: 1
+pack:
+  name: polarfire-ddr4
+  title: DDR4 SDRAM on Microchip PolarFire and PolarFire SoC
+  notes:
+    - "The guide has no number for the skew inside the CK and DQS pairs, for CK to DQS or for lengths; the pack has no limit for them."
+    - "Impedance targets carry 10 % of fabrication, which the guide does not state."
+    - "RESET is not timed and stays out of ADDR_CMD."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 25 ps         # DQ, DM to DQS, +/-
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3.2.1 Skew Matching Constraints, DQ and DM with respect to DQS within +/-25 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 100 ps        # address, command and control to CK, +/-
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3.2.1 Skew Matching Constraints, address and command groups with respect to CK within +/-100 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3.2.1 Skew Matching Constraints (no number for the skew inside a pair)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3.2.1 Skew Matching Constraints (no number for the skew inside a pair or to CK)"}
+
+derive_from: ddr4
+
+impedance:
+  - name: polarfire-ddr4-single-ended
+    layers: ["*.Cu"]
+    target: 50 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3 DDR4: Z0 is typically 50 ohm (10 % added)"}
+  - name: polarfire-ddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 100 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.3 DDR4: Zdiff is typically 100 ohm (10 % added)"}

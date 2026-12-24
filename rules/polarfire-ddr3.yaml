@@ -1,0 +1,50 @@
+# DDR3 rule pack for the DDR controller of PolarFire SoC and PolarFire FPGAs (Microchip).
+# Values read verbatim from the maker's web edition of the guide (phase-54/01, D-240); no PDF of revision H was at hand.
+# Net names and lanes are those of rules/ddr3.yaml.
+version: 1
+pack:
+  name: polarfire-ddr3
+  title: DDR3/DDR3L SDRAM on Microchip PolarFire and PolarFire SoC
+  notes:
+    - "The guide has no number for the skew inside the CK and DQS pairs, for CK to DQS or for lengths; the pack has no limit for them."
+    - "Impedance targets carry 10 % of fabrication, which the guide does not state."
+    - "RESET is not timed and stays out of ADDR_CMD."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 25 ps         # DQ, DM to DQS, +/-
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2 Skew Constraints For Signal Groups, DQ and DM with respect to DQS within +/-25 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 100 ps        # address, command and control to CK, +/-
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2 Skew Constraints For Signal Groups, address and command groups with respect to CK within +/-100 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2 Skew Constraints For Signal Groups (no number for the skew inside a pair)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2 Skew Constraints For Signal Groups (no number for the skew inside a pair or to CK)"}
+
+derive_from: ddr3
+
+impedance:
+  - name: polarfire-ddr3-single-ended
+    layers: ["*.Cu"]
+    target: 45.5 ohm        # 36 to 55 ohm: 40 to 50 ohm, 10 % each side
+    tolerance: 20.9 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2: 40 to 50 ohm for single-ended signals (10 % added)"}
+  - name: polarfire-ddr3-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 95.5 ohm        # 81 to 110 ohm: 90 to 100 ohm, 10 % each side
+    tolerance: 15.2 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.1.1.2: 90 to 100 ohm for differential signals (10 % added)"}

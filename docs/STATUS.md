@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-54/01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-54/02-gate-time](steps/phase-54/02-gate-time.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-53-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
 
@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | pending | |
+| [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | HASH |
 | [02-gate-time](steps/phase-54/02-gate-time.md) | pending | |
 | [03-release-0120](steps/phase-54/03-release-0120.md) | pending | |
 | [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
@@ -93,6 +93,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-polarfire-ddr — done (HASH)
+- What exists: rules/polarfire-ddr3.yaml, rules/polarfire-ddr4.yaml; init.py `POLARFIRE`; tests/test_polarfire_pack.py.
+- Next step will use: evals/gate_runs.json (seconds and start of each gate); scripts/run_gates.py `BATCHES`, scripts/shared_runs.py. The
+  chain of gates 5, 8-52 took 1704.6 s of 1800 s.
+- Run: `uv run pytest -q tests/test_polarfire_pack.py`
+- Open/problem: no public PolarFire board with DDR3 or DDR4 was run; the packs are tested on built boards only.
+
 ### 04-phase53-gate — done (0e343ee)
 - What exists: scripts/gate_phase53.py -> evals/phase53_gate.json PASS; phase-54 step files; report docs/reports/2026-12-24-phase-53-phase-end.md
 - Next step will use: rules/polarfire-lpddr4.yaml as the model; the same guide, 7.1.1.2 and 7.3.2.1 (docs/triage/pack-sources.md)
@@ -107,12 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_connectivity.py`
 - Decision: D-241. The other boards here have the same findings as before.
 - Open/problem: none; impedance on this board is judged with a wide band (the guide leaves 40 or 50 ohm open).
-
-### 02-polarfire-board — done (96156fc)
-- What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
-  (six boards in 19 s instead of whole trees).
-- Next step will use: tier 2 with its constraints: 14 s, deterministic; own findings are 34 t1.open_net, all else quiet.
-- Run: `uv run skewgate check boards/polarfire-som/polarfire-som.kicad_pcb --tier 2 --constraints boards/polarfire-som/constraints.yaml`
-- Open/problem: the 34 open nets look false: KiCad sees one missing connection. `graph.touches` joins a via and a pad only when the via's
-  ring meets the pad's inscribed circle (D-058), so a via on the end of a long narrow pad is left out; the model has no pad angle.
-  KiCad's one, DQ7 on In2.Cu, is a joint of two arcs 1e-6 mm apart. The board is not in the gates' list yet (53/04).

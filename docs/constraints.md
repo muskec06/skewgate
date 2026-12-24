@@ -37,7 +37,7 @@ Which packs init picks (D-121):
 | Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus; zynq7, `fpga:` entry | UG933 Table 5-9 for PS (D-141), UG471 Table 1-55 for PL banks (D-178) |
 | UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |
 | any | LPDDR4 | lpddr4 | UG583's limits for the Zynq UltraScale+ PS; a note for every other controller (D-237) |
-| PolarFire, PolarFire SoC (`MPF...`, `MPFS...`) | LPDDR4 | polarfire-lpddr4 | Microchip's limits (D-240); no family pack; DDR3 and DDR4 get AMD's limits and a note |
+| PolarFire, PolarFire SoC (`MPF...`, `MPFS...`) | DDR3 / DDR4 / LPDDR4 | polarfire-ddr3, polarfire-ddr4, polarfire-lpddr4 | Microchip's limits (D-240); no family pack |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one
