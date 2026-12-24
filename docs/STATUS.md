@@ -84,7 +84,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase44-gate — done (HASH)
+### 04-phase44-gate — done (80a72ab)
 - What exists: scripts/gate_phase44.py -> evals/phase44_gate.json PASS; phase-45 step files; report docs/reports/2026-12-24-phase-44-phase-end.md
 - Next step will use: board/planes.py `Planes(board, nets).over(points, nets, layers)`; checks/t2/reference.py `_tracks(board)`; checks/t1/open_net.py as model of a check
 - Run: python3 scripts/run_gates.py 44

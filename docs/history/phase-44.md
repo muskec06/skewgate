@@ -16,4 +16,4 @@
 | [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
 | [02-board-map](steps/phase-44/02-board-map.md) | done | 00ef577 |
 | [03-release-0-9](steps/phase-44/03-release-0-9.md) | done | e4d2ed0 |
-| [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | done | HASH |
+| [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | done | 80a72ab |

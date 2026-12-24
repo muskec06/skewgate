@@ -15,7 +15,7 @@ alone it takes 3.9 s. Gates 40-44 were run again on the idle machine and passed.
 | 44/01 copper-in-the-gap | 85bb405 | gap findings name the copper above and below |
 | 44/02 board-map | 00ef577 | marks per layer in report.html, linked to the rows |
 | 44/03 release-0-9 | e4d2ed0 | version 0.9.0 |
-| 44/04 phase44-gate | HASH | gate PASS; phase 45 written |
+| 44/04 phase44-gate | 80a72ab | gate PASS; phase 45 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
