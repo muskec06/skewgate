@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import shared_runs
@@ -61,10 +62,13 @@ def repeatability() -> dict[str, object]:
 def openems_twice() -> dict[str, object]:
     """Tier 3 no longer runs openEMS unless asked (D-184): one address line of the reference board, solved twice."""
     line = z0_line(LINE, F_MAX)
-    z0: list[float] = []
-    for _ in range(2):
+
+    def solve(_: int) -> float:
         with tempfile.TemporaryDirectory(prefix="skewgate-gate19-") as tmp:
-            z0.append(solved_z0(run(line, F_MAX, 40.0, Path(tmp))))
+            return solved_z0(run(line, F_MAX, 40.0, Path(tmp)))
+
+    with ThreadPoolExecutor(2) as pool:  # side by side: a fifth less time than one after the other (phase-49/04)
+        z0 = list(pool.map(solve, range(2)))
     own = line_z0(OuterSection(LINE.width, LINE.height, LINE.eps_r, LINE.copper))
     near = abs(z0[0] / own - 1) < 0.04
     return {"z0": z0, "own_solve": round(own, 2), "pass": z0[0] == z0[1] and near}

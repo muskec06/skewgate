@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yaml
@@ -151,10 +152,11 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase35", "times": times()}  # first, alone on the machine
+    with ThreadPoolExecutor(1) as pool:  # the reader's tests need nothing of the other parts
+        read = pool.submit(reader)
+        result |= {"first_run": first_run(), "lengths": lengths()}
     result |= {
-        "first_run": first_run(),
-        "lengths": lengths(),
-        "reader": reader(),
+        "reader": read.result(),
         "phase_tests": phase_tests(),
         "verdicts": verdicts(tier2_runs()),
         "gates": earlier(),

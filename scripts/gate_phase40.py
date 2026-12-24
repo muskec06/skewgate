@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -73,10 +74,12 @@ def tiers(runs: dict[str, dict[str, Any]]) -> dict[str, object]:
 
 def mask() -> dict[str, object]:
     cmd = [sys.executable, str(ROOT / "scripts" / "calibrate_crosstalk.py"), "--check"]
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    with ThreadPoolExecutor(1) as pool:  # the two are independent
+        solved = pool.submit(solved_crosstalk)
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
     last = (proc.stdout.strip().splitlines() or ["0 nothing printed"])[-1]
     worst = float(last.split()[-1]) if proc.returncode == 0 else 9.9
-    trial = solved_crosstalk()
+    trial = solved.result()
     return {"bound_check": last, "worst": worst, "trial": trial, "pass": worst <= BOUND and bool(trial["pass"])}
 
 
