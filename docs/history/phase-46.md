@@ -16,4 +16,4 @@
 | [01-what-forms-the-slot](steps/phase-46/01-what-forms-the-slot.md) | done | 3a6d188 |
 | [02-ipc2581-planes](steps/phase-46/02-ipc2581-planes.md) | done | bebb357 |
 | [03-gate-chain-time](steps/phase-46/03-gate-chain-time.md) | done | ac19c98 |
-| [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | done | HASH |
+| [04-phase46-gate](steps/phase-46/04-phase46-gate.md) | done | a8c5bb7 |

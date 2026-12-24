@@ -86,7 +86,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase46-gate — done (HASH)
+### 04-phase46-gate — done (a8c5bb7)
 - What exists: scripts/gate_phase46.py -> evals/phase46_gate.json PASS; phase-47 step files; report docs/reports/2026-12-24-phase-46-phase-end.md
 - Next step will use: rules/zynq7.yaml as model; checks/t2/fpga_pins.py; UG571 v1.16 Table 1-77 (docs.amd.com/api/khub/documents/kFbaUC5HGcXyGNauhgU6Gw/content, pdftotext -layout)
 - Run: python3 scripts/run_gates.py 46

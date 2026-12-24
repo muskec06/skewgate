@@ -13,7 +13,7 @@ no slot left. IPC-2581 files (Altium, Allegro) get the same plane checks as KiCa
 | 46/01 what-forms-the-slot | 3a6d188 | the two holes, their clearance and the one that is needed |
 | 46/02 ipc2581-planes | bebb357 | contours and cutouts read as filled copper |
 | 46/03 gate-chain-time | ac19c98 | times measured once and shared; more gates side by side |
-| 46/04 phase46-gate | HASH | gate PASS; phase 47 written |
+| 46/04 phase46-gate | a8c5bb7 | gate PASS; phase 47 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
