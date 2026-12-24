@@ -11,6 +11,7 @@ pack:
     - "`topology: {ddr4: dimm}` takes the DIMM tables (43, 44) for a board routed to a DIMM socket, measured FPGA to socket; the impedance targets stay the component ones (Tables 20 and 24)."
     - "Fly-by: address/command/control is checked against CK between the board's `endpoints` (FPGA and one memory device); per-device checks for several devices are not modelled yet."
     - "ECC check bits CB<n> form CB_lane against DQS8. On x4 DIMMs each byte has two strobes (DQS<n> and DQS<n+9>); the lane is checked against DQS<n> only, a screening simplification."
+    - "One set of limits for the PL and the DDR controller of the Zynq UltraScale+ PS (UG583 Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS)); Spartan UltraScale+ has a chapter of its own with the same skew limits (Ch. 3, Tables 114 and 115, p. 154-155)."
     - "ALERT_N (open drain, memory to FPGA) and RESET_N are not timed and stay out of ADDR_CMD."
     - "Skew checks exclude package delay unless fpga.package_delays is given (D-039)."
 

@@ -14,7 +14,7 @@ uv run skewgate constraints init board.kicad_pcb --out constraints.yaml
 ```
 
 writes a skeleton and prints `check:` lines for what it could not decide (D-113). From the board
-model alone it picks the memory pack (ddr3 or ddr4) and its net-name prefix (the prefix with the
+model alone it picks the memory pack (ddr3 or ddr4, or the vendor's own) and its net-name prefix (the prefix with the
 most `DQ<n>` nets; ddr4 when that prefix also has `BG<n>` or `ACT`), the artix7 pack when a
 footprint names an XC7A part, `endpoints` (the two footprints with the most pads on the lane
 nets, FPGA first), plane layers (the zone fills cover half the copper area,
@@ -34,6 +34,7 @@ Which packs init picks (D-121):
 | Artix-7 (`XC7A...`) | DDR3 / DDR4 | ddr3 or ddr4, artix7, `fpga:` entry | Xilinx MIG values |
 | Lattice ECP5 (`LFE5U...`, `ECP5U...`) | DDR3 | ecp5-ddr3, ecp5, `fpga:` entry | FPGA-TN-02038 values; add `lpf:` and `pinout:` for t2.fpga_pins |
 | Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus; zynq7, `fpga:` entry | UG933 Table 5-9 for PS (D-141), UG471 Table 1-55 for PL banks (D-178) |
+| UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one

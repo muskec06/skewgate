@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-gate-chain-time — done (ac19c98)
+- What exists: scripts/shared_runs.py (`timed`), scripts/gate_phase29.py (`within`), run_gates.py `TOGETHER`; chain 5, 8-45 in 27.0 min
+- Moved: T2 time of the reference board from gates 33-46 to gate 32 (once per code); a missed T1 (gates 29, 30), T2 or t2.impedance time (gate 40) is taken again alone, at most twice, all values in the JSON; gates 42 and later run three at once
+- Next step will use: scripts/gate_phase46.py `chain`, `ipc2581`
+- Run: python3 scripts/run_gates.py 5 $(seq 8 46)
+- Open/problem: gates 37, 38, 41 time in-process work against 60 s without a second try (about 20 s here); t2.return_via was skipped in the 46/02 comparison (no board sets its limit): repeated with a 1 mm trial limit, 47, 39 and 19 findings, same in both files
+
 ### 02-ipc2581-planes — done (bebb357)
 - What exists: board/ipc2581.py reads contours and `Cutout` as fills (`_ring`, `_one_contour`, `_drawn_outlines`); board/foreign.py `foreign_copper`, `items_by_layer` (moved from t1.stale_fill). Same findings of the four plane checks from the .kicad_pcb and its export on butterstick, zynq7020-som, zynq7035-som (196 of 196 on the last)
 - Next step will use: scripts/run_gates.py, scripts/shared_runs.py, evals/gate_runs.json

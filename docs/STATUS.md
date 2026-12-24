@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-47/02-ultrascale-init](steps/phase-47/02-ultrascale-init.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-47/02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-46-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46
 
@@ -66,7 +66,8 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
-| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | pending | |
+| [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | HASH |
+| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
@@ -86,6 +87,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-ultrascale-init — done (HASH)
+- What exists: `FAMILIES["ultrascale"]`, `Family.ps_pack`; rules/ultrascale-ddr3.yaml; note in rules/ddr4.yaml; tests/test_ultrascale_init.py
+- Next step will use: packs.py `derive_groups(pack, derive, nets, only_prefix)`, `resolve`; init.py `buses`, `_bus_pack`, `_tied_buses`
+- Run: uv run pytest -q tests/test_ultrascale_init.py
+- Decision: D-214: UG583 has one set of limits for PL and PS, so no PS pack; DDR3 there differs from the 7-series pack, so a pack of its own
+- Open/problem: a second bus with the same pack is not written by init (new step 02b); Kintex-7, Virtex-7 and Spartan-7 parts are still unknown to init
+
 ### 01-ultrascale-pack — done (e70c09d)
 - What exists: rules/ultrascale.yaml (73 standards, `_(?:HD)?GC_` clock pins), tests/test_ultrascale_pack.py; the 69 of Table 1-77 read twice (pdftotext -layout; -bbox by word position), 0 differ; the 4 HD-only ones once
 - Next step will use: constraints/init.py `FAMILIES`, `PS_PACK`; UG583 for the PS DDR4 limits (docs.amd.com; D-061)
@@ -99,10 +107,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 46
 - Decision: D-212 (phase 47)
 - Open/problem: none
-
-### 03-gate-chain-time — done (ac19c98)
-- What exists: scripts/shared_runs.py (`timed`), scripts/gate_phase29.py (`within`), run_gates.py `TOGETHER`; chain 5, 8-45 in 27.0 min
-- Moved: T2 time of the reference board from gates 33-46 to gate 32 (once per code); a missed T1 (gates 29, 30), T2 or t2.impedance time (gate 40) is taken again alone, at most twice, all values in the JSON; gates 42 and later run three at once
-- Next step will use: scripts/gate_phase46.py `chain`, `ipc2581`
-- Run: python3 scripts/run_gates.py 5 $(seq 8 46)
-- Open/problem: gates 37, 38, 41 time in-process work against 60 s without a second try (about 20 s here); t2.return_via was skipped in the 46/02 comparison (no board sets its limit): repeated with a 1 mm trial limit, 47, 39 and 19 findings, same in both files

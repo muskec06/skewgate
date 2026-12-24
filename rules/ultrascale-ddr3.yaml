@@ -1,0 +1,128 @@
+# DDR3/DDR3L rule pack for UltraScale and UltraScale+ memory interfaces (PL and the Zynq UltraScale+ PS).
+# Not for 7-series MIG designs (ddr3) or the Zynq-7000 PS (zynq-ps-ddr3): their limits differ.
+# Values read verbatim from UG583 v1.29 (PDF from docs.amd.com, phase-47/02, D-061).
+version: 1
+pack:
+  name: ultrascale-ddr3
+  title: DDR3/DDR3L SDRAM on UltraScale and UltraScale+ (UG583, fly-by topology)
+  notes:
+    - "Lane groups are derived from net names as in the ddr3 pack: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK|CLK_P/_N; set `prefixes: {ultrascale-ddr3: <prefix>}` when other buses share the names."
+    - "UG583 gives one set of limits for the PL and the processor's controller; package flight times must be included, so boards need package delay (fpga entry or KiCad 10 pad die_delay)."
+    - "`topology: {ultrascale-ddr3: dimm}` takes the DIMM tables (40, 41), measured FPGA to socket."
+    - "RESET is not timed and stays out of ADDR_CMD."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 10 ps         # dq, dm to DQS, +/-
+    verified: true
+    source: &t33 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR3/3L SDRAM (PL and PS), Table 33 DDR3 SDRAM Data Group Skew Constraints, p. 60"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 8 ps          # address/command/control to CK, +/-
+    verified: true
+    source: &t34 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for DDR3/3L SDRAM (PL and PS), Table 34 DDR3 SDRAM Address, Command, and Control Skew Constraints, p. 60"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 2 ps     # ck_p to ck_n
+    verified: true
+    source: *t34
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"  # set by derive
+    max_pair_skew: 2 ps
+    min_clock_lag: -149 ps  # CK minus DQS delay, FPGA to the DRAM of the lane (write leveling)
+    max_clock_lag: 1796 ps
+    verified: true
+    source: *t33
+
+topologies:
+  dimm:  # FPGA to DIMM socket; replaces the same-named templates above
+    - name: dq_lane
+      nets: ["<template>"]
+      max_skew: 10 ps
+      verified: true
+      source: &t40 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, DDR3 UDIMM/RDIMM/SODIMM/LRDIMM Routing Constraints, Table 40 DDR3 DIMM Data Group Skew Constraints, p. 67"}
+    - name: addr_cmd
+      nets: ["<template>"]
+      max_skew: 8 ps
+      verified: true
+      source: &t41 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, DDR3 UDIMM/RDIMM/SODIMM/LRDIMM Routing Constraints, Table 41 DDR3 DIMM Address, Command, and Control Skew Constraints, p. 67"}
+    - name: diff_pair
+      nets: ["<template>"]
+      pairs: true
+      max_pair_skew: 2 ps
+      verified: true
+      source: *t41
+    - name: dqs_pair
+      nets: ["<template>"]
+      pairs: true
+      clock: "<template>"  # set by derive
+      max_pair_skew: 2 ps
+      min_clock_lag: -150 ps  # CK to DQS +/-150 ps, from the UltraScale device to the DIMM (note 1)
+      max_clock_lag: 150 ps
+      verified: true
+      source: *t40
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    relative_to: "{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
+  - template: addr_cmd
+    name: ADDR_CMD
+    relative_to: "{prefix}CK|{prefix}CLK|{prefix}CK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:~\{)?(?:A\d+|BA\d|RAS(?:_[NB])?|CAS(?:_[NB])?|WE(?:_[NB])?|CS\d*(?:_[NB])?|CK_?E\d*|ODT\d*)\}?', lane_from: null}
+  - template: dqs_pair
+    name: "DQS{lane}_pair"
+    clock: "{prefix}CK|{prefix}CLK|{prefix}CK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)_[PN]'}
+  - template: diff_pair
+    name: CK_pair
+    members:
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*_[PN]', lane_from: null}
+
+impedance:
+  # Most specific target wins (phase-9/02): breakout > nets > all. The L3 (between DRAMs) and L4 (to RTT) values
+  # of Tables 29 and 30 (50 and 39 ohm, 90 and 76 ohm) are not told apart from L1.
+  - name: ultrascale-ddr3-single-ended
+    layers: ["*.Cu"]
+    target: 39 ohm          # dq, L1 (main PCB); the general fallback
+    tolerance: 10 %
+    verified: true
+    source: &t31 {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 31 DDR3 SDRAM Impedance, Length, and Spacing Guidelines for Data Signals, L1 (Main PCB), p. 59"}
+  - name: ultrascale-ddr3-addr-cmd
+    layers: ["*.Cu"]
+    nets: ["*A[0-9]*", "*BA[0-9]*", "*CS*", "*ODT*", "*CKE*", "*RAS*", "*CAS*", "*WE*"]
+    target: 36 ohm          # address/command/control, L1 (main PCB)
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 29 DDR3 SDRAM Impedance, Length, and Spacing Guidelines for Address, Command, and Control Signals, L1 (Main PCB), p. 57"}
+  - name: ultrascale-ddr3-breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm          # traces in the device pin field (L0 device breakout, L2 DRAM breakout)
+    target: 50 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Tables 29 and 31, L0 (Device Breakout) and L2 (DRAM Breakout), pp. 57 and 59; 'breakout' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}
+  - name: ultrascale-ddr3-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 76 ohm          # dqs and ck, L1 (main PCB)
+    tolerance: 10 %
+    verified: true
+    source: *t31
+  - name: ultrascale-ddr3-differential-breakout
+    layers: ["*.Cu"]
+    differential: true
+    breakout: 1 mm
+    target: 86 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Tables 30 and 31, L0 and L2 differential impedance, pp. 58 and 59; breakout as above (D-065)"}

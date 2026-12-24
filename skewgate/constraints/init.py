@@ -48,7 +48,8 @@ NET_COVER = 0.01  # nets whose zones cover less of the board are not listed as p
 MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
 RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "zynq-ps-ddr3")
+PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq-7000 PS controller, D-141)
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", PS_PACK)
 
 
 @dataclass(frozen=True)
@@ -60,6 +61,7 @@ class Family:
     pack: str | None  # family pack (io_standards for t2.fpga_pins); None: none yet
     memory: dict[str, str]  # generic memory pack -> this vendor's pack, where one exists
     pin_files: str = "xdc"  # what t2.fpga_pins still needs from the user (named in init's note)
+    ps_pack: str | None = None  # the processor's memory controller, where its limits are not the logic's
 
 
 FAMILIES = {
@@ -67,9 +69,15 @@ FAMILIES = {
     "ecp5": Family(
         "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
     ),
-    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), "zynq7", {}),
+    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), "zynq7", {}, ps_pack=PS_PACK),
+    # Kintex, Virtex, Artix, Spartan UltraScale(+), Zynq UltraScale+ and the K24 and K26 (UG583 covers PL and PS)
+    "ultrascale": Family(
+        "AMD UltraScale/UltraScale+",
+        re.compile(r"X[ACQ](?:[AKSVZ]U\d|K2[46])", re.IGNORECASE),
+        "ultrascale",
+        {"ddr3": "ultrascale-ddr3"},
+    ),
 }
-PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq PS controller, D-141)
 IGNORED_NETS = {"", "NC"}
 
 
@@ -383,17 +391,17 @@ def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: d
     return base
 
 
-def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, default: str) -> str:
-    """zynq-ps-ddr3 when the FPGA's pads on the bus's DQ nets are PS_DDR pins, else ddr4 when the
-    bus has BG<n>/ACT nets, else `default` (the pack chosen for the first bus)."""
+def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, ddr3: str, ps_pack: str | None) -> str:
+    """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the FPGA's pads on the bus's DQ nets are PS_DDR pins, else ddr4
+    when the bus has BG<n>/ACT nets, else `ddr3` (the vendor's DDR3 pack)."""
     rx = re.compile(re.escape(prefix) + r"DQ\d+")
-    if fpga_ref and any(
+    if ps_pack and any(
         p.refdes == fpga_ref and p.net and rx.fullmatch(p.net) and (p.pin_function or "").startswith("PS_DDR")
         for p in board.pads
     ):
-        return PS_PACK
+        return ps_pack
     ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N)?)\}?.*")
-    return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ("ddr3" if default == PS_PACK else default)
+    return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ddr3
 
 
 def _tied_buses(
@@ -513,7 +521,8 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         prefixes = buses(nets)
         tied = {n for n in board.tie_chains() if any(x and n.startswith(x) for x in prefixes)}
         ref = fpga[1].refdes if fpga else None
-        packs_of = [(_bus_pack(board, x, nets, ref, mem[0]), x) for x in prefixes]
+        ddr3, ps_pack = (family.memory.get("ddr3", "ddr3"), family.ps_pack) if family else ("ddr3", None)
+        packs_of = [(_bus_pack(board, x, nets, ref, ddr3, ps_pack), x) for x in prefixes]
         if tied or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
             bus_packs = packs_of
     includes: list[str] = []

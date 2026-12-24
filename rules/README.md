@@ -18,6 +18,7 @@ of the same name.
 | artix7.yaml | notes on package delay, bank VCCO, clock-capable pins | no limits yet |
 | zynq7.yaml | VCCO per I/O standard of the PL banks (UG471 Table 1-55) | bank VCCO |
 | ultrascale.yaml | VCCO per I/O standard of HP, HR and HD banks (UG571 Table 1-77), GC and HDGC clock pins | bank VCCO |
+| ultrascale-ddr3.yaml | DDR3 on UltraScale and UltraScale+, PL and PS (UG583 Tables 29-34, 40, 41) | skew, CK to DQS, impedance |
 
 A value is set to `verified: true` only after the owner has checked it
 against the cited document revision and section. Reports count unverified
