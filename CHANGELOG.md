@@ -5,20 +5,31 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-- An impedance finding names the trace width at which the target would be met in the same cross-section, for a pair with its
-  drawn gap (D-199).
-- A crosstalk finding names how much farther away its strongest aggressor, or all that are summed, would have to run
-  (D-200).
+## 0.9.0 — 2026-12-24
+
+Phases 42-44 (not published to a package index, D-093). Boards whose file holds zone fills get new t2.reference_plane
+findings: 0.8.0 and before took each zone as filled up to its outline and could not see slots. `measured` of that rule is now
+the longest gap in one piece, no longer the sum.
+
+### Changed
+
 - summary.txt, the terminal output and report.html sum up findings by cause, one line per rule and group with the range of
   what would meet the limit; the "per rule" counts of summary.txt are gone. findings.json: each finding has `group` and
   `change` (D-201).
-- The board model holds the filled copper of zones as the board file stores it; `skewgate info` prints how many filled areas
-  there are (D-203).
 - t2.reference_plane tests tracks and arcs against the copper as filled in the board file, not the zone outlines: slots,
   clearance holes that run into each other and areas of other nets are found. A finding gives the longest gap in one piece
   instead of the sum. Expect new findings on filled boards; files without fills are checked as before (D-203, D-204).
 - t1.open_net and t2.return_via use the same filled copper: two filled areas of one zone are apart unless something joins
   them, and a return via counts where it meets both planes (D-203).
+
+### Added
+
+- An impedance finding names the trace width at which the target would be met in the same cross-section, for a pair with its
+  drawn gap (D-199).
+- A crosstalk finding names how much farther away its strongest aggressor, or all that are summed, would have to run
+  (D-200).
+- The board model holds the filled copper of zones as the board file stores it; `skewgate info` prints how many filled areas
+  there are (D-203).
 - A t2.reference_plane finding names the copper above and below the gap: none, or the plane of another net. findings.json:
   `over` holds these nets; the summary counts them per cause.
 - report.html shows where the findings lie: one small picture per layer, each mark links to its row. findings.json: `extent`
