@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | done with 02 | 3870a08 |
 | [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | done | 3870a08 |
-| [03-fourth-round](steps/phase-51/03-fourth-round.md) | done | HASH |
+| [03-fourth-round](steps/phase-51/03-fourth-round.md) | done | ce29d1b |
 | [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
 
 ## Open items
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-fourth-round — done (HASH)
+### 03-fourth-round — done (ce29d1b)
 - What exists: docs/triage/blind-runs.md "Fourth round": ten boards with DDR4 x16, DDR4 x8, DDR3 x8 and x16, all complete; init.py `_has_command_bus`, `_is_dimm`
 - Next step will use: gate_phase50.py `series`, gate_phase49.py `names` (`NAMED`, `_groups`), balls.py `PACKAGES`
 - Run: uv run pytest -q tests/test_third_round.py tests/test_ball_packages.py
