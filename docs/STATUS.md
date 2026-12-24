@@ -67,7 +67,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
-| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | HASH |
+| [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
 
@@ -87,7 +87,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02b-two-buses-one-pack — done (HASH)
+### 02b-two-buses-one-pack — done (590cd0e)
 - What exists: packs.py `bus_labels(buses, nets)`, `derive_groups(..., bus)`; schema `prefixes_of(pack)`; init.py `_has_addresses`, `_dimm_packs`; tests/test_two_buses.py
 - Next step will use: `skewgate constraints init` on an UltraScale+ board; boards/README.md for the license record
 - Run: uv run pytest -q tests/test_two_buses.py
