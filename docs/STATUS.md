@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
 | [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | 898ce3b |
-| [03d-faster-t1](steps/phase-49/03d-faster-t1.md) | done | HASH |
+| [03d-faster-t1](steps/phase-49/03d-faster-t1.md) | done | 8983571 |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -93,7 +93,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03d-faster-t1 — done (HASH)
+### 03d-faster-t1 — done (8983571)
 - What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it; run_gates.py starts gate 28 first in its batch
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running
 - Run: uv run pytest -q tests/test_once.py
