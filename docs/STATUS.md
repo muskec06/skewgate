@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/04-phase49-gate](steps/phase-49/04-phase49-gate.md)
-**Report counter:** 8/9 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-49-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
+**Next step:** [phase-50/01-resistor-arrays](steps/phase-50/01-resistor-arrays.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-49-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
 
 ## Phases
 
@@ -61,21 +61,17 @@ Rules: CLAUDE.md → "Session routine".
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
-| 49 | Blind runs | 9 | active |
+| 49 | Blind runs | 9 | done (gate PASS) |
+| 50 | Third round, release 0.11.0 | 4 | active |
 
-## Phase 49 — Blind runs
+## Phase 50 — Third round, release 0.11.0
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
-| [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
-| [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
-| [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
-| [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
-| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
-| [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | 898ce3b |
-| [03d-faster-t1](steps/phase-49/03d-faster-t1.md) | done | 8983571 |
-| [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
+| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | pending | |
+| [02-third-round](steps/phase-50/02-third-round.md) | pending | |
+| [03-fixes-release](steps/phase-50/03-fixes-release.md) | pending | |
+| [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
 
 ## Open items
 
@@ -93,6 +89,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase49-gate — done (HASH)
+- What exists: scripts/gate_phase49.py -> evals/phase49_gate.json PASS; phase-50 step files; report docs/reports/2026-12-24-phase-49-phase-end.md
+- Next step will use: board/graph.py tie chains (`Board.tie_chains`), constraints/balls.py
+- Run: python3 scripts/run_gates.py 49
+- Decision: D-228 (phase 50)
+- Open/problem: none
+
 ### 03d-faster-t1 — done (8983571)
 - What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running
@@ -106,10 +109,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_balls.py
 - Decision: none (part of D-226)
 - Open/problem: resistor arrays are still not joined
-
-### 03b-memory-balls — done (e7ecfa4)
-- What exists: constraints/balls.py (`BALLS`, `drams`, `aliases`, `renamed`); constraints field `names`; init.py `build` compares `_build`'s groups with the balls; `CK`/`~{CK}` is a pair (pairs.py `_overbar`)
-- Next step will use: docs/triage/blind-runs.md (both rounds, six rows), tests of 02a-03b for gate 49
-- Run: uv run pytest -q tests/test_balls.py
-- Decision: D-226
-- Open/problem: only DDR3 x16 (96 balls); resistor arrays (RN) between memory and controller are not joined, such a bus gets no groups

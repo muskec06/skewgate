@@ -119,6 +119,7 @@ step files of the next phase from this list.
 | 47 | UltraScale+ | I/O standards, init, a board or fixture; gate |
 | 48 | Release 0.10.0 | all 7-series parts in init; version 0.10.0; gate |
 | 49 | Blind runs | first round on unseen boards; fixes (02a-02c); second round with numbers; lanes from the memory's balls (03b, 03c); faster T1 (03d); gate |
+| 50 | Third round, release 0.11.0 | resistor arrays; third blind round; fixes and version 0.11.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

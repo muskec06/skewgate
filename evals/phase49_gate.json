@@ -38,21 +38,17 @@
       "phase43": true,
       "phase44": true,
       "phase45": true,
-      "phase46": false,
-      "phase47": false,
-      "phase48": false,
+      "phase46": true,
+      "phase47": true,
+      "phase48": true,
       "phase5": true,
       "phase8": true,
       "phase9": true
     },
     "limit_s": 1800.0,
-    "pass": false,
-    "stale": [
-      "phase46",
-      "phase47",
-      "phase48"
-    ],
-    "wall_s": 1929.6
+    "pass": true,
+    "stale": [],
+    "wall_s": 1757.3
   },
   "init": {
     "boards": {
@@ -162,7 +158,7 @@
     },
     "pass": true
   },
-  "pass": false,
+  "pass": true,
   "phase_tests": {
     "pass": true,
     "pytest": "75 passed in 5 files"
@@ -171,14 +167,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.2,
-      "reference_mask_range": 8.5,
-      "zynq7035-som_mask_range": 9.2
+      "reference": 6.2,
+      "reference_mask_range": 6.9,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.4,
+    "t2_wall_s": 11.0,
     "t2_walls_s": [
-      11.4
+      11.0
     ]
   },
   "triage": {

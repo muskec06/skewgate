@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 49 — Blind runs.
+Phase 50 — Third round, release 0.11.0.
