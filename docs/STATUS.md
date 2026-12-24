@@ -86,7 +86,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase47-gate — done (HASH)
+### 04-phase47-gate — done (3a4de23)
 - What exists: scripts/gate_phase47.py -> evals/phase47_gate.json PASS; phase-48 step files; report docs/reports/2026-12-24-phase-47-phase-end.md
 - Next step will use: constraints/init.py `FAMILIES`; rules/artix7.yaml and zynq7.yaml (same table); UG471 v1.10 Table 1-55
 - Run: python3 scripts/run_gates.py 47

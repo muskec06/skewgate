@@ -11,7 +11,7 @@ The evidence is a synthetic board plus one trial outside the repo: no licensed r
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 47/03 ultrascale-board | a5aad49 | synthetic Zynq UltraScale+ board, two DDR4 buses, four seeded faults |
-| 47/04 phase47-gate | HASH | gate PASS; phase 48 written |
+| 47/04 phase47-gate | 3a4de23 | gate PASS; phase 48 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

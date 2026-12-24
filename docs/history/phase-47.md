@@ -40,4 +40,4 @@
 | [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
 | [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | done | d34135d |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | done | a5aad49 |
-| [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | done | HASH |
+| [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | done | 3a4de23 |
