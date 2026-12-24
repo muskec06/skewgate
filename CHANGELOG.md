@@ -5,17 +5,38 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-- New check t1.stale_fill: copper of one net inside the zone fill of another, so the fills are older than the routing (or two
-  nets are shorted). The plane checks rest on these fills.
-- `constraints init` proposes plane layers from the zone fills in the board file: supplies that share a layer count together,
-  and a net whose zone has no copper there is not listed.
-- Crosstalk between an outer strip and a strip on the next layer is solved under the solder mask, 1 to 14 % more than without
-  it. None of the boards here has such a pair.
+## 0.10.0 — 2026-12-24
+
+Phases 45-48 (not published to a package index, D-093). A new check, t1.stale_fill, may report boards whose zone fills are older
+than their routing; a finding over a slot in a plane now names its cause; `constraints init` knows all 7-series, UltraScale and
+UltraScale+ parts and nets named `+`/`-` and `#`. Gaps inside one clearance hole are warnings instead of errors.
+
+### Changed
+
 - A t2.reference_plane finding over a slot names the two vias whose clearance holes meet there and the clearance, or the
   distance, at which copper stays between them (`change`: `clearance`). A gap inside one clearance hole of another net's via
-  is a warning now, as for the net's own vias.
+  is a warning now, as for the net's own vias (D-210).
 - IPC-2581 files: contours with their cutouts are read as filled copper, so the plane checks see slots and holes as in a KiCad
-  file. A file with drawn plane outlines is still checked by outline, and the report says so.
+  file. A file with drawn plane outlines is still checked by outline, and the report says so. Tried on KiCad's exports only
+  (D-211).
+- `constraints init` proposes plane layers from the zone fills in the board file: supplies that share a layer count together,
+  and a net whose zone has no copper there is not listed. A plane with a few short tracks stays a plane (D-216).
+- Crosstalk between an outer strip and a strip on the next layer is solved under the solder mask, 1 to 14 % more than without
+  it. None of the boards here has such a pair.
+- `constraints init` leaves a data bus without address nets (NAND) out when it looks for the memory (D-215).
+- The t1.skew note counts and names only groups with a delay limit.
+
+### Added
+
+- t1.stale_fill: copper of one net inside the zone fill of another, so the fills are older than the routing (or two nets are
+  shorted). The plane checks rest on these fills.
+- Pack `ultrascale`: VCCO per I/O standard of UltraScale and UltraScale+ banks (UG571 Table 1-77); pack `ultrascale-ddr3`
+  (UG583). `constraints init` picks them and `ddr4` from the part name (D-213, D-214). Spartan UltraScale+ XP5IO banks are not
+  covered.
+- Pack `7series` for Kintex-7, Virtex-7 and Spartan-7 (UG471 Table 1-55; D-221).
+- `prefixes` takes several prefixes for one pack: two memory buses of one kind get groups of their own (D-215).
+- Differential pairs may be named with `+` and `-`, active-low nets with `#` (D-216).
+- `constraints init` takes a lane's strobe and mask from the memory's pins when the net names do not tell (D-217).
 
 ## 0.9.0 — 2026-12-24
 

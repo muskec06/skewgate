@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-48/02-release-0-10](steps/phase-48/02-release-0-10.md)
-**Report counter:** 1/3 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-48/03-phase48-gate](steps/phase-48/03-phase48-gate.md)
+**Report counter:** 2/3 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-47-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
 
@@ -67,7 +67,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-seven-series](steps/phase-48/01-seven-series.md) | done | 6613e0c |
-| [02-release-0-10](steps/phase-48/02-release-0-10.md) | pending | |
+| [02-release-0-10](steps/phase-48/02-release-0-10.md) | done | HASH |
 | [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
 
 ## Open items
@@ -86,6 +86,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-release-0-10 — done (HASH)
+- What exists: version 0.10.0; CHANGELOG entry; README names the FPGA families; findings.json written by the code of 0.9.0 is read by diff and --previous (artix-dc-scm and zynq7035-som T1: 37 same each; zynq7035-som T2: 43 changed, all plane errors that became warnings, 0 new, 0 gone); package test 1 passed
+- Next step will use: scripts/gate_phase44.py `release` and its 0.8.0 reader as model; `shared_runs.timed` for gates 37, 38, 41
+- Run: uv run skewgate --version
+- Decision: none
+- Open/problem: none
+
 ### 01-seven-series — done (6613e0c)
 - What exists: rules/7series.yaml (kintex7, virtex7, spartan7; UG471 v1.10 Table 1-55 read again, 79 of 79 equal); init.py `FAMILIES` with XC, XA and XQ forms; data-center-dram-tester includes it; check.sh runs the tests in three groups at once
 - Next step will use: CHANGELOG.md "Unreleased"; docs/steps/phase-44/03-release-0-9.md
@@ -99,10 +106,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 47
 - Decision: D-219 (phase 48); D-220: gates share test results (`shared_runs.pytest_files`), more of them side by side
 - Open/problem: no real UltraScale+ board with a license; the chain passed on its fourth run, 29.4 of 30 min on a slow day
-
-### 03-ultrascale-board — done (a5aad49)
-- What exists: scripts/make_mpsoc_fixture.py, boards/mpsoc-fixture/ (board, project, constraints, pl.xdc), docs/triage/mpsoc-fixture.{md,yaml} (with the board search), tests/test_mpsoc_fixture.py; t1.skew counts and names only groups with a delay limit
-- Next step will use: `run_pipeline` on the fixture; triage yaml; scripts/gate_phase46.py as model
-- Run: uv run pytest -q tests/test_mpsoc_fixture.py
-- Decision: D-218
-- Open/problem: only a synthetic board; the packs were tried on one real design outside the repo (no license)

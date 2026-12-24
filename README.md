@@ -45,6 +45,9 @@ constraints.yaml (docs/constraints.md), and `uv run skewgate explain t2.via_stub
 check measures, which constraint fields it reads and when it is skipped (`skewgate explain`
 lists all rule ids).
 
+`constraints init` knows these FPGAs by part name: AMD 7 series and Zynq-7000, UltraScale and UltraScale+ with Zynq
+UltraScale+, and Lattice ECP5. For other parts the memory limits still apply; the FPGA entry is written by hand.
+
 ## Documentation
 
 - [docs/quickstart.md](docs/quickstart.md): from a board file to a first report in five commands (tested)

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-ultrascale-board — done (a5aad49)
+- What exists: scripts/make_mpsoc_fixture.py, boards/mpsoc-fixture/ (board, project, constraints, pl.xdc), docs/triage/mpsoc-fixture.{md,yaml} (with the board search), tests/test_mpsoc_fixture.py; t1.skew counts and names only groups with a delay limit
+- Next step will use: `run_pipeline` on the fixture; triage yaml; scripts/gate_phase46.py as model
+- Run: uv run pytest -q tests/test_mpsoc_fixture.py
+- Decision: D-218
+- Open/problem: only a synthetic board; the packs were tried on one real design outside the repo (no license)
+
 ### 03b-lanes-by-pin — done (d34135d)
 - What exists: constraints/lanes.py `strobe_of(board, data, fpga)`; init.py `_pin_lanes`; tests/test_lanes_by_pin.py (strobes of zynq7020-som and artix-dc-scm renamed: same groups as by name)
 - Next step will use: scripts/make_flyby_fixture.py as model for the UltraScale+ fixture; the names of 03a and 03b in it
