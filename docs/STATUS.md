@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
-| [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | HASH |
+| [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | 898ce3b |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -92,7 +92,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03c-series-parts — done (HASH)
+### 03c-series-parts — done (898ce3b)
 - What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
 - Run: uv run pytest -q tests/test_balls.py
