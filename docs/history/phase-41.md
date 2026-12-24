@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase41-gate — done (29932a0)
+- What exists: scripts/gate_phase41.py -> evals/phase41_gate.json PASS; phase-42 step files; report docs/reports/2026-12-24-phase-41-phase-end.md
+- Next step will use: checks/t2/impedance.py `_solve(section, outer)`, `_finding(section, ohm, extra)`; sim/microstrip.py `line_z0`, `pair_zdiff`; sim/coupled.py `solve_extrapolated`, `single_line`
+- Run: python3 scripts/run_gates.py 41
+- Decision: D-198 (phase 42)
+- Open/problem: none
+
 ### 03-release-0-8 — done (d246647)
 - What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
 - Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-42/03-summary-by-group](steps/phase-42/03-summary-by-group.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-42/04-phase42-gate](steps/phase-42/04-phase42-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-41-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
 
@@ -62,7 +62,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | e52b45b |
 | [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | done | 763b998 |
-| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | pending | |
+| [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | done | HASH |
 | [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
 
 ## Open items
@@ -81,6 +81,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-summary-by-group — done (HASH)
+- What exists: report/causes.py `causes(findings) -> list[Cause]`, `Cause.text()`; report/model.py `Change`, `Finding.group`, `Finding.change`; block "per cause" in summary.txt, "Findings by cause" in report.html
+- Next step will use: scripts/gate_phase41.py (model for the gate; `_load`, `_with`, `triage`), checks/t2/impedance.py `width_for`, eval/seed.py for a seeded skew fault
+- Run: uv run pytest -q tests/test_causes.py
+- Decision: D-201
+- Open/problem: none
+
 ### 02-gap-for-the-limit — done (763b998)
 - What exists: checks/t2/crosstalk.py `distance_for(pairs, parts, limit, lines)`, `_moved`, `_advice`, `DISTANCE_STEP_MM`
 - Next step will use: report/write.py `summary`, `MAX_LINES`; report/html.py `render_html`; report/model.py `Finding`; messages of t1.skew (`shorten|lengthen by X ps (Y mm)`), t2.impedance (`at w X mm`)
@@ -93,11 +100,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/t2/crosstalk.py `solved_sum`, `PartLines`, `Coupling.pieces`; sim/noise.py `solve_part`, `piece_line`, `_kb`, `add_up`
 - Run: uv run pytest -q tests/test_t3_select.py
 - Decision: D-199
-- Open/problem: none
-
-### 04-phase41-gate — done (29932a0)
-- What exists: scripts/gate_phase41.py -> evals/phase41_gate.json PASS; phase-42 step files; report docs/reports/2026-12-24-phase-41-phase-end.md
-- Next step will use: checks/t2/impedance.py `_solve(section, outer)`, `_finding(section, ohm, extra)`; sim/microstrip.py `line_z0`, `pair_zdiff`; sim/coupled.py `solve_extrapolated`, `single_line`
-- Run: python3 scripts/run_gates.py 41
-- Decision: D-198 (phase 42)
 - Open/problem: none

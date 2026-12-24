@@ -121,6 +121,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
             findings.append(
                 Finding(
                     rule_id="t2.reference_plane",
+                    group=g.name,
                     method=methods.ZONE_UNDER_TRACK,
                     tier=2,
                     severity=Severity.ERROR,

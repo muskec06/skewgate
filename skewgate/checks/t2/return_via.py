@@ -95,6 +95,7 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                 findings.append(
                     Finding(
                         rule_id="t2.return_via",
+                        group=g.name,
                         method=methods.RETURN_VIA,
                         tier=2,
                         severity=Severity.WARNING,

@@ -20,7 +20,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
-from skewgate.report.model import Finding, Severity
+from skewgate.report.model import Change, Finding, Severity
 from skewgate.sim import select  # the module: it imports checks of this package itself
 from skewgate.sim.coupled import Z0_STRIPLINE_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.microstrip import Z0_OUTER_SOURCE, ZDIFF_OUTER_SOURCE, OuterSection, line_z0, pair_zdiff
@@ -140,7 +140,7 @@ def _advice(section: select.Section, width: float | None) -> str:
     return f"; {value} at w {width:.3f} mm" + (" with this gap" if section.kind == "diff_impedance" else "")
 
 
-def _finding(section: select.Section, ohm: float, extra: str) -> Finding:
+def _finding(section: select.Section, ohm: float, extra: str, width: float | None) -> Finding:
     outer, cl, target = section.outer, section.coupled, section.target
     assert target is not None
     pair = section.kind == "diff_impedance"
@@ -163,6 +163,8 @@ def _finding(section: select.Section, ohm: float, extra: str) -> Finding:
         tier=2,
         severity=Severity.WARNING,
         subject=subject(section),
+        group=target.name,
+        change=Change(action="width", mm=round(width, 3)) if width and not math.isnan(width) else None,
         x=round(section.x, 3),
         y=round(section.y, 3),
         layer=section.layer,
@@ -221,7 +223,7 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
                 widths[shape] = width_for(s, ohm)
             except SolveError:
                 widths[shape] = math.nan
-        findings.append(_finding(s, ohm, extra + _advice(s, widths[shape])))
+        findings.append(_finding(s, ohm, extra + _advice(s, widths[shape]), widths[shape]))
     traces, pairs = kinds.get("impedance", 0), kinds.get("diff_impedance", 0)
     note = f"impedance: {traces} trace and {pairs} pair cross-section(s) solved, {len(findings)} outside the tolerance"
     if ranged:

@@ -67,7 +67,7 @@ uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 2 \
   --html out/quickstart/report.html
 ```
 
-report.html is one self-contained file: findings by rule, the checks that ran or were skipped,
+report.html is one self-contained file: findings by cause and by rule, the checks that ran or were skipped,
 "Not checked", the sources of the limits and the measurement methods.
 
 ## 5. Ask what a check does

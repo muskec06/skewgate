@@ -67,6 +67,7 @@ def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
                 findings.append(
                     Finding(
                         rule_id="t2.via_stub",
+                        group=g.name,
                         method=methods.VIA_STUB,
                         tier=2,
                         severity=Severity.ERROR,

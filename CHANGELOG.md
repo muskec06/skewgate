@@ -9,6 +9,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
   drawn gap (D-199).
 - A crosstalk finding names how much farther away its strongest aggressor, or all that are summed, would have to run
   (D-200).
+- summary.txt, the terminal output and report.html sum up findings by cause, one line per rule and group with the range of
+  what would meet the limit; the "per rule" counts of summary.txt are gone. findings.json: each finding has `group` and
+  `change` (D-201).
 
 ## 0.8.0 — 2026-12-24
 

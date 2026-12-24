@@ -23,6 +23,17 @@ of own checks; tier 2 adds KiCad's DRC (kicad-cli, D-148); `--tier 3` adds the f
 with the same `--out` takes unchanged sections from `out/a/cache/t3` ("N from cache" in the
 field-solve line, D-104); `--no-cache` solves them all again.
 
+The block "per cause" puts findings of one rule and group in one line, with what would bring them within the limit
+(D-201); the 71 own findings of artix-dc-scm are eight lines. Here:
+
+```
+  error t2.via_stub LANE0: 2 findings, measured 0.675 mm
+  error t1.skew LANE0: 1 finding, to shorten by 1.47 mm
+```
+
+report.html has the same list above the findings; in findings.json each finding holds `group` and `change` (`action`, `mm`).
+The numbers are for a person to judge: skewgate does not look at the room on the board and changes nothing.
+
 With `endpoints` in the constraints, summary.txt, report.html and findings.json (`devices`) also
 hold one row per receiving device (DRAM): its groups, the worst address/command skew against its
 limit, the CK minus DQS lag against its window (or "no limit") and its t1.skew findings. The rows

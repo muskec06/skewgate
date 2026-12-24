@@ -58,7 +58,7 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import Group, SolderMask
 from skewgate.report import methods
-from skewgate.report.model import Finding, Severity
+from skewgate.report.model import Change, Finding, Severity
 from skewgate.sim.coupled import NEXT_SOURCE, CoupledLine
 from skewgate.sim.noise import (
     Arrival,
@@ -470,9 +470,12 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
         if total <= g.max_crosstalk.value + 1e-9:
             continue
         c0 = parts[0][0]
+        away = distance_for(by_victim[victim], parts, g.max_crosstalk.value, lines)
         findings.append(
             Finding(
                 rule_id="t2.crosstalk",
+                group=g.name,
+                change=Change(action="move away", mm=round(away[1], 2)) if away else None,
                 method=methods.SOLVER_2D_COUPLED if any(r.solved for _, r in parts) else methods.CROSSTALK_SCREEN,
                 tier=2,
                 severity=Severity.WARNING,
@@ -489,7 +492,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
                     f"added up along the route (D-161), rise time {g.rise_time.given}: "
                     + ", ".join(_describe(c.aggressor, r) for c, r in parts)
                     + f"; closest at D {c0.d_min:.3f} mm, H {c0.h:.3f} mm; "
-                    f"{_advice(distance_for(by_victim[victim], parts, g.max_crosstalk.value, lines))}; "
+                    f"{_advice(away)}; "
                     f"upper bound of the screen {bound:.1f} %; no reflections, not sign-off"
                 ),
             )

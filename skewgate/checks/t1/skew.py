@@ -18,7 +18,7 @@ from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.pairs import complement, find_pair
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
-from skewgate.report.model import DeviceRow, Finding, Severity
+from skewgate.report.model import Change, DeviceRow, Finding, Severity
 from skewgate.sim.outer_speed import SolvedDelays
 
 NOTE = "package (pad-to-die) delay not included"
@@ -316,6 +316,8 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
         unit="ps",
         source=str(limit.source),
         message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {m.note}{_unverified(limit)}",
+        group=group.name,
+        change=Change(action=action, mm=round(abs(offset_ps) / m.ps_per_mm, 3)) if m.ps_per_mm else None,
     )
 
 
@@ -514,6 +516,7 @@ def _empty(g: Group) -> Finding:
         subject=g.name,
         source=next((str(lim.source) for _, lim in g.limits()), "constraints file"),
         message=f"group {g.name} matches no routed net ({', '.join(g.nets)})",
+        group=g.name,
     )
 
 

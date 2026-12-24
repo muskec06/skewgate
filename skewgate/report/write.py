@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
-from collections import Counter
 from pathlib import Path
 
+from skewgate.report.causes import causes
 from skewgate.report.model import DeviceRow, Finding, Report, Severity
 
 MAX_LINES = 30
 NOT_CHECKED_LINES = 8
 DEVICE_LINES = 8
+CAUSE_LINES = 12
 
 
 def sort_findings(findings: list[Finding]) -> tuple[Finding, ...]:
@@ -95,14 +96,13 @@ def summary(report: Report) -> str:
     ]
     lines.extend(report.notes)
     lines.extend(f"{r.note}" for r in report.checks if r.note)
-    per_rule: dict[str, Counter[Severity]] = {}
-    for f in report.findings:
-        per_rule.setdefault(f.rule_id, Counter())[f.severity] += 1
-    if per_rule:
-        lines.append("per rule:")
-        for rule_id in sorted(per_rule):
-            c = per_rule[rule_id]
-            lines.append(f"  {rule_id}: " + ", ".join(f"{c[s]} {s.value}" for s in Severity if c[s]))
+    found = causes(report.findings)
+    if found:
+        lines.append("per cause:")
+        shown = found[:CAUSE_LINES] if len(found) <= CAUSE_LINES else found[: CAUSE_LINES - 1]
+        lines.extend(f"  {c.severity.value} {c.text()}" for c in shown)
+        if len(shown) < len(found):
+            lines.append(f"  ... {len(found) - len(shown)} more causes")
     lines.extend(device_lines(report))
     if report.findings:
         lines.append("worst:")
@@ -111,10 +111,10 @@ def summary(report: Report) -> str:
     gaps = list(report.not_checked)
     if gaps:
         lines.append("not checked (screening covers only what is listed above):")
-        shown = gaps[:NOT_CHECKED_LINES] if len(gaps) <= NOT_CHECKED_LINES else gaps[: NOT_CHECKED_LINES - 1]
-        lines.extend(f"  {g}" for g in shown)
-        if len(shown) < len(gaps):
-            lines.append(f"  ... {len(gaps) - len(shown)} more in findings.json")
+        some = gaps[:NOT_CHECKED_LINES] if len(gaps) <= NOT_CHECKED_LINES else gaps[: NOT_CHECKED_LINES - 1]
+        lines.extend(f"  {g}" for g in some)
+        if len(some) < len(gaps):
+            lines.append(f"  ... {len(gaps) - len(some)} more in findings.json")
     if len(lines) > MAX_LINES:
         extra = len(lines) - (MAX_LINES - 1)
         lines = [*lines[: MAX_LINES - 1], f"... {extra} more lines in findings.json"]

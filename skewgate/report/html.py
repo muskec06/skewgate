@@ -12,6 +12,7 @@ from collections import Counter
 from html import escape
 
 from skewgate.report.baseline import compare
+from skewgate.report.causes import causes
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
@@ -113,6 +114,12 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         out += ["<h2>Per device</h2>", "<p>From what t1.skew measured to each device; no extra check.</p>"]
         head = ["device", "groups", "worst address/command skew", "clock minus DQS lag", "findings"]
         out += _table(head, [[_e(c) for c in device_parts(d)] for d in report.devices], {1, 4})
+    if report.findings:
+        out += ["<h2>Findings by cause</h2>", "<ul>"]
+        for cause in causes(report.findings):
+            level = cause.severity.value
+            out.append(f'<li><span class="{level}">{level}</span> {_e(cause.text())}</li>')
+        out.append("</ul>")
     by_rule: dict[str, list[Finding]] = {}
     for f in sort_findings(list(report.findings)):
         by_rule.setdefault(f.rule_id, []).append(f)

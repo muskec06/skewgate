@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -17,6 +18,15 @@ class Severity(StrEnum):
     @property
     def rank(self) -> int:
         return {"error": 0, "warning": 1, "info": 2}[self.value]
+
+
+class Change(BaseModel):
+    """What would bring a finding within its limit, in mm; a number for a person, nothing is edited (D-201)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    action: Literal["lengthen", "shorten", "width", "move away"]
+    mm: float
 
 
 class Finding(BaseModel):
@@ -37,6 +47,8 @@ class Finding(BaseModel):
     source: str
     message: str
     method: str | None = None  # how `measured` was obtained: an id of skewgate.report.methods.METHODS
+    group: str | None = None  # group of the constraints, for t2.impedance the target's name
+    change: Change | None = None
 
     def sort_key(self) -> tuple[int, str, str, float, float, str]:
         return (
