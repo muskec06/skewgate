@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 50 — Third round, release 0.11.0.
+Phase 51 — DDR4 and x8 by the balls.

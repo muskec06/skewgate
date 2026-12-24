@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-50/04-phase50-gate](steps/phase-50/04-phase50-gate.md)
-**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-49-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49
+**Next step:** [phase-51/01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-50-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50
 
 ## Phases
 
@@ -62,17 +62,17 @@ Rules: CLAUDE.md → "Session routine".
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
 | 49 | Blind runs | 9 | done (gate PASS) |
-| 50 | Third round, release 0.11.0 | 5 | active |
+| 50 | Third round, release 0.11.0 | 5 | done (gate PASS) |
+| 51 | DDR4 and x8 by the balls | 4 | active |
 
-## Phase 50 — Third round, release 0.11.0
+## Phase 51 — DDR4 and x8 by the balls
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
-| [02-third-round](steps/phase-50/02-third-round.md) | done | fe16869 |
-| [03a-third-round-fixes](steps/phase-50/03a-third-round-fixes.md) | done | 6bea04a |
-| [03b-release-0-11](steps/phase-50/03b-release-0-11.md) | done | b7562e4 |
-| [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
+| [01-ddr3-x8-balls](steps/phase-51/01-ddr3-x8-balls.md) | pending | |
+| [02-ddr4-balls](steps/phase-51/02-ddr4-balls.md) | pending | |
+| [03-fourth-round](steps/phase-51/03-fourth-round.md) | pending | |
+| [04-phase51-gate](steps/phase-51/04-phase51-gate.md) | pending | |
 
 ## Open items
 
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase50-gate — done (HASH)
+- What exists: scripts/gate_phase50.py -> evals/phase50_gate.json PASS; phase-51 step files; check.sh `fresh`; report docs/reports/2026-12-24-phase-50-phase-end.md
+- Next step will use: constraints/balls.py `_X16`, `drams`, `aliases`
+- Run: python3 scripts/run_gates.py 50
+- Decision: D-231 (phase 51)
+- Open/problem: none
+
 ### 03b-release-0-11 — done (b7562e4)
 - What exists: version 0.11.0 with changelog; tests/data/findings-0.10.0.json (flyby-fixture, tier 2, code a4e93d3); tests/test_findings_diff.py `test_reports_of_older_versions_are_read`; test_balls.py skips without fetched boards
 - Next step will use: gate_phase48.py `release`, `old_report`; gate_phase49.py `names`, `main`; run_gates.py
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_third_round.py
 - Decision: D-230
 - Open/problem: none; the boards here keep init text and findings
-
-### 02-third-round — done (fe16869)
-- What exists: docs/triage/blind-runs.md "Third round": 23 boards, problems 11 to 16; DDR3 data 448 of 448, strobes 54 of 56, commands 503 of 518
-- Next step will use: problems 11-16; constraints/pairs.py, balls.py `aliases`, init.py `_controller`, `_tied_buses`, rules/ddr4.yaml, model.py SERIES_OHM
-- Run: none (boards stay outside the repo)
-- Decision: none
-- Open/problem: no ball table for DDR4; one DDR4 x16 board read by names

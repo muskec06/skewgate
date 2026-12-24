@@ -5,7 +5,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## 0.11.0 — 2026-12-24
 
-Phases 49-50 (not published to a package index, D-093). `constraints init` was run on 35 public boards it had not been written for
+Phases 49-50 (not published to a package index, D-093). `constraints init` was run on 39 public boards it had not been written for
 (docs/triage/blind-runs.md) and now finds DDR3 buses from the balls of the memory, whatever the nets are called. Findings on a
 board with your own constraints change only where series resistors, arrays or teardrops are on its nets, or where a pair is named
 in one of the new ways.
