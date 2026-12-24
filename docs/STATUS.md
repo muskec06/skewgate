@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-41/03-release-0-8](steps/phase-41/03-release-0-8.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-41/04-phase41-gate](steps/phase-41/04-phase41-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-23-phase-40-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
 
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | done | 4c04d55 |
 | [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | done | 51c6f8b |
-| [03-release-0-8](steps/phase-41/03-release-0-8.md) | pending | |
+| [03-release-0-8](steps/phase-41/03-release-0-8.md) | done | HASH |
 | [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | pending | |
 
 ## Open items
@@ -80,6 +80,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0-8 — done (HASH)
+- What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
+- Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: none
+
 ### 02-crosstalk-ranking — done (51c6f8b)
 - What exists: checks/t2/crosstalk.py `_largest`, `LISTED`; schema.py: rise_time may stand alone; `constraints init` says so in its note (no commented line: the lane groups come from packs)
 - Next step will use: pyproject.toml, uv.lock, CHANGELOG.md, tests/data/golden/*, docs/review.md; tests/test_package.py (-m package)
@@ -92,11 +99,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/t2/crosstalk.py `solved_sum`, `sum_parts`, `crosstalk`; schema.py `Group._check` (rise_time and max_crosstalk go together); init.py notes
 - Run: uv run pytest -q tests/test_t3_select.py
 - Decision: D-196
-- Open/problem: none
-
-### 04-phase40-gate — done (5940cf4)
-- What exists: scripts/gate_phase40.py -> evals/phase40_gate.json PASS; phase-41 step files; report docs/reports/2026-12-23-phase-40-phase-end.md
-- Next step will use: checks/t2/impedance.py `_solve_outer`, `_solve_differential`; sim/select.py `impedance_candidates`; sim/outer_speed.py `SolvedDelays.corners`, `tolerance`; sim/microstrip.py `outer_section`, `line_z0`, `pair_zdiff`
-- Run: python3 scripts/run_gates.py 40
-- Decision: D-195 (phase 41)
 - Open/problem: none

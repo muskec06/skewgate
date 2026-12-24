@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase40-gate — done (5940cf4)
+- What exists: scripts/gate_phase40.py -> evals/phase40_gate.json PASS; phase-41 step files; report docs/reports/2026-12-23-phase-40-phase-end.md
+- Next step will use: checks/t2/impedance.py `_solve_outer`, `_solve_differential`; sim/select.py `impedance_candidates`; sim/outer_speed.py `SolvedDelays.corners`, `tolerance`; sim/microstrip.py `outer_section`, `line_z0`, `pair_zdiff`
+- Run: python3 scripts/run_gates.py 40
+- Decision: D-195 (phase 41)
+- Open/problem: none
+
 ### 03-triage-upkeep — done (69bd9f0)
 - What exists: report/baseline.py `retire_triage`, `rename_triage`, `renamed`, `update_triage` -> `TriageUpdate`; CLI `triage retire`, `triage rename`; 40 rows of the DDR4 tester retired
 - Next step will use: scripts/gate_phase29.py `tier2_runs`, scripts/compare_triage.py, scripts/gate_phase39.py `every_section`, scripts/gate_phase38.py `solved_crosstalk`
