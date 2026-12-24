@@ -27,7 +27,14 @@ from tests.fixtures.builder import BoardBuilder
         ("XCK26-SFVC784-2LV-C", "ultrascale"),
         ("XC7Z020-1CLG400C", "zynq7"),
         ("XC7A35T-1CSG324C", "artix7"),
-        ("XC7K325T-2FFG900C", None),  # no Kintex-7 pack
+        ("XC7K325T-2FFG900C", "kintex7"),
+        ("XC7VX690T-2FFG1761C", "virtex7"),
+        ("XC7V585T-1FFG1157C", "virtex7"),
+        ("XC7VH580T-1HCG1155C", "virtex7"),
+        ("XC7S50-1CSGA324C", "spartan7"),
+        ("XA7A35T-1CSG324Q", "artix7"),
+        ("XQ7Z045-2RF900I", "zynq7"),
+        ("XC6SLX9-2FTG256C", None),
         ("LFE5UM-25F", "ecp5"),
     ],
 )

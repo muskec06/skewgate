@@ -16,6 +16,7 @@ of the same name.
 | --- | --- | --- |
 | ddr3.yaml | DQ lanes vs DQS, address/command vs CK, CK/DQS pair skew, impedance targets (UG586) | all values `verified: false` |
 | artix7.yaml | notes on package delay, bank VCCO, clock-capable pins | no limits yet |
+| 7series.yaml | Kintex-7, Virtex-7, Spartan-7: VCCO per I/O standard (UG471 Table 1-55) | bank VCCO |
 | zynq7.yaml | VCCO per I/O standard of the PL banks (UG471 Table 1-55) | bank VCCO |
 | ultrascale.yaml | VCCO per I/O standard of HP, HR and HD banks (UG571 Table 1-77), GC and HDGC clock pins | bank VCCO |
 | ultrascale-ddr3.yaml | DDR3 on UltraScale and UltraScale+, PL and PS (UG583 Tables 29-34, 40, 41) | skew, CK to DQS, impedance |

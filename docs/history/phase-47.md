@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03b-lanes-by-pin — done (d34135d)
+- What exists: constraints/lanes.py `strobe_of(board, data, fpga)`; init.py `_pin_lanes`; tests/test_lanes_by_pin.py (strobes of zynq7020-som and artix-dc-scm renamed: same groups as by name)
+- Next step will use: scripts/make_flyby_fixture.py as model for the UltraScale+ fixture; the names of 03a and 03b in it
+- Run: uv run pytest -q tests/test_lanes_by_pin.py
+- Decision: D-217 (memory pins, not FPGA pins: bytes may be swapped at the FPGA, as on zynq7020-som)
+- Open/problem: a strobe behind a series resistor or net tie is not followed by pin
+
 ### 03a-pair-signs — done (0f7d577)
 - What exists: pairs.py `+`/`-`, `true_suffix`, `pair_base`; `#` in the packs' name patterns; fpga_pins `norm` (CK+ is ck_p, CS# is cs_n); init `PLANE_TRACKS`; tests/test_pair_signs.py
 - Next step will use: `derive_groups`, init `_flyby`; `Pad.pin_function` of FPGA and memory

@@ -16,5 +16,17 @@ step() {  # name, command...
 step ruff uv run ruff check --quiet .
 step format uv run ruff format --check --quiet .
 step pyright uv run pyright
-step pytest uv run pytest -q -m "not slow and not kicad and not package"
+# Test files in three groups side by side (four cores in the container), summed up in one line.
+tests() {
+  local pids=() i=0 bad=0 dir=/tmp/check-pytest.d; rm -rf "$dir"; mkdir -p "$dir"
+  ls -S tests/test_*.py | awk -v d="$dir" '{ print > (d "/" NR % 3) }'
+  for i in 0 1 2; do uv run pytest -q -m "$FAST" $(cat "$dir/$i") >"$dir/$i.log" 2>&1 & pids+=($!); done
+  for i in "${pids[@]}"; do wait "$i" || bad=1; done
+  cat "$dir"/*.log
+  tail -qn 1 "$dir"/*.log | awk '{ for (i = 1; i < NF; i++) if ($(i + 1) ~ /^(passed|failed|skipped|deselected|errors?)/) {
+    w = $(i + 1); sub(/,/, "", w); n[w] += $i } } END { for (w in n) s = s n[w] " " w ", "; print s "in 3 groups" }'
+  return $bad
+}
+FAST="not slow and not kicad and not package"
+step pytest tests
 if [ $fail -eq 0 ]; then echo "check: OK"; else echo "check: FAIL"; exit 1; fi

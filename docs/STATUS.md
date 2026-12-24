@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-48/01-seven-series](steps/phase-48/01-seven-series.md)
-**Report counter:** 0/3 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-48/02-release-0-10](steps/phase-48/02-release-0-10.md)
+**Report counter:** 1/3 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-47-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47
 
@@ -66,7 +66,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-seven-series](steps/phase-48/01-seven-series.md) | pending | |
+| [01-seven-series](steps/phase-48/01-seven-series.md) | done | HASH |
 | [02-release-0-10](steps/phase-48/02-release-0-10.md) | pending | |
 | [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
 
@@ -86,6 +86,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-seven-series — done (HASH)
+- What exists: rules/7series.yaml (kintex7, virtex7, spartan7; UG471 v1.10 Table 1-55 read again, 79 of 79 equal); init.py `FAMILIES` with XC, XA and XQ forms; data-center-dram-tester includes it; check.sh runs the tests in three groups at once
+- Next step will use: CHANGELOG.md "Unreleased"; docs/steps/phase-44/03-release-0-9.md
+- Run: uv run pytest -q tests/test_zynq7_family_pack.py
+- Decision: D-221
+- Open/problem: t2.fpga_pins has nothing to judge on data-center-dram-tester without an XDC
+
 ### 04-phase47-gate — done (3a4de23)
 - What exists: scripts/gate_phase47.py -> evals/phase47_gate.json PASS; phase-48 step files; report docs/reports/2026-12-24-phase-47-phase-end.md
 - Next step will use: constraints/init.py `FAMILIES`; rules/artix7.yaml and zynq7.yaml (same table); UG471 v1.10 Table 1-55
@@ -99,10 +106,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_mpsoc_fixture.py
 - Decision: D-218
 - Open/problem: only a synthetic board; the packs were tried on one real design outside the repo (no license)
-
-### 03b-lanes-by-pin — done (d34135d)
-- What exists: constraints/lanes.py `strobe_of(board, data, fpga)`; init.py `_pin_lanes`; tests/test_lanes_by_pin.py (strobes of zynq7020-som and artix-dc-scm renamed: same groups as by name)
-- Next step will use: scripts/make_flyby_fixture.py as model for the UltraScale+ fixture; the names of 03a and 03b in it
-- Run: uv run pytest -q tests/test_lanes_by_pin.py
-- Decision: D-217 (memory pins, not FPGA pins: bytes may be swapped at the FPGA, as on zynq7020-som)
-- Open/problem: a strobe behind a series resistor or net tie is not followed by pin

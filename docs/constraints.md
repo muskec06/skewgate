@@ -32,6 +32,7 @@ Which packs init picks (D-121):
 | Footprint names | Memory nets | Packs written | Notes |
 | --- | --- | --- | --- |
 | Artix-7 (`XC7A...`) | DDR3 / DDR4 | ddr3 or ddr4, artix7, `fpga:` entry | Xilinx MIG values |
+| Kintex-7, Virtex-7, Spartan-7 (`XC7K`, `XC7V`, `XC7S`) | DDR3 / DDR4 | ddr3 or ddr4, 7series, `fpga:` entry | the limits and the I/O table of Artix-7: UG586 and UG471 do not differ by family (D-221) |
 | Lattice ECP5 (`LFE5U...`, `ECP5U...`) | DDR3 | ecp5-ddr3, ecp5, `fpga:` entry | FPGA-TN-02038 values; add `lpf:` and `pinout:` for t2.fpga_pins |
 | Zynq-7000 (`XC7Z...`) | DDR3 on PS and/or PL | zynq-ps-ddr3 for the bus on PS_DDR pins, ddr3 for a PL bus; zynq7, `fpga:` entry | UG933 Table 5-9 for PS (D-141), UG471 Table 1-55 for PL banks (D-178) |
 | UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |

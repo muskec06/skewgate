@@ -5,7 +5,7 @@
 What it decides from the board model alone:
 - memory pack (ddr3 or ddr4) and its net-name prefix: the prefix with the most nets that fit the
   pack's DQ lane pattern (at least MIN_DQ); ddr4 when nets of that prefix include BG<n> or ACT;
-- FPGA family: a footprint whose value or library id names a part in FAMILIES (Artix-7 XC7A...,
+- FPGA family: a footprint whose value or library id names a part in FAMILIES (7 series XC7A...,
   Lattice ECP5 LFE5U/ECP5U); its family pack where one exists, and its vendor's memory pack in
   place of the generic one (ECP5: ecp5-ddr3 for ddr3) unless --pack forces one (D-121);
 - endpoints: the two footprints with the most pads on the pack's lane nets (FPGA first);
@@ -70,11 +70,14 @@ class Family:
 
 
 FAMILIES = {
-    "artix7": Family("Xilinx Artix-7", re.compile(r"XC7A\d", re.IGNORECASE), "artix7", {}),
+    "artix7": Family("Xilinx Artix-7", re.compile(r"X[ACQ]7A\d", re.IGNORECASE), "artix7", {}),
     "ecp5": Family(
         "Lattice ECP5", re.compile(r"(?:LFE5|ECP5)U", re.IGNORECASE), "ecp5", {"ddr3": "ecp5-ddr3"}, "lpf and pinout"
     ),
-    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"XC7Z\d", re.IGNORECASE), "zynq7", {}, ps_pack=PS_PACK),
+    "kintex7": Family("Xilinx Kintex-7", re.compile(r"X[ACQ]7K\d", re.IGNORECASE), "7series", {}),
+    "virtex7": Family("Xilinx Virtex-7", re.compile(r"X[ACQ]7V[XH]?\d", re.IGNORECASE), "7series", {}),
+    "spartan7": Family("Xilinx Spartan-7", re.compile(r"X[ACQ]7S\d", re.IGNORECASE), "7series", {}),
+    "zynq7": Family("Xilinx Zynq-7000", re.compile(r"X[ACQ]7Z\d", re.IGNORECASE), "zynq7", {}, ps_pack=PS_PACK),
     # Kintex, Virtex, Artix, Spartan UltraScale(+), Zynq UltraScale+ and the K24 and K26 (UG583 covers PL and PS)
     "ultrascale": Family(
         "AMD UltraScale/UltraScale+",

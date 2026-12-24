@@ -31,7 +31,7 @@ BOARDS = {
 # boards whose committed constraints use the packs: init must find the same groups, layers, endpoints
 PACKED = {
     "artix-dc-scm": ["ddr3", "artix7"],
-    "data-center-dram-tester": ["ddr4"],
+    "data-center-dram-tester": ["ddr4", "7series"],
     "flyby-fixture": ["ddr3"],
     "zynq7035-som": ["ddr3", "zynq-ps-ddr3", "zynq7"],  # PL bus (MIG) and PS bus, trunks cut by net ties (D-141)
 }

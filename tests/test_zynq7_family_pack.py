@@ -105,3 +105,11 @@ def _bank(*parts: tuple[str, str, str]) -> set[str]:
 )
 def test_reference_pins_are_no_ports(parts: tuple[tuple[str, str, str], ...], pins: set[str]) -> None:
     assert _bank(*parts) == pins
+
+
+def test_other_7_series_families() -> None:
+    """phase-48/01 (D-221): Kintex-7, Virtex-7 and Spartan-7 have the table of UG471 under their own names."""
+    pack = load_pack(find_pack("7series"))
+    assert [e.name for e in pack.io_standards] == ["kintex7", "virtex7", "spartan7"]
+    for entry in pack.io_standards:
+        assert entry.model_copy(update={"name": "zynq7"}) == _fam()

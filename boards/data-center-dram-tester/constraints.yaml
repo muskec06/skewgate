@@ -2,7 +2,7 @@
 # Triage notes: docs/triage/data-center-dram-tester.md. Values marked "skewgate triage screen"
 # are screening choices for this board, not vendor limits; the owner sets the final ones.
 version: 1
-includes: [ddr4]
+includes: [ddr4, 7series]
 prefixes: {ddr4: ""}  # DDR4 nets carry no prefix; HR_DQ* (HyperRAM) and QSPI_DQ* stay out
 topology: {ddr4: dimm}  # U14 is an RDIMM socket: UG583 Tables 43 and 44, not 26 and 27 (D-146)
 # Delay groups are measured FPGA (U15, XC7K160T-FFG676) to the RDIMM connector (U14).
