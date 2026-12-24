@@ -1,0 +1,142 @@
+# LPDDR4 rule pack for the processor memory interface of Zynq UltraScale+ (point to point, two channels per device).
+# Values read verbatim from UG583 v1.29 (phase-52/01, D-234); the section names the table and page.
+# Table 67 (with ECC, p. 92) gives the same skew limits.
+version: 1
+pack:
+  name: lpddr4
+  title: LPDDR4 SDRAM (point to point), Zynq UltraScale+ PS
+  notes:
+    - "Values are AMD's for the PS of Zynq UltraScale+; for another controller they are the closest published limits, not its vendor's."
+    - "Net names: [prefix_]DQ<bit>_A, DMI<lane>_A, DQS<lane>_A_P/_N or DQS<lane>_T_A/_C_A, CA<n>_A, CS<n>_A, CKE<n>_A, CK_A_P/_N or CK_T_A/_C_A, the same with _B for the second channel; or numbered through as at the controller: DQ0 to DQ31, DM0 to DM3, DQS0 to DQS3, A0 to A5 with CK0 and their copy A10 to A15 with CK1 (Tables 46 and 47, pp. 70-72)."
+    - "A command net that both channels share is checked once, against the first channel's clock or the one clock there is."
+    - "ODT_CA (tied to VDD2 in Table 46) and RESET_N are not timed and stay out."
+    - "UG583 tells to include the package flight times of the MPSoC; skew checks leave them out unless fpga.package_delays is given (D-039)."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 5 ps          # data (DQ/DM) to DQS of the same byte, +/-
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 54 LPDDR4 without ECC Skew Constraints, Data (DQ/DM) to DQS, p. 78"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 8 ps          # address/command/control to CK of the channel, +/-
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 54 LPDDR4 without ECC Skew Constraints, Address/command/control to CK, p. 77"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 2 ps
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 54 LPDDR4 without ECC Skew Constraints, CK_T and CK_C, p. 78"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"  # set by derive
+    max_pair_skew: {value: 2 ps, source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 54 LPDDR4 without ECC Skew Constraints, DQS_T and DQS_C, p. 78"}}
+    min_clock_lag: -500 ps
+    max_clock_lag: 2500 ps
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 54 LPDDR4 without ECC Skew Constraints, CK to DQS0/1 -500 to 2500 ps, p. 78"}
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}_A"
+    relative_to: "{prefix}DQS{lane}_A|{prefix}DQS_A{lane}|{prefix}DQSA{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_A', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_?A(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_?A(?P<lane>\d)'}
+  - template: dq_lane
+    name: "DQ_lane{lane}_B"
+    relative_to: "{prefix}DQS{lane}_B|{prefix}DQS_B{lane}|{prefix}DQSB{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_B', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_?B(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_?B(?P<lane>\d)'}
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    relative_to: "{prefix}DQS{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)'}
+  - template: addr_cmd
+    name: "ADDR_CMD_A"
+    relative_to: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CA\d|CS\d?(?:_N)?|CKE\d?)_A', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)CA_?A\d', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)A[0-5]', lane_from: null}
+  - template: addr_cmd
+    name: "ADDR_CMD_B"
+    relative_to: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CA\d|CS\d?(?:_N)?|CKE\d?)_B', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)CA_?B\d', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)A1[0-5]', lane_from: null}
+  - template: addr_cmd
+    name: "ADDR_CMD"
+    relative_to: "{prefix}CK|{prefix}CK0|{prefix}CK_A|{prefix}CK0_A|{prefix}CLK|{prefix}CLK0|{prefix}CLK_A"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CA\d|CS\d?(?:_N)?|CKE\d?)', lane_from: null}
+  - template: dqs_pair
+    name: "DQS{lane}_A_pair"
+    clock: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_A(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_[PNTCpntc]_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS_?A(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: dqs_pair
+    name: "DQS{lane}_B_pair"
+    clock: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_B(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d)_[PNTCpntc]_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS_?B(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: dqs_pair
+    name: "DQS{lane}_pair"
+    clock: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>[01])(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: dqs_pair
+    name: "DQS{lane}_pair"
+    clock: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>[23])(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: diff_pair
+    name: "CK_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?(?:_[AB])?(?:_[PNTCpntc]|[PN]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?_[PNTCpntc]_[AB]', lane_from: null}
+
+impedance:
+  - name: lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 39 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Tables 48 (address and command, p. 73), 49 (chip select, p. 74), 50 (clock enable, p. 74) and 52 (DQ and DM, p. 76), L1 (Main PCB)"}
+  - name: lpddr4-breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm
+    target: 50 ohm          # traces in the device pin field
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Tables 48 and 52, L0 (Device Breakout), pp. 73 and 76; L2 (DRAM Breakout) is 52 ohm; 'breakout' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}
+  - name: lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 76 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 51 CK and DQS, L1 (Main PCB), p. 76"}
+  - name: lpddr4-differential-breakout
+    layers: ["*.Cu"]
+    differential: true
+    breakout: 1 mm
+    target: 86 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, PCB Guidelines for LPDDR4 Memories without ECC (PS), Table 51 CK and DQS, L0 (Device Breakout), p. 76; L2 (DRAM Breakout) is 88 ohm; breakout as above (D-065)"}

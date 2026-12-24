@@ -49,7 +49,8 @@ lists all rule ids).
 UltraScale+, and Lattice ECP5. For other parts the memory limits still apply; the FPGA entry is written by hand.
 
 A DDR3 or DDR4 bus with x8 or x16 memories on the board is found from the balls of the memory, whatever its nets are called;
-one with a DIMM socket or x4 memories by its net names (docs/constraints.md). LPDDR4 has no pack.
+one with a DIMM socket or x4 memories by its net names (docs/constraints.md). LPDDR4 has a pack
+(AMD's limits for the Zynq UltraScale+ PS) that is included by hand.
 
 ## Documentation
 

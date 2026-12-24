@@ -15,6 +15,11 @@ UG471 v1.10 (2018-05-08). `verified: true` = the number is on the cited page.
 | ddr4 | address/command/control to CK | +/-8 ps | UG583 Table 27, p. 54 | verified |
 | ddr4 | dqs_p/dqs_n and ck_p/ck_n | 2 ps (was 1) | UG583 Tables 26 and 27 | verified, corrected |
 | ddr4 | CK to DQS (clock lag) | -149 to +1,796 ps | UG583 Table 26 (cont'd), p. 54; item 5 and Table 12, p. 28 (component interfaces) | verified (phase-27/02) |
+| lpddr4 | data (DQ/DM) to DQS | +/-5 ps | UG583 Ch. 2 Table 54, p. 78 (Table 67 with ECC, p. 92: same) | verified (phase-52/01) |
+| lpddr4 | address/command/control to CK of the channel | +/-8 ps | UG583 Table 54, p. 77 | verified |
+| lpddr4 | CK_T/CK_C and DQS_T/DQS_C | 2 ps | UG583 Table 54, p. 78 | verified |
+| lpddr4 | CK to DQS0/1 (clock lag) | -500 to 2500 ps | UG583 Table 54, p. 78 | verified |
+| lpddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 %, breakout 50 / 86 ohm | UG583 Tables 48 to 52, pp. 73-76; DRAM breakout 52 / 88 ohm not modelled | verified |
 | ddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 % (was 40 / 80) | UG583 Table 24, p. 53 (data L1); address L1 36 ohm and breakouts 50 / 86 ohm not modelled | verified, corrected |
 | artix7 | VCCO per IOSTANDARD | 28 standards | UG471 Table 1-55, Output column, pp. 98-100 (compared by script, all match; all HR or Both) | verified |
 

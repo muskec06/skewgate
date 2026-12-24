@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-ddr4-balls — done (3870a08)
+- What exists: constraints/balls.py `PACKAGES` (four tables), `Dram.letters/bytes/strobe/mask`, `_without_straps`; steps 01 and 02 done together, the code is the same; tests/test_ball_packages.py
+- Next step will use: `drams`, `PACKAGES` for the count by balls; docs/triage/blind-runs.md
+- Run: uv run pytest -q tests/test_ball_packages.py
+- Decision: D-232
+- Open/problem: the x8 tables rest on symbols alone, no board with x8 memories seen yet
+
 ### 04-phase50-gate — done (23c1569)
 - What exists: scripts/gate_phase50.py -> evals/phase50_gate.json PASS; phase-51 step files; check.sh `fresh`; report docs/reports/2026-12-24-phase-50-phase-end.md
 - Next step will use: constraints/balls.py `_X16`, `drams`, `aliases`

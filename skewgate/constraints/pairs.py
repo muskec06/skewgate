@@ -15,9 +15,14 @@ _NUMBERED = (("_P", "_N"), ("_T", "_C"), ("P", "N"), ("_p", "_n"), ("_t", "_c"))
 _NUMBER = re.compile(r"(.*?)(\d*)")
 _TIMED = re.compile(r"(?:DQS|CK|CLK)_?\d*$", re.IGNORECASE)  # NXP: DRAM_SDQS0 and DRAM_SDQS0_B, DRAM_SDCLK_0_B
 
+_CHANNEL = re.compile(r"(.*(?:DQS|CK|CLK)\d*(?:_[PNTCpntc])?)(_[AB])")  # LPDDR4: DQS0_t_A, CK_c_B (phase-52/01)
+
 
 def _split(net: str) -> tuple[str, str]:
-    """`net` without the number at its end, and that number: ("DQS_P", "0") for DQS_P0."""
+    """`net` without the number at its end, and that number: ("DQS_P", "0") for DQS_P0; for a strobe or clock of an
+    LPDDR channel the channel is that end: ("DQS0_T", "_A") for DQS0_T_A."""
+    if m := _CHANNEL.fullmatch(net):
+        return m[1], m[2]
     m = _NUMBER.fullmatch(net)
     return (m[1], m[2]) if m else (net, "")
 
@@ -52,9 +57,10 @@ def _side(net: str, side: int) -> tuple[str, str, str] | None:
 
 
 def pair_names(base: str) -> tuple[tuple[str, str], ...]:
-    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-), (baseP, baseN),
-    for a base with a number at its end DQS0 also (DQS_P0, DQS_N0), (DQS_T0, DQS_C0), (DQSP0, DQSN0), and
-    (base, ~{base}) with KiCad's bar over the last part of the name (D-226), (base, base_B) for a strobe or clock."""
+    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-), (baseP, baseN);
+    for a base with a number at its end DQS0 also (DQS_P0, DQS_N0), (DQS_T0, DQS_C0), (DQSP0, DQSN0); for one of a
+    channel DQS0_A also (DQS0_T_A, DQS0_C_A); (base, ~{base}) with KiCad's bar over the last part of the name (D-226);
+    (base, base_B) for a strobe or clock."""
     stem, number = _split(base)
     inside = _NUMBERED if number and stem else ()
     return (

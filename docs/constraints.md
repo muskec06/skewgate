@@ -95,7 +95,8 @@ with `"*_D<n>": [FPGA, DRAM n]`, and each lane group is measured to the DRAM tha
 
 ## Rule packs, prefixes and endpoints
 
-Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; ecp5-ddr3:
+Packs in rules/*.yaml derive groups from net names (ddr3, ddr4: Xilinx MIG values; lpddr4: AMD's values for the
+Zynq UltraScale+ PS; ecp5-ddr3:
 Lattice FPGA-TN-02038 values; artix7, zynq7, ultrascale, ecp5: FPGA family data). `prefixes` keeps
 other buses out; `endpoints` measures delay pad to pad between two parts ("a|b" accepted in
 `relative_to` of packs).
@@ -194,7 +195,11 @@ groups:
 measured between the group's endpoints, minus each member's delay must lie in the window
 (rule `t1.clock_lag`). The ddr3 pack sets it on `DQS<n>_pair` to the board's CK: 0 to 1600 ps
 (UG586 p. 178, CK after DQS at each DRAM); the ddr4 pack to CK0/CK: -149 to +1796 ps (UG583
-Table 26, p. 54, component interfaces). A lag limit without `clock` is refused.
+Table 26, p. 54, component interfaces); the lpddr4 pack to the channel's CK: -500 to 2500 ps (Table 54, p. 78). A lag limit without `clock` is refused.
+
+An LPDDR4 device has two channels with commands and a clock of their own. The lpddr4 pack makes groups per channel from names
+that end in the channel (`DQ3_A`, `DQS0_A_P` or `DQS0_T_A`, `CA2_B`: `DQ_lane0_A`, `ADDR_CMD_B`), and one set of groups from
+names numbered through (`DQ0` to `DQ31`, `CA0` to `CA5`).
 
 `topology: {ddr4: dimm}` (pack name -> `component`, the default, or `dimm`) takes a pack's limits for an
 FPGA routed to a DIMM socket (D-146). ddr4: CK to DQS +/-150 ps to the socket (UG583 Table 43, p. 68).
