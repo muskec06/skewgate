@@ -70,7 +70,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
-| [02c-old-files](steps/phase-49/02c-old-files.md) | done | HASH |
+| [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02c-old-files — done (HASH)
+### 02c-old-files — done (5963d90)
 - What exists: note of kicad.drc without a .kicad_pro; init notes on whose limits a memory pack holds and on a plane of the memory's supply (`_supply_plane`), both only without a known FPGA; the refusal of KiCad 5 files names `kicad-cli pcb upgrade`
 - Next step will use: docs/triage/blind-runs.md (first-round table), scratch script `cp; kicad-cli pcb upgrade; init; check --tier 2`
 - Run: uv run pytest -q tests/test_kicad_drc.py tests/test_bus_names.py
