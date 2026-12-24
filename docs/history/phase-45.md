@@ -16,4 +16,4 @@
 | [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
 | [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | 8adb37e |
 | [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | done | fefb3c3 |
-| [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | done | HASH |
+| [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | done | ef096be |

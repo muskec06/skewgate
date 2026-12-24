@@ -13,7 +13,7 @@ crosstalk case solved without its solder mask has it now.
 | 45/01 stale-fills | 625fd0b | t1.stale_fill: copper of one net inside the fill of another |
 | 45/02 planes-in-init | 8adb37e | plane layers from the fills, split supplies counted together |
 | 45/03 broadside-under-mask | fefb3c3 | mask on outer strips over an inner strip |
-| 45/04 phase45-gate | HASH | gate PASS; phase 46 written |
+| 45/04 phase45-gate | ef096be | gate PASS; phase 46 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

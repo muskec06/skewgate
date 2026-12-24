@@ -85,7 +85,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase45-gate — done (HASH)
+### 04-phase45-gate — done (ef096be)
 - What exists: scripts/gate_phase45.py -> evals/phase45_gate.json PASS; phase-46 step files; report docs/reports/2026-12-24-phase-45-phase-end.md
 - Next step will use: checks/t2/reference.py `_gaps`, `_holes`; board/planes.py `voids`, `Hole`; report/model.py `Change`
 - Run: python3 scripts/run_gates.py 45
