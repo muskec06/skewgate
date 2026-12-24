@@ -65,7 +65,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
 | [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | 8adb37e |
-| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | done | HASH |
+| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | done | fefb3c3 |
 | [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
 
 ## Open items
@@ -84,7 +84,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-broadside-under-mask — done (HASH)
+### 03-broadside-under-mask — done (fefb3c3)
 - What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
 - Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
 - Run: uv run pytest -q tests/test_coupled.py
