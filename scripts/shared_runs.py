@@ -23,6 +23,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import time
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
@@ -143,3 +144,49 @@ def normalised(text: str) -> str:
     """findings.json without times, cache counts and the number of worker processes (none when all is cached)."""
     text = re.sub(r'"seconds": [0-9.eE+-]+', '"seconds": 0', text)
     return re.sub(r"; \d+ (from cache|worker processes)", "", text)
+
+
+def _tests_hash() -> str:
+    """Hash of every file under tests/ and scripts/: what a test result depends on besides `state`."""
+    h = hashlib.sha256()
+    for path in sorted(p for d in ("tests", "scripts") for p in (ROOT / d).rglob("*") if p.is_file()):
+        if "__pycache__" not in path.parts:
+            h.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
+def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
+    """Exit code, counts and seconds of pytest on one file, from an earlier gate on this code and these tests or made
+    now. Only passes are kept; gates that run side by side wait for one another here."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = OUT / f"pytest-{Path(name).stem}{'-'.join(('', *options)).replace('--', '-')}.json"
+    with path.with_suffix(".lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = state() | {"tests": _tests_hash()}
+        if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
+            return row
+        cmd = [sys.executable, "-m", "pytest", "-q", *options, name]
+        proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+        last = (proc.stdout.strip().splitlines() or [""])[-1]
+        counts = {word: int(n) for n, word in re.findall(r"(\d+) (passed|failed|skipped|errors?|deselected)", last)}
+        row = {"exit": proc.returncode, "counts": counts, "last": last, "state": now}
+        if proc.returncode in (0, 5) and state() | {"tests": _tests_hash()} == now:
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        return row
+
+
+def pytest_files(*args: str) -> tuple[int, str]:
+    """(exit code, summary line) of pytest on test files (with `-m marker` before them), each file once per code: phase
+    gates name the same files again (phase-47/04). Exit 5 (nothing collected) only counts when all files gave it."""
+    files = [a for a in args if a.startswith("tests/")]
+    options = tuple(a for a in args if not a.startswith("tests/"))
+    with ThreadPoolExecutor(3) as pool:
+        rows = list(pool.map(lambda f: _test_file(f, options), files))
+    total: dict[str, int] = {}
+    for row in rows:
+        for word, n in row["counts"].items():
+            total[word] = total.get(word, 0) + n
+    codes = [r["exit"] for r in rows]
+    bad = next((c for c in codes if c not in (0, 5)), 0)
+    code = bad or (0 if rows and total.get("passed") else 5)
+    return code, ", ".join(f"{n} {word}" for word, n in total.items()) + f" in {len(files)} files"

@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -207,7 +208,8 @@ def _same(name: str) -> dict[str, object]:
 
 
 def ipc2581() -> dict[str, object]:
-    rows = {name: _same(name) for name in EXPORTED}
+    with ProcessPoolExecutor(len(EXPORTED)) as pool:
+        rows = dict(zip(EXPORTED, pool.map(_same, EXPORTED), strict=True))
     return {"boards": rows, "pass": all(bool(r["pass"]) for r in rows.values())}
 
 

@@ -47,9 +47,7 @@ RULE_TESTS = ("tests/test_emit_board.py", "tests/test_kicad_dru.py")
 
 
 def _pytest(*args: str) -> tuple[int, str]:
-    cmd = [sys.executable, "-m", "pytest", "-q", *args]
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
-    return proc.returncode, (proc.stdout.strip().splitlines() or [""])[-1]
+    return shared_runs.pytest_files(*args)
 
 
 def model() -> dict[str, object]:

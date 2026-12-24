@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -116,7 +117,9 @@ def lengths() -> dict[str, object]:
 
 def reader() -> dict[str, object]:
     start = time.perf_counter()
-    code, last = _pytest("tests/test_reader_equivalence.py")
+    cmd = [sys.executable, "-m", "pytest", "-q", "tests/test_reader_equivalence.py"]  # timed: no stored result
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    code, last = proc.returncode, (proc.stdout.strip().splitlines() or [""])[-1]
     seconds = round(time.perf_counter() - start, 1)
     ok = code == 0 and "skipped" not in last and seconds < READER_LIMIT_S
     return {"pytest": last, "seconds": seconds, "limit_s": READER_LIMIT_S, "pass": ok}
