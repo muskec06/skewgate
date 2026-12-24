@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/01-first-round](steps/phase-49/01-first-round.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-49/02a-pair-names](steps/phase-49/02a-pair-names.md)
+**Report counter:** 1/6 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -61,14 +61,16 @@ Rules: CLAUDE.md → "Session routine".
 | 46 | Planes to act on | 4 | done (gate PASS) |
 | 47 | UltraScale+ | 7 | done (gate PASS) |
 | 48 | Release 0.10.0 | 4 | done (gate PASS) |
-| 49 | Blind runs | 4 | active |
+| 49 | Blind runs | 6 | active |
 
 ## Phase 49 — Blind runs
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-first-round](steps/phase-49/01-first-round.md) | pending | |
-| [02-fixes](steps/phase-49/02-fixes.md) | pending | |
+| [01-first-round](steps/phase-49/01-first-round.md) | done | HASH |
+| [02a-pair-names](steps/phase-49/02a-pair-names.md) | pending | |
+| [02b-bus-names](steps/phase-49/02b-bus-names.md) | pending | |
+| [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
@@ -88,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-first-round — done (HASH)
+- What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
+- Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`
+- Run: skewgate constraints init <board> --out c.yaml; skewgate check <board> --tier 2 --constraints c.yaml
+- Decision: 02 is split into 02a (pair names), 02b (bus names), 02c (KiCad 5, project file, foreign controller)
+- Open/problem: five of the seven boards are routed (two of them with open nets); LPDDR4 has no pack
+
 ### 03-phase48-gate — done (22d2cac)
 - What exists: scripts/gate_phase48.py -> evals/phase48_gate.json PASS; phase-49 step files; report docs/reports/2026-12-24-phase-48-phase-end.md
 - Next step will use: `gh api -X GET search/code`, anonymous git clone; `skewgate constraints init`, tier 2
@@ -101,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_fpga_pins.py
 - Decision: D-222
 - Open/problem: gate 36 hid this: its XDC named the open pins as ports
-
-### 02-release-0-10 — done (3c222c8)
-- What exists: version 0.10.0; CHANGELOG entry; README names the FPGA families; findings.json written by the code of 0.9.0 is read by diff and --previous (artix-dc-scm and zynq7035-som T1: 37 same each; zynq7035-som T2: 43 changed, all plane errors that became warnings, 0 new, 0 gone); package test 1 passed
-- Next step will use: scripts/gate_phase44.py `release` and its 0.8.0 reader as model; `shared_runs.timed` for gates 37, 38, 41
-- Run: uv run skewgate --version
-- Decision: none
-- Open/problem: none
