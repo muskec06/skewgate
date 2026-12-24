@@ -67,7 +67,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-first-round](steps/phase-49/01-first-round.md) | done | HASH |
+| [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | pending | |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | pending | |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
@@ -90,7 +90,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-first-round — done (HASH)
+### 01-first-round — done (e3031e1)
 - What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
 - Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`
 - Run: skewgate constraints init <board> --out c.yaml; skewgate check <board> --tier 2 --constraints c.yaml
