@@ -13,7 +13,7 @@ of their groups. Name rules helped the boards they were made for and hardly any 
 | 49/03b memory-balls | e7ecfa4 | the balls count before net names; constraints field `names` |
 | 49/03c series-parts | 898ce3b | nets joined by series parts are one signal |
 | 49/03d faster-t1 | 8983571 | a board's length graphs are built once |
-| 49/04 phase49-gate | HASH | gate PASS; phase 50 written |
+| 49/04 phase49-gate | dda0eeb | gate PASS; phase 50 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

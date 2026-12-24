@@ -21,4 +21,4 @@
 | [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | e7ecfa4 |
 | [03c-series-parts](steps/phase-49/03c-series-parts.md) | done | 898ce3b |
 | [03d-faster-t1](steps/phase-49/03d-faster-t1.md) | done | 8983571 |
-| [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | done | HASH |
+| [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | done | dda0eeb |
