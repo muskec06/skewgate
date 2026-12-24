@@ -62,7 +62,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | HASH |
+| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
 | [02-board-map](steps/phase-44/02-board-map.md) | pending | |
 | [03-release-0-9](steps/phase-44/03-release-0-9.md) | pending | |
 | [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | pending | |
@@ -83,7 +83,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-copper-in-the-gap — done (HASH)
+### 01-copper-in-the-gap — done (85bb405)
 - What exists: checks/t2/reference.py names the copper above and below the gap; report/model.py `Finding.over`; report/causes.py counts it per cause; agrees with all 254 triage reasons
 - Next step will use: report/html.py `render_html`, `_table`; report/model.py `Report`; pipeline.py `run_board`
 - Run: uv run pytest -q tests/test_reference.py
