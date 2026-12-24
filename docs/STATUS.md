@@ -80,7 +80,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase40-gate — done (HASH)
+### 04-phase40-gate — done (5940cf4)
 - What exists: scripts/gate_phase40.py -> evals/phase40_gate.json PASS; phase-41 step files; report docs/reports/2026-12-23-phase-40-phase-end.md
 - Next step will use: checks/t2/impedance.py `_solve_outer`, `_solve_differential`; sim/select.py `impedance_candidates`; sim/outer_speed.py `SolvedDelays.corners`, `tolerance`; sim/microstrip.py `outer_section`, `line_z0`, `pair_zdiff`
 - Run: python3 scripts/run_gates.py 40

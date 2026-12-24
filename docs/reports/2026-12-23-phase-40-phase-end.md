@@ -15,7 +15,7 @@ were corrected and the chain was resumed there; every gate passed on one code st
 | 40/01 impedance-in-tier-2 | 280a2d5 | new rule t2.impedance; tier 3 keeps via stubs and openEMS |
 | 40/02 crosstalk-under-mask | 389c351 | solved under the mask; bound table covers it |
 | 40/03 triage-upkeep | 69bd9f0 | rows retired with a reason, or renamed |
-| 40/04 phase40-gate | HASH | gate PASS; phase 41 written |
+| 40/04 phase40-gate | 5940cf4 | gate PASS; phase 41 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

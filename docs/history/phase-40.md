@@ -16,4 +16,4 @@
 | [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
 | [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
 | [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | 69bd9f0 |
-| [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | done | HASH |
+| [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | done | 5940cf4 |
