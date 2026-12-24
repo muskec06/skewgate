@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-board-map — done (00ef577)
+- What exists: report/board_map.py `board_map(report, rows)`; report/model.py `Report.extent`; board/model.py `Board.extent()`; rows of the finding tables have ids; looked at in a browser on artix-dc-scm and hdi-fixture (the page has a light scheme only)
+- Next step will use: docs/steps/phase-41/03-release-0-8.md; commit d246647 shows the files a version touches (pyproject.toml, uv.lock, CHANGELOG.md, docs/review.md, scripts/gate_phase41.py)
+- Run: uv run pytest -q tests/test_board_map.py
+- Decision: none
+- Open/problem: marks only, no copper or part outlines
+
 ### 01-copper-in-the-gap — done (85bb405)
 - What exists: checks/t2/reference.py names the copper above and below the gap; report/model.py `Finding.over`; report/causes.py counts it per cause; agrees with all 254 triage reasons
 - Next step will use: report/html.py `render_html`, `_table`; report/model.py `Report`; pipeline.py `run_board`

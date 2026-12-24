@@ -17,16 +17,15 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from skewgate.board.graph import EPS, Bools, Floats
-from skewgate.board.length import arc_length
-from skewgate.board.model import Arc, Board, Segment
+from skewgate.board.graph import EPS, Bools
+from skewgate.board.model import Board, Segment
 from skewgate.board.planes import FILLED, OUTLINES, Hole, Planes, voids
+from skewgate.board.samples import STEP_MM, TrackPoints, track_points
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
-STEP_MM = 0.1  # between tested points; a shorter gap cannot be told from the edge of a clearance hole
 type XY = tuple[float, float]
 
 
@@ -79,48 +78,6 @@ def _neighbours(board: Board, layer: str) -> list[str]:
     return [copper[j] for j in (i - 1, i + 1) if 0 <= j < len(copper)]
 
 
-def _arc_points(arc: Arc, n: int) -> list[XY]:
-    """n + 1 points evenly along the arc through start, mid and end."""
-    (x1, y1), (x2, y2), (x3, y3) = ((p.x - arc.start.x, p.y - arc.start.y) for p in (arc.start, arc.mid, arc.end))
-    d = 2 * (x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2))
-    if abs(d) < 1e-12:  # straight
-        return [(arc.start.x + x3 * k / n, arc.start.y + y3 * k / n) for k in range(n + 1)]
-    ux = ((x2**2 + y2**2) * (y3 - y1) + (x3**2 + y3**2) * (y1 - y2)) / d
-    uy = ((x2**2 + y2**2) * (x1 - x3) + (x3**2 + y3**2) * (x2 - x1)) / d
-    turn = arc_length((x1, y1), (x2, y2), (x3, y3)) / math.hypot(ux, uy)
-    a1 = math.atan2(y1 - uy, x1 - ux)
-    if (math.atan2(y2 - uy, x2 - ux) - a1) % (2 * math.pi) > turn:
-        turn = -turn
-    r, cx, cy = math.hypot(ux, uy), arc.start.x + ux, arc.start.y + uy
-    return [(cx + r * math.cos(a1 + turn * k / n), cy + r * math.sin(a1 + turn * k / n)) for k in range(n + 1)]
-
-
-@dataclass(frozen=True)
-class _Track:
-    """A track or arc as points at most STEP_MM apart, both ends included."""
-
-    layer: str
-    points: Floats
-    step: float
-
-
-def _tracks(board: Board) -> dict[str, list[_Track]]:
-    out: dict[str, list[_Track]] = defaultdict(list)
-    for s in board.segments:
-        a, b = (s.start.x, s.start.y), (s.end.x, s.end.y)
-        length = math.dist(a, b)
-        if s.net and length > 0:
-            n = max(1, math.ceil(length / STEP_MM))
-            pts = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
-            out[s.net].append(_Track(s.layer, np.asarray(pts, dtype=np.float64), length / n))
-    for arc in board.arcs:
-        length = arc_length(*((p.x, p.y) for p in (arc.start, arc.mid, arc.end)))
-        if arc.net and length > 0:
-            n = max(1, math.ceil(length / STEP_MM))
-            out[arc.net].append(_Track(arc.layer, np.asarray(_arc_points(arc, n), dtype=np.float64), length / n))
-    return out
-
-
 def _holes(board: Board, nets: set[str]) -> list[Hole]:
     copper = board.copper_layers
     order = {name: i for i, name in enumerate(copper)}
@@ -136,7 +93,7 @@ def _holes(board: Board, nets: set[str]) -> list[Hole]:
     return out
 
 
-def _off_plane(board: Board, planes: Planes, nets: tuple[str, ...], tracks: list[_Track]) -> dict[int, Bools]:
+def _off_plane(board: Board, planes: Planes, nets: tuple[str, ...], tracks: list[TrackPoints]) -> dict[int, Bools]:
     """id of a track -> which of its points have no copper of `nets` above or below; one query per layer."""
     out: dict[int, Bools] = {}
     for layer in sorted({t.layer for t in tracks}):
@@ -158,7 +115,7 @@ class Gap:
     layer: str
 
 
-def _gaps(tracks: list[_Track], off: list[Bools]) -> list[Gap]:
+def _gaps(tracks: list[TrackPoints], off: list[Bools]) -> list[Gap]:
     """Runs of points off the plane, joined where the tracks of one layer meet; longest first."""
     runs: list[Gap] = []
     parent: list[int] = []
@@ -197,7 +154,7 @@ def reference_plane(board: Board, constraints: Constraints) -> CheckResult:
         raise SkipCheck("no group names a reference")
     findings: list[Finding] = []
     filled: list[bool] = []
-    tracks = _tracks(board)
+    tracks = track_points(board)
     plane_nets = sorted({z.net for z in board.zones if z.net})
     everything = Planes(board, plane_nets)
     for g in groups:

@@ -5,6 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+- New check t1.stale_fill: copper of one net inside the zone fill of another, so the fills are older than the routing (or two
+  nets are shorted). The plane checks rest on these fills.
+
 ## 0.9.0 — 2026-12-24
 
 Phases 42-44 (not published to a package index, D-093). Boards whose file holds zone fills get new t2.reference_plane

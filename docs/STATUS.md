@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-45/01-stale-fills](steps/phase-45/01-stale-fills.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-45/02-planes-in-init](steps/phase-45/02-planes-in-init.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-44-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
 
@@ -63,7 +63,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stale-fills](steps/phase-45/01-stale-fills.md) | pending | |
+| [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | HASH |
 | [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | pending | |
 | [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | pending | |
 | [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
@@ -84,6 +84,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-stale-fills — done (HASH)
+- What exists: checks/t1/stale_fill.py `stale_fill`; board/samples.py `track_points`, `arc_points` (moved from checks/t2/reference.py); none on the five boards; tests/data/four_layer.kicad_pcb had a fill over a foreign via and pad, corrected
+- Next step will use: constraints/init.py `layer_roles`, `PLANE_COVER`, `NET_COVER`; board/model.py `Zone.fills`
+- Run: uv run pytest -q tests/test_stale_fill.py
+- Decision: D-207
+- Open/problem: a fill that became too small because copper went away is not seen
+
 ### 04-phase44-gate — done (80a72ab)
 - What exists: scripts/gate_phase44.py -> evals/phase44_gate.json PASS; phase-45 step files; report docs/reports/2026-12-24-phase-44-phase-end.md
 - Next step will use: board/planes.py `Planes(board, nets).over(points, nets, layers)`; checks/t2/reference.py `_tracks(board)`; checks/t1/open_net.py as model of a check
@@ -97,10 +104,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package
 - Decision: none
 - Open/problem: none
-
-### 02-board-map — done (00ef577)
-- What exists: report/board_map.py `board_map(report, rows)`; report/model.py `Report.extent`; board/model.py `Board.extent()`; rows of the finding tables have ids; looked at in a browser on artix-dc-scm and hdi-fixture (the page has a light scheme only)
-- Next step will use: docs/steps/phase-41/03-release-0-8.md; commit d246647 shows the files a version touches (pyproject.toml, uv.lock, CHANGELOG.md, docs/review.md, scripts/gate_phase41.py)
-- Run: uv run pytest -q tests/test_board_map.py
-- Decision: none
-- Open/problem: marks only, no copper or part outlines

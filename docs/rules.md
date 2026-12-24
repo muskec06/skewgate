@@ -8,13 +8,14 @@ model described here, not sign-off.
 | --- | --- | --- | --- | --- |
 | kicad.drc | 2 | KiCad's own DRC (`kicad-cli`) | the board's KiCad rules | skipped without kicad-cli; KiCad files only |
 | t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone fills; overlap counts) | 1 island | zones as filled in the board file, thermal spokes included; a file without fills: outlines, where a pad cut off inside a zone does not show (D-203) |
+| t1.stale_fill | 1 | tracks, vias and pads of other nets inside a zone fill, per zone net and layer | 0 | KiCad keeps fills clear of other nets, so this is a board changed after its last fill, or a short; a fill that became too small because copper went away is not seen (D-207) |
 | t1.delay_range | 1 | routed delay per net | group `min_delay` / `max_delay` | delay per layer from the stackup, outer layers as in t1.skew; package delay only with `fpga` data |
 | t1.skew | 1 | delay spread in a group, or offset from `relative_to` | `max_skew` | pad-to-pad between `endpoints`; package delay from `fpga.package_delays` or die lengths; groups `G` and `G_R1` (two ranks): branch delay rank 1 minus rank 0 on shared nets in the note, not judged (no limit); outer layers: solved speed with pair coupling when the stackup gives mask thickness and eps_r, else closed form (docs/t3.md, D-151); the note names the source |
 | t1.pair_skew | 1 | P to N delay difference (`_P`/`_N` or `_T`/`_C` names) | `max_pair_skew` | other pair names (`+`/`-`, `#`) are not paired |
 | t1.clock_lag | 1 | `clock` delay minus each member's delay, both between the group's endpoints (pair: mean of P and N) | `min_clock_lag`, `max_clock_lag` | judged only where the clock is routed to the same DRAM; ddr3 pack: CK after DQS at each DRAM, 0 to 1600 ps (UG586 p. 178, D-135) |
 | t1.parallel_spacing | 1 | gap of parallel runs longer than `min_run` | `min_gap` or `gap_factor` x width | straight segments; arcs are not screened |
 | t2.layer_role | 2 | track length of other nets on a plane layer | 0 (or `max_escape`) | layer roles come from constraints |
-| t2.reference_plane | 2 | longest piece of track without the reference net's copper above/below | 0 | uses the fills in the board file, as old as the last fill in KiCad; a file without fills: outlines (D-203). Voids around the net's own vias do not count; a gap no longer than one such void is a warning (D-204); the finding names the copper that lies there instead |
+| t2.reference_plane | 2 | longest piece of track without the reference net's copper above/below | 0 | uses the fills in the board file, as old as the last fill in KiCad (t1.stale_fill); a file without fills: outlines (D-203). Voids around the net's own vias do not count; a gap no longer than one such void is a warning (D-204); the finding names the copper that lies there instead |
 | t2.return_via | 2 | centre distance from a via that changes the reference plane layer to the nearest via of a shared reference net spanning both planes | `max_return_via` | planes and return vias read off the fills in the board file, else outlines (D-203); transitions between different plane nets (stitching capacitor) counted, not checked (D-089) |
 | t2.via_stub | 2 | unused via barrel below the last used layer | `max_stub` | backdrill not modelled |
 | t2.impedance | 2 | Z0 of every trace and Zdiff of every pair with a target, own 2D solve per cross-section (D-192) | `impedance` target +/- `tolerance` | one finding per layer, cross-section and target, with the width that would meet the target (D-199); roughness, etch shape and loss not modelled; without mask data in the stackup outer layers are solved bare (the message says so) |
@@ -32,6 +33,7 @@ value in summary.txt, a column and a legend in report.html). `skewgate diff` ign
 | --- | --- |
 | kicad-cli-drc | KiCad's own DRC, run as `kicad-cli pcb drc` (subprocess); value as KiCad reports it |
 | connectivity | pads, tracks, vias and zones joined by touching copper per net; open = more than one island |
+| in-foreign-fill | tracks, arcs (points at most 0.1 mm apart), via and pad centres of other nets inside a zone fill |
 | routed-delay | routed length per layer x stackup delay per mm, plus via, die and package delay where given |
 | segment-gap | edge-to-edge gap of parallel track segments of two nets over the overlap length |
 | layer-role | tracks found on a layer whose role in the constraints is plane |

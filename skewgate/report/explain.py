@@ -43,6 +43,14 @@ EXPLAIN: dict[str, Explanation] = {
         (),
         "docs/rules.md",
     ),
+    "t1.stale_fill": Explanation(
+        1,
+        "copper of one net inside the zone fill of another: the fills are older than the routing",
+        (m.IN_FOREIGN_FILL,),
+        (),
+        ("no zone fills in the board file",),
+        "docs/rules.md",
+    ),
     "t1.skew": Explanation(
         1,
         "delay spread in a group, or each member's offset from relative_to",
