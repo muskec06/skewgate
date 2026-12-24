@@ -21,11 +21,11 @@
   "shared_items": {
     "boards": {
       "artix-dc-scm": {
-        "per_net_s": 5.64,
+        "per_net_s": 5.62,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 9,
-        "shared_s": 0.39
+        "shared_s": 0.4
       },
       "butterstick": {
         "per_net_s": 0.17,
@@ -35,11 +35,11 @@
         "shared_s": 0.17
       },
       "data-center-dram-tester": {
-        "per_net_s": 33.34,
+        "per_net_s": 34.46,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 49,
-        "shared_s": 1.32
+        "shared_s": 1.33
       },
       "hdi-fixture": {
         "per_net_s": 0.01,
@@ -70,6 +70,6 @@
   },
   "watch_diff": {
     "pass": true,
-    "pytest": "5 passed in 0.41s"
+    "pytest": "5 passed in 0.45s"
   }
 }

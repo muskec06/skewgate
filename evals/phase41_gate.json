@@ -43,7 +43,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "42 passed in 25.22s"
+    "pytest": "42 passed in 26.63s"
   },
   "ranking": {
     "boards": {
@@ -60,7 +60,7 @@
           ]
         ],
         "pass": true,
-        "seconds": 5.5
+        "seconds": 5.4
       },
       "butterstick": {
         "findings": 0,
@@ -75,7 +75,7 @@
           ]
         ],
         "pass": true,
-        "seconds": 12.2
+        "seconds": 12.3
       },
       "data-center-dram-tester": {
         "findings": 0,
@@ -90,7 +90,7 @@
           ]
         ],
         "pass": true,
-        "seconds": 10.1
+        "seconds": 9.7
       },
       "zynq7020-som": {
         "findings": 0,
@@ -120,31 +120,31 @@
           ]
         ],
         "pass": true,
-        "seconds": 16.3
+        "seconds": 16.8
       }
     },
     "pass": true
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.8.0",
+    "cli": "skewgate 0.9.0",
     "entry_0_5_0": true,
     "entry_0_8_0": true,
     "pass": true,
-    "pyproject": "0.8.0",
+    "pyproject": "0.9.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.07s"
+    "wheel": "1 passed in 2.93s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.0,
-      "reference_mask_range": 5.8,
-      "zynq7035-som_mask_range": 6.6
+      "reference": 4.8,
+      "reference_mask_range": 5.6,
+      "zynq7035-som_mask_range": 7.1
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 8.1
+    "t2_wall_s": 9.4
   },
   "tolerance": {
     "note": "impedance: 7 trace and 3 pair cross-section(s) solved, 3 outside the tolerance; mask thickness 0.0127 to 0.0254 mm on 6 of them: 0 finding(s) do not hold over all of it",

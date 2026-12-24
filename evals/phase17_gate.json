@@ -1,7 +1,7 @@
 {
   "ci_base": {
     "pass": true,
-    "pytest": "4 passed in 0.96s"
+    "pytest": "4 passed in 0.99s"
   },
   "gate": "phase17",
   "gates": {
@@ -23,9 +23,9 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.8.0",
+    "cli": "skewgate 0.9.0",
     "pass": true,
-    "pyproject": "0.8.0",
+    "pyproject": "0.9.0",
     "stale_goldens": [],
     "wheel": "1 passed in 2.89s"
   },
@@ -70,6 +70,6 @@
     "pass": true,
     "phase16_seconds": 26.1,
     "same_stubs": true,
-    "seconds": 0.26
+    "seconds": 0.27
   }
 }

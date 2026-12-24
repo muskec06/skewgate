@@ -1,0 +1,19 @@
+# Phase 44 — Release 0.9.0
+
+## Handoff notes
+
+### 01-copper-in-the-gap — done (85bb405)
+- What exists: checks/t2/reference.py names the copper above and below the gap; report/model.py `Finding.over`; report/causes.py counts it per cause; agrees with all 254 triage reasons
+- Next step will use: report/html.py `render_html`, `_table`; report/model.py `Report`; pipeline.py `run_board`
+- Run: uv run pytest -q tests/test_reference.py
+- Decision: none
+- Open/problem: none
+
+## Phase 44 — Release 0.9.0
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
+| [02-board-map](steps/phase-44/02-board-map.md) | done | 00ef577 |
+| [03-release-0-9](steps/phase-44/03-release-0-9.md) | done | e4d2ed0 |
+| [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | done | HASH |

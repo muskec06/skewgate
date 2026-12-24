@@ -114,6 +114,7 @@ step files of the next phase from this list.
 | 42 | What would meet the limit | width and gap that meet the limit, in the finding; one line per cause; gate |
 | 43 | Planes as filled | zone fills read; reference plane, open nets and return vias on them; gate |
 | 44 | Release 0.9.0 | copper named in the gap; map of the findings in report.html; version 0.9.0; gate |
+| 45 | Sound input | stale fills reported; planes in init from the fills; mask on broadside pairs; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

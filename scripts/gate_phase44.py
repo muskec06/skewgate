@@ -10,8 +10,8 @@ Parts (all must pass):
    t2.reference_plane finding, which was worked out apart from the check.
 3. Map (phase-44/02): on the seven boards report.html has one mark per own finding with a place, each at that place and
    linked to a row that names its net; no script and no address outside the file.
-4. Old reports: the findings.json of gate 43's run without the fields of phases 42-44 (as 0.8.0 wrote it) is read back and
-   compares as the same run.
+4. Old reports: the findings.json of gate 43's run without the fields of phases 42-44 (as 0.8.0 wrote it) is read back
+   and compares as the same run.
 5. Triage: each board's run compares OK with its file (gate 40's part).
 6. The tests of this phase pass, none skipped.
 7. Times on the reference board: T1 from gate 30 (under 10 s), T2 measured alone (under 5 min).

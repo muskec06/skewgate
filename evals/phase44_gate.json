@@ -1,0 +1,283 @@
+{
+  "gap_text": {
+    "boards": {
+      "artix-dc-scm": {
+        "differ": [],
+        "findings": 34,
+        "pass": true
+      },
+      "butterstick": {
+        "differ": [],
+        "findings": 0,
+        "pass": true
+      },
+      "data-center-dram-tester": {
+        "differ": [],
+        "findings": 23,
+        "pass": true
+      },
+      "zynq7020-som": {
+        "differ": [],
+        "findings": 1,
+        "pass": true
+      },
+      "zynq7035-som": {
+        "differ": [],
+        "findings": 196,
+        "pass": true
+      }
+    },
+    "findings": 254,
+    "pass": true
+  },
+  "gate": "phase44",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase40": true,
+      "phase41": true,
+      "phase42": true,
+      "phase43": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "map": {
+    "boards": {
+      "artix-dc-scm": {
+        "area_mm": 23.8,
+        "kb": 135,
+        "linked": true,
+        "mark_mm": 0.43,
+        "marks": 80,
+        "pass": true,
+        "placed": 80,
+        "self_contained": true
+      },
+      "butterstick": {
+        "area_mm": 11.2,
+        "kb": 154,
+        "linked": true,
+        "mark_mm": 0.2,
+        "marks": 60,
+        "pass": true,
+        "placed": 60,
+        "self_contained": true
+      },
+      "data-center-dram-tester": {
+        "area_mm": 69.7,
+        "kb": 149,
+        "linked": true,
+        "mark_mm": 1.25,
+        "marks": 73,
+        "pass": true,
+        "placed": 73,
+        "self_contained": true
+      },
+      "flyby-fixture": {
+        "area_mm": 40.0,
+        "kb": 21,
+        "linked": true,
+        "mark_mm": 0.72,
+        "marks": 8,
+        "pass": true,
+        "placed": 8,
+        "self_contained": true
+      },
+      "hdi-fixture": {
+        "area_mm": 29.5,
+        "kb": 16,
+        "linked": true,
+        "mark_mm": 0.53,
+        "marks": 6,
+        "pass": true,
+        "placed": 6,
+        "self_contained": true
+      },
+      "zynq7020-som": {
+        "area_mm": 9.6,
+        "kb": 103,
+        "linked": true,
+        "mark_mm": 0.17,
+        "marks": 25,
+        "pass": true,
+        "placed": 25,
+        "self_contained": true
+      },
+      "zynq7035-som": {
+        "area_mm": 65.7,
+        "kb": 336,
+        "linked": true,
+        "mark_mm": 1.18,
+        "marks": 236,
+        "pass": true,
+        "placed": 236,
+        "self_contained": true
+      }
+    },
+    "pass": true
+  },
+  "old_reports": {
+    "boards": {
+      "artix-dc-scm": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 291
+      },
+      "butterstick": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 382
+      },
+      "data-center-dram-tester": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 296
+      },
+      "flyby-fixture": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 14
+      },
+      "hdi-fixture": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 19
+      },
+      "zynq7020-som": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 267
+      },
+      "zynq7035-som": {
+        "changed": 0,
+        "gone": 0,
+        "new": 0,
+        "pass": true,
+        "same": 743
+      }
+    },
+    "pass": true
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "25 passed in 3.88s"
+  },
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.9.0",
+    "entry_0_5_0": true,
+    "entry_0_9_0": true,
+    "pass": true,
+    "pyproject": "0.9.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 3.03s"
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 4.8,
+      "reference_mask_range": 5.6,
+      "zynq7035-som_mask_range": 7.1
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 7.6
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 79,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 72,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 23,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 209,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  }
+}

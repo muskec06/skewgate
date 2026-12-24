@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-44/04-phase44-gate](steps/phase-44/04-phase44-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-43-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43
+**Next step:** [phase-45/01-stale-fills](steps/phase-45/01-stale-fills.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-44-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44
 
 ## Phases
 
@@ -56,16 +56,17 @@ Rules: CLAUDE.md → "Session routine".
 | 41 | Tolerance and ranking | 4 | done (gate PASS) |
 | 42 | What would meet the limit | 4 | done (gate PASS) |
 | 43 | Planes as filled | 4 | done (gate PASS) |
-| 44 | Release 0.9.0 | 4 | active |
+| 44 | Release 0.9.0 | 4 | done (gate PASS) |
+| 45 | Sound input | 4 | active |
 
-## Phase 44 — Release 0.9.0
+## Phase 45 — Sound input
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-copper-in-the-gap](steps/phase-44/01-copper-in-the-gap.md) | done | 85bb405 |
-| [02-board-map](steps/phase-44/02-board-map.md) | done | 00ef577 |
-| [03-release-0-9](steps/phase-44/03-release-0-9.md) | done | e4d2ed0 |
-| [04-phase44-gate](steps/phase-44/04-phase44-gate.md) | pending | |
+| [01-stale-fills](steps/phase-45/01-stale-fills.md) | pending | |
+| [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | pending | |
+| [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | pending | |
+| [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
 
 ## Open items
 
@@ -83,6 +84,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase44-gate — done (HASH)
+- What exists: scripts/gate_phase44.py -> evals/phase44_gate.json PASS; phase-45 step files; report docs/reports/2026-12-24-phase-44-phase-end.md
+- Next step will use: board/planes.py `Planes(board, nets).over(points, nets, layers)`; checks/t2/reference.py `_tracks(board)`; checks/t1/open_net.py as model of a check
+- Run: python3 scripts/run_gates.py 44
+- Decision: D-206 (phase 45)
+- Open/problem: none
+
 ### 03-release-0-9 — done (e4d2ed0)
 - What exists: version 0.9.0; a findings.json written by the code of 0.8.0 is read by diff and --previous (artix-dc-scm 9 new, 25 changed, 0 gone; zynq7035-som 196 new); package test 1 passed
 - Next step will use: scripts/gate_phase41.py `release` and scripts/gate_phase43.py as models; report/board_map.py; docs/triage reasons of t2.reference_plane
@@ -96,10 +104,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_board_map.py
 - Decision: none
 - Open/problem: marks only, no copper or part outlines
-
-### 01-copper-in-the-gap — done (85bb405)
-- What exists: checks/t2/reference.py names the copper above and below the gap; report/model.py `Finding.over`; report/causes.py counts it per cause; agrees with all 254 triage reasons
-- Next step will use: report/html.py `render_html`, `_table`; report/model.py `Report`; pipeline.py `run_board`
-- Run: uv run pytest -q tests/test_reference.py
-- Decision: none
-- Open/problem: none

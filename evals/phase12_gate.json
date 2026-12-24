@@ -33,9 +33,9 @@
   "via_kinds": {
     "pass": true,
     "pytest": {
-      "ButterStick": "1 passed, 2 deselected in 49.25s",
-      "artix-dc-scm": "1 passed, 2 deselected in 29.68s",
-      "four_layer": "1 passed, 2 deselected in 0.97s"
+      "ButterStick": "1 passed, 2 deselected in 76.87s (0:01:16)",
+      "artix-dc-scm": "1 passed, 2 deselected in 38.91s",
+      "four_layer": "1 passed, 2 deselected in 1.11s"
     }
   }
 }
