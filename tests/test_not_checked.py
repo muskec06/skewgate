@@ -39,8 +39,7 @@ def test_hdi_tier_3_lists_only_skipped_checks() -> None:
     assert [g for g in report.not_checked if not g.startswith("kicad.drc")] == [
         "t1.delay_range (T1): skipped, no group has min_delay or max_delay",
         "t1.parallel_spacing (T1): skipped, no spacing rules in constraints",
-        "t2.crosstalk (T2): skipped, no group has rise_time and max_crosstalk "
-        "(needs a cited edge rate and noise limit, docs/constraints.md)",
+        "t2.crosstalk (T2): skipped, no group has rise_time (needs a cited edge rate, docs/constraints.md)",
         "t2.decoupling (T2): skipped, no decoupling rules in the constraints",
         "t2.fpga_pins (T2): skipped, no fpga entry in the constraints",
     ]

@@ -96,3 +96,21 @@ def test_failed_solve_keeps_the_bound(monkeypatch: pytest.MonkeyPatch) -> None:
     bound = sum(p.estimate_pct for p in sum_parts(crosstalk_pairs(board, c))["B"])
     assert f.measured == pytest.approx(bound, abs=0.01) and "bound, no cross-section solved" in f.message
     assert f.method == "crosstalk-screen"
+
+
+def test_without_a_limit_the_largest_noise_is_listed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-197: a rise time alone gives no finding; the note names the most coupled victims, solved."""
+    b = BoardBuilder()
+    for i in range(9):  # neighbours come closer from track to track
+        b.track(f"N{i}", [(0, y := 0.9 * i - 0.03 * i * i), (10, y)], width=0.1)
+    board, c = b.build(), load_constraints(XTALK)
+    groups = tuple(g.model_copy(update={"max_crosstalk": None, "nets": ("N*",)}) for g in c.spec.groups)
+    free = c.model_copy(update={"spec": c.spec.model_copy(update={"groups": groups})})
+    _fake(monkeypatch, lambda cl: 0.05 / cl.gap)
+    res = crosstalk(board, free)
+    assert isinstance(res, CheckResult) and res.findings == [] and res.note is not None
+    assert "9 victims without max_crosstalk, not judged; largest solved noise: N7 <- N8 + N6 " in res.note
+    listed = res.note.partition("largest solved noise: ")[2].split(", ")
+    values = [float(x.split(" % at ")[0].rsplit(" ", 1)[1]) for x in listed if " % at " in x]
+    assert len(values) == 5 and values == sorted(values, reverse=True)
+    assert crosstalk(board, free) == res

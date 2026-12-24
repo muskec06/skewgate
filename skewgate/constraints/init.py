@@ -616,8 +616,9 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
         ]
         notes.append(f"group {name}: no max_stub (needs a cited value); t2.via_stub may skip")
         notes.append(
-            f"group {name}: no rise_time and max_crosstalk; t2.crosstalk skips until both are set: fastest edge "
-            "from the memory data sheet's output slew rate, noise limit from your guideline (docs/constraints.md)"
+            f"group {name}: no rise_time and max_crosstalk; t2.crosstalk skips without rise_time (fastest edge from "
+            "the memory data sheet's output slew rate) and only lists the largest noise without max_crosstalk, a limit "
+            "from your guideline (docs/constraints.md)"
         )
     if rank_lines:
         if "groups:" not in lines:

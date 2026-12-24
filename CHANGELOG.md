@@ -7,6 +7,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - t2.crosstalk solves outer-layer traces under their solder mask, which raises the coupling by 4 to 29 %; its bound table
   covers the mask too. t2.impedance and t2.crosstalk take `solder_mask` of the constraints, as t1.skew does (D-193).
+- A group may set `rise_time` without `max_crosstalk`: t2.crosstalk then reports no finding and lists the five victims with
+  the largest solved noise in its note (D-197).
 - With a mask range in `solder_mask`, t2.impedance solves outer sections at its ends too: a finding gives the range and says
   when it holds for part of it only; sections outside only at an end are named in the note (D-196).
 - Impedance of traces and pairs is solved in tier 2 as `t2.impedance`, no longer in tier 3 (up to 2.3 s per board). In a

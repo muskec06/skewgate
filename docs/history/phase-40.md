@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-triage-upkeep — done (69bd9f0)
+- What exists: report/baseline.py `retire_triage`, `rename_triage`, `renamed`, `update_triage` -> `TriageUpdate`; CLI `triage retire`, `triage rename`; 40 rows of the DDR4 tester retired
+- Next step will use: scripts/gate_phase29.py `tier2_runs`, scripts/compare_triage.py, scripts/gate_phase39.py `every_section`, scripts/gate_phase38.py `solved_crosstalk`
+- Run: uv run skewgate triage retire <findings.json> <triage.yaml> --reason "..."
+- Decision: D-194
+
 ### 02-crosstalk-under-mask — done (389c351)
 - What exists: sim/microstrip.py `pair_kb`; `CoupledLine.mask/mask_eps_r` (sim/noise.py `piece_line`, `_kb`); `PartLines(board, mask)`; KB_TABLE bare and masked; impedance and crosstalk read `solder_mask` of the constraints
 - Next step will use: report/baseline.py `load_triage`, `compare`; the `triage` commands in cli.py; scripts/compare_triage.py; docs/triage/*.yaml; docs/review.md

@@ -182,8 +182,9 @@ footprint whose own name or value holds DIMM (single-bus boards); a pack without
 
 ### Values for the crosstalk check
 
-`t2.crosstalk` runs when a group sets `rise_time` and `max_crosstalk`. No pack sets them: the memory and FPGA
-documents searched give an edge rate but no coupled-noise ratio (docs/triage/pack-sources.md, D-158).
+`t2.crosstalk` judges a group that sets `rise_time` and `max_crosstalk`. With `rise_time` alone it reports no
+finding; its note lists the five victims with the largest solved noise, their aggressors and the place (D-197).
+No pack sets them: the memory and FPGA documents searched give an edge rate but no coupled-noise ratio (docs/triage/pack-sources.md, D-158).
 
 - `rise_time`: the fastest edge of the aggressors. From the memory data sheet: the voltage window of the output
   slew rate divided by its maximum. DDR3 at 1.5 V: 0.2 x 1.5 V / 6 V/ns = 50 ps (Micron 1Gb DDR3, Table 47). A

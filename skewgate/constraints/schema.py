@@ -196,7 +196,7 @@ class Group(_Entry):
     max_pair_skew: Delay | None = None
     max_stub: Length | None = None  # via stub length (t2.via_stub)
     max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)
-    rise_time: Delay | None = None  # aggressor edge rate for the crosstalk screen
+    rise_time: Delay | None = None  # aggressor edge rate; without max_crosstalk the largest noise is only listed
     max_crosstalk: Ratio | None = None  # t2.crosstalk, percent of the aggressor swing
     # t1.clock_lag: delay of `clock` (net or pair base) minus each member's, measured between the
     # group's endpoints, within [min_clock_lag, max_clock_lag] (DDR3 CK after DQS at each DRAM; D-135)
@@ -214,8 +214,8 @@ class Group(_Entry):
             raise ValueError("max_pair_skew needs pairs: true")
         if self.min_delay and self.max_delay and self.min_delay.value > self.max_delay.value:
             raise ValueError("min_delay is larger than max_delay")
-        if (self.rise_time is None) != (self.max_crosstalk is None):
-            raise ValueError("rise_time and max_crosstalk go together")
+        if self.rise_time is None and self.max_crosstalk is not None:
+            raise ValueError("max_crosstalk needs rise_time")
         if self.max_return_via is not None and not self.reference:
             raise ValueError("max_return_via needs reference")
         return self

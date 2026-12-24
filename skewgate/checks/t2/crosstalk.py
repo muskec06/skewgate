@@ -4,7 +4,8 @@
 
 A victim whose summed bound (below) is within the limit passes without a solve. The others are solved: the same
 sum along the route with the Kb of each cross-section from the 2D solve (sim/noise.py, D-161), and a finding
-gives the solved value (D-185). A piece without solver input keeps its bound.
+gives the solved value (D-185). A piece without solver input keeps its bound. Groups with a rise time and no
+`max_crosstalk` are not judged: the note lists the victims with the largest solved noise (D-197).
 
 Same-layer pairs (calibrated, D-064, per cell D-078): bound of one parallel piece = KB / (1 + (S/H)^2), with
 - S: edge gap of the two traces, H: height of the victim above its nearest copper layer,
@@ -144,9 +145,7 @@ def _screen(board: Board, constraints: Constraints) -> tuple[list[Coupling], str
     """The couplings, and where the outer-layer speeds behind their saturation lengths come from."""
     groups = [g for g in constraints.spec.groups if g.rise_time is not None]
     if not groups:
-        raise SkipCheck(
-            "no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)"
-        )
+        raise SkipCheck("no group has rise_time (needs a cited edge rate, docs/constraints.md)")
     delays = SolvedDelays(board, constraints.spec.solder_mask)
     copper = list(board.copper_layers)
     indexed = [(i, s) for i, s in enumerate(board.segments) if s.net and s.layer in copper]
@@ -315,6 +314,7 @@ def _add(
 
 SUM_SAME_LAYER = 2  # aggressors on the victim's layer that count (the side is not checked: conservative)
 SUM_BROADSIDE = 1  # adjacent-layer aggressors that count
+LISTED = 5  # victims the note names in groups with a rise time and no limit
 
 
 def sum_parts(pairs: list[Coupling]) -> dict[str, list[Coupling]]:
@@ -370,6 +370,27 @@ def solved_sum(pairs: list[Coupling], lines: PartLines) -> list[tuple[Coupling, 
     return sorted(out, key=lambda x: (-x[1].noise, x[0].aggressor))
 
 
+def _subject(victim: str, parts: list[tuple[Coupling, SolvedPart]]) -> str:
+    return f"{victim} <- " + " + ".join(c.aggressor for c, _ in parts)
+
+
+def _largest(
+    victims: dict[str, list[Coupling]], lines: PartLines
+) -> list[tuple[float, str, list[tuple[Coupling, SolvedPart]]]]:
+    """The LISTED victims with the largest solved noise (percent, victim, aggressors), for groups without a limit
+    (D-197). Taken in the order of their bounds, so the search ends where no bound is above the values held."""
+    screened = sum_parts([c for couplings in victims.values() for c in couplings])
+    bounds = {v: sum(c.estimate_pct for c in ps) for v, ps in screened.items()}
+    held: list[tuple[float, str, list[tuple[Coupling, SolvedPart]]]] = []
+    for victim in sorted(bounds, key=lambda v: (-bounds[v], v)):
+        if len(held) == LISTED and bounds[victim] <= held[-1][0]:
+            break
+        parts = solved_sum(victims[victim], lines)
+        held.append((100 * sum(r.noise for _, r in parts), victim, parts))
+        held = sorted(held, key=lambda x: (-round(x[0], 2), x[1]))[:LISTED]
+    return held
+
+
 def _describe(name: str, r: SolvedPart) -> str:
     if not r.solved:
         return f"{name} {100 * r.noise:.2f} % (bound, no cross-section solved)"
@@ -390,14 +411,16 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
     solved = 0
     for victim, screened in sum_parts(pairs).items():
         g = limits[screened[0].group]
-        assert g.max_crosstalk is not None and g.rise_time is not None
+        assert g.rise_time is not None
+        if g.max_crosstalk is None:
+            continue  # listed by _largest
         bound = sum(c.estimate_pct for c in screened)
         if bound <= g.max_crosstalk.value + 1e-9:
             continue  # the screen is an upper bound: nothing to solve
         solved += 1
         parts = solved_sum(by_victim[victim], lines)
         total = 100 * sum(r.noise for _, r in parts)
-        subject = f"{victim} <- " + " + ".join(c.aggressor for c, _ in parts)
+        subject = _subject(victim, parts)
         if worst is None or (-round(total, 2), subject) < (-round(worst[0], 2), worst[1]):  # the findings' order
             worst = (total, subject)
         if total <= g.max_crosstalk.value + 1e-9:
@@ -432,4 +455,11 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
         note += f", {len(findings)} over it solved; worst {worst[1]} {worst[0]:.1f} %"
     elif pairs:
         note += f"; worst bound {pairs[0].victim} <- {pairs[0].aggressor} {pairs[0].estimate_pct:.1f} %"
+    unlimited = {v: ps for v, ps in by_victim.items() if limits[ps[0].group].max_crosstalk is None}
+    if unlimited:
+        rows: list[str] = []
+        for pct, victim, parts in _largest(unlimited, lines):
+            x, y, layer = parts[0][0].at
+            rows.append(f"{_subject(victim, parts)} {pct:.1f} % at {x:.1f}/{y:.1f} {layer}")
+        note += f"; {len(unlimited)} victims without max_crosstalk, not judged; largest solved noise: {', '.join(rows)}"
     return CheckResult(findings, note=note + (f"; {speeds}" if speeds else ""))

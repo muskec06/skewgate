@@ -39,7 +39,7 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
 <tr><td>t1.open_net</td><td class="n">1</td><td>ok</td><td class="n">0</td><td></td></tr>
 <tr><td>t1.parallel_spacing</td><td class="n">1</td><td>ok</td><td class="n">0</td><td></td></tr>
 <tr><td>t1.skew</td><td class="n">1</td><td>ok</td><td class="n">1</td><td></td></tr>
-<tr><td>t2.crosstalk</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)</td></tr>
+<tr><td>t2.crosstalk</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no group has rise_time (needs a cited edge rate, docs/constraints.md)</td></tr>
 <tr><td>t2.decoupling</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no decoupling rules in the constraints</td></tr>
 <tr><td>t2.fpga_pins</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no fpga entry in the constraints</td></tr>
 <tr><td>t2.impedance</td><td class="n">2</td><td>skipped</td><td class="n">0</td><td>no impedance target in constraints</td></tr>
@@ -52,7 +52,7 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}</style></head>
 <p>Screening covers only what the checks above measured.</p>
 <ul>
 <li>t1.delay_range (T1): skipped, no group has min_delay or max_delay</li>
-<li>t2.crosstalk (T2): skipped, no group has rise_time and max_crosstalk (needs a cited edge rate and noise limit, docs/constraints.md)</li>
+<li>t2.crosstalk (T2): skipped, no group has rise_time (needs a cited edge rate, docs/constraints.md)</li>
 <li>t2.decoupling (T2): skipped, no decoupling rules in the constraints</li>
 <li>t2.fpga_pins (T2): skipped, no fpga entry in the constraints</li>
 <li>t2.impedance (T2): skipped, no impedance target in constraints</li>
