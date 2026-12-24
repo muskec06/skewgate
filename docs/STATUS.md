@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
-| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | HASH |
+| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | 028ea2b |
 | [03-fifth-round](steps/phase-52/03-fifth-round.md) | pending | |
 | [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
 
@@ -91,7 +91,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-lpddr4-init — done (HASH)
+### 02-lpddr4-init — done (028ea2b)
 - What exists: skewgate/constraints/lpballs.py (`LPDDR4_BALLS`, `lpddr4s`, `memories`, `lpddr4_aliases`); init.py `_command_bus`
   (the CA<n> of a bus), `_on_lpddr4`, `LP_PACK`; balls.py `table`, `supplied`, `without_ties` shared; tests/test_lpddr4_init.py.
 - Next step will use: `constraints init` as it is; count per channel from the balls (`lpddr4s(board)`), not only the names.
