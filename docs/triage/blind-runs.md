@@ -1,4 +1,4 @@
-# Blind runs (phase 49)
+# Blind runs (phases 49 and 50)
 
 Public boards that nobody had run through skewgate before, taken as they are: `constraints init`, then tier 2 with the file init
 wrote. The boards stay outside this repository. The tables are about skewgate, not about the boards: a finding on a board
@@ -95,3 +95,59 @@ zynq7035-som for two buses with two memories each (since 03c; scripts/gate_phase
 
 Since 50/01 sbc_allwinner_a13 has its groups too: 16 of 16 data nets, 2 of 2 strobes and masks, the clock, and every command net but
 one of the count's 24. Second reason besides the arrays: its teardrops, which the file keeps as zones, made each signal look like a supply.
+
+## Third round (2026-12-24, code of d07d7e4, not changed for these boards)
+
+Twenty-three boards that were found by a code search for DRAM part numbers and taken when they had a board file, whatever they looked
+like. Twenty have DDR3 x16, one DDR4 x16, two LPDDR4.
+
+| Board | Commit, license | Parts |
+| --- | --- | --- |
+| TheSilentDefender/artix-som | f5bdf40, none | Artix-7, MT41K256M16 |
+| WA1CYB/SDR_Gen2 | a425e88, MIT | Zynq-7000, 3 x MT41K256M16 on two buses |
+| LZajmi/Artix-7-FPGA-Dev-Board | 487da39, Apache-2.0 | Artix-7, AS4C256M16D3 |
+| qfreiman/qsbc-zero | e540941, GPL-3.0 | MT41K256M16 |
+| a1wolfe/iMX6-BareBones | 29bee25, none | i.MX6, MT41K256M16 |
+| zephray/NekoInk mainboard_gen1 | 9bb86a9, CERN-OHL-P-2.0 | MT41K256M16 |
+| usbarmory/usbarmory mark-one, mark-two-gamma | aea8b3c, no file at the root | i.MX53 and i.MX6, MT41K256M16 |
+| kitspace-forks/reform-kintex-som | 901e4d3, none | Kintex-7, 2 x IS43TR16512B |
+| retraux-design/accelerator-devkit | 67d1b1b, Apache-2.0 | ECP5, MT41K128M16 |
+| Bonafide116/rfsom01 | 9573cf1, none | Zynq-7000, 2 x AS4C256M16D3 |
+| ndarash93/SBC | f820c9e, none | IS43TR16640C |
+| antmicro/ecp5-dc-scm | 0019313, Apache-2.0 | ECP5, AS4C256M16D3 (same maker as artix-dc-scm) |
+| rkarl2/Zynqinator | b4525bd, AGPL-3.0 | Zynq-7000, 2 x MT41K256M16 |
+| TechyGuy17/kryptokrona-mini-miner | 77e707f, none | DDR3 x16 |
+| theBrutzler/NiXPi | 7219a76, none | 2 x MT41K256M16 |
+| robotman2412/pixieboard som | 2f600e9, none | Artix-7, 2 x AS4C256M16D3 |
+| boobalakrishnan08/Arty100T | af31ba8, none | Artix-7, MT41K128M16 |
+| ts-manuel/iMX6-Demo-Board | f1a40c0, GPL-3.0 | i.MX6, MT41K256M16 |
+| vd-rd/sbc_nxp_ls1012a | e364c84, none | LS1012A, MT41K512M16, all parts twice in the file |
+| sprhawk/leaf-rv1126 | 5f7762e, none | RV1126, 2 x K4A4G165WE (DDR4) |
+| johonkanen/agilex3_soc_control_card | 7868647, MIT | Agilex 3, LPDDR4 |
+| drandyhaas/HaasoscopeProMax | 8c0b211, MIT | LPDDR4 |
+
+No crash. Init took at most 6 s, tier 2 at most 115 s, nearly all of it KiCad's DRC.
+
+| DDR3 boards of the third round | Data | Strobes | Masks | Address, command | Clock |
+| --- | --- | --- | --- | --- | --- |
+| 0.10.0 | 128 of 448 | 12 of 56 | 8 of 56 | 115 of 518 | 5 of 28 |
+| **now** | 448 of 448 | 54 of 56 | 56 of 56 | 503 of 518 | 25 of 28 |
+
+Seventeen of the twenty boards are complete. Command nets are counted when they have more than one pad and are not on a supply; masks
+likewise.
+
+**What the count is worth.** Init and the count use the same ball table, so the count shows that the groups follow the table, not that
+the table is right. That was checked apart: on 26 of the 28 memories the file has pin functions from the designers' own symbols,
+87 to 95 per part, and not one names another function for a ball. The other two have none (usbarmory).
+
+The DDR4 board has no table; its symbol says what each ball is. Data 32 of 32, strobes 4 of 4, masks 4 of 4; of the commands the nets
+of U8 but three, and none of U7.
+
+### Problems
+
+11. NXP's pair names `DRAM_SDQS0` and `DRAM_SDQS0_B` are no pair for skewgate, also when `names` says so (usbarmory mark-one).
+12. Unused nets of another sheet (`DDR3_A1` beside `DDR3_ADDR1`) hold the names init wants to give; it gives up (rfsom01).
+13. With two controllers on the same nets the second one is taken as the memory (sbc_nxp_ls1012a).
+14. Endpoints with the memory first when it has more pads on the bus than the controller has (iMX6-BareBones).
+15. DDR4 nets named after both functions, `A14_~{WE}`, fit no pattern (leaf-rv1126).
+16. Series resistors of 49.9 Ohm are above the 47 Ohm limit for series parts, so U7 behind them has no command group (leaf-rv1126).

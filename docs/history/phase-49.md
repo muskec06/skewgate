@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03d-faster-t1 — done (8983571)
+- What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it
+- Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running
+- Run: uv run pytest -q tests/test_once.py
+- Decision: D-227
+- Open/problem: a tier 2 run is almost only KiCad's own DRC (80 of 81 s on zynq7035-som)
+
 ### 03c-series-parts — done (898ce3b)
 - What exists: balls.py takes nets joined by series parts as one signal (`_signals`, `_command_names`), one prefix per bus; scripts/gate_phase49.py written, not run in the chain
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs
