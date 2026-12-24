@@ -17,7 +17,8 @@ writes a skeleton and prints `check:` lines for what it could not decide (D-113)
 model alone it picks the memory pack (ddr3 or ddr4) and its net-name prefix (the prefix with the
 most `DQ<n>` nets; ddr4 when that prefix also has `BG<n>` or `ACT`), the artix7 pack when a
 footprint names an XC7A part, `endpoints` (the two footprints with the most pads on the lane
-nets, FPGA first), plane layers (one net's zones cover half the copper area; "mixed" when more
+nets, FPGA first), plane layers (the zone fills cover half the copper area,
+or one net's outlines do when the file has no fills; "mixed" when more
 than three other nets have tracks there) and a `<PACK>_T2` group of the lane nets over the
 ground plane. Guessed entries carry `verified: false` and cite the board file; limits come only
 from the packs. It writes no `max_stub`, `max_crosstalk`, `package_delays` or `xdc`: those need a

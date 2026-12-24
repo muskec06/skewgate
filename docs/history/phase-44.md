@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-release-0-9 — done (e4d2ed0)
+- What exists: version 0.9.0; a findings.json written by the code of 0.8.0 is read by diff and --previous (artix-dc-scm 9 new, 25 changed, 0 gone; zynq7035-som 196 new); package test 1 passed
+- Next step will use: scripts/gate_phase41.py `release` and scripts/gate_phase43.py as models; report/board_map.py; docs/triage reasons of t2.reference_plane
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: none
+
 ### 02-board-map — done (00ef577)
 - What exists: report/board_map.py `board_map(report, rows)`; report/model.py `Report.extent`; board/model.py `Board.extent()`; rows of the finding tables have ids; looked at in a browser on artix-dc-scm and hdi-fixture (the page has a light scheme only)
 - Next step will use: docs/steps/phase-41/03-release-0-8.md; commit d246647 shows the files a version touches (pyproject.toml, uv.lock, CHANGELOG.md, docs/review.md, scripts/gate_phase41.py)

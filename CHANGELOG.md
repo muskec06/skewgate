@@ -7,6 +7,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - New check t1.stale_fill: copper of one net inside the zone fill of another, so the fills are older than the routing (or two
   nets are shorted). The plane checks rest on these fills.
+- `constraints init` proposes plane layers from the zone fills in the board file: supplies that share a layer count together,
+  and a net whose zone has no copper there is not listed.
 
 ## 0.9.0 — 2026-12-24
 

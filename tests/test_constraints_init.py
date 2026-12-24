@@ -12,10 +12,12 @@ import pytest
 from typer.testing import CliRunner
 
 from skewgate.board import load_board
+from skewgate.board.model import Board, Fill
 from skewgate.cli import app
 from skewgate.constraints import constraints_from_data, load_constraints
-from skewgate.constraints.init import _glob, _group_lines, build  # pyright: ignore[reportPrivateUsage]
+from skewgate.constraints.init import _glob, _group_lines, build, layer_roles  # pyright: ignore[reportPrivateUsage]
 from skewgate.constraints.packs import find_pack, load_pack, match_net, resolve
+from tests.fixtures.builder import BoardBuilder
 
 ROOT = Path(__file__).resolve().parent.parent
 BOARDS = {
@@ -164,3 +166,25 @@ def test_two_buses_with_net_ties() -> None:
     assert 'clock: "PL_DDR_CLK_TAP0"' in result.text  # DQS0_pair at U12
     assert any(n.startswith("net ties and series resistors: ") for n in result.notes)
     assert not any("has no PS_DDR_CK" in n for n in result.notes)
+
+
+def test_plane_layers_from_the_fills() -> None:
+    b = BoardBuilder().track("S", [(0, 0), (40, 0)]).track("S", [(0, 10), (40, 10)])
+    whole = [(0, 0), (40, 0), (40, 10), (0, 10)]
+    for net, layer in (("GND", "In1.Cu"), ("V1", "In2.Cu"), ("V2", "In2.Cu"), ("V3", "In2.Cu")):
+        b.zone(net, layer, whole)
+    board = b.build()
+    assert layer_roles(board) == [("In1.Cu", "plane", ["GND"]), ("In2.Cu", "plane", ["V1", "V2", "V3"])]
+
+    def filled(spans: dict[str, tuple[int, int]]) -> Board:
+        zones = []
+        for z in board.zones:
+            x0, x1 = spans.get(z.net or "", (0, 0))
+            xy = (float(x0), 0.0, float(x1), 0.0, float(x1), 10.0, float(x0), 10.0)
+            zones.append(z.model_copy(update={"fills": (Fill(layer=z.layers[0], xy=xy),) if x1 else ()}))
+        return board.model_copy(update={"zones": tuple(zones)})
+
+    # two supplies share In2, neither covers half of it alone; V3 has a zone but no copper
+    got = layer_roles(filled({"GND": (0, 40), "V1": (0, 16), "V2": (17, 30)}))
+    assert got == [("In1.Cu", "plane", ["GND"]), ("In2.Cu", "plane", ["V1", "V2"])]
+    assert layer_roles(filled({"GND": (0, 40), "V1": (0, 16)})) == [("In1.Cu", "plane", ["GND"])]

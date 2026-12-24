@@ -19,8 +19,9 @@ What it decides from the board model alone:
 - several buses / net ties: when a bus is on Zynq PS_DDR pins (pack zynq-ps-ddr3) or its trunk is
   cut by net-tie footprints, every bus gets its pack and prefix, lane groups their own DRAM, and
   each non-lane group `<name>_<refdes>` per DRAM on the chain nets reaching it (D-141);
-- layer roles: an inner layer is a plane where one net's zones cover at least PLANE_COVER of the
-  copper's bounding box; "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
+- layer roles: an inner layer is a plane where the fills in the board file cover at least PLANE_COVER of the
+  copper's bounding box (a file without fills: where the outlines of one net's zones do, as outlines of
+  several nets may overlap); "mixed" when PLANE_FOREIGN+1..MAX_FOREIGN other nets have tracks on it.
 Everything it guesses is written with `verified: false` and an init source; limits come only from
 the packs, which cite their documents. What it cannot decide is returned as notes.
 """
@@ -30,11 +31,12 @@ from __future__ import annotations
 import fnmatch
 import re
 from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from skewgate.board.delay import StackupDelays
-from skewgate.board.model import Board, Point
+from skewgate.board.model import Board
 from skewgate.constraints.packs import derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
@@ -78,8 +80,9 @@ class InitResult:
     notes: list[str] = field(default_factory=list[str])
 
 
-def _area(pts: tuple[Point, ...]) -> float:
-    return abs(sum(a.x * b.y - b.x * a.y for a, b in zip(pts, (*pts[1:], pts[0]), strict=True))) / 2
+def _area(xs: Sequence[float], ys: Sequence[float]) -> float:
+    n = len(xs)
+    return abs(sum(xs[i] * ys[(i + 1) % n] - xs[(i + 1) % n] * ys[i] for i in range(n))) / 2
 
 
 def _box(board: Board) -> float:
@@ -94,9 +97,12 @@ def layer_roles(board: Board) -> list[tuple[str, str, list[str]]]:
     if box <= 0:
         return []
     cover: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    filled = any(z.fills for z in board.zones)
     for z in board.zones:
-        for layer in z.layers:
-            cover[layer][z.net or ""] += _area(z.outline) / box
+        for fill in z.fills or ():
+            cover[fill.layer][z.net or ""] += _area(fill.xy[::2], fill.xy[1::2]) / box
+        for layer in () if filled else z.layers:
+            cover[layer][z.net or ""] += _area([p.x for p in z.outline], [p.y for p in z.outline]) / box
     tracks: dict[str, set[str]] = defaultdict(set)
     for s in board.segments:
         if s.net:
@@ -104,7 +110,7 @@ def layer_roles(board: Board) -> list[tuple[str, str, list[str]]]:
     out: list[tuple[str, str, list[str]]] = []
     for layer in board.copper_layers[1:-1]:
         nets = {n: c for n, c in cover.get(layer, {}).items() if n not in IGNORED_NETS}
-        if not nets or max(nets.values()) < PLANE_COVER:
+        if not nets or (sum if filled else max)(nets.values()) < PLANE_COVER:
             continue
         plane = sorted(n for n, c in nets.items() if c >= NET_COVER)
         foreign = tracks.get(layer, set()) - set(plane)
