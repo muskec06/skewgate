@@ -40,7 +40,17 @@ def find_pack(name: str, base: Path | None = None) -> Path:
 
 
 def load_pack(path: Path) -> PackFile:
-    return validate_file(path, PackFile)
+    pack = validate_file(path, PackFile)
+    if pack.derive_from is None:
+        return pack
+    base = validate_file(find_pack(pack.derive_from, path.parent), PackFile)
+    try:
+        if not base.derive:
+            raise ValueError(f"derive_from: pack {pack.derive_from} has no derive rules of its own")
+        pack.check_derive(base.derive)
+    except ValueError as exc:
+        raise ConstraintsError(f"{path}: {exc}") from exc
+    return pack.model_copy(update={"derive": base.derive})
 
 
 def data_is_d(nets: Iterable[str], prefix: str) -> bool:

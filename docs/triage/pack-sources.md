@@ -20,6 +20,11 @@ UG471 v1.10 (2018-05-08). `verified: true` = the number is on the cited page.
 | lpddr4 | CK_T/CK_C and DQS_T/DQS_C | 2 ps | UG583 Table 54, p. 78 | verified |
 | lpddr4 | CK to DQS0/1 (clock lag) | -500 to 2500 ps | UG583 Table 54, p. 78 | verified |
 | lpddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 %, breakout 50 / 86 ohm | UG583 Tables 48 to 52, pp. 73-76; DRAM breakout 52 / 88 ohm not modelled | verified |
+| polarfire-lpddr4 | data to DQS | 50 ps | Microchip PolarFire Family Memory Controller User Guide rev. H (2025-05), web edition, 7.4.2.4 | verified (phase-53/01) |
+| polarfire-lpddr4 | address and control | 50 ps | same, 7.4.2.4: "must not exceed 25 ps-50 ps"; the wider value, each net to CK | verified |
+| polarfire-lpddr4 | CK to DQS (clock lag) | -100 to 100 ps | same, 7.4.2.4: CLK/CA/control group to DQ/DQS group | verified |
+| polarfire-lpddr4 | trace length | 330 ps | same, 7.4.2.3: "below two inches", at 6.5 ps/mm | verified, converted |
+| polarfire-lpddr4 | impedance | 45.5 / 91 ohm +/-20.9 % | same, 7.4.2.3: 40/80 or 50/100 ohm; one band over both, 10 % added | verified, band is ours |
 | ddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 % (was 40 / 80) | UG583 Table 24, p. 53 (data L1); address L1 36 ohm and breakouts 50 / 86 ohm not modelled | verified, corrected |
 | artix7 | VCCO per IOSTANDARD | 28 standards | UG471 Table 1-55, Output column, pp. 98-100 (compared by script, all match; all HR or Both) | verified |
 
@@ -154,3 +159,5 @@ zynq7035-som 14.9 / 7.1 % (15.3 / 7.2 %).
 With the solder mask (phase-40/02, D-193) the solved counts of the five boards stay at 7, 17, 6, 46 and 0; the wider bound
 sends 106 victims of zynq7035-som and 16 of zynq7020-som to the solve (100 and 12 before). Medians of the
 address-lane trial, bound / solved: zynq7020-som 5.7 / 1.2 %, zynq7035-som 15.6 / 7.1 %.
+- PolarFire, not used yet (same guide, read in phase-53/01): DDR3 (7.1.1.2) and DDR4 (7.3.2.1) address and command to CK +/-100 ps, DQ and DM
+  to DQS +/-25 ps; DDR3 40 to 50 ohm single-ended, 90 to 100 ohm differential; LPDDR3 (7.2.1.2) +/-25, +/-30 and +/-350 ps.

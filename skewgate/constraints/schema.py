@@ -510,20 +510,26 @@ class PackFile(ConstraintSet):
     pack: PackInfo
     templates: tuple[Group, ...] = ()
     derive: tuple[Derive, ...] = ()
+    derive_from: str | None = None  # a pack whose derive rules this one uses with its own templates (D-240)
     topologies: dict[Topology, tuple[Group, ...]] = {}  # templates that replace the same-named ones (D-146)
 
     @model_validator(mode="after")
     def _templates(self) -> PackFile:
+        if self.derive and self.derive_from:
+            raise ValueError("give derive or derive_from, not both")
+        self.check_derive(self.derive)
         names = {t.name for t in self.templates}
-        missing = sorted({d.template for d in self.derive} - names)
-        if missing:
-            raise ValueError(f"derive uses unknown template(s): {', '.join(missing)}")
         for topology, templates in self.topologies.items():
             _unique(templates, f"topology {topology} template")
             unknown = sorted({t.name for t in templates} - names)
             if unknown:
                 raise ValueError(f"topology {topology} replaces unknown template(s): {', '.join(unknown)}")
         return self
+
+    def check_derive(self, derive: tuple[Derive, ...]) -> None:
+        missing = sorted({d.template for d in derive} - {t.name for t in self.templates})
+        if missing:
+            raise ValueError(f"derive uses unknown template(s): {', '.join(missing)}")
 
     def for_topology(self, topology: Topology) -> PackFile:
         """The pack with the templates of `topology`; ValueError when it has none for it."""

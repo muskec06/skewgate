@@ -1,0 +1,58 @@
+# LPDDR4 rule pack for the DDR controller of PolarFire SoC and PolarFire FPGAs (Microchip).
+# Values read verbatim from the maker's web edition of the guide (phase-53/01, D-240); no PDF of revision H was at hand.
+# Net names and lanes are those of rules/lpddr4.yaml.
+version: 1
+pack:
+  name: polarfire-lpddr4
+  title: LPDDR4 SDRAM on Microchip PolarFire and PolarFire SoC
+  notes:
+    - "The guide allows 'must not exceed 25 ps-50 ps' for address and control; the pack takes 50 ps, so stay under 25 ps where you can."
+    - "The guide's skew 'between them' in the address and control group is checked as each net to CK, which 7.4.2.3 asks to be length matched."
+    - "The guide has no number for the skew inside the CK and DQS pairs; the pack has no limit for it."
+    - "'Good to have a longer clock/CA trace than DQS' is advice without a number and not checked; the window is -100 to 100 ps."
+    - "Trace length 'below two inches' is a length rule: 50.8 mm at 6.5 ps/mm (Micron TN-41-13 Rev. B, inner layers) = 330 ps."
+    - "Impedance: the guide lets you choose 40/80 or 50/100 ohm; the pack takes one band over both choices, each with the usual 10 % of fabrication. Set your own target once the choice is made."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 50 ps         # data to DQS
+    verified: true
+    max_delay: {value: 330 ps, source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.3 Routing Recommendation, overall trace length below two inches (ps at 6.5 ps/mm)"}}
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.4 Skew Machine Constraints, DATA/DQS must not exceed 50 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 50 ps         # address and control, 25 to 50 ps in the guide
+    verified: true
+    max_delay: {value: 330 ps, source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.3 Routing Recommendation, overall trace length below two inches (ps at 6.5 ps/mm)"}}
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.4 Skew Machine Constraints, address and control signals group must not exceed 25 ps-50 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.3 Routing Recommendation (no number for the skew inside a pair)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"  # set by derive
+    min_clock_lag: -100 ps
+    max_clock_lag: 100 ps
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.4 Skew Machine Constraints, CLK/CA/control group and DQ/DQS group must not exceed 100 ps"}
+
+derive_from: lpddr4
+
+impedance:
+  - name: polarfire-lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 45.5 ohm        # 40 or 50 ohm, 10 % each: 36 to 55 ohm
+    tolerance: 20.9 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.3 Routing Recommendation, 40/80 or 50/100; 7.4 LPDDR4, Z0 either 50 or 40 ohm (one band over both, 10 % added)"}
+  - name: polarfire-lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 91 ohm          # 80 or 100 ohm, 10 % each: 72 to 110 ohm
+    tolerance: 20.9 %
+    verified: true
+    source: {document: Microchip PolarFire Family Memory Controller User Guide, revision: "H (2025-05), web edition (onlinedocs.microchip.com, read 2026-12-24)", section: "7.4.2.3 Routing Recommendation, 40/80 or 50/100; 7.4 LPDDR4, Zdiff either 100 or 80 ohm (one band over both, 10 % added)"}
