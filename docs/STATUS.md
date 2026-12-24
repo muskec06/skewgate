@@ -94,7 +94,7 @@ States: pending · partial · done · skipped · deferred
 ## Handoff notes (last 3)
 
 ### 03d-faster-t1 — done (8983571)
-- What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it; run_gates.py starts gate 28 first in its batch
+- What exists: board/once.py `once(of, key, make)`; `Board.pads`, `Board.joins`, `net_items`, `build_length_graph` use it
 - Next step will use: python3 scripts/run_gates.py 5 and 8-49 after rm -rf out/shared-runs, with nothing else running
 - Run: uv run pytest -q tests/test_once.py
 - Decision: D-227

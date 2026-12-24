@@ -36,8 +36,6 @@ IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
 # Gate 20 reads the run that 19 stores, so the two are in different batches.
 BATCHES = (range(17, 20), range(20, 29), range(33, 37), (39, 40), range(42, 200))
 TOGETHER = {n: k for k, batch in enumerate(BATCHES) for n in batch}
-# Gate 28 makes the longest tier-2 runs that later gates share and starts them before it waits for 20-27 (phase-49/04).
-EARLY = (28,)
 JOBS = 4
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
@@ -111,7 +109,7 @@ def main(argv: list[str]) -> int:
         in_flight |= set(batch)
         _mark(in_flight)
         with ThreadPoolExecutor(JOBS) as pool:
-            ok = all(list(pool.map(run, sorted(batch, key=lambda n: n not in EARLY)))) and ok
+            ok = all(list(pool.map(run, batch))) and ok
     return 0 if ok else 1
 
 
