@@ -37,7 +37,7 @@ from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
 from gate_phase40 import triage
 from gate_phase41 import _load  # pyright: ignore[reportPrivateUsage]
 from gate_phase43 import Columns, _covered, _raw  # pyright: ignore[reportPrivateUsage]
-from run_gates import load_runs
+from run_gates import wall
 
 from skewgate.board.kicad_drc import find_kicad_cli
 from skewgate.board.load import load_board
@@ -219,15 +219,10 @@ def phase_tests() -> dict[str, object]:
 
 
 def chain() -> dict[str, object]:
-    fresh, runs = gates(CHAIN), load_runs()
-    rows = [runs.get(f"phase{n}", {}) for n in CHAIN]
-    spans = sorted((float(str(r.get("start", 0))), float(str(r.get("seconds", "inf")))) for r in rows)
-    wall, until = 0.0, 0.0  # without the pauses between gates; some run side by side
-    for start, took in spans:
-        wall += max(0.0, start + took - max(start, until))
-        until = max(until, start + took)
-    ok = bool(fresh["pass"]) and wall < CHAIN_LIMIT_S
-    return fresh | {"wall_s": round(wall, 1), "limit_s": CHAIN_LIMIT_S, "pass": ok}
+    fresh = gates(CHAIN)
+    seconds = wall(CHAIN)  # after the wait, when all have a time
+    ok = bool(fresh["pass"]) and seconds < CHAIN_LIMIT_S
+    return fresh | {"wall_s": seconds, "limit_s": CHAIN_LIMIT_S, "pass": ok}
 
 
 def main() -> int:

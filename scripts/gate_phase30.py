@@ -66,7 +66,8 @@ def _with_mask(name: str, label: str, mask: dict[str, object]) -> Path:
     return path
 
 
-def t1_runs() -> tuple[dict[str, object], dict[str, dict[str, Any]]]:
+@shared_runs.once("gate30-t1")
+def t1_stored() -> dict[str, object]:
     """Wall times (one run at a time), and the findings of each run."""
     both = {"thickness": "0.018 mm", "min_thickness": "0.01 mm", "max_thickness": "0.0254 mm"}
     both |= {"eps_r": 3.8, "min_eps_r": 3.3, "max_eps_r": 4.3}
@@ -83,7 +84,13 @@ def t1_runs() -> tuple[dict[str, object], dict[str, dict[str, Any]]]:
         walls[key], every[key], data[key] = within(name, OUT / f"t1-{key}", constraints=constraints)
     ranged = all("mask tolerance" in _skew_note(data[k]) for k in jobs if k.endswith("range"))
     ok = ranged and all(w < BUDGET_S for w in walls.values())
-    return {"wall_s": walls, "walls_s": every, "budget_s": BUDGET_S, "ranges_judged": ranged, "pass": ok}, data
+    wall = {"wall_s": walls, "walls_s": every, "budget_s": BUDGET_S, "ranges_judged": ranged, "pass": ok}
+    return {"wall": wall, "data": data, "pass": ok}
+
+
+def t1_runs() -> tuple[dict[str, object], dict[str, dict[str, Any]]]:
+    row: dict[str, Any] = t1_stored()
+    return row["wall"], row["data"]
 
 
 def _skew_note(data: dict[str, Any]) -> str:

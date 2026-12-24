@@ -46,8 +46,8 @@ def _last(cmd: list[str]) -> tuple[int, str]:
 
 def repeatability() -> dict[str, object]:
     """The cold run of gate 18 against one more made here with --no-cache (D-174)."""
-    first = shared_runs.stored("cold-cache") or shared_runs.run("cold-cache")
-    rows = [first, shared_runs.run("no-cache", "--no-cache")]
+    first = shared_runs.cold("cold-cache")
+    rows = [first, shared_runs.cold("no-cache", "--no-cache")]
     runs: list[dict[str, object]] = []
     for r in rows:
         report = json.loads(r["findings"])

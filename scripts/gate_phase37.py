@@ -45,6 +45,7 @@ def release() -> dict[str, object]:
     return row | {"entry_0_6_0": entry, "pass": bool(row["pass"]) and later and entry}
 
 
+@shared_runs.once("gate37-solves")
 def fast_solves() -> dict[str, object]:
 
     def solve() -> dict[str, object]:

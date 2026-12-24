@@ -29,6 +29,7 @@ from pathlib import Path
 import shared_runs
 from gate_phase13 import gates
 from gate_phase29 import BOARDS, _path, _run, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase30 import t1_runs
 
 from skewgate.board import load_board
 from skewgate.constraints import load_constraints
@@ -128,7 +129,7 @@ def t2_walls() -> list[float]:
 
 
 def times() -> dict[str, object]:
-    t1 = json.loads((ROOT / "evals" / "phase30_gate.json").read_text(encoding="utf-8"))["t1_wall"]
+    t1, _ = t1_runs()
     walls = t2_walls()
     t2 = walls[-1]
     ok = bool(t1["pass"]) and t2 < T2_BUDGET_S

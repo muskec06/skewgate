@@ -107,6 +107,7 @@ def _ranking(name: str) -> dict[str, object]:
     return {"largest": listed[:2], "findings": len(free.findings), "seconds": seconds, "walls_s": walls, "pass": ok}
 
 
+@shared_runs.once("gate41-ranking")
 def ranking() -> dict[str, object]:
     with ProcessPoolExecutor(max_workers=4) as pool:
         boards = dict(zip(TRIAL, pool.map(_ranking, TRIAL), strict=True))

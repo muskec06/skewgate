@@ -75,6 +75,14 @@ def stored(name: str) -> dict[str, Any] | None:
     return row if row["state"] == state() else None
 
 
+def cold(name: str, *extra: str) -> dict[str, Any]:
+    """Run `name` from an earlier gate on this code, or made now; gates that run side by side wait for one another."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / f"{name}.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return stored(name) or run(name, *extra)
+
+
 def board_tier2(name: str) -> tuple[int, dict[str, Any]]:
     """(exit code, findings.json) of `skewgate check --tier 2` on boards/<name> with its constraints.yaml,
     from an earlier gate on this code or made now. Gates that run side by side wait for one another here."""

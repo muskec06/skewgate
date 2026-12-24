@@ -97,6 +97,7 @@ def _source(data: dict[str, Any]) -> str:
     return note.partition("outer-layer speed: ")[2].partition("; not measured")[0].partition("; clock lag")[0]
 
 
+@shared_runs.once("gate29-t1")
 def t1_wall() -> dict[str, object]:
     masked = OUT / "masked" / BOARDS[REFERENCE]
     masked.parent.mkdir(parents=True, exist_ok=True)

@@ -27,6 +27,7 @@ import shared_runs
 from gate_phase13 import gates
 from gate_phase29 import BOARDS, _path, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
+from run_gates import wait
 
 from skewgate.board import load_board
 from skewgate.checks.t2.crosstalk import PartLines, crosstalk, crosstalk_pairs, solved_sum, sum_parts
@@ -61,11 +62,12 @@ def _eval(name: str) -> dict[str, object]:
 
 
 def outer_z0() -> dict[str, object]:
+    wait((5, 19))  # their results are read here; beside this one (scripts/run_gates.py)
     wide = float(_eval("phase5_gate.json")["openems_validation"]["z0_solved"])  # type: ignore[index]
     own = line_z0(OuterSection(3.0, 1.6, 4.3, 0.035))
     line = _eval("phase19_gate.json")["repeatability"]["openems"]  # type: ignore[index]
     narrow, own_narrow = float(line["z0"][0]), float(line["own_solve"])  # type: ignore[index]
-    run = shared_runs.stored("no-cache") or shared_runs.run("no-cache", "--no-cache")
+    run = shared_runs.cold("no-cache", "--no-cache")
     found = [f for f in json.loads(run["findings"])["findings"] if f["rule_id"] == "t2.impedance"]
     used = sorted({str(f["method"]) for f in found})
     near = abs(wide / own - 1) < Z0_LIMIT and abs(narrow / own_narrow - 1) < Z0_LIMIT
@@ -116,6 +118,7 @@ def _trial(name: str) -> dict[str, object]:
     }
 
 
+@shared_runs.once("gate38-crosstalk")
 def solved_crosstalk() -> dict[str, object]:
     with ProcessPoolExecutor(max_workers=4) as pool:
         boards = dict(zip(TRIAL, pool.map(_trial, TRIAL), strict=True))

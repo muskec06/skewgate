@@ -10,9 +10,9 @@ exit code and the code hash: SHA-256 over the paths and bytes of every tracked o
 not ignored file under skewgate/, rules/ and boards/. A later gate counts an earlier one only
 when it passed on the current hash (gate_phase13.fresh). Exit 0 when every gate passed.
 
-The gates of one batch in BATCHES run four at once (gate 30 measures the reference board's times for all,
-shared_runs.timed); gate_phase13.gates waits for the earlier gates that are still in flight. All others run
-alone, in the order given.
+With more than one gate, scripts/gate_alone.py first takes every time that is judged against a tight limit, with nothing
+beside it; the gates read what it stored (shared_runs). Then JOBS gates work side by side. A gate that waits for earlier
+ones (`wait`) gives its place to the next; at most MOST gates are open, as each keeps its boards in memory.
 """
 
 from __future__ import annotations
@@ -31,15 +31,11 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "evals" / "gate_runs.json"
 CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
-# Gates that may run side by side, by batch (D-174, D-220). Gates 37, 38 and 41 time work of their own against a tight
-# limit and run alone. Gates 17 and 18 need a small part of their limits, 35 half of it; 40 measures again when over.
-# Gates 5 to 15 measure no time but
-# gate 5's, against four hours. Gate 20 reads the run that 19 stores, so the two are in different batches.
-BATCHES = (range(5, 16), range(17, 20), range(20, 29), range(31, 37), (39, 40), range(42, 200))
-TOGETHER = {n: k for k, batch in enumerate(BATCHES) for n in batch}
-# The gates with most work of their own start first in their batch; at the end each waits for the earlier ones.
-EARLY = (12, 46, 45)
+WAITING = "SKEWGATE_GATE_WAITING"  # names the file that exists while a gate waits for earlier ones
+# The gates with most work of their own start first; at the end each waits for the earlier ones.
+EARLY = (19, 5, 12, 46, 45)
 JOBS = 4
+MOST = 12
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
 
@@ -69,9 +65,28 @@ def pending(numbers: tuple[int, ...]) -> list[int]:
 
 
 def wait(numbers: tuple[int, ...]) -> None:
-    """Until none of `numbers` is in flight."""
-    while pending(numbers):
-        time.sleep(0.5)
+    """Until none of `numbers` is in flight; meanwhile another gate may work in this one's place."""
+    sign = Path(os.environ[WAITING]) if WAITING in os.environ else None
+    try:
+        while pending(numbers):
+            if sign is not None:
+                sign.touch()
+            time.sleep(0.5)
+    finally:
+        if sign is not None:
+            sign.unlink(missing_ok=True)
+
+
+def wall(numbers: tuple[int, ...]) -> float:
+    """Seconds that the last runs of `numbers` and of gate_alone.py took, without the pauses between them."""
+    runs = load_runs()
+    rows = [runs.get(f"phase{n}", {}) for n in numbers] + [r for r in [runs.get("alone")] if r]
+    spans = sorted((float(str(r.get("start", 0))), float(str(r.get("seconds", "inf")))) for r in rows)
+    total, until = 0.0, 0.0
+    for start, took in spans:
+        total += max(0.0, start + took - max(start, until))
+        until = max(until, start + took)
+    return round(total, 1)
 
 
 def _mark(gates: set[int]) -> None:
@@ -81,48 +96,55 @@ def _mark(gates: set[int]) -> None:
     part.replace(IN_FLIGHT)  # a waiting gate never sees half a file
 
 
-def _batches(numbers: list[int]) -> list[list[int]]:
-    """Runs of TOGETHER gates in one batch, every other gate alone."""
-    out: list[list[int]] = []
-    for n in numbers:
-        if out and n in TOGETHER and TOGETHER.get(out[-1][-1]) == TOGETHER[n]:
-            out[-1].append(n)
-        else:
-            out.append([n])
-    return out
-
-
 def main(argv: list[str]) -> int:
+    numbers = [int(n) for n in argv]
     runs = load_runs()
-    ok = True
+    runs.pop("alone", None)
     lock = threading.Lock()
-    in_flight: set[int] = set()
+    slots = threading.Semaphore(JOBS)
+    in_flight = set(numbers)
+    _mark(in_flight)
 
-    def run(n: int) -> bool:
-        start = time.time()
-        before = code_hash()
-        code = subprocess.run([str(PYTHON), f"scripts/gate_phase{n}.py"], cwd=ROOT, capture_output=True).returncode
+    def work(script: str, sign: Path) -> int:
+        """Exit code; the slot, taken by the caller, is free while the gate waits."""
+        env = os.environ | {WAITING: str(sign)}
+        with (sign.with_suffix(".log")).open("w") as log:
+            proc = subprocess.Popen([str(PYTHON), script], cwd=ROOT, stdout=log, stderr=log, env=env)
+            held = True
+            while proc.poll() is None:
+                if held and sign.exists():
+                    slots.release()
+                    held = False
+                elif not held and not sign.exists():
+                    held = slots.acquire(blocking=False)
+                time.sleep(0.1)
+        if held:
+            slots.release()
+        return proc.returncode
+
+    def run(name: str, script: str) -> bool:
+        sign = IN_FLIGHT.with_name(f"gate-{name}.waiting")
+        sign.unlink(missing_ok=True)
+        slots.acquire()
+        start, before = time.time(), code_hash()
+        code = work(script, sign)
         end = time.time()
         row = {"code": before, "exit": code, "seconds": round(end - start, 1), "start": round(start, 1)}
         with lock:
-            runs[f"phase{n}"] = row
+            runs[name] = row
             part = RUNS.with_suffix(".part")
             part.write_text(json.dumps(runs, indent=2, sort_keys=True) + "\n")
             part.replace(RUNS)
-            in_flight.discard(n)
+            in_flight.discard(int(name.removeprefix("phase")) if name != "alone" else -1)
             _mark(in_flight)
-        print(f"gate {n}: exit {code} in {row['seconds']} s", flush=True)
+        print(f"{name}: exit {code} in {row['seconds']} s", flush=True)
         return code == 0 and code_hash() == before
 
-    for batch in _batches([int(n) for n in argv]):
-        in_flight |= set(batch)
-        _mark(in_flight)
-        with ThreadPoolExecutor(JOBS) as pool:
-            ok = (
-                all(list(pool.map(run, sorted(batch, key=lambda n: EARLY.index(n) if n in EARLY else len(EARLY)))))
-                and ok
-            )
-    return 0 if ok else 1
+    ok = len(numbers) < 2 or run("alone", "scripts/gate_alone.py")
+    order = sorted(numbers, key=lambda n: (EARLY.index(n) if n in EARLY else len(EARLY), n))
+    with ThreadPoolExecutor(MOST) as pool:
+        done = list(pool.map(lambda n: run(f"phase{n}", f"scripts/gate_phase{n}.py"), order))
+    return 0 if ok and all(done) else 1
 
 
 if __name__ == "__main__":

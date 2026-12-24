@@ -26,6 +26,7 @@ import sys
 import time
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +51,7 @@ def _skewgate(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["uv", "run", "skewgate", *args], cwd=ROOT, capture_output=True, text=True)
 
 
+@shared_runs.once("gate16-t1")
 def t1_wall() -> dict[str, object]:
     board, cons = str(REF / "artix-dc-scm.kicad_pcb"), str(REF / "constraints.yaml")
     start = time.perf_counter()
