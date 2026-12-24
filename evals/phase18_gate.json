@@ -21,7 +21,7 @@
   "shared_items": {
     "boards": {
       "artix-dc-scm": {
-        "per_net_s": 5.57,
+        "per_net_s": 5.38,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 9,
@@ -35,7 +35,7 @@
         "shared_s": 0.17
       },
       "data-center-dram-tester": {
-        "per_net_s": 31.28,
+        "per_net_s": 32.5,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 49,
@@ -70,6 +70,6 @@
   },
   "watch_diff": {
     "pass": true,
-    "pytest": "5 passed in 0.40s"
+    "pytest": "5 passed in 0.42s"
   }
 }

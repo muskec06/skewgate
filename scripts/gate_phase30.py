@@ -32,7 +32,7 @@ from typing import Any
 
 import yaml
 from gate_phase13 import gates
-from gate_phase29 import BOARDS, BUDGET_S, MASK, REFERENCE, _path, _run, _source, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
+from gate_phase29 import BOARDS, BUDGET_S, MASK, REFERENCE, _path, _run, _source, tier2_runs, verdicts, within  # pyright: ignore[reportPrivateUsage]
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -77,13 +77,13 @@ def t1_runs() -> tuple[dict[str, object], dict[str, dict[str, Any]]]:
         "zynq7035-som_mask_range": (ZYNQ, _with_mask(ZYNQ, "zynq-range", span)),
     }
     walls: dict[str, float] = {}
+    every: dict[str, list[float]] = {}
     data: dict[str, dict[str, Any]] = {}
     for key, (name, constraints) in jobs.items():
-        wall, data[key] = _run(name, 1, OUT / f"t1-{key}", constraints=constraints)
-        walls[key] = round(wall, 1)
+        walls[key], every[key], data[key] = within(name, OUT / f"t1-{key}", constraints=constraints)
     ranged = all("mask tolerance" in _skew_note(data[k]) for k in jobs if k.endswith("range"))
     ok = ranged and all(w < BUDGET_S for w in walls.values())
-    return {"wall_s": walls, "budget_s": BUDGET_S, "ranges_judged": ranged, "pass": ok}, data
+    return {"wall_s": walls, "walls_s": every, "budget_s": BUDGET_S, "ranges_judged": ranged, "pass": ok}, data
 
 
 def _skew_note(data: dict[str, Any]) -> str:

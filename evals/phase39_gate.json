@@ -126,7 +126,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "88 passed in 31.12s"
+    "pytest": "88 passed in 32.50s"
   },
   "release": {
     "changelog": true,
@@ -136,18 +136,21 @@
     "pass": true,
     "pyproject": "0.9.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.58s"
+    "wheel": "1 passed in 2.70s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.8,
-      "reference_mask_range": 5.4,
-      "zynq7035-som_mask_range": 7.0
+      "reference": 5.2,
+      "reference_mask_range": 6.0,
+      "zynq7035-som_mask_range": 7.6
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 7.3
+    "t2_wall_s": 8.1,
+    "t2_walls_s": [
+      8.1
+    ]
   },
   "verdicts": {
     "boards": {

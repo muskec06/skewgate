@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase45-gate — done (ef096be)
+- What exists: scripts/gate_phase45.py -> evals/phase45_gate.json PASS; phase-46 step files; report docs/reports/2026-12-24-phase-45-phase-end.md
+- Next step will use: checks/t2/reference.py `_gaps`, `_holes`; board/planes.py `voids`, `Hole`; report/model.py `Change`
+- Run: python3 scripts/run_gates.py 45
+- Decision: D-209 (phase 46)
+- Open/problem: nothing else may run on the machine while gates run (times)
+
 ### 03-broadside-under-mask — done (fefb3c3)
 - What exists: sim/coupled.py `_grid` takes `mask` for broadside outer pairs; sim/noise.py `_masked`; tables in docs/t3.md. None of the seven boards has such a pair, their results stay the same
 - Next step will use: scripts/gate_phase44.py as model; checks/t1/stale_fill.py; constraints/init.py `layer_roles`
