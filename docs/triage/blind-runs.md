@@ -66,6 +66,8 @@ command group, and the clock pair as its reference. A strobe or clock counts onl
 | First-round boards, after 02a-02c | 128 of 128 | 14 of 16 | 16 of 16 | 101 of 128 | 7 of 8 |
 | **Second-round boards, 0.10.0** | 80 of 112 | 10 of 14 | 8 of 14 | 73 of 124 | 5 of 7 |
 | **Second-round boards, after 02a-02c** | 96 of 112 | 10 of 14 | 12 of 14 | 96 of 124 | 5 of 7 |
+| First-round boards, after 03b | 128 of 128 | 16 of 16 | 16 of 16 | 128 of 128 | 8 of 8 |
+| Second-round boards, after 03b | 96 of 112 | 12 of 14 | 12 of 14 | 100 of 124 | 6 of 7 |
 
 The first-round rows leave out the board with a DIMM socket. The fixes were made for the first-round boards; the second-round rows
 show what they are worth elsewhere, and that is less: no strobe more.
@@ -79,3 +81,10 @@ show what they are worth elsewhere, and that is less: no strobe more.
 9. `DDR_CASN`, `DDR_CSN`, `DDR_RASN`, `DDR_WEN` are not taken as command nets (stm32mp135).
 10. Addresses under another prefix than the data (H616, first round).
 
+### After 03b
+
+Init now compares its groups with the balls and lists the nets whose names say something else under `names` (D-226); problems 6, 7, 9
+and 10 are gone on these boards. The two rows "after 03b" are no blind numbers: 03b was written with both rounds in view, and it reads
+the same ball table the count uses. They show that the result reaches the constraints, not how init does on the next board.
+One board stays without groups, sbc_allwinner_a13: its data nets end at resistor arrays between memory and controller. Init says so.
+Its lane nets on both sides of the arrays would have to be joined first.

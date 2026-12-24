@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import functools
 import re
-from collections import defaultdict
-from collections.abc import Iterable, Mapping
+from collections import Counter, defaultdict
+from collections.abc import Container, Iterable, Mapping
 from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
-from skewgate.constraints.pairs import is_net_or_pair
+from skewgate.constraints.pairs import find_pair, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 
 # Installed wheel: skewgate/rules; source checkout: <repo>/rules (D-051).
@@ -91,6 +91,10 @@ def _escape(net: str) -> str:
     return re.sub(r"([*?\[])", r"[\1]", net)
 
 
+def _unescape(glob: str) -> str:
+    return re.sub(r"\[([*?\[])\]", r"\1", glob)
+
+
 def derive_groups(
     pack: PackFile, derive: Derive, nets: list[str], only_prefix: str | None = None, bus: str = ""
 ) -> tuple[list[Group], list[str]]:
@@ -161,6 +165,32 @@ def derive_groups(
     return groups, notes
 
 
+def own_base(base: str, own: Mapping[str, str], names: Container[str]) -> str | None:
+    """The board's name for the net or pair `base` of the read names; `own`: read name -> the board's name."""
+    if base in own:
+        return own[base]
+    pair = next(((p, n) for p, n in pair_names(base) if p in own or n in own), None)
+    if pair is None:
+        return base
+    real = (own.get(pair[0], pair[0]), own.get(pair[1], pair[1]))
+    # either way round: the net called X+ may be on the complement ball
+    bases = (pair_base(n) for n in real)
+    return next((b for b in bases if set(find_pair(b, names) or ()) == set(real)), None)
+
+
+def _own_group(g: Group, own: Mapping[str, str], names: Container[str], notes: list[str]) -> Group:
+    """A derived group with the board's own net names."""
+    update: dict[str, object] = {"nets": tuple(_escape(own.get(n, n)) for n in (_unescape(x) for x in g.nets))}
+    for f in ("relative_to", "clock"):
+        base: str | None = getattr(g, f)
+        if base is not None and own_base(base, own, names) is None:
+            notes.append(f"{g.name}: the two nets read as the pair {base} are no pair by name; {f} left out")
+        update[f] = own_base(base, own, names) if base is not None else None
+    if g.clock and update["clock"] is None:
+        update |= {"min_clock_lag": None, "max_clock_lag": None}
+    return g.model_copy(update=update)
+
+
 def bus_labels(buses: list[tuple[PackFile, str | None]], nets: list[str]) -> list[str]:
     """What each bus's group names end in: nothing, or `_<prefix>` for buses that would give a name twice (D-215).
 
@@ -202,12 +232,20 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
         for section in _SECTIONS:
             for entry in getattr(pack, section):
                 merged[section][entry.name] = entry
+    own = {read: net for net, read in spec.names.items() if net in nets}
+    read = sorted(spec.names.get(n, n) for n in nets)
+    if len(set(read)) < len(read):
+        twice = ", ".join(sorted(n for n, k in Counter(read).items() if k > 1))
+        raise ConstraintsError(f"names: {twice} would stand for two nets")
+    unknown = sorted(spec.names.keys() - set(nets))
+    if unknown:
+        notes.append(f"names: {len(unknown)} net(s) not on the board: {', '.join(unknown[:5])}")
     buses = [(pack, prefix) for pack in packs for prefix in spec.prefixes_of(pack.pack.name)]
-    for (pack, prefix), label in zip(buses, bus_labels(buses, nets), strict=True):
+    for (pack, prefix), label in zip(buses, bus_labels(buses, read), strict=True):
         for derive in pack.derive:
-            groups, derive_notes = derive_groups(pack, derive, nets, prefix, label)
+            groups, derive_notes = derive_groups(pack, derive, read, prefix, label)
             notes += derive_notes
-            for g in groups:
+            for g in (_own_group(g, own, set(nets), notes) for g in groups) if own else groups:
                 merged["groups"][g.name] = g
     for section in _SECTIONS:
         for entry in getattr(spec, section):
@@ -227,6 +265,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "board": spec.board,
                 "includes": spec.includes,
                 "prefixes": spec.prefixes,
+                "names": spec.names,
                 "topology": spec.topology,
                 "endpoints": spec.endpoints,
                 "solder_mask": spec.solder_mask,

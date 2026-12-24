@@ -33,13 +33,26 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+
+import yaml
 
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
+from skewgate.constraints.balls import aliases, drams, renamed
 from skewgate.constraints.lanes import strobe_of
-from skewgate.constraints.packs import bus_labels, data_is_d, derive_groups, find_pack, load_pack, match_net
+from skewgate.constraints.model import constraints_from_data
+from skewgate.constraints.packs import (
+    bus_labels,
+    data_is_d,
+    derive_groups,
+    find_pack,
+    load_pack,
+    match_net,
+    own_base,
+    resolve,
+)
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
 
@@ -180,6 +193,9 @@ def _lane_nets(pack: str, prefix: str, nets: list[str]) -> set[str]:
         groups, _ = derive_groups(p, d, nets, prefix)
         out |= {n for g in groups for n in g.nets}
     return out
+
+
+_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _glob(name: str) -> str:
@@ -425,6 +441,12 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
     return out
 
 
+def _controller(board: Board, pads: Counter[str]) -> str:
+    """The part with most pads on the lane nets; a memory only when no other part has as many."""
+    memories = {c.refdes for c in drams(board)}
+    return max(pads, key=lambda r: (pads[r], r not in memories))
+
+
 def _supply_plane(
     board: Board, lane: set[str], roles: list[tuple[str, str, list[str]]], group: str, gnd: str
 ) -> list[str]:
@@ -616,6 +638,38 @@ def _mask_hint(board: Board) -> list[str]:
 
 
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
+    """The constraints that the board's net names give; where a DDR3 memory's balls differ, those count (D-226)."""
+    result = _build(board, board_name, packs)
+    if any(p in MEMORY_PACKS for p in packs) or not drams(board):
+        return result
+    spec = resolve(constraints_from_data(yaml.safe_load(result.text)), board)[0].spec
+    given = tuple(p for v in spec.prefixes.values() for p in ((v,) if isinstance(v, str) else v))
+    names, notes = aliases(board, spec.groups, given)
+    if not names:
+        return replace(result, notes=[*result.notes, *notes])
+    read = _build(renamed(board, names), board_name, packs)
+    own = {a: n for n, a in names.items()}
+    real = {n.name for n in board.nets}
+    out: list[str] = []
+    for line in read.text.split("\n"):
+        if line.startswith("prefixes:"):
+            out += [line, "names:  # what these nets are on the memory's balls, in the words of the packs"]
+            out += [f"  {_q(n)}: {_q(a)}" for n, a in names.items()]
+        else:
+            out.append(_QUOTED.sub(lambda m: _own_text(m[0], own, real), line))
+    return InitResult("\n".join(out), read.packs, [*read.notes, *notes])
+
+
+def _own_text(quoted: str, own: dict[str, str], real: set[str]) -> str:
+    """A quoted net, glob of one net or pair base of the read names -> the board's own."""
+    text = re.sub(r"\[([*?\[])\]", r"\1", quoted[1:-1].replace('\\"', '"').replace("\\\\", "\\"))
+    if text in own:
+        return _q(_glob(own[text]))
+    mine = own_base(text, own, real)
+    return quoted if mine is None or mine == text else _q(mine)
+
+
+def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
     forced = next((p for p in packs if p in MEMORY_PACKS), None)
@@ -703,7 +757,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
                 notes.append(f"{len(left)} nets under prefix {x} fit no {pk} pattern ({shown}); group them by hand")
     pads = Counter(p.refdes for p in board.pads if p.net in lane)
     if len(pads) >= 2:
-        first = fpga[1].refdes if fpga and fpga[1].refdes in pads else pads.most_common(1)[0][0]
+        first = fpga[1].refdes if fpga and fpga[1].refdes in pads else _controller(board, pads)
         second = next(r for r, _ in sorted(pads.items(), key=lambda kv: (-kv[1], kv[0])) if r != first)
         topology: Topology = "component"
         if mem and not bus_packs and _is_dimm(board, second):

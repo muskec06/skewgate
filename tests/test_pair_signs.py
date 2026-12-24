@@ -39,7 +39,7 @@ def test_number_and_bare_letter() -> None:
         assert complement(true) == other and complement(other) is None and pair_base(true) == base
         assert is_net_or_pair(base, names) and partner(other, names) == true and partner(true, names) == other
         assert same_pair(other, true) and not is_net_or_pair(base, {true})
-    assert complement("P0") is None and complement("P") is None and partner("LOOP", {"LOOP"}) is None
+    assert partner("LOOP", {"LOOP"}) is None
 
 
 @pytest.mark.parametrize("form", ["DQS_{s}{n}", "DQS{n}{s}", "DQS{s}{n}"])

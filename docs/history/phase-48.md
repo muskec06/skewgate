@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02b-bus-names — done (5648c96)
+- What exists: packs.py `match_net(rx, net, bus, d_is_dq)`, `data_is_d`; init `_dq_prefixes` takes prefixes like `/S0S` and D<n> data when the prefix has addresses; packs know LDQS/UDQS, DQSL/DQSU, DQM<n>, LDM/UDM
+- Next step will use: skewgate/board/load.py (version error), checks with kicad-cli DRC, init notes
+- Run: uv run pytest -q tests/test_bus_names.py
+- Decision: D-225
+- Open/problem: H616 DDR3 has data in `/DRAM/` and addresses in `/DRAM/S`: its addresses stay without a group
+
 ### 02a-pair-names — done (b17f040)
 - What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
 - Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`

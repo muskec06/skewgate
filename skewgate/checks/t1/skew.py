@@ -168,10 +168,8 @@ def reference_nets(groups: list[Group], names: set[str]) -> set[str]:
 def _named_delay(group: Group, name: str, refs: dict[str, float]) -> float | None:
     """Delay of net or pair `name` between the group's endpoints (pair: mean of P and N)."""
     key = f"{group.name}\0{name}"
-    if key in refs:
-        return refs[key]
-    pair = find_pair(key, refs)
-    return (refs[pair[0]] + refs[pair[1]]) / 2 if pair else None
+    pair = find_pair(key, refs)  # before the net itself: CK is one side of CK/~{CK}
+    return (refs[pair[0]] + refs[pair[1]]) / 2 if pair else refs.get(key)
 
 
 def _ref_delay(group: Group, refs: dict[str, float]) -> float:

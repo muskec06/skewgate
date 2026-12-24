@@ -21,6 +21,12 @@ def _split(net: str) -> tuple[str, str]:
     return (m[1], m[2]) if m else (net, "")
 
 
+def _overbar(net: str) -> str | None:
+    """KiCad's active-low form of a name, the last part under the bar: DDR3_~{CK} for DDR3_CK."""
+    m = re.fullmatch(r"(.*[_/])?(\w+?)", net)
+    return f"{m[1] or ''}~{{{m[2]}}}" if m else None
+
+
 def _side(net: str, side: int) -> tuple[str, str, str] | None:
     """(base, true net, complement net) when `net` is named as side 0 (true) or 1 (complement) of a pair."""
     stem, number = _split(net)
@@ -28,15 +34,26 @@ def _side(net: str, side: int) -> tuple[str, str, str] | None:
         rest = stem.removesuffix(ends[side])
         if rest != stem and rest:
             return rest + number, rest + ends[0] + number, rest + ends[1] + number
+    if side == 1 and (m := re.fullmatch(r"(.*[_/])?~\{(\w+)\}", net)):
+        true = (m[1] or "") + m[2]
+        return true, true, net
+    if side == 0 and _side(net, 1) is None and (other := _overbar(net)):
+        return net, net, other
     return None
 
 
 def pair_names(base: str) -> tuple[tuple[str, str], ...]:
     """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-), (baseP, baseN),
-    and for a base with a number at its end DQS0 also (DQS_P0, DQS_N0), (DQS_T0, DQS_C0), (DQSP0, DQSN0)."""
+    for a base with a number at its end DQS0 also (DQS_P0, DQS_N0), (DQS_T0, DQS_C0), (DQSP0, DQSN0), and
+    (base, ~{base}) with KiCad's bar over the last part of the name (D-226)."""
     stem, number = _split(base)
     inside = _NUMBERED if number and stem else ()
-    return (*((base + p, base + n) for p, n in _ENDS), *((stem + p + number, stem + n + number) for p, n in inside))
+    bar = _overbar(base)
+    return (
+        *((base + p, base + n) for p, n in _ENDS),
+        *((stem + p + number, stem + n + number) for p, n in inside),
+        *(((base, bar),) if bar else ()),
+    )
 
 
 def find_pair(base: str, names: Container[str]) -> tuple[str, str] | None:

@@ -409,6 +409,8 @@ class ConstraintSet(_Model):
     includes: tuple[str, ...] = ()
     # pack name -> the only net-name prefix its derivation accepts, e.g. "DDR3_"; several for several buses (D-215)
     prefixes: dict[str, str | tuple[str, ...]] = {}
+    # net -> the name the packs shall read instead, where a net's own name does not tell what it is (D-226)
+    names: dict[str, str] = {}
     # pack name -> what the FPGA is routed to: memory devices on the board (default) or a DIMM socket (D-146)
     topology: dict[str, Topology] = {}
     # group-name glob -> (driver, receiver) refdes globs: delay-group nets are measured pad to pad

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/03b-memory-balls](steps/phase-49/03b-memory-balls.md)
-**Report counter:** 5/7 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-49/04-phase49-gate](steps/phase-49/04-phase49-gate.md)
+**Report counter:** 6/7 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-49-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -72,7 +72,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | 5648c96 |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | done | 5963d90 |
 | [03-second-round](steps/phase-49/03-second-round.md) | done | db9f004 |
-| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | pending | |
+| [03b-memory-balls](steps/phase-49/03b-memory-balls.md) | done | HASH |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
 
 ## Open items
@@ -91,6 +91,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-memory-balls — done (HASH)
+- What exists: constraints/balls.py (`BALLS`, `drams`, `aliases`, `renamed`); constraints field `names`; init.py `build` compares `_build`'s groups with the balls; `CK`/`~{CK}` is a pair (pairs.py `_overbar`)
+- Next step will use: docs/triage/blind-runs.md (both rounds, six rows), tests of 02a-03b for gate 49
+- Run: uv run pytest -q tests/test_balls.py
+- Decision: D-226
+- Open/problem: only DDR3 x16 (96 balls); resistor arrays (RN) between memory and controller are not joined, such a bus gets no groups
+
 ### 03-second-round — done (db9f004)
 - What exists: docs/triage/blind-runs.md, second round: nine boards, init counted against the DRAM's balls (strobes 10 of 14, before the fixes 10 of 14); docs/reports/2026-12-24-phase-49-interim.md
 - Next step will use: constraints/lanes.py `strobe_of`, `_byte`; init.py `_pin_lanes`, `_group_lines`
@@ -104,10 +111,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_kicad_drc.py tests/test_bus_names.py
 - Decision: none; the ground reference stays the guess (UG583 v1.29 p. 38, item 22: referenced to ground on the PCB)
 - Open/problem: findings under default DRC rules are only explained, not left out
-
-### 02b-bus-names — done (5648c96)
-- What exists: packs.py `match_net(rx, net, bus, d_is_dq)`, `data_is_d`; init `_dq_prefixes` takes prefixes like `/S0S` and D<n> data when the prefix has addresses; packs know LDQS/UDQS, DQSL/DQSU, DQM<n>, LDM/UDM
-- Next step will use: skewgate/board/load.py (version error), checks with kicad-cli DRC, init notes
-- Run: uv run pytest -q tests/test_bus_names.py
-- Decision: D-225
-- Open/problem: H616 DDR3 has data in `/DRAM/` and addresses in `/DRAM/S`: its addresses stay without a group

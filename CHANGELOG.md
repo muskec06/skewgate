@@ -8,6 +8,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 - Pair names `DQS_P0`/`DQS_N0` and `DQS0P`/`DQS0N` are read like `DQS0_P`/`DQS0_N` (D-224).
 - `constraints init` finds a memory bus without `_` before the signal names (`/S0SDQ0`, `/S0SA0`) and one whose data nets
   are called `D<n>` (`RAM_D0` with `RAM_LDQS+`); masks may be called `DQM0` (D-225).
+- `constraints init` checks a DDR3 bus against the balls of x16 memories and lists nets whose names say something else under the
+  new field `names` (D-226); `CK`/`~{CK}` is a pair.
 - What a run lacked is said: a DRC without `.kicad_pro` used KiCad's default rules; `constraints init` says when no AMD or Lattice
   part was found for the memory pack's limits, and when the memory's supply has a plane. The refusal of a KiCad 5 file names
   `kicad-cli pcb upgrade`.
