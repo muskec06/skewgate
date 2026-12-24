@@ -64,7 +64,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-stale-fills](steps/phase-45/01-stale-fills.md) | done | 625fd0b |
-| [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | HASH |
+| [02-planes-in-init](steps/phase-45/02-planes-in-init.md) | done | 8adb37e |
 | [03-broadside-under-mask](steps/phase-45/03-broadside-under-mask.md) | pending | |
 | [04-phase45-gate](steps/phase-45/04-phase45-gate.md) | pending | |
 
@@ -84,7 +84,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-planes-in-init — done (HASH)
+### 02-planes-in-init — done (8adb37e)
 - What exists: constraints/init.py `layer_roles` uses the fills when the file has them: all supplies on a layer count together, a net without copper there is not listed. Seven boards: same layers and roles as before; only butterstick In4 drops two nets without copper worth naming (+2V5, VDDAUXA)
 - Next step will use: sim/coupled.py `CoupledLine.sep`, `_grid`; sim/noise.py `piece_line`; docs/t3.md "Crosstalk under solder mask"
 - Run: uv run pytest -q tests/test_constraints_init.py
