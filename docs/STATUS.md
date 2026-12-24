@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/02a-pair-names](steps/phase-49/02a-pair-names.md)
-**Report counter:** 1/6 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-49/02b-bus-names](steps/phase-49/02b-bus-names.md)
+**Report counter:** 2/6 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
-| [02a-pair-names](steps/phase-49/02a-pair-names.md) | pending | |
+| [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | HASH |
 | [02b-bus-names](steps/phase-49/02b-bus-names.md) | pending | |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02a-pair-names — done (HASH)
+- What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
+- Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`
+- Run: uv run pytest -q tests/test_pair_signs.py
+- Decision: D-224
+- Open/problem: init and tier 2 of the eight boards here unchanged; scalingRF 4 of 4, H616 2 of 2 strobes (these through the pins)
+
 ### 01-first-round — done (e3031e1)
 - What exists: docs/triage/blind-runs.md: seven boards, five problems in order; 0 of 24 DDR3 lanes got their strobe
 - Next step will use: constraints/pairs.py `PAIR_SUFFIXES`, constraints/packs.py `derive_groups`, init.py `_dq_prefixes`
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 48
 - Decision: D-223 (phase 49)
 - Open/problem: none
-
-### 02b-open-pins — done (2cbe12b)
-- What exists: board/open_pins.py `open_pin_nets`; t2.fpga_pins leaves these nets out (115 I/O pins of the XC7K160T); scripts/gate_phase48.py written, not run in the chain; `shared_runs.within`; tests/data/findings-0.9.0.json (flyby-fixture, code of 0.9.0)
-- Next step will use: python3 scripts/run_gates.py 5 and 8-48 after rm -rf out/shared-runs
-- Run: uv run pytest -q tests/test_fpga_pins.py
-- Decision: D-222
-- Open/problem: gate 36 hid this: its XDC named the open pins as ports

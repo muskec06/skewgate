@@ -45,4 +45,5 @@ derive:
     name: "PS_DQS{lane}_pair"
     clock: "{prefix}CK|{prefix}CLK"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_?[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS_?[PN](?P<lane>\d+)'}

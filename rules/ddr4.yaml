@@ -93,11 +93,12 @@ derive:
     name: "DQS{lane}_pair"
     clock: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PNTC]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PNTC]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?:_[PNTC]|[PN])(?P<lane>\d+)'}
   - template: diff_pair
     name: CK_pair
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*(?:_[PNTC]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)(?:\d*(?:_[PNTC]|[PN]|\+|-)|(?:_[PNTC]|[PN])\d+)', lane_from: null}
 
 impedance:
   # Most specific target wins (phase-9/02): breakout (near an `endpoints` device pad) > nets > all.

@@ -82,11 +82,12 @@ derive:
     name: "DQS{lane}_pair"
     clock: "{prefix}CK|{prefix}CLK|{prefix}CK0"
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_?[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS_?[PN](?P<lane>\d+)'}
   - template: diff_pair
     name: CK_pair
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*(?:_[PN]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)(?:\d*(?:_?[PN]|\+|-)|_?[PN]\d+)', lane_from: null}
 
 impedance:
   # Most specific target wins (phase-9/02): breakout > nets > all. The L3 (between DRAMs) and L4 (to RTT) values

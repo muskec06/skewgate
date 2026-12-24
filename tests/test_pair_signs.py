@@ -14,7 +14,7 @@ from skewgate.checks.t2.fpga_pins import norm
 from skewgate.constraints import constraints_from_data
 from skewgate.constraints.init import build, layer_roles
 from skewgate.constraints.packs import resolve
-from skewgate.constraints.pairs import complement, is_net_or_pair, pair_base, partner, same_pair, true_suffix
+from skewgate.constraints.pairs import complement, is_net_or_pair, pair_base, partner, same_pair
 from skewgate.pipeline import run_board
 from tests.fixtures.builder import BoardBuilder
 
@@ -24,7 +24,46 @@ def test_plus_and_minus_are_a_pair() -> None:
     assert is_net_or_pair("CK", {"CK+", "CK-"}) and not is_net_or_pair("CK", {"CK+"})
     assert partner("CK-", {"CK+", "CK-"}) == "CK+" and same_pair("CK-", "CK+")
     assert [pair_base(n) for n in ("CK_P", "CK_T", "CK+")] == ["CK"] * 3
-    assert [true_suffix(n) for n in ("A_P", "A_T", "A+", "A-", "+1V2")] == ["_P", "_T", "+", "", ""]
+
+
+def test_number_and_bare_letter() -> None:
+    """phase-49/02a (D-224): DQS_P0/DQS_N0 and SDQS0P/SDQS0N are the pairs DQS0 and SDQS0."""
+    for true, other, base in (
+        ("/D/DDR_DQS_P0", "/D/DDR_DQS_N0", "/D/DDR_DQS0"),
+        ("DQS_T12", "DQS_C12", "DQS12"),
+        ("DQSP1", "DQSN1", "DQS1"),
+        ("/D/SDQS0P", "/D/SDQS0N", "/D/SDQS0"),
+        ("SCKP", "SCKN", "SCK"),
+    ):
+        names = {true, other}
+        assert complement(true) == other and complement(other) is None and pair_base(true) == base
+        assert is_net_or_pair(base, names) and partner(other, names) == true and partner(true, names) == other
+        assert same_pair(other, true) and not is_net_or_pair(base, {true})
+    assert complement("P0") is None and complement("P") is None and partner("LOOP", {"LOOP"}) is None
+
+
+@pytest.mark.parametrize("form", ["DQS_{s}{n}", "DQS{n}{s}", "DQS{s}{n}"])
+@pytest.mark.parametrize(
+    ("part", "pack"),
+    [("XC7A100T", "ddr3"), ("LFE5UM-85F", "ecp5-ddr3"), ("XCZU3EG", "ddr4"), ("XCZU3EG", "ultrascale-ddr3")],
+)
+def test_lanes_find_such_strobes(part: str, pack: str, form: str) -> None:
+    b = BoardBuilder()
+    strobes = [form.format(s=s, n=n) for n in (0, 1) for s in "PN"]
+    nets = [*(f"DQ{i}" for i in range(16)), *strobes, *(f"A{i}" for i in range(12)), "CKP", "CKN"]
+    for i, net in enumerate([*nets, "ACT_N" if pack == "ddr4" else "WE_N"]):
+        b.pad("U1", f"A{i}", net, (i, 0)).pad("U2", f"B{i}", net, (i, 20)).track(net, [(i, 0), (i, 20)])
+    board = b.build()
+    feet = tuple(f.model_copy(update={"value": part}) if f.refdes == "U1" else f for f in board.footprints)
+    board = board.model_copy(update={"footprints": feet})
+    result = build(board, "x.kicad_pcb")
+    assert result.packs[0] == pack
+    spec, notes = resolve(constraints_from_data(yaml.safe_load(result.text)), board)
+    groups = {g.name: g for g in spec.spec.groups}
+    assert [groups[f"DQ_lane{n}"].relative_to for n in (0, 1)] == ["DQS0", "DQS1"]
+    assert groups["ADDR_CMD"].relative_to == "CK" and not any("no DQS" in n for n in notes)
+    paired = {n for g in groups.values() if g.pairs or g.max_pair_skew for n in g.nets}
+    assert {*strobes, "CKP", "CKN"} <= paired
 
 
 @pytest.mark.parametrize(

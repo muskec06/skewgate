@@ -52,12 +52,12 @@ derive:
   - template: dqs_lanes
     name: DQS_lanes
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:[LU]DQS|DQS\d+)_P', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:(?:[LU]DQS|DQS\d+)_?P|DQS_?P\d+)', lane_from: null}
   - template: dqs_pairs
     name: DQS_pairs
     clock: "{prefix}CK0|{prefix}CK|{prefix}CLK"  # CK minus DQS reported, not judged: the pack cites no CK-to-DQS limit (D-135)
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:[LU]DQS|DQS\d+)(?:_[PN]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:(?:[LU]DQS|DQS\d+)(?:_?[PN]|\+|-)|DQS_?[PN]\d+)', lane_from: null}
   - template: addr_cmd
     name: ADDR_CMD
     relative_to: "{prefix}CK0|{prefix}CK|{prefix}CLK"
@@ -66,4 +66,4 @@ derive:
   - template: ck_pairs
     name: CK_pairs
     members:
-      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)\d*(?:_[PN]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*_)?)(?:CK|CLK)(?:\d*(?:_?[PN]|\+|-)|_?[PN]\d+)', lane_from: null}

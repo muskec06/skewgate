@@ -4,16 +4,39 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Container
 
-# (true, complement); JEDEC DDR4 names CK_t/CK_c and DQS_t/DQS_c, KiCad takes CK+/CK- as a pair too (D-216).
-# The first match wins.
+# (true, complement); JEDEC DDR4 names CK_t/CK_c and DQS_t/DQS_c, KiCad takes CK+/CK- as a pair too (D-216), and P/N
+# without `_` or with a number after it: DQS0P/DQS0N, DQS_P0/DQS_N0 (D-224). The first match wins.
 PAIR_SUFFIXES = (("_P", "_N"), ("_T", "_C"), ("+", "-"))
+_ENDS = (*PAIR_SUFFIXES, ("P", "N"))
+_NUMBERED = (("_P", "_N"), ("_T", "_C"), ("P", "N"))
+_NUMBER = re.compile(r"(.*?)(\d*)")
+
+
+def _split(net: str) -> tuple[str, str]:
+    """`net` without the number at its end, and that number: ("DQS_P", "0") for DQS_P0."""
+    m = _NUMBER.fullmatch(net)
+    return (m[1], m[2]) if m else (net, "")
+
+
+def _side(net: str, side: int) -> tuple[str, str, str] | None:
+    """(base, true net, complement net) when `net` is named as side 0 (true) or 1 (complement) of a pair."""
+    stem, number = _split(net)
+    for ends in _NUMBERED if number else _ENDS:
+        rest = stem.removesuffix(ends[side])
+        if rest != stem and rest:
+            return rest + number, rest + ends[0] + number, rest + ends[1] + number
+    return None
 
 
 def pair_names(base: str) -> tuple[tuple[str, str], ...]:
-    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-)."""
-    return tuple((base + p, base + n) for p, n in PAIR_SUFFIXES)
+    """The net-name pairs that `base` can stand for: (base_P, base_N), (base_T, base_C), (base+, base-), (baseP, baseN),
+    and for a base with a number at its end DQS0 also (DQS_P0, DQS_N0), (DQS_T0, DQS_C0), (DQSP0, DQSN0)."""
+    stem, number = _split(base)
+    inside = _NUMBERED if number and stem else ()
+    return (*((base + p, base + n) for p, n in _ENDS), *((stem + p + number, stem + n + number) for p, n in inside))
 
 
 def find_pair(base: str, names: Container[str]) -> tuple[str, str] | None:
@@ -26,27 +49,23 @@ def is_net_or_pair(base: str, names: Container[str]) -> bool:
 
 
 def complement(net: str) -> str | None:
-    """The complement net's name when `net` is named as the true side of a pair (CK_P -> CK_N)."""
-    return next((net[: -len(p)] + n for p, n in PAIR_SUFFIXES if net.endswith(p)), None)
+    """The complement net's name when `net` is named as the true side of a pair (CK_P -> CK_N). Many names end in P:
+    it is a pair only when the board has the other net."""
+    side = _side(net, 0)
+    return side[2] if side else None
 
 
 def partner(net: str, names: Container[str]) -> str | None:
     """The other net of the pair, from either side, when it is in `names`."""
-    for p, n in PAIR_SUFFIXES:
-        for mine, other in ((p, n), (n, p)):
-            if net.endswith(mine) and net[: -len(mine)] + other in names:
-                return net[: -len(mine)] + other
-    return None
-
-
-def true_suffix(net: str) -> str:
-    """The suffix that makes `net` the true side of a pair, or ""."""
-    return next((p for p, _ in PAIR_SUFFIXES if net.endswith(p)), "")
+    sides = (_side(net, 0), _side(net, 1))
+    others = (sides[0] and sides[0][2], sides[1] and sides[1][1])
+    return next((o for o in others if o and o in names), None)
 
 
 def pair_base(net: str) -> str:
-    """`net`, the true side of a pair, without its suffix: CK for CK_P, CK_T or CK+."""
-    return net.removesuffix(true_suffix(net))
+    """The name of the pair with the true side `net`: CK for CK_P, CK_T or CK+, DQS0 for DQS_P0."""
+    side = _side(net, 0)
+    return side[0] if side else net
 
 
 def same_pair(a: str, b: str) -> bool:

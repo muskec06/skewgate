@@ -178,7 +178,7 @@ groups:
     source: {document: layout guide, revision: "1.0", section: "4.3"}
 ```
 
-`clock` (with `min_clock_lag` / `max_clock_lag`, delays) names a net or a `_P`/`_N`, `_T`/`_C` or `+`/`-` pair whose delay,
+`clock` (with `min_clock_lag` / `max_clock_lag`, delays) names a net or a pair (`_P`/`_N`, `_T`/`_C`, `+`/`-`, `P`/`N`; `DQS_P0`/`DQS_N0` is the pair DQS0, D-224) whose delay,
 measured between the group's endpoints, minus each member's delay must lie in the window
 (rule `t1.clock_lag`). The ddr3 pack sets it on `DQS<n>_pair` to the board's CK: 0 to 1600 ps
 (UG586 p. 178, CK after DQS at each DRAM); the ddr4 pack to CK0/CK: -149 to +1796 ps (UG583

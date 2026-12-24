@@ -40,7 +40,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.constraints.lanes import strobe_of
 from skewgate.constraints.packs import bus_labels, derive_groups, find_pack, load_pack, match_net
-from skewgate.constraints.pairs import PAIR_SUFFIXES, is_net_or_pair, pair_names, true_suffix
+from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
 
 MIN_DQ = 8
@@ -453,7 +453,7 @@ def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: d
     for true, _ in pair_names(base):
         if true in chains:
             p = _tap(true, ref, chains, refs)
-            return p.removesuffix(true_suffix(p)) if p and true_suffix(p) else None
+            return pair_base(p) if p and complement(p) else None
     return base
 
 

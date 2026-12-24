@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02b-open-pins — done (2cbe12b)
+- What exists: board/open_pins.py `open_pin_nets`; t2.fpga_pins leaves these nets out (115 I/O pins of the XC7K160T); scripts/gate_phase48.py written, not run in the chain; `shared_runs.within`; tests/data/findings-0.9.0.json (flyby-fixture, code of 0.9.0)
+- Next step will use: python3 scripts/run_gates.py 5 and 8-48 after rm -rf out/shared-runs
+- Run: uv run pytest -q tests/test_fpga_pins.py
+- Decision: D-222
+- Open/problem: gate 36 hid this: its XDC named the open pins as ports
+
 ### 02-release-0-10 — done (3c222c8)
 - What exists: version 0.10.0; CHANGELOG entry; README names the FPGA families; findings.json written by the code of 0.9.0 is read by diff and --previous (artix-dc-scm and zynq7035-som T1: 37 same each; zynq7035-som T2: 43 changed, all plane errors that became warnings, 0 new, 0 gone); package test 1 passed
 - Next step will use: scripts/gate_phase44.py `release` and its 0.8.0 reader as model; `shared_runs.timed` for gates 37, 38, 41

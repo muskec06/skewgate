@@ -5,6 +5,10 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+## Unreleased
+
+- Pair names `DQS_P0`/`DQS_N0` and `DQS0P`/`DQS0N` are read like `DQS0_P`/`DQS0_N` (D-224).
+
 ## 0.10.0 — 2026-12-24
 
 Phases 45-48 (not published to a package index, D-093). A new check, t1.stale_fill, may report boards whose zone fills are older
