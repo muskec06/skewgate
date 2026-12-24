@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ultrascale-pack](steps/phase-47/01-ultrascale-pack.md) | done | e70c09d |
 | [02-ultrascale-init](steps/phase-47/02-ultrascale-init.md) | done | f3c740f |
 | [02b-two-buses-one-pack](steps/phase-47/02b-two-buses-one-pack.md) | done | 590cd0e |
-| [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | HASH |
+| [03a-pair-signs](steps/phase-47/03a-pair-signs.md) | done | 0f7d577 |
 | [03b-lanes-by-pin](steps/phase-47/03b-lanes-by-pin.md) | pending | |
 | [03-ultrascale-board](steps/phase-47/03-ultrascale-board.md) | pending | |
 | [04-phase47-gate](steps/phase-47/04-phase47-gate.md) | pending | |
@@ -89,7 +89,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03a-pair-signs — done (HASH)
+### 03a-pair-signs — done (0f7d577)
 - What exists: pairs.py `+`/`-`, `true_suffix`, `pair_base`; `#` in the packs' name patterns; fpga_pins `norm` (CK+ is ck_p, CS# is cs_n); init `PLANE_TRACKS`; tests/test_pair_signs.py
 - Next step will use: `derive_groups`, init `_flyby`; `Pad.pin_function` of FPGA and memory
 - Run: uv run pytest -q tests/test_pair_signs.py
