@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-seven-series](steps/phase-48/01-seven-series.md) | done | 6613e0c |
 | [02-release-0-10](steps/phase-48/02-release-0-10.md) | done | 3c222c8 |
-| [02b-open-pins](steps/phase-48/02b-open-pins.md) | done | HASH |
+| [02b-open-pins](steps/phase-48/02b-open-pins.md) | done | 2cbe12b |
 | [03-phase48-gate](steps/phase-48/03-phase48-gate.md) | pending | |
 
 ## Open items
@@ -87,7 +87,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02b-open-pins — done (HASH)
+### 02b-open-pins — done (2cbe12b)
 - What exists: board/open_pins.py `open_pin_nets`; t2.fpga_pins leaves these nets out (115 I/O pins of the XC7K160T); scripts/gate_phase48.py written, not run in the chain; `shared_runs.within`; tests/data/findings-0.9.0.json (flyby-fixture, code of 0.9.0)
 - Next step will use: python3 scripts/run_gates.py 5 and 8-48 after rm -rf out/shared-runs
 - Run: uv run pytest -q tests/test_fpga_pins.py
