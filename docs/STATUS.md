@@ -68,7 +68,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | HASH |
+| [01-resistor-arrays](steps/phase-50/01-resistor-arrays.md) | done | 9e8a2a9 |
 | [02-third-round](steps/phase-50/02-third-round.md) | pending | |
 | [03-fixes-release](steps/phase-50/03-fixes-release.md) | pending | |
 | [04-phase50-gate](steps/phase-50/04-phase50-gate.md) | pending | |
@@ -89,7 +89,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-resistor-arrays — done (HASH)
+### 01-resistor-arrays — done (9e8a2a9)
 - What exists: board/model.py `_elements` (resistors of an array), `Zone.teardrop`; balls.py `_at_dram`; init writes lane groups on the nets at the DRAM
 - Next step will use: `skewgate constraints init`, tier 2; boards not run before (search: `gh api -X GET search/code`)
 - Run: uv run pytest -q tests/test_resistor_arrays.py
