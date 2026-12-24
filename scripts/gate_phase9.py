@@ -58,6 +58,9 @@ def gates() -> dict[str, object]:
 
 
 def main() -> int:
+    from run_gates import wait
+
+    wait((5, 8))  # beside this one (scripts/run_gates.py)
     result: dict[str, object] = {
         "gate": "phase9",
         "calibration": calibration(),

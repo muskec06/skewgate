@@ -25,6 +25,7 @@ import json
 import re
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -138,19 +139,26 @@ def solver() -> dict[str, object]:
     }
 
 
+def _masks(name: str) -> dict[str, bool]:
+    """Outer layer -> its mask has both values, so that the 2D solve is used."""
+    delays = StackupDelays(load_board(_path(name)))
+    masks = {layer: delays.solder_mask(layer) for layer in ("F.Cu", "B.Cu")}
+    return {k: m is not None and bool(m.thickness) and bool(m.epsilon_r) for k, m in masks.items()}
+
+
 def sources(runs: dict[str, dict[str, Any]]) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok, solved = True, 0
+    with ProcessPoolExecutor(4) as pool:
+        masks = dict(zip(runs, pool.map(_masks, runs), strict=True))
     for name, data in runs.items():
-        delays = StackupDelays(load_board(_path(name)))
         text = _source(data)
         entries = [e for e in text.split("; ") if e]
         good = bool(entries)
         for entry in entries:
             layers = re.findall(r"\b[FB]\.Cu\b", entry)
             for layer in layers:
-                mask = delays.solder_mask(layer)
-                full = mask is not None and bool(mask.thickness) and bool(mask.epsilon_r)
+                full = masks[name][layer]
                 good = good and full == ("2D solve" in entry) and full != ("Hammerstad" in entry)
             good = good and bool(layers)
             solved += "2D solve" in entry

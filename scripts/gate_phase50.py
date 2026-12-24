@@ -60,6 +60,7 @@ def old_report(run: dict[str, Any]) -> dict[str, object]:
     return {**got, "written_by": old["tool_version"], "pass": ok}
 
 
+@shared_runs.once("series")
 def series() -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True

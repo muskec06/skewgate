@@ -78,6 +78,9 @@ def hdi_fixture() -> dict[str, object]:
 
 
 def gates() -> dict[str, object]:
+    from run_gates import wait
+
+    wait((5, 8, 9))  # beside this one (scripts/run_gates.py)
     out: dict[str, bool] = {}
     for g in (5, 8, 9):
         path = ROOT / "evals" / f"phase{g}_gate.json"

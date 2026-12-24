@@ -133,10 +133,9 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase38", "times": times()}  # first, alone on the machine
+    result["solved_crosstalk"] = solved_crosstalk()  # timed, alone as well
+    result |= shared_runs.side_by_side(outer_z0=outer_z0, phase_tests=phase_tests)
     result |= {
-        "outer_z0": outer_z0(),
-        "solved_crosstalk": solved_crosstalk(),
-        "phase_tests": phase_tests(),
         "verdicts": verdicts(tier2_runs()),
         "gates": gates((5, *range(8, 38))),
     }

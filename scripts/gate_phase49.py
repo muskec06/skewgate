@@ -61,6 +61,7 @@ def _groups(board: Board, real: dict[str, str]) -> tuple[_Groups, int]:
     return out, len(spec.names)
 
 
+@shared_runs.once("names")
 def names() -> dict[str, object]:
     rows: dict[str, object] = {}
     for name in NAMED:

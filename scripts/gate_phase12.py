@@ -49,6 +49,9 @@ def via_kinds() -> dict[str, object]:
 
 def screen() -> dict[str, object]:
     code, last = _run([sys.executable, "scripts/calibrate_crosstalk.py", "--check"])
+    from run_gates import wait
+
+    wait((5,))  # beside this one (scripts/run_gates.py)
     rows = _load("phase5_gate.json").get("crosstalk_vs_solved", {}).get("sections", [])
     ratios = [r["screen_pct"] / r["solved_pct"] for r in rows if r["solved_pct"] > 0]
     return {
@@ -67,6 +70,9 @@ def runtimes() -> dict[str, object]:
 
 
 def gates() -> dict[str, object]:
+    from run_gates import wait
+
+    wait((5, 8, 9, 10, 11))  # beside this one (scripts/run_gates.py)
     out = {f"phase{g}": bool(_load(f"phase{g}_gate.json").get("pass")) for g in (5, 8, 9, 10, 11)}
     return {"gates": out, "pass": all(out.values())}
 

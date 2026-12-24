@@ -18,6 +18,7 @@ Times against a limit (`timed`): one measurement for all gates.
 from __future__ import annotations
 
 import fcntl
+import functools
 import hashlib
 import json
 import re
@@ -185,6 +186,37 @@ def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
         if proc.returncode in (0, 5) and state() | {"tests": _tests_hash()} == now:
             path.write_text(json.dumps(row) + "\n", encoding="utf-8")
         return row
+
+
+def once(name: str) -> Callable[[Callable[[], dict[str, object]]], Callable[[], dict[str, object]]]:
+    """A gate part that later gates repeat runs once per code, tests and scripts, as a test file does. Only passes are
+    kept; gates that run side by side wait for one another here."""
+
+    def wrap(work: Callable[[], dict[str, object]]) -> Callable[[], dict[str, object]]:
+        @functools.wraps(work)
+        def part() -> dict[str, object]:
+            OUT.mkdir(parents=True, exist_ok=True)
+            path = OUT / f"part-{name}.json"
+            with path.with_suffix(".lock").open("w") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                now = state() | {"tests": _tests_hash()}
+                if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
+                    return row["result"]
+                result = work()
+                if result["pass"] and state() | {"tests": _tests_hash()} == now:
+                    path.write_text(json.dumps({"state": now, "result": result}) + "\n", encoding="utf-8")
+                return result
+
+        return part
+
+    return wrap
+
+
+def side_by_side(**parts: Callable[[], dict[str, object]]) -> dict[str, object]:
+    """Results by name of gate parts that measure no time, each in a thread."""
+    with ThreadPoolExecutor(max(len(parts), 1)) as pool:
+        futures = {name: pool.submit(work) for name, work in parts.items()}
+        return {name: f.result() for name, f in futures.items()}
 
 
 def pytest_files(*args: str) -> tuple[int, str]:

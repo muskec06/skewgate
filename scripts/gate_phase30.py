@@ -177,6 +177,12 @@ def one_speed() -> dict[str, object]:
     }
 
 
+def reference_tier2() -> None:
+    from gate_phase32 import t2_walls  # imports this gate's neighbours
+
+    t2_walls()
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     missing = [str(_path(n).relative_to(ROOT)) for n in BOARDS if not _path(n).is_file()]
@@ -184,6 +190,7 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     wall, t1 = t1_runs()  # timing first, alone
+    reference_tier2()  # kept for the later gates, which run side by side
     result: dict[str, object] = {
         "gate": "phase30",
         "t1_wall": wall,

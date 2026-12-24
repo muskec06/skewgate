@@ -10,7 +10,7 @@ exit code and the code hash: SHA-256 over the paths and bytes of every tracked o
 not ignored file under skewgate/, rules/ and boards/. A later gate counts an earlier one only
 when it passed on the current hash (gate_phase13.fresh). Exit 0 when every gate passed.
 
-The gates of one batch in BATCHES run four at once (gate 32 measures the reference board's times for all,
+The gates of one batch in BATCHES run four at once (gate 30 measures the reference board's times for all,
 shared_runs.timed); gate_phase13.gates waits for the earlier gates that are still in flight. All others run
 alone, in the order given.
 """
@@ -33,11 +33,12 @@ CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
 # Gates that may run side by side, by batch (D-174, D-220). Gates 37, 38 and 41 time work of their own against a tight
 # limit and run alone. Gates 17 and 18 need a small part of their limits, 35 half of it; 40 measures again when over.
-# Gates 12 to 15 measure no time. Gate 20 reads the run that 19 stores, so the two are in different batches.
-BATCHES = (range(12, 16), range(17, 20), range(20, 29), range(33, 37), (39, 40), range(42, 200))
+# Gates 5 to 15 measure no time but
+# gate 5's, against four hours. Gate 20 reads the run that 19 stores, so the two are in different batches.
+BATCHES = (range(5, 16), range(17, 20), range(20, 29), range(31, 37), (39, 40), range(42, 200))
 TOGETHER = {n: k for k, batch in enumerate(BATCHES) for n in batch}
 # The gates with most work of their own start first in their batch; at the end each waits for the earlier ones.
-EARLY = (46, 45)
+EARLY = (12, 46, 45)
 JOBS = 4
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
@@ -65,6 +66,12 @@ def pending(numbers: tuple[int, ...]) -> list[int]:
         return []
     data = json.loads(IN_FLIGHT.read_text())
     return sorted(set(numbers) & set(data["gates"])) if Path(f"/proc/{data['pid']}").exists() else []
+
+
+def wait(numbers: tuple[int, ...]) -> None:
+    """Until none of `numbers` is in flight."""
+    while pending(numbers):
+        time.sleep(0.5)
 
 
 def _mark(gates: set[int]) -> None:

@@ -124,8 +124,9 @@ def main() -> int:
         print(f"missing: {missing}; run bash scripts/fetch_boards.sh")
         return 1
     result: dict[str, object] = {"gate": "phase41", "times": times()}  # first, alone on the machine
-    result |= {"release": release(), "tolerance": tolerance(), "ranking": ranking()}
-    result |= {"triage": triage(tier2_runs()), "phase_tests": phase_tests(), "gates": gates((5, *range(8, 41)))}
+    result["ranking"] = ranking()  # timed, alone as well
+    result |= shared_runs.side_by_side(release=release, tolerance=tolerance, phase_tests=phase_tests)
+    result |= {"triage": triage(tier2_runs()), "gates": gates((5, *range(8, 41)))}
     ok = all(bool(v["pass"]) for v in result.values() if isinstance(v, dict))
     result["pass"] = ok
     (ROOT / "evals" / "phase41_gate.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

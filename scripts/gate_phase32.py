@@ -121,9 +121,15 @@ def emitted_rules() -> dict[str, object]:
     return {"kicad_cli": version, "pytest": last, "pass": code == 0 and (old or "skipped" not in last)}
 
 
+def t2_walls() -> list[float]:
+    """Seconds of tier 2 on the reference board, measured once per code; the first call must be alone on the machine."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    return shared_runs.timed("t2-reference", T2_BUDGET_S, lambda: _run(REFERENCE, 2, OUT / "t2-alone")[0])
+
+
 def times() -> dict[str, object]:
     t1 = json.loads((ROOT / "evals" / "phase30_gate.json").read_text(encoding="utf-8"))["t1_wall"]
-    walls = shared_runs.timed("t2-reference", T2_BUDGET_S, lambda: _run(REFERENCE, 2, OUT / "t2-alone")[0])
+    walls = t2_walls()
     t2 = walls[-1]
     ok = bool(t1["pass"]) and t2 < T2_BUDGET_S
     row: dict[str, object] = {"t1_wall_s": t1["wall_s"], "t1_budget_s": t1["budget_s"]}

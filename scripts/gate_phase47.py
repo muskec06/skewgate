@@ -150,6 +150,7 @@ def pin_trial() -> dict[str, object]:
     return {"ports": len(ports), "wrong": wrong, "found_without_fault": quiet, "pass": not wrong and not quiet}
 
 
+@shared_runs.once("init")
 def init() -> dict[str, object]:
     rows: dict[str, dict[str, object]] = {}
     for name in (*(b for b in BOARDS if b != "hdi-fixture"), FIXTURE):

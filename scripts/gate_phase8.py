@@ -74,6 +74,9 @@ def _gate4_accepted(data: dict[str, Any]) -> bool:
 
 
 def gates() -> dict[str, object]:
+    from run_gates import wait
+
+    wait((5,))  # beside this one (scripts/run_gates.py)
     out: dict[str, object] = {}
     for g in (4, 5, 6):
         path = ROOT / "evals" / f"phase{g}_gate.json"
@@ -109,7 +112,7 @@ def third_board() -> dict[str, object]:
 
 
 def main() -> int:
-    result: dict[str, object] = {"gate": "phase8", "packs": packs(), "gates": gates(), "third_board": third_board()}
+    result: dict[str, object] = {"gate": "phase8", "packs": packs(), "third_board": third_board(), "gates": gates()}
     ok = all(bool(v["pass"]) for k, v in result.items() if isinstance(v, dict))
     result["pass"] = ok
     (ROOT / "evals" / "phase8_gate.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
