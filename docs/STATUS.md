@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-42/02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-42/03-summary-by-group](steps/phase-42/03-summary-by-group.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-41-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41
 
@@ -61,7 +61,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-width-for-the-target](steps/phase-42/01-width-for-the-target.md) | done | e52b45b |
-| [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | pending | |
+| [02-gap-for-the-limit](steps/phase-42/02-gap-for-the-limit.md) | done | HASH |
 | [03-summary-by-group](steps/phase-42/03-summary-by-group.md) | pending | |
 | [04-phase42-gate](steps/phase-42/04-phase42-gate.md) | pending | |
 
@@ -81,6 +81,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-gap-for-the-limit — done (HASH)
+- What exists: checks/t2/crosstalk.py `distance_for(pairs, parts, limit, lines)`, `_moved`, `_advice`, `DISTANCE_STEP_MM`
+- Next step will use: report/write.py `summary`, `MAX_LINES`; report/html.py `render_html`; report/model.py `Finding`; messages of t1.skew (`shorten|lengthen by X ps (Y mm)`), t2.impedance (`at w X mm`)
+- Run: uv run pytest -q tests/test_crosstalk_sum.py
+- Decision: D-200
+- Open/problem: none
+
 ### 01-width-for-the-target — done (e52b45b)
 - What exists: checks/t2/impedance.py `width_for(section, ohm)`, `_shape`, `_advice`, `WIDTHS`; the width stands in every impedance finding; t1 skew findings already give the length in mm
 - Next step will use: checks/t2/crosstalk.py `solved_sum`, `PartLines`, `Coupling.pieces`; sim/noise.py `solve_part`, `piece_line`, `_kb`, `add_up`
@@ -93,11 +100,4 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/t2/impedance.py `_solve(section, outer)`, `_finding(section, ohm, extra)`; sim/microstrip.py `line_z0`, `pair_zdiff`; sim/coupled.py `solve_extrapolated`, `single_line`
 - Run: python3 scripts/run_gates.py 41
 - Decision: D-198 (phase 42)
-- Open/problem: none
-
-### 03-release-0-8 — done (d246647)
-- What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
-- Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md
-- Run: uv run pytest -q -m package
-- Decision: none
 - Open/problem: none

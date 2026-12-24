@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-release-0-8 — done (d246647)
+- What exists: version 0.8.0 (pyproject, uv.lock, goldens, docs/review.md), CHANGELOG entry; a 0.7.0 findings.json reads in `diff` and `--previous`; scripts/gate_phase41.py written, not run
+- Next step will use: scripts/run_gates.py, scripts/gate_phase41.py; docs/reports/TEMPLATE.md
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: none
+
 ### 02-crosstalk-ranking — done (51c6f8b)
 - What exists: checks/t2/crosstalk.py `_largest`, `LISTED`; schema.py: rise_time may stand alone; `constraints init` says so in its note (no commented line: the lane groups come from packs)
 - Next step will use: pyproject.toml, uv.lock, CHANGELOG.md, tests/data/golden/*, docs/review.md; tests/test_package.py (-m package)

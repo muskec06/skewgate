@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 
 import pytest
@@ -114,3 +115,40 @@ def test_without_a_limit_the_largest_noise_is_listed(monkeypatch: pytest.MonkeyP
     values = [float(x.split(" % at ")[0].rsplit(" ", 1)[1]) for x in listed if " % at " in x]
     assert len(values) == 5 and values == sorted(values, reverse=True)
     assert crosstalk(board, free) == res
+
+
+def _drawn(*away: float) -> Board:
+    """A victim V with a neighbour on each side, 0.25 and 0.3 mm away plus `away`."""
+    b = BoardBuilder()
+    first, second = away
+    for net, y in (("V", 0.0), ("A", -0.25 - first), ("B", 0.3 + second)):
+        b.track(net, [(0, y), (30, y)], width=0.1)
+    return b.build()
+
+
+@pytest.mark.parametrize(("limit", "words"), [(9.0, "with A "), (3.0, "with A and B each ")])
+def test_the_named_distance_meets_the_limit(limit: float, words: str) -> None:
+    """D-200: redrawn with the distance the finding names the victim passes, 0.02 mm less it does not."""
+    c = load_constraints(XTALK)
+    trial = {"nets": ("V",), "max_crosstalk": c.spec.groups[0].max_crosstalk.model_copy(update={"value": limit})}  # type: ignore[union-attr]
+    groups = (c.spec.groups[0].model_copy(update=trial),)
+    c = c.model_copy(update={"spec": c.spec.model_copy(update={"groups": groups})})
+    (f,) = _found(_drawn(0.0, 0.0), c, "V")
+    got = re.search(rf"within the limit {words}([\d.]+) mm farther away", f.message)
+    assert got is not None, f.message
+    away = float(got[1])
+    assert away > 0.02
+    both = "each" in words
+    assert not _found(_drawn(away, away if both else 0.0), c, "V")
+    assert _found(_drawn(away - 0.02, away - 0.02 if both else 0.0), c, "V")
+
+
+def test_no_distance_is_named_when_other_neighbours_are_enough() -> None:
+    b = BoardBuilder()
+    for i in range(-3, 4):
+        b.track("V" if i == 0 else f"N{i + 3}", [(0, 0.25 * i), (30, 0.25 * i)], width=0.1)
+    c = load_constraints(XTALK)
+    limit = c.spec.groups[0].max_crosstalk.model_copy(update={"value": 0.5})  # type: ignore[union-attr]
+    groups = (c.spec.groups[0].model_copy(update={"nets": ("V",), "max_crosstalk": limit}),)
+    (f,) = _found(b.build(), c.model_copy(update={"spec": c.spec.model_copy(update={"groups": groups})}), "V")
+    assert "no distance to these aggressors alone brings it within the limit" in f.message

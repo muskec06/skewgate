@@ -4,7 +4,8 @@
 
 A victim whose summed bound (below) is within the limit passes without a solve. The others are solved: the same
 sum along the route with the Kb of each cross-section from the 2D solve (sim/noise.py, D-161), and a finding
-gives the solved value (D-185). A piece without solver input keeps its bound. Groups with a rise time and no
+gives the solved value (D-185). A piece without solver input keeps its bound. A finding names how much farther
+away its strongest aggressor would have to run (D-200). Groups with a rise time and no
 `max_crosstalk` are not judged: the note lists the victims with the largest solved noise (D-197).
 
 Same-layer pairs (calibrated, D-064, per cell D-078): bound of one parallel piece = KB / (1 + (S/H)^2), with
@@ -46,7 +47,7 @@ from __future__ import annotations
 import fnmatch
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from skewgate.board.graph import net_items
 from skewgate.board.length import signal_times
@@ -314,6 +315,7 @@ def _add(
 
 SUM_SAME_LAYER = 2  # aggressors on the victim's layer that count (the side is not checked: conservative)
 SUM_BROADSIDE = 1  # adjacent-layer aggressors that count
+DISTANCE_STEP_MM = 0.01  # step of the distance a finding names
 LISTED = 5  # victims the note names in groups with a rise time and no limit
 
 
@@ -391,6 +393,48 @@ def _largest(
     return held
 
 
+def _moved(c: Coupling, away: float) -> Coupling:
+    """The coupling with every piece `away` mm farther from the victim, sideways; lengths and times as drawn."""
+    pieces = [replace(p, offset=p.offset + away, d=math.hypot(p.offset + away, p.dz)) for p in c.pieces]
+    out = Coupling(c.victim, c.aggressor, c.group, c.length, lsat=c.lsat, pieces=pieces)
+    out.settle(c.rise_ps)
+    return out
+
+
+def distance_for(
+    pairs: list[Coupling], parts: list[tuple[Coupling, SolvedPart]], limit_pct: float, lines: PartLines
+) -> tuple[list[str], float] | None:
+    """(aggressors, mm farther away) at which the solved noise is within the limit (D-200): the strongest aggressor
+    alone, else all that are summed; None when neither is enough within D_OVER_H_MAX heights. Each trial solves the
+    moved pieces again and lets the next neighbour take the place of one that moved out of the sum."""
+    names = [c.aggressor for c, _ in parts]
+    far = math.ceil(D_OVER_H_MAX * max(p.h for c, _ in parts for p in c.pieces) / DISTANCE_STEP_MM)
+
+    def within(moved: list[str], steps: int) -> bool:
+        away = steps * DISTANCE_STEP_MM
+        trial = [_moved(c, away) if c.aggressor in moved else c for c in pairs]
+        trial.sort(key=lambda c: (-c.estimate_pct, c.aggressor))
+        return 100 * sum(r.noise for _, r in solved_sum(trial, lines)) <= limit_pct + 1e-9
+
+    for moved in (names[:1], names) if len(names) > 1 else (names,):
+        if not within(moved, far):
+            continue
+        low, high = 0, far  # over the limit, within it
+        while high - low > 1:
+            middle = (low + high) // 2
+            low, high = (low, middle) if within(moved, middle) else (middle, high)
+        return moved, high * DISTANCE_STEP_MM
+    return None
+
+
+def _advice(found: tuple[list[str], float] | None) -> str:
+    if found is None:
+        return "no distance to these aggressors alone brings it within the limit"
+    names, away = found
+    each = " each" if len(names) > 1 else ""
+    return f"within the limit with {' and '.join(names)}{each} {away:.2f} mm farther away, same coupled length"
+
+
 def _describe(name: str, r: SolvedPart) -> str:
     if not r.solved:
         return f"{name} {100 * r.noise:.2f} % (bound, no cross-section solved)"
@@ -444,8 +488,9 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
                     f"group {g.name}: coupled noise {total:.1f} % of the aggressor swing, 2D cross-section solves "
                     f"added up along the route (D-161), rise time {g.rise_time.given}: "
                     + ", ".join(_describe(c.aggressor, r) for c, r in parts)
-                    + f"; closest at D {c0.d_min:.3f} mm, H {c0.h:.3f} mm; upper bound of the screen {bound:.1f} %; "
-                    "no reflections, not sign-off"
+                    + f"; closest at D {c0.d_min:.3f} mm, H {c0.h:.3f} mm; "
+                    f"{_advice(distance_for(by_victim[victim], parts, g.max_crosstalk.value, lines))}; "
+                    f"upper bound of the screen {bound:.1f} %; no reflections, not sign-off"
                 ),
             )
         )

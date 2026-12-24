@@ -7,6 +7,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - An impedance finding names the trace width at which the target would be met in the same cross-section, for a pair with its
   drawn gap (D-199).
+- A crosstalk finding names how much farther away its strongest aggressor, or all that are summed, would have to run
+  (D-200).
 
 ## 0.8.0 — 2026-12-24
 
