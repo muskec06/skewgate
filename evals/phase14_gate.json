@@ -23,12 +23,12 @@
   },
   "inner_impedance": {
     "pass": true,
-    "pytest": "4 passed in 0.34s",
+    "pytest": "4 passed in 0.41s",
     "worst_dev_pct": 0.03
   },
   "multi_aggressor": {
     "pass": true,
-    "pytest": "9 passed in 9.00s"
+    "pytest": "9 passed in 9.64s"
   },
   "pass": true
 }

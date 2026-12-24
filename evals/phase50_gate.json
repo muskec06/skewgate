@@ -49,7 +49,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1643.1
+    "wall_s": 1641.4
   },
   "init": {
     "boards": {
@@ -180,7 +180,7 @@
     "pass": true,
     "pyproject": "0.11.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.25s"
+    "wheel": "1 passed in 4.07s"
   },
   "series": {
     "boards": {
@@ -219,14 +219,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.0,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 7.8
+      "reference": 7.3,
+      "reference_mask_range": 6.8,
+      "zynq7035-som_mask_range": 6.5
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.8,
+    "t2_wall_s": 11.5,
     "t2_walls_s": [
-      10.8
+      11.5
     ]
   },
   "triage": {

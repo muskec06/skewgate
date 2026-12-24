@@ -53,7 +53,7 @@
       "2d-solver",
       "2d-solver-coupled"
     ],
-    "seconds": 13.2
+    "seconds": 12.0
   },
   "pass": true,
   "phase_tests": {
@@ -65,60 +65,60 @@
       "artix-dc-scm": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 9.6,
+        "seconds": 11.4,
         "solved_above_bound": [],
         "solved_over": 7,
         "victims": 18,
         "walls_s": [
-          9.6
+          11.4
         ],
         "wrong": []
       },
       "butterstick": {
         "bound_over": 18,
         "pass": true,
-        "seconds": 44.9,
+        "seconds": 35.6,
         "solved_above_bound": [],
         "solved_over": 17,
         "victims": 18,
         "walls_s": [
-          44.9
+          35.6
         ],
         "wrong": []
       },
       "data-center-dram-tester": {
         "bound_over": 54,
         "pass": true,
-        "seconds": 16.3,
+        "seconds": 17.4,
         "solved_above_bound": [],
         "solved_over": 6,
         "victims": 64,
         "walls_s": [
-          16.3
+          17.4
         ],
         "wrong": []
       },
       "zynq7020-som": {
         "bound_over": 16,
         "pass": true,
-        "seconds": 3.7,
+        "seconds": 2.8,
         "solved_above_bound": [],
         "solved_over": 0,
         "victims": 24,
         "walls_s": [
-          3.7
+          2.8
         ],
         "wrong": []
       },
       "zynq7035-som": {
         "bound_over": 106,
         "pass": true,
-        "seconds": 51.8,
+        "seconds": 51.0,
         "solved_above_bound": [],
         "solved_over": 46,
         "victims": 120,
         "walls_s": [
-          51.8
+          51.0
         ],
         "wrong": []
       }
@@ -129,14 +129,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.0,
-      "reference_mask_range": 7.3,
-      "zynq7035-som_mask_range": 7.8
+      "reference": 7.3,
+      "reference_mask_range": 6.8,
+      "zynq7035-som_mask_range": 6.5
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.8,
+    "t2_wall_s": 11.5,
     "t2_walls_s": [
-      10.8
+      11.5
     ]
   },
   "verdicts": {

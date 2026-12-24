@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-52/04-phase52-gate](steps/phase-52/04-phase52-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-51-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51
+**Next step:** [phase-53/01-polarfire-pack](steps/phase-53/01-polarfire-pack.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-24-phase-52-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52
 
 ## Phases
 
@@ -64,16 +64,17 @@ Rules: CLAUDE.md → "Session routine".
 | 49 | Blind runs | 9 | done (gate PASS) |
 | 50 | Third round, release 0.11.0 | 5 | done (gate PASS) |
 | 51 | DDR4 and x8 by the balls | 4 | done (gate PASS) |
-| 52 | LPDDR4 | 4 | active |
+| 52 | LPDDR4 | 4 | done (gate PASS) |
+| 53 | PolarFire and an LPDDR4 board | 4 | active |
 
-## Phase 52 — LPDDR4
+## Phase 53 — PolarFire and an LPDDR4 board
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-lpddr4-pack](steps/phase-52/01-lpddr4-pack.md) | done | fb055c3 |
-| [02-lpddr4-init](steps/phase-52/02-lpddr4-init.md) | done | 028ea2b |
-| [03-fifth-round](steps/phase-52/03-fifth-round.md) | done | 611f349 |
-| [04-phase52-gate](steps/phase-52/04-phase52-gate.md) | pending | |
+| [01-polarfire-pack](steps/phase-53/01-polarfire-pack.md) | pending | |
+| [02-polarfire-board](steps/phase-53/02-polarfire-board.md) | pending | |
+| [03-triage](steps/phase-53/03-triage.md) | pending | |
+| [04-phase53-gate](steps/phase-53/04-phase53-gate.md) | pending | |
 
 ## Open items
 
@@ -91,6 +92,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase52-gate — done (HASH)
+- What exists: scripts/gate_phase52.py -> evals/phase52_gate.json PASS; phase-53 step files; report docs/reports/2026-12-24-phase-52-phase-end.md
+- Next step will use: rules/lpddr4.yaml as the model; Microchip PolarFire Family Memory Controller User Guide rev. H, 7.4.2.3-4
+- Run: python3 scripts/run_gates.py 52
+- Decision: D-239 (phase 53)
+- Open/problem: none
+
 ### 03-fifth-round — done (611f349)
 - What exists: docs/triage/blind-runs.md fifth round (14 boards with LPDDR4, problems 21-24); init.py `_is_dram`; lpballs.py
   `Lpddr4.pair` may be None, `lpddr4s` by data nets; pairs.py `_CHANNEL`; rules/lpddr4.yaml reads `DQS0P_A`.
@@ -106,11 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_lpddr4_init.py`
 - Decision: D-237. Six LPDDR4 boards of rounds three and four (not blind) have all groups, also with every net name made meaningless.
 - Open/problem: HaasoscopeProMax's file has the memory's supplies unconnected, so it is not recognised.
-
-### 01-lpddr4-pack — done (fb055c3)
-- What exists: rules/lpddr4.yaml (UG583 v1.29 Tables 48 to 54), groups per channel `DQ_lane{n}_A`, `DQS{n}_A_pair`, `ADDR_CMD_A`, or
-  without a channel for names numbered through; pairs.py `_CHANNEL` (`DQS0_T_A`); tests/test_lpddr4_pack.py.
-- Next step will use: `includes: [lpddr4]`, `prefixes: {lpddr4: ...}`; canonical names `DQ0_A`, `DMI0_A`, `DQS0_A_P`, `CA0_A`, `CK_A_P`.
-- Run: `uv run pytest -q tests/test_lpddr4_pack.py`
-- Decision: D-236. Findings of the eight boards here are unchanged.
-- Open/problem: init still says that no pack has LPDDR4 limits (D-233) until 52/02.
