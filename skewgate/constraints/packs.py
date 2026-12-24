@@ -10,9 +10,10 @@ groups are derived from net names when the board is known (`resolve`).
 
 from __future__ import annotations
 
+import functools
 import re
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from skewgate.board.model import Board
@@ -24,6 +25,8 @@ from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 _PACKAGED = Path(__file__).resolve().parents[1] / "rules"
 RULES_DIR = _PACKAGED if _PACKAGED.is_dir() else Path(__file__).resolve().parents[2] / "rules"
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+_DQ = re.compile(r"DQ\d+")
+_STROBE = re.compile(r"[LU]?DQS")
 _SECTIONS = ("layers", "impedance", "net_classes", "groups", "spacing", "decoupling", "io_standards", "fpga")
 
 
@@ -40,13 +43,40 @@ def load_pack(path: Path) -> PackFile:
     return validate_file(path, PackFile)
 
 
-def match_net(rx: re.Pattern[str], net: str) -> tuple[re.Match[str], str] | None:
-    """Match a pack member regex against a net name; (match, prefix).
+def data_is_d(nets: Iterable[str], prefix: str) -> bool:
+    """The data nets of the bus `prefix` are called D<n>: it has strobes and no DQ<n> (D-225)."""
+    local = [n[len(prefix) :] for n in nets if n.startswith(prefix)]
+    return any(_STROBE.match(n) for n in local) and not any(_DQ.fullmatch(n) for n in local)
+
+
+@functools.cache
+def _without_prefix(pattern: str) -> re.Pattern[str]:
+    """A member regex without its `prefix` group, for names without their bus prefix (else DM_DBI1 has prefix DM_)."""
+    start = pattern.find("(?P<prefix>")
+    depth = 0
+    for i in range(max(start, 0), len(pattern)):
+        depth += {"(": 1, ")": -1}.get(pattern[i], 0) if pattern[i - 1 : i] != "\\" else 0
+        if start >= 0 and depth == 0:
+            return re.compile(pattern[:start] + pattern[i + 1 :])
+    return re.compile(pattern)
+
+
+def match_net(
+    rx: re.Pattern[str], net: str, bus: str | None = None, d_is_dq: bool = False
+) -> tuple[re.Match[str], str] | None:
+    """Match a pack member regex against a net name; (match, prefix). With `bus` only nets of that prefix match,
+    whatever it ends with (`/S0S` of /S0SDQ0, D-225); `d_is_dq` reads its D<n> as DQ<n>.
 
     A KiCad sheet path (`/FPGA-DDR3L/DQ0`) is not part of the pin name the packs describe: the
     regex is matched on the part after the last '/', and the path is put in front of the prefix
     (prefix `/FPGA-DDR3L/`).
     """
+    if bus is not None:
+        local = net[len(bus) :]
+        if d_is_dq and re.fullmatch(r"D\d+", local):
+            local = f"DQ{local[1:]}"
+        m = _without_prefix(rx.pattern).fullmatch(local) if net.startswith(bus) else None
+        return (m, bus) if m else None
     sheet, local = "", net
     if net.startswith("/"):
         cut = net.rindex("/") + 1
@@ -71,15 +101,14 @@ def derive_groups(
     template = next(t for t in pack.templates if t.name == derive.template)
     lanes: dict[int, set[str]] = defaultdict(set)
     prefixes: dict[int, set[str]] = defaultdict(set)
+    d_is_dq = only_prefix is not None and data_is_d(nets, only_prefix)
     for member in derive.members:
         rx = re.compile(member.regex)
         for net in nets:
-            hit = match_net(rx, net)
+            hit = match_net(rx, net, only_prefix, d_is_dq)
             if hit is None:
                 continue
             m, pre = hit
-            if only_prefix is not None and pre != only_prefix:
-                continue
             found = m.groupdict().get(member.lane_from) if member.lane_from else None
             if member.lane_names:
                 if found not in member.lane_names:
@@ -101,11 +130,16 @@ def derive_groups(
         named = {v: k for m in derive.members for k, v in sorted(m.lane_names.items(), reverse=True)}
         lane_name = named.get(lane, str(lane))
 
+        lettered = lane in named
         fields = {"lane": lane, "lane_name": lane_name, "prefix": pre[0]}
 
-        def pick(spec: str, fields: Mapping[str, object] = fields) -> tuple[str | None, list[str]]:
+        def pick(
+            spec: str, fields: Mapping[str, object] = fields, lettered: bool = lettered
+        ) -> tuple[str | None, list[str]]:
             """First `a|b` option that is a net or a pair (_P/_N, _T/_C, +/-) on the board, and all options."""
-            options = [o.format(**fields) for o in spec.split("|")]
+            every = spec.split("|")
+            useful = [o for o in every if lettered or "{lane_name}" not in o] or every
+            options = [o.format(**fields) for o in useful]
             return next((o for o in options if is_net_or_pair(o, names)), None), options
 
         rel = None

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-49/02b-bus-names](steps/phase-49/02b-bus-names.md)
-**Report counter:** 2/6 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-49/02c-old-files](steps/phase-49/02c-old-files.md)
+**Report counter:** 3/6 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-48-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48
 
@@ -69,7 +69,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-first-round](steps/phase-49/01-first-round.md) | done | e3031e1 |
 | [02a-pair-names](steps/phase-49/02a-pair-names.md) | done | b17f040 |
-| [02b-bus-names](steps/phase-49/02b-bus-names.md) | pending | |
+| [02b-bus-names](steps/phase-49/02b-bus-names.md) | done | HASH |
 | [02c-old-files](steps/phase-49/02c-old-files.md) | pending | |
 | [03-second-round](steps/phase-49/03-second-round.md) | pending | |
 | [04-phase49-gate](steps/phase-49/04-phase49-gate.md) | pending | |
@@ -90,6 +90,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02b-bus-names — done (HASH)
+- What exists: packs.py `match_net(rx, net, bus, d_is_dq)`, `data_is_d`; init `_dq_prefixes` takes prefixes like `/S0S` and D<n> data when the prefix has addresses; packs know LDQS/UDQS, DQSL/DQSU, DQM<n>, LDM/UDM
+- Next step will use: skewgate/board/load.py (version error), checks with kicad-cli DRC, init notes
+- Run: uv run pytest -q tests/test_bus_names.py
+- Decision: D-225
+- Open/problem: H616 DDR3 has data in `/DRAM/` and addresses in `/DRAM/S`: its addresses stay without a group
+
 ### 02a-pair-names — done (b17f040)
 - What exists: constraints/pairs.py `_side`, `pair_names`, `pair_base` for P/N with or without `_`, number before or after; strobe and clock patterns of five packs
 - Next step will use: packs.py `match_net`, `derive_groups`; init.py `_dq_prefixes`, `_has_addresses`
@@ -103,10 +110,3 @@ States: pending · partial · done · skipped · deferred
 - Run: skewgate constraints init <board> --out c.yaml; skewgate check <board> --tier 2 --constraints c.yaml
 - Decision: 02 is split into 02a (pair names), 02b (bus names), 02c (KiCad 5, project file, foreign controller)
 - Open/problem: five of the seven boards are routed (two of them with open nets); LPDDR4 has no pack
-
-### 03-phase48-gate — done (22d2cac)
-- What exists: scripts/gate_phase48.py -> evals/phase48_gate.json PASS; phase-49 step files; report docs/reports/2026-12-24-phase-48-phase-end.md
-- Next step will use: `gh api -X GET search/code`, anonymous git clone; `skewgate constraints init`, tier 2
-- Run: python3 scripts/run_gates.py 48
-- Decision: D-223 (phase 49)
-- Open/problem: none

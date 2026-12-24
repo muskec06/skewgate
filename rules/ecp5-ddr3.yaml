@@ -47,8 +47,8 @@ derive:
     relative_to: "{prefix}{lane_name}DQS|{prefix}DQS{lane}"
     members:
       - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
-      - {regex: '(?P<prefix>(?:.*_)?)DM(?P<lane>\d+)'}
-      - {regex: '(?P<prefix>(?:.*_)?)(?P<lane>[LU])DM', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*_)?)DQ?M(?P<lane>\d+)'}
+      - {regex: '(?P<prefix>(?:.*_)?)(?P<lane>[LU])DQ?M', lane_names: {L: 0, U: 1}}
   - template: dqs_lanes
     name: DQS_lanes
     members:

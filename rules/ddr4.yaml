@@ -74,10 +74,12 @@ topologies:
 derive:
   - template: dq_lane
     name: "DQ_lane{lane}"
-    relative_to: "{prefix}DQS{lane}"
+    relative_to: "{prefix}DQS{lane}|{prefix}{lane_name}DQS|{prefix}DQS{lane_name}"
     members:
       - {regex: '(?P<prefix>(?:.*_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
-      - {regex: '(?P<prefix>(?:.*?_)?)(?:DM_DBI|DM|DBI)(?:_N)?(?P<lane>\d+)(?:_N|#)?'}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:DM_DBI|DQM|DM|DBI)(?:_N)?(?P<lane>\d+)(?:_N|#)?'}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?P<lane>[LU])(?:DM_DBI|DQM|DM|DBI)(?:_N|#)?', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:DM_DBI|DM|DBI)(?P<lane>[LU])(?:_N|#)?', lane_names: {L: 0, U: 1}}
   - template: addr_cmd
     name: ADDR_CMD
     relative_to: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0"
@@ -95,6 +97,8 @@ derive:
     members:
       - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>\d+)(?:_[PNTC]|[PN]|\+|-)'}
       - {regex: '(?P<prefix>(?:.*_)?)DQS(?:_[PNTC]|[PN])(?P<lane>\d+)'}
+      - {regex: '(?P<prefix>(?:.*_)?)(?P<lane>[LU])DQS(?:_[PNTC]|[PN]|\+|-)', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*_)?)DQS(?P<lane>[LU])(?:_[PNTC]|[PN]|\+|-)', lane_names: {L: 0, U: 1}}
   - template: diff_pair
     name: CK_pair
     members:

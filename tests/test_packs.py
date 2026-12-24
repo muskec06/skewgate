@@ -40,7 +40,7 @@ def test_pack_lanes_match_hand_written_group() -> None:
         packed, notes = resolve(constraints_from_data({"includes": ["ddr3"]}), board)
         (lane,) = [g for g in packed.spec.groups if g.name.startswith("DQ_lane")]
         assert lane.name == "DQ_lane0" and len(lane.nets) == 8 and lane.relative_to is None
-        assert notes == ["ddr3: DQ_lane0 has no DQS0 on the board; window skew used"]
+        assert notes == ["ddr3: DQ_lane0 has no DQS0 or LDQS or DQSL on the board; window skew used"]
         hand = constraints_from_data({"groups": [{"name": "DQ", "nets": ["DQ*"], "max_skew": "5 ps", "source": SRC}]})
         assert _skew(board, packed) == _skew(board, hand)
     assert [s for _, s, _, _ in _skew(FIXTURES["bus_skewed"]().build(), packed)] == ["DQ7"]

@@ -5,9 +5,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
-## Unreleased
-
 - Pair names `DQS_P0`/`DQS_N0` and `DQS0P`/`DQS0N` are read like `DQS0_P`/`DQS0_N` (D-224).
+- `constraints init` finds a memory bus without `_` before the signal names (`/S0SDQ0`, `/S0SA0`) and one whose data nets
+  are called `D<n>` (`RAM_D0` with `RAM_LDQS+`); masks may be called `DQM0` (D-225).
 
 ## 0.10.0 — 2026-12-24
 

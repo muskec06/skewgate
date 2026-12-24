@@ -39,7 +39,7 @@ from pathlib import Path
 from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.constraints.lanes import strobe_of
-from skewgate.constraints.packs import bus_labels, derive_groups, find_pack, load_pack, match_net
+from skewgate.constraints.packs import bus_labels, data_is_d, derive_groups, find_pack, load_pack, match_net
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
 
@@ -141,10 +141,19 @@ def _dq_prefixes(pack: str, nets: list[str]) -> Counter[str]:
     p = load_pack(find_pack(pack))
     rx = re.compile(p.derive[0].members[0].regex)
     out: Counter[str] = Counter()
+    # a prefix without `_` or `/` at its end, or D<n> for data: only with a DRAM's addresses (D-225)
+    loose: Counter[str] = Counter()
     for n in nets:
         hit = match_net(rx, n)
         if hit:
             out[hit[1]] += 1
+        elif m := re.fullmatch(r"(.*?)DQ?\d+", n):
+            loose[m[1]] += 1
+    for prefix, count in loose.items():
+        if count < MIN_DQ or prefix in out or not _has_addresses(prefix, nets):
+            continue
+        if n := sum(match_net(rx, x, prefix, data_is_d(nets, prefix)) is not None for x in nets):
+            out[prefix] = n
     return out
 
 
@@ -588,7 +597,9 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     nets = sorted(n.name for n in board.nets)
     notes: list[str] = []
     forced = next((p for p in packs if p in MEMORY_PACKS), None)
-    mem = memory_pack(nets, forced)
+    pads_on = Counter(p.net for p in board.pads)
+    wired = [n for n in nets if pads_on[n] > 1]  # a controller's unused DQ16 is no bus
+    mem = memory_pack(wired, forced)
     fpga = next(
         ((fam, fp) for fp in board.footprints for fam, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)),
         None,
@@ -605,7 +616,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
             mem = (vendor, mem[1])
     bus_packs: list[tuple[str, str]] = []  # several buses or tie-cut trunks (D-141)
     if mem and not forced:
-        prefixes = buses(nets)
+        prefixes = buses(wired)
         tied = {n for n in board.tie_chains() if any(x and n.startswith(x) for x in prefixes)}
         ref = fpga[1].refdes if fpga else None
         ddr3, ps_pack = (family.memory.get("ddr3", "ddr3"), family.ps_pack) if family else ("ddr3", None)
