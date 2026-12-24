@@ -1,0 +1,19 @@
+# Phase 40 — Solved on every change
+
+## Handoff notes
+
+### 01-impedance-in-tier-2 — done (280a2d5)
+- What exists: checks/t2/impedance.py (`impedance`, `for_openems`, `subject`, `shared`); sim/select.py `impedance_sections`, `via_stub_sections`; checks/t3/field_solve.py without process pool; 42 triage rows renamed; gates 11, 18, 19, 38, 39 follow
+- Next step will use: sim/noise.py `cross_section`, `solve_part`, `kb_bound`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`; scripts/calibrate_crosstalk.py; scripts/gate_phase38.py `solved_crosstalk`
+- Run: uv run skewgate check <board> --tier 2 --constraints <c.yaml>
+- Decision: D-192
+- Open/problem: gates not run on this code yet (40/04)
+
+## Phase 40 — Solved on every change
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
+| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
+| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | 69bd9f0 |
+| [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | done | HASH |

@@ -1,9 +1,9 @@
 {
   "calibration": {
-    "kb_max": 0.455,
-    "max_c": 0.3953,
+    "kb_max": 0.558,
+    "max_c": 0.4852,
     "pass": true,
-    "points": 672
+    "points": 864
   },
   "gate": "phase9",
   "gates": {

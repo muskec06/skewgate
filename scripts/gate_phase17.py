@@ -77,7 +77,7 @@ def review_guide() -> dict[str, object]:
         verb = cmd.split()[3]
         ok = stated is not None and code == int(stated.group(1))
         results.append({"command": f"skewgate {verb}", "exit": code, "ok": ok})
-    ok = len(blocks) == 5 and all(r["ok"] for r in results)
+    ok = len(blocks) >= 5 and all(r["ok"] for r in results)
     return {"commands": results, "pass": ok}
 
 

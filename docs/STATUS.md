@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-40/04-phase40-gate](steps/phase-40/04-phase40-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-23-phase-39-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39
+**Next step:** [phase-41/01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-23-phase-40-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40
 
 ## Phases
 
@@ -52,16 +52,17 @@ Rules: CLAUDE.md → "Session routine".
 | 37 | Release 0.6.0 | 4 | done (gate PASS) |
 | 38 | Solve instead of screen | 4 | done (gate PASS) |
 | 39 | Every section solved | 4 | done (gate PASS) |
-| 40 | Solved on every change | 4 | active |
+| 40 | Solved on every change | 4 | done (gate PASS) |
+| 41 | Tolerance and ranking | 4 | active |
 
-## Phase 40 — Solved on every change
+## Phase 41 — Tolerance and ranking
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-impedance-in-tier-2](steps/phase-40/01-impedance-in-tier-2.md) | done | 280a2d5 |
-| [02-crosstalk-under-mask](steps/phase-40/02-crosstalk-under-mask.md) | done | 389c351 |
-| [03-triage-upkeep](steps/phase-40/03-triage-upkeep.md) | done | 69bd9f0 |
-| [04-phase40-gate](steps/phase-40/04-phase40-gate.md) | pending | |
+| [01-impedance-over-tolerance](steps/phase-41/01-impedance-over-tolerance.md) | pending | |
+| [02-crosstalk-ranking](steps/phase-41/02-crosstalk-ranking.md) | pending | |
+| [03-release-0-8](steps/phase-41/03-release-0-8.md) | pending | |
+| [04-phase41-gate](steps/phase-41/04-phase41-gate.md) | pending | |
 
 ## Open items
 
@@ -79,6 +80,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase40-gate — done (HASH)
+- What exists: scripts/gate_phase40.py -> evals/phase40_gate.json PASS; phase-41 step files; report docs/reports/2026-12-23-phase-40-phase-end.md
+- Next step will use: checks/t2/impedance.py `_solve_outer`, `_solve_differential`; sim/select.py `impedance_candidates`; sim/outer_speed.py `SolvedDelays.corners`, `tolerance`; sim/microstrip.py `outer_section`, `line_z0`, `pair_zdiff`
+- Run: python3 scripts/run_gates.py 40
+- Decision: D-195 (phase 41)
+- Open/problem: none
+
 ### 03-triage-upkeep — done (69bd9f0)
 - What exists: report/baseline.py `retire_triage`, `rename_triage`, `renamed`, `update_triage` -> `TriageUpdate`; CLI `triage retire`, `triage rename`; 40 rows of the DDR4 tester retired
 - Next step will use: scripts/gate_phase29.py `tier2_runs`, scripts/compare_triage.py, scripts/gate_phase39.py `every_section`, scripts/gate_phase38.py `solved_crosstalk`
@@ -91,10 +99,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run python3 scripts/calibrate_crosstalk.py --check
 - Decision: D-193
 - Open/problem: outer broadside pieces are solved without mask
-
-### 01-impedance-in-tier-2 — done (280a2d5)
-- What exists: checks/t2/impedance.py (`impedance`, `for_openems`, `subject`, `shared`); sim/select.py `impedance_sections`, `via_stub_sections`; checks/t3/field_solve.py without process pool; 42 triage rows renamed; gates 11, 18, 19, 38, 39 follow
-- Next step will use: sim/noise.py `cross_section`, `solve_part`, `kb_bound`; sim/microstrip.py `_capacitance(section, odd, air, level)`, `outer_section(..., gap)`; scripts/calibrate_crosstalk.py; scripts/gate_phase38.py `solved_crosstalk`
-- Run: uv run skewgate check <board> --tier 2 --constraints <c.yaml>
-- Decision: D-192
-- Open/problem: gates not run on this code yet (40/04)

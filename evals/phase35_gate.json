@@ -41,7 +41,7 @@
     },
     "limit_s": 2700.0,
     "pass": true,
-    "seconds": 1210.8,
+    "seconds": 913.0,
     "stale": []
   },
   "lengths": {
@@ -54,30 +54,30 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "26 passed in 0.71s"
+    "pytest": "26 passed in 0.69s"
   },
   "reader": {
     "limit_s": 180.0,
     "pass": true,
-    "pytest": "3 passed in 75.42s (0:01:15)",
-    "seconds": 75.6
+    "pytest": "3 passed in 73.71s (0:01:13)",
+    "seconds": 73.9
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.8,
+      "reference": 5.0,
       "reference_mask_range": 5.8,
-      "zynq7035-som_mask_range": 7.4
+      "zynq7035-som_mask_range": 7.3
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.6
+    "t2_wall_s": 9.8
   },
   "verdicts": {
     "boards": {
       "artix-dc-scm": {
-        "findings": 63,
-        "true": 62,
+        "findings": 71,
+        "true": 70,
         "undecided": 1
       },
       "butterstick": {
@@ -86,13 +86,13 @@
         "undecided": 0
       },
       "data-center-dram-tester": {
-        "findings": 24,
-        "true": 24,
-        "undecided": 0
+        "findings": 50,
+        "true": 49,
+        "undecided": 1
       },
       "flyby-fixture": {
-        "findings": 3,
-        "true": 3,
+        "findings": 8,
+        "true": 8,
         "undecided": 0
       },
       "hdi-fixture": {
@@ -106,8 +106,8 @@
         "undecided": 2
       },
       "zynq7035-som": {
-        "findings": 37,
-        "true": 10,
+        "findings": 40,
+        "true": 13,
         "undecided": 27
       }
     },

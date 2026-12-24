@@ -17,7 +17,12 @@
     "findings": [
       "t1.clock_lag DDR3_DQS3_N group DQS3_pair",
       "t1.clock_lag DDR3_DQS3_P group DQS3_pair",
-      "t1.skew DDR3_A2 group ADDR_CMD_D2"
+      "t1.skew DDR3_A2 group ADDR_CMD_D2",
+      "t2.impedance DDR3_A0 B.Cu 0.1 mm (ddr3-single-ended) 2D cross-section solve (microstrip w 0.100 h 0.200 t 0.035 mm, eps_r 4.30, without solder mask (no thickness or eps_r known))",
+      "t2.impedance DDR3_A0 F.Cu 0.1 mm (ddr3-single-ended) 2D cross-section solve (microstrip w 0.100 h 0.200 t 0.035 mm, eps_r 4.30, without solder mask (no thickness or eps_r known))",
+      "t2.impedance DDR3_CK pair B.Cu 0.1/0.5 mm (ddr3-differential) 2D cross-section solve (edge-coupled microstrip w 0.100 gap 0.500 h 0.200 mm, without solder mask (no thickness or eps_r known))",
+      "t2.impedance DDR3_CK pair F.Cu 0.1/0.4 mm (ddr3-differential) 2D cross-section solve (edge-coupled microstrip w 0.100 gap 0.400 h 0.200 mm, without solder mask (no thickness or eps_r known))",
+      "t2.impedance DDR3_DQS0 pair B.Cu 0.1/0.4 mm (ddr3-differential) 2D cross-section solve (edge-coupled microstrip w 0.100 gap 0.400 h 0.200 mm, without solder mask (no thickness or eps_r known))"
     ],
     "not_true": [],
     "pass": true

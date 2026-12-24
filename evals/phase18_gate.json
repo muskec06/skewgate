@@ -21,32 +21,32 @@
   "shared_items": {
     "boards": {
       "artix-dc-scm": {
-        "per_net_s": 5.57,
+        "per_net_s": 3.97,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 9,
-        "shared_s": 0.45
+        "shared_s": 0.35
       },
       "butterstick": {
-        "per_net_s": 0.09,
+        "per_net_s": 0.08,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 0,
-        "shared_s": 0.09
+        "shared_s": 0.08
       },
       "data-center-dram-tester": {
-        "per_net_s": 33.1,
+        "per_net_s": 26.1,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 49,
-        "shared_s": 1.28
+        "shared_s": 1.26
       },
       "hdi-fixture": {
         "per_net_s": 0.01,
         "return_via_findings": 2,
         "same": true,
         "sections": 2,
-        "shared_s": 0.01
+        "shared_s": 0.0
       }
     },
     "pass": true
@@ -57,19 +57,19 @@
     "runs": [
       {
         "exit": 1,
-        "note": "field solve: 9 section(s) solved of 9 candidates (diff_impedance 2/2, impedance 7/7); 4 worker processes",
-        "seconds": 10.1
+        "note": "field solve: 1 section(s) solved of 1 candidates (via_stub 1/1)",
+        "seconds": 0.8
       },
       {
         "exit": 1,
-        "note": "field solve: 9 section(s) solved of 9 candidates (diff_impedance 2/2, impedance 7/7); 9 from cache",
-        "seconds": 11.0
+        "note": "field solve: 1 section(s) solved of 1 candidates (via_stub 1/1); 1 from cache",
+        "seconds": 0.8
       }
     ],
     "same_findings": true
   },
   "watch_diff": {
     "pass": true,
-    "pytest": "5 passed in 0.50s"
+    "pytest": "5 passed in 0.36s"
   }
 }

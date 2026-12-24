@@ -16,7 +16,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "43 passed in 9.58s"
+    "pytest": "44 passed in 8.54s"
   },
   "gate": "phase31",
   "gates": {
@@ -57,13 +57,13 @@
     "pass": true,
     "pyproject": "0.7.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.40s"
+    "wheel": "1 passed in 2.86s"
   },
   "verdicts": {
     "boards": {
       "artix-dc-scm": {
-        "findings": 63,
-        "true": 62,
+        "findings": 71,
+        "true": 70,
         "undecided": 1
       },
       "butterstick": {
@@ -72,13 +72,13 @@
         "undecided": 0
       },
       "data-center-dram-tester": {
-        "findings": 24,
-        "true": 24,
-        "undecided": 0
+        "findings": 50,
+        "true": 49,
+        "undecided": 1
       },
       "flyby-fixture": {
-        "findings": 3,
-        "true": 3,
+        "findings": 8,
+        "true": 8,
         "undecided": 0
       },
       "hdi-fixture": {
@@ -92,8 +92,8 @@
         "undecided": 2
       },
       "zynq7035-som": {
-        "findings": 37,
-        "true": 10,
+        "findings": 40,
+        "true": 13,
         "undecided": 27
       }
     },

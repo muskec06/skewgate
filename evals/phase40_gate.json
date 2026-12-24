@@ -1,0 +1,212 @@
+{
+  "gate": "phase40",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase5": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "pass": true,
+    "stale": []
+  },
+  "mask": {
+    "bound_check": "check: 3000 interior points, worst c / table 0.850",
+    "pass": true,
+    "trial": {
+      "boards": {
+        "artix-dc-scm": {
+          "bound_over": 18,
+          "pass": true,
+          "seconds": 5.2,
+          "solved_above_bound": [],
+          "solved_over": 7,
+          "victims": 18,
+          "wrong": []
+        },
+        "butterstick": {
+          "bound_over": 18,
+          "pass": true,
+          "seconds": 13.7,
+          "solved_above_bound": [],
+          "solved_over": 17,
+          "victims": 18,
+          "wrong": []
+        },
+        "data-center-dram-tester": {
+          "bound_over": 54,
+          "pass": true,
+          "seconds": 4.4,
+          "solved_above_bound": [],
+          "solved_over": 6,
+          "victims": 64,
+          "wrong": []
+        },
+        "zynq7020-som": {
+          "bound_over": 16,
+          "pass": true,
+          "seconds": 3.7,
+          "solved_above_bound": [],
+          "solved_over": 0,
+          "victims": 24,
+          "wrong": []
+        },
+        "zynq7035-som": {
+          "bound_over": 106,
+          "pass": true,
+          "seconds": 15.8,
+          "solved_above_bound": [],
+          "solved_over": 46,
+          "victims": 120,
+          "wrong": []
+        }
+      },
+      "pass": true
+    },
+    "worst": 0.85
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "78 passed in 19.47s"
+  },
+  "tiers": {
+    "boards": {
+      "artix-dc-scm": {
+        "findings": 8,
+        "pass": true,
+        "seconds": 1.1,
+        "status": "ok"
+      },
+      "butterstick": {
+        "findings": 0,
+        "pass": true,
+        "seconds": 0.0,
+        "status": "skipped"
+      },
+      "data-center-dram-tester": {
+        "findings": 26,
+        "pass": true,
+        "seconds": 1.9,
+        "status": "ok"
+      },
+      "flyby-fixture": {
+        "findings": 5,
+        "pass": true,
+        "seconds": 2.8,
+        "status": "ok"
+      },
+      "hdi-fixture": {
+        "findings": 0,
+        "pass": true,
+        "seconds": 0.0,
+        "status": "ok"
+      },
+      "zynq7020-som": {
+        "findings": 0,
+        "pass": true,
+        "seconds": 0.0,
+        "status": "skipped"
+      },
+      "zynq7035-som": {
+        "findings": 3,
+        "pass": true,
+        "seconds": 1.8,
+        "status": "ok"
+      }
+    },
+    "pass": true,
+    "solved_on": 5
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 5.0,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 7.3
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 7.8
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 70,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 49,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 22,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 13,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  }
+}
