@@ -15,4 +15,4 @@
 | [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
 | [02-large-boards](steps/phase-61/02-large-boards.md) | done | 3399d2c |
 | [03-release-0170](steps/phase-61/03-release-0170.md) | done | 4c7d3fd |
-| [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | done | HASH |
+| [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | done | f21131f |

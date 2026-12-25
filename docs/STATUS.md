@@ -101,7 +101,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase61-gate — done (HASH)
+### 04-phase61-gate — done (f21131f)
 - What exists: scripts/gate_phase61.py -> evals/phase61_gate.json PASS; phase-62 step files; report docs/reports/2026-12-25-phase-61-phase-end.md
 - Next step will use: docs/steps/phase-62/01-areas-without-fill.md; checks/t1/open_net.py; board/graph.py `build_graph`
 - Run: python3 scripts/run_gates.py 61

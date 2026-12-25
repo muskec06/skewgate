@@ -12,7 +12,7 @@ public boards at hand stay within the time budgets, and the changes since 0.16.0
 | 61/01 places-of-the-file | dded0ba | y pointing up, mm, inch or mil as the file is written (D-266) |
 | 61/02 large-boards | 3399d2c | six files of 3400 to 8100 pads timed; t1.open_net and t1.stale_fill faster with the same findings |
 | 61/03 release-0170 | 4c7d3fd | version 0.17.0 with a release note |
-| 61/04 phase61-gate | HASH | gate PASS; phase 62 written |
+| 61/04 phase61-gate | f21131f | gate PASS; phase 62 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
