@@ -13,7 +13,7 @@ from html import escape
 
 from skewgate.report.baseline import compare
 from skewgate.report.board_map import board_map
-from skewgate.report.causes import by_kicad, capped, causes, headline
+from skewgate.report.causes import UNVERIFIED, by_kicad, capped, causes, headline
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
@@ -128,7 +128,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         out += _table(head, [[_e(c) for c in device_parts(d)] for d in report.devices], {1, 4})
     if report.findings:
         out += ["<h2>Findings by cause</h2>", "<ul>"]
-        for cause in causes(report.findings):
+        for cause in causes(report.findings, report.unverified):
             level = cause.severity.value
             out.append(f'<li><span class="{level}">{level}</span> {_e(cause.text())}</li>')
         out.append("</ul>")
@@ -156,7 +156,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
                 _e(_num(f.limit)),
                 _e(f.unit or ""),
                 _e(f.method or ""),
-                _e(f.source),
+                _e(f.source) + (f" ({UNVERIFIED})" if f.source in report.unverified else ""),
                 _e(f.message),
             ]
             for f in items

@@ -289,6 +289,17 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
     return constraints.model_copy(update={"spec": new}), notes
 
 
+def unverified_sources(constraints: Constraints) -> list[str]:
+    """Sources, as findings name them, that stand only behind entries and limits marked verified: false: init's guesses
+    and values nobody compared with the document."""
+    seen: dict[str, bool] = {}
+    for _, entry in constraints.spec.entries():
+        for item in (entry, *(lim for _, lim in entry.limits())):
+            if item.source is not None:
+                seen[str(item.source)] = seen.get(str(item.source), False) or item.verified
+    return sorted(source for source, verified in seen.items() if not verified)
+
+
 def unverified(constraints: Constraints) -> list[str]:
     """Paths of limits, and of the solder mask's eps_r, marked verified: false."""
     out = [path for path, lim in constraints.spec.limits() if not lim.verified]

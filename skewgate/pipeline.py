@@ -12,7 +12,7 @@ from skewgate.board import load_board
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckSpec, FileChecks, load_builtin_checks, run_checks, select
 from skewgate.constraints import load_constraints
-from skewgate.constraints.packs import resolve, unverified
+from skewgate.constraints.packs import resolve, unverified, unverified_sources
 from skewgate.report.coverage import not_checked
 from skewgate.report.model import Report
 from skewgate.report.write import sort_findings
@@ -67,4 +67,5 @@ def run_board(
         notes=tuple(notes),
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
         devices=tuple(d for run in runs for d in run.devices),
+        unverified=tuple(s for s in unverified_sources(constraints) if any(f.source == s for f in findings)),
     )

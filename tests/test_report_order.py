@@ -73,3 +73,49 @@ def test_worst_starts_with_own_findings() -> None:
     lines = summary(_report(*_drc("clearance", 9), _finding("t2.impedance", W))).splitlines()
     worst = lines[lines.index("worst:") + 1 :]
     assert "t2.impedance" in worst[0] and all("kicad.clearance" in x for x in worst[1:5])
+
+
+GUESS, CITED = "b.kicad_pcb init (guess: check)", "UG 1"
+
+
+def _from(source: str, rule: str, subject: str, measured: float, severity: Severity = E) -> Finding:
+    return _finding(rule, severity, subject, measured).model_copy(update={"source": source})
+
+
+def _worst(*findings: Finding) -> list[tuple[str, bool]]:
+    report = _report(*findings).model_copy(update={"unverified": (GUESS,)})
+    lines = summary(report).splitlines()
+    shown = [x for x in lines[lines.index("worst:") + 1 :] if x.startswith("  ")]
+    return [(x.split()[2].rstrip(":"), x.endswith("limit not verified")) for x in shown]
+
+
+def test_cited_limits_before_guesses() -> None:
+    layers = [_from(GUESS, "t2.layer_role", f"L{i}", 50.0 + i) for i in range(6)]
+    found = [*layers, _from(CITED, "t1.skew", "A", 1.1), _from(CITED, "t2.impedance", "Z", 9.0, W)]
+    assert _worst(*found) == [("A", False), ("L5", True), ("L4", True), ("Z", False), ("L3", True)]
+    report = _report(*found).model_copy(update={"unverified": (GUESS,)})
+    lines = summary(report).splitlines()
+    k = lines.index("per cause:")
+    assert "t1.skew" in lines[k + 1] and "verified" not in lines[k + 1]
+    assert lines[k + 2].startswith("  error t2.layer_role: 6 findings") and lines[k + 2].endswith("limit not verified")
+    assert f"{GUESS} (limit not verified)" in render_html(report)
+
+
+def test_worst_shows_more_than_one_cause() -> None:
+    skew = [_from(CITED, "t1.skew", f"A{i}", 10.0 + i) for i in range(9)]
+    pair = [_from(CITED, "t1.pair_skew", f"P{i}", 2.0 + i) for i in range(9)]
+    names = [n for n, _ in _worst(*skew, *pair, *_drc("clearance", 9))]
+    assert names == ["A8", "A7", "P8", "P7", "A6"]
+
+
+def test_the_run_names_its_unverified_sources() -> None:
+    from skewgate.constraints import constraints_from_data
+    from skewgate.constraints.packs import unverified_sources
+
+    def layer(name: str, section: str, verified: bool) -> dict[str, object]:
+        source = {"document": "d", "revision": "1", "section": section}
+        return {"name": name, "role": "plane", "nets": ["GND"], "verified": verified, "source": source}
+
+    layers = [layer("In1.Cu", "1", False), layer("In2.Cu", "2", True), layer("In3.Cu", "2", False)]
+    got = unverified_sources(constraints_from_data({"version": 1, "layers": layers}))
+    assert len(got) == 1 and "1" in got[0]  # section 2 was verified for one of its layers

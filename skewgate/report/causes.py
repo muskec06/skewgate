@@ -10,7 +10,7 @@ findings. Every finding is in exactly one line.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Container, Iterable
 from dataclasses import dataclass
 
 from skewgate.report.model import Finding, Severity
@@ -20,6 +20,9 @@ KICAD = "kicad."
 # often and passed by none (kicad-cli 10.0.9, phase-56/01)
 KICAD_CAPS = {"kicad.clearance": 499, "kicad.unconnected_items": 499}
 KICAD_CAP = 199
+UNVERIFIED = "limit not verified"
+WORST = 5
+PER_CAUSE = 2  # findings of one cause among the worst, while others have some
 ONE_PER_RULE = ("t1.pair_skew", "t1.clock_lag")  # each group is one pair; the groups are counted instead
 ACTIONS = {"lengthen": "to lengthen by", "shorten": "to shorten by", "move away": "to move away by"}
 
@@ -54,8 +57,12 @@ class Cause:
     rule_id: str
     group: str | None
     findings: tuple[Finding, ...]
+    verified: bool = True  # False: every finding is against a value nobody checked, e.g. one that init guessed
 
     def text(self) -> str:
+        return self._text() + ("" if self.verified else f"; {UNVERIFIED}")
+
+    def _text(self) -> str:
         """E.g. "t1.skew ADDR_CMD: 20 findings, 18 to lengthen by 0.31 to 12.30 mm, 2 to shorten by 0.40 mm"."""
         n = len(self.findings)
         count = f"{n} or more" if capped(self.rule_id, n) else str(n)
@@ -97,13 +104,46 @@ def _span(findings: tuple[Finding, ...] | list[Finding], action: str) -> str:
     return f"{lo} mm" if lo == hi else f"{lo} to {hi} mm"
 
 
-def causes(findings: tuple[Finding, ...]) -> list[Cause]:
-    """Causes in order of severity, then number of findings, then rule and group; KiCad's own DRC rules last."""
+def _key(f: Finding) -> tuple[str, str | None]:
+    return f.rule_id, None if f.rule_id in ONE_PER_RULE else f.group
+
+
+def causes(findings: tuple[Finding, ...], unverified: Container[str] = ()) -> list[Cause]:
+    """Causes in order of severity, verified limits before those whose source is in `unverified`, then number of
+    findings, then rule and group; KiCad's own DRC rules last."""
     found: dict[tuple[str, str | None], list[Finding]] = {}
     for f in findings:
-        found.setdefault((f.rule_id, None if f.rule_id in ONE_PER_RULE else f.group), []).append(f)
+        found.setdefault(_key(f), []).append(f)
     out = [
-        Cause(min((f.severity for f in fs), key=lambda s: s.rank), rule, group, tuple(fs))
+        Cause(
+            min((f.severity for f in fs), key=lambda s: s.rank),
+            rule,
+            group,
+            tuple(fs),
+            any(f.source not in unverified for f in fs),
+        )
         for (rule, group), fs in found.items()
     ]
-    return sorted(out, key=lambda c: (by_kicad(c.rule_id), c.severity.rank, -len(c.findings), c.rule_id, c.group or ""))
+    return sorted(
+        out,
+        key=lambda c: (
+            by_kicad(c.rule_id),
+            c.severity.rank,
+            not c.verified,
+            -len(c.findings),
+            c.rule_id,
+            c.group or "",
+        ),
+    )
+
+
+def worst(findings: Iterable[Finding], unverified: Container[str] = ()) -> list[Finding]:
+    """The WORST findings to look at first: in the order of `causes`, then by how far past the limit; at most
+    PER_CAUSE of one cause unless no other own cause is left (D-249)."""
+    order = sorted(findings, key=lambda f: (f.severity.rank, f.source in unverified, -f.excess(), f.sort_key()))
+    taken = Counter[tuple[str, str | None]]()
+    parts: dict[tuple[bool, bool], list[Finding]] = {(k, more): [] for k in (False, True) for more in (False, True)}
+    for f in order:
+        taken[_key(f)] += 1
+        parts[by_kicad(f.rule_id), taken[_key(f)] > PER_CAUSE].append(f)
+    return [f for part in parts.values() for f in part][:WORST]

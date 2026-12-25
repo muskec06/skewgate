@@ -277,3 +277,14 @@ Tier 2 ran on both in 8 s and 3 s. So the Altera and Gowin DDR3 packs are tested
 26. A board whose pads store both die lengths and die delays was told that the package does not count; the delays did count. Fixed.
 
 init's file for 105 boards of all rounds: two differ from the blind code's, the HyperRAM board and the note of problem 26.
+
+## What the summary shows first (phase-56/02, 2026-12-25)
+
+Tier 2 without KiCad's DRC on the 58 boards of the third to fifth round that got a memory pack, each with the file `constraints init` wrote for it. The
+five "worst" of 54 boards with own findings:
+
+| | Before | Now |
+| --- | --- | --- |
+| Entries against a value init guessed | 113 of 266 | 38 of 266 |
+| Boards (of 51 with cited limits broken) whose five were all guesses | 15 | 0 |
+| Different causes shown | 98 | 151 |

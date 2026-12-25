@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from skewgate.report.causes import by_kicad, causes, headline
+from skewgate.report.causes import UNVERIFIED, causes, headline, worst
 from skewgate.report.model import DeviceRow, Finding, Report
 
 MAX_LINES = 40
@@ -82,11 +82,6 @@ def device_lines(report: Report) -> list[str]:
     return lines
 
 
-def _worst_first(f: Finding) -> tuple[object, ...]:
-    """KiCad's findings after skewgate's, whatever their severity."""
-    return by_kicad(f.rule_id), f.severity.rank, -f.excess(), f.sort_key()
-
-
 def summary(report: Report) -> str:
     """Text summary of at most MAX_LINES lines; what was not checked is never the part that is cut."""
     ok = sum(1 for r in report.checks if r.status == "ok")
@@ -100,7 +95,7 @@ def summary(report: Report) -> str:
     ]
     lines.extend(report.notes)
     lines.extend(f"{r.note}" for r in report.checks if r.note)
-    found = causes(report.findings)
+    found = causes(report.findings, report.unverified)
     if found:
         lines.append("per cause:")
         shown = found[:CAUSE_LINES] if len(found) <= CAUSE_LINES else found[: CAUSE_LINES - 1]
@@ -110,8 +105,8 @@ def summary(report: Report) -> str:
     lines.extend(device_lines(report))
     if report.findings:
         lines.append("worst:")
-        worst = sorted(report.findings, key=_worst_first)[:5]
-        lines.extend(f"  {describe(f)}" for f in worst)
+        for f in worst(report.findings, report.unverified):
+            lines.append(f"  {describe(f)}{f' {UNVERIFIED}' if f.source in report.unverified else ''}")
     gaps = list(report.not_checked)
     tail: list[str] = []
     if gaps:

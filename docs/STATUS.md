@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-56/02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-56/03-release-0130](steps/phase-56/03-release-0130.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-55-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
 
@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
-| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | pending | |
+| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | HASH |
 | [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
 
@@ -95,6 +95,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-cited-before-guessed — done (HASH)
+- What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
+- Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
+  (it has to come from the code of tag-less 0.12.0, commit e8ca422, on flyby-fixture).
+- Run: `uv run pytest -q tests/test_report_order.py`
+- Decision: D-249 (guesses after cited limits, two per cause among the worst).
+- Open/problem: none.
+
 ### 01-own-first — done (c316f8a)
 - What exists: skewgate/report/causes.py `headline`, `capped`, `by_kicad`; summary and page count KiCad's DRC apart and after the own findings.
 - Next step will use: write.py `_worst_first`, causes.py `causes`; the source of a finding (init's end in "guess: check").
@@ -109,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 55
 - Decision: D-247 (phase 56)
 - Open/problem: none
-
-### 03-maker-boards — done (ba19080)
-- What exists: docs/triage/blind-runs.md, sixth round; init.py `_strobed`, `_is_dram`, `_die_hint`; no DDR pack for SDR SDRAM, HyperRAM, PSRAM.
-- Next step will use: gate parts packs (limits of the four packs), parts, no pack without strobes; findings of the own boards.
-- Run: `uv run pytest -q tests/test_lpddr4_init.py tests/test_maker_packs.py`
-- Decision: D-246 (a DDR pack needs a strobe name on the board).
-- Open/problem: no public KiCad board with DDR3 beside an Altera or Gowin part was found; those packs are tested on built boards only.

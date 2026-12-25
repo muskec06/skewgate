@@ -118,6 +118,7 @@ class Report(BaseModel):
     notes: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
     devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)
+    unverified: tuple[str, ...] = ()  # sources of findings that are marked verified: false in the constraints (D-249)
 
     def counts(self) -> dict[Severity, int]:
         out = dict.fromkeys(Severity, 0)
