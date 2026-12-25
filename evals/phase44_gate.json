@@ -98,7 +98,7 @@
       },
       "data-center-dram-tester": {
         "area_mm": 69.7,
-        "kb": 149,
+        "kb": 150,
         "linked": true,
         "mark_mm": 1.25,
         "marks": 73,
@@ -210,26 +210,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.12.0",
+    "cli": "skewgate 0.13.0",
     "entry_0_5_0": true,
     "entry_0_9_0": true,
     "pass": true,
-    "pyproject": "0.12.0",
+    "pyproject": "0.13.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 8.03s"
+    "wheel": "1 passed in 9.42s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.0,
-      "reference_mask_range": 5.8,
-      "zynq7035-som_mask_range": 5.9
+      "reference": 5.7,
+      "reference_mask_range": 6.4,
+      "zynq7035-som_mask_range": 8.6
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 8.5,
+    "t2_wall_s": 12.3,
     "t2_walls_s": [
-      8.5
+      12.3
     ]
   },
   "triage": {

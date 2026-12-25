@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-56/04-phase56-gate](steps/phase-56/04-phase56-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-55-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
+**Next step:** [phase-57/01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-56-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56
 
 ## Phases
 
@@ -68,16 +68,17 @@ Rules: CLAUDE.md → "Session routine".
 | 53 | PolarFire and an LPDDR4 board | 4 | done (gate PASS) |
 | 54 | PolarFire DDR and 0.12.0 | 4 | done (gate PASS) |
 | 55 | Other FPGA makers | 4 | done (gate PASS) |
-| 56 | What the report says first | 4 | active |
+| 56 | What the report says first | 4 | done (gate PASS) |
+| 57 | Measured without a limit | 4 | active |
 
-## Phase 56 — What the report says first
+## Phase 57 — Measured without a limit
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
-| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | 92cb453 |
-| [03-release-0130](steps/phase-56/03-release-0130.md) | done | 6db8a9f |
-| [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
+| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | pending | |
+| [02-init-to-do](steps/phase-57/02-init-to-do.md) | pending | |
+| [03-second-look](steps/phase-57/03-second-look.md) | pending | |
+| [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
 
 ## Open items
 
@@ -95,6 +96,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase56-gate — done (HASH)
+- What exists: scripts/gate_phase56.py -> evals/phase56_gate.json PASS; phase-57 step files; report docs/reports/2026-12-25-phase-56-phase-end.md
+- Next step will use: docs/steps/phase-57/01-stubs-without-limit.md; checks/t2/crosstalk.py (the note of D-197) as the model
+- Run: python3 scripts/run_gates.py 56
+- Decision: D-250 (phase 57)
+- Open/problem: none
+
 ### 03-release-0130 — done (6db8a9f)
 - What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
 - Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.
@@ -109,11 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_report_order.py`
 - Decision: D-249 (guesses after cited limits, two per cause among the worst).
 - Open/problem: none.
-
-### 01-own-first — done (c316f8a)
-- What exists: skewgate/report/causes.py `headline`, `capped`, `by_kicad`; summary and page count KiCad's DRC apart and after the own findings.
-- Next step will use: write.py `_worst_first`, causes.py `causes`; the source of a finding (init's end in "guess: check").
-- Run: `uv run pytest -q tests/test_report_order.py`
-- Decision: D-248 (apart, "499 or more"; findings.json unchanged). Own error/warning here: artix 61/19, butterstick 60/0, tester 24/49,
-  flyby 3/5, hdi 4/2, mpsoc 4/0, polarfire-som 0/0, zynq7020 24/1, zynq7035 101/135.
-- Open/problem: library warnings stay findings, so that older reports compare.
