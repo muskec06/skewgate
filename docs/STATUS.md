@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
-| [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | HASH |
+| [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | b13d91b |
 | [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | pending | |
 | [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
 
@@ -99,7 +99,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-names-of-the-file — done (HASH)
+### 02-names-of-the-file — done (b13d91b)
 - What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
 - Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
 - Run: uv run pytest -q tests/test_layer_names.py
