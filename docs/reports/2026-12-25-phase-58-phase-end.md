@@ -14,7 +14,7 @@ reader errors, all fixed. Version 0.15.0.
 | 58/02 read-them | 7e7019d | custom pads by their shape, pads and fills by their edges (D-256) |
 | 58/03 two-readers | 6441b2a | 88 public boards read twice; IPC-2581 shapes, angles, teardrops (D-257) |
 | 58/03b release-0150 | e1770d0 | version 0.15.0 with a release note |
-| 58/04 phase58-gate | HASH | gate PASS; phase 59 written |
+| 58/04 phase58-gate | b7d8690 | gate PASS; phase 59 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

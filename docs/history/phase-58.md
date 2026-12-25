@@ -18,4 +18,4 @@
 | [02-read-them](steps/phase-58/02-read-them.md) | done | 7e7019d |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | done | 6441b2a |
 | [03b-release-0150](steps/phase-58/03b-release-0150.md) | done | e1770d0 |
-| [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | done | HASH |
+| [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | done | b7d8690 |

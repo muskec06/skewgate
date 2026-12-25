@@ -98,7 +98,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase58-gate — done (HASH)
+### 04-phase58-gate — done (b7d8690)
 - What exists: scripts/gate_phase58.py -> evals/phase58_gate.json PASS; phase-59 step files; report docs/reports/2026-12-25-phase-58-phase-end.md
 - Next step will use: docs/steps/phase-59/01-altium.md; skewgate/board/ipc2581.py `_Reader.board`; report/coverage.py
 - Run: python3 scripts/run_gates.py 58
