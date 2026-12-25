@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
-| [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | HASH |
+| [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | 2b811df |
 | [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
 
@@ -94,7 +94,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-maker-packs — done (HASH)
+### 02-maker-packs — done (2b811df)
 - What exists: rules/altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3.yaml; init.py `MAKER_PACKS` and four families; `within` in PackFile.
 - Next step will use: `skewgate constraints init` on public boards with 5C, 5A, 10CX, GW2A, GW5A, Ti parts.
 - Run: `uv run pytest -q tests/test_maker_packs.py`
