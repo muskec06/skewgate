@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-54/04-phase54-gate](steps/phase-54/04-phase54-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-24-phase-53-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
+**Next step:** [phase-55/01-maker-sources](steps/phase-55/01-maker-sources.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-54-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
 
 ## Phases
 
@@ -66,16 +66,17 @@ Rules: CLAUDE.md → "Session routine".
 | 51 | DDR4 and x8 by the balls | 4 | done (gate PASS) |
 | 52 | LPDDR4 | 4 | done (gate PASS) |
 | 53 | PolarFire and an LPDDR4 board | 4 | done (gate PASS) |
-| 54 | PolarFire DDR and 0.12.0 | 4 | active |
+| 54 | PolarFire DDR and 0.12.0 | 4 | done (gate PASS) |
+| 55 | Other FPGA makers | 4 | active |
 
-## Phase 54 — PolarFire DDR and 0.12.0
+## Phase 55 — Other FPGA makers
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
-| [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
-| [03-release-0120](steps/phase-54/03-release-0120.md) | done | e8ca422 |
-| [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
+| [01-maker-sources](steps/phase-55/01-maker-sources.md) | pending | |
+| [02-maker-packs](steps/phase-55/02-maker-packs.md) | pending | |
+| [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
+| [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
 
 ## Open items
 
@@ -93,6 +94,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase54-gate — done (HASH)
+- What exists: scripts/gate_phase54.py -> evals/phase54_gate.json PASS; phase-55 step files; report docs/reports/2026-12-25-phase-54-phase-end.md
+- Next step will use: docs/triage/pack-sources.md (format of its tables)
+- Run: python3 scripts/run_gates.py 54
+- Decision: D-244 (phase 55)
+- Open/problem: none
+
 ### 03-release-0120 — done (e8ca422)
 - What exists: version 0.12.0 (CHANGELOG, README, goldens); tests/data/findings-0.11.0.json, written by the code of the 0.11.0 release;
   tests/test_package.py checks that every pack is in the wheel and loads from it.
@@ -108,10 +116,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `python3 scripts/run_gates.py 5 $(seq 8 53)`
 - Decision: D-243. A new part with a tight limit, or one that fills all cores, goes into `PARTS`.
 - Open/problem: gate_alone.py runs only with more than one gate; a single gate measures its own times, so nothing else may run then.
-
-### 01-polarfire-ddr — done (95d8e10)
-- What exists: rules/polarfire-ddr3.yaml, rules/polarfire-ddr4.yaml; init.py `POLARFIRE`; tests/test_polarfire_pack.py.
-- Next step will use: evals/gate_runs.json (seconds and start of each gate); scripts/run_gates.py `BATCHES`, scripts/shared_runs.py. The
-  chain of gates 5, 8-52 took 1704.6 s of 1800 s.
-- Run: `uv run pytest -q tests/test_polarfire_pack.py`
-- Open/problem: no public PolarFire board with DDR3 or DDR4 was run; the packs are tested on built boards only.

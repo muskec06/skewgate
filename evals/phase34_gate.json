@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "45 passed in 10.74s"
+    "pytest": "45 passed in 10.08s"
   },
   "gate": "phase34",
   "gates": {
@@ -40,12 +40,12 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.11.0",
+    "cli": "skewgate 0.12.0",
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.11.0",
+    "pyproject": "0.12.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.33s"
+    "wheel": "1 passed in 4.80s"
   },
   "rule_tests": {
     "pass": true,
@@ -56,13 +56,13 @@
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 6.0,
-      "reference_mask_range": 6.7,
-      "zynq7035-som_mask_range": 7.7
+      "reference_mask_range": 9.0,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.4,
+    "t2_wall_s": 9.9,
     "t2_walls_s": [
-      11.4
+      9.9
     ]
   },
   "trial": {

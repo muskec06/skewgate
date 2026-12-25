@@ -41,7 +41,7 @@
     },
     "limit_s": 2700.0,
     "pass": true,
-    "seconds": 1272.6,
+    "seconds": 1146.4,
     "stale": []
   },
   "lengths": {
@@ -64,21 +64,21 @@
     },
     "limit_s": 180.0,
     "pass": true,
-    "pytest": "3 passed in 76.86s (0:01:16)",
-    "seconds": 77.1
+    "pytest": "3 passed in 85.96s (0:01:25)",
+    "seconds": 86.3
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
       "reference": 6.0,
-      "reference_mask_range": 6.7,
-      "zynq7035-som_mask_range": 7.7
+      "reference_mask_range": 9.0,
+      "zynq7035-som_mask_range": 7.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.4,
+    "t2_wall_s": 9.9,
     "t2_walls_s": [
-      11.4
+      9.9
     ]
   },
   "verdicts": {

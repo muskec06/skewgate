@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 54 — PolarFire DDR and 0.12.0.
+Phase 55 — Other FPGA makers.

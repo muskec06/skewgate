@@ -1,0 +1,19 @@
+# Phase 54 — PolarFire DDR and 0.12.0
+
+## Handoff notes
+
+### 01-polarfire-ddr — done (95d8e10)
+- What exists: rules/polarfire-ddr3.yaml, rules/polarfire-ddr4.yaml; init.py `POLARFIRE`; tests/test_polarfire_pack.py.
+- Next step will use: evals/gate_runs.json (seconds and start of each gate); scripts/run_gates.py `BATCHES`, scripts/shared_runs.py. The
+  chain of gates 5, 8-52 took 1704.6 s of 1800 s.
+- Run: `uv run pytest -q tests/test_polarfire_pack.py`
+- Open/problem: no public PolarFire board with DDR3 or DDR4 was run; the packs are tested on built boards only.
+
+## Phase 54 — PolarFire DDR and 0.12.0
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
+| [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
+| [03-release-0120](steps/phase-54/03-release-0120.md) | done | e8ca422 |
+| [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | done | HASH |
