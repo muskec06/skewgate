@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
 | [02-read-them](steps/phase-58/02-read-them.md) | done | 7e7019d |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | done | 6441b2a |
-| [03b-release-0150](steps/phase-58/03b-release-0150.md) | done | HASH |
+| [03b-release-0150](steps/phase-58/03b-release-0150.md) | done | e1770d0 |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
 ## Open items
@@ -98,7 +98,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-release-0150 — done (HASH)
+### 03b-release-0150 — done (e1770d0)
 - What exists: version 0.15.0; CHANGELOG entry; tests/data/findings-0.14.0.json (flyby-fixture, written by the 0.14.0 code)
 - Next step will use: scripts/gate_phase57.py as the model of gate_phase58.py, with old_report on 0.14.0
 - Run: uv run pytest -q -m package
