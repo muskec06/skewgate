@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 02-shorts-on-public-boards — done (9cba863)
+- What exists: board/rings.py `with_rings`; Via.rings, Pad.rings, Pad.offset, Pad.corner_ratio, Board.marks_net_ties; table and items 50-53 in docs/triage/blind-runs.md
+- Next step will use: CHANGELOG "Unreleased"; phase-64/03 as the pattern; code of 0.20.0 (fbb72b7) for the old report
+- Run: uv run pytest -q tests/test_short.py tests/test_ipc_shapes.py
+- Decision: D-278 (edge on edge counts; free pads on which two nets meet; pads of one part on each other are a tie where the file has no word for it)
+- Open/problem: pads of a drawn shape are not looked at (6517 of 8111 on testcase 1, the note counts them); the other checks still take a shifted pad at its hole
+- Open/problem: kicad-cli did not finish the IPC-2581 export of artix-dc-scm and data-center-dram-tester in 20 min
+
 ### 01-shorts — done (632b860)
 - What exists: board/shorts.py `shorts(board) -> (list[Short], pads of unknown shape)`; checks/t1/short.py; Pad.free (KiCad pin type free)
 - Next step will use: scratchpad list of public boards or a new crawl; kicad-cli pcb drc `shorting_items` and `tracks_crossing` (the latter also counts tracks of zero length, false on zynq7020-som)

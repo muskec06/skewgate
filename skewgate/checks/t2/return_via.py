@@ -46,7 +46,6 @@ class _Vias:
         self.copper = list(board.copper_layers)
         self.planes = Planes(board, nets)
         at = np.asarray([(v.position.x, v.position.y) for v in board.vias], dtype=np.float64).reshape(-1, 2)
-        size = np.asarray([v.size / 2 for v in board.vias], dtype=np.float64)
         layers = sorted({layer for z in board.zones if z.net in nets for layer in z.layers} & set(self.copper))
         mine = np.asarray([v.net in signals for v in board.vias], dtype=np.bool_)
         self.plane = {(n, la): np.zeros(len(at), dtype=np.bool_) for n in nets for la in layers}
@@ -54,7 +53,8 @@ class _Vias:
         for n, la in self.plane:
             own = np.asarray([v.net == n for v in board.vias], dtype=np.bool_)
             self.plane[n, la][mine] = self.planes.around(at[mine], n, la)
-            self.joined[n, la][own] = self.planes.joins(at[own], size[own], n, la)
+            size = np.asarray([v.diameter(la) / 2 for v in board.vias if v.net == n], dtype=np.float64)
+            self.joined[n, la][own] = self.planes.joins(at[own], size, n, la)
 
     def refs(self, layer: str, via: int) -> dict[str, set[str]]:
         """Reference layer -> nets with a plane around the via on the copper layers next to `layer`."""

@@ -475,3 +475,13 @@ nets; then on the exports of 88 of them and on 20 public IPC-2581 files.
     are smaller inside. Now read per layer.
 52. **A free pad on which two nets meet** joins them; a free pad alone does not.
 53. **Net ties in an export** were errors on zynq7035-som; pads of one part on each other now count as a tie where the file cannot say so.
+
+## Shifted pads and rings per layer in every check (phase-66/01)
+
+132 files (public KiCad boards and IPC-2581 files, and the nine boards of this repository) read by the code before and
+after: 70 shifted pads on 6 files, 15889 vias and 443 pads with rings that differ on 21 and 6 files, 7955 pads with a corner radius of their
+own on 95. t1.open_net: the same islands on every net, so nothing moves against KiCad's unconnected items. t1.stale_fill: the same.
+t2.track_stub: two entries go, none come. Tier 2 on the nine boards: all 2253 findings and all notes the same.
+
+54. **A track into the shifted copper of a connector pad** was a dead branch of 0.145 mm, since the pad was taken at its position.
+55. **A track into the corner of a large pad** (corner radius 0.11 of the side, taken as 0.25) was one of length 0.

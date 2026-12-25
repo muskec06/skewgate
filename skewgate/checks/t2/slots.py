@@ -21,18 +21,25 @@ from skewgate.report.model import Change
 
 
 def signal_holes(board: Board, nets: set[str]) -> list[Hole]:
-    """Vias and through pads of `nets`."""
+    """Vias and through pads of `nets`, one hole for each size of their copper."""
     copper = board.copper_layers
     order = {name: i for i, name in enumerate(copper)}
     out: list[Hole] = []
+
+    def add(net: str, at: XY, sizes: dict[str, float]) -> None:
+        for d in dict.fromkeys(sizes.values()):
+            out.append(Hole(net, at, d / 2, frozenset(la for la, x in sizes.items() if x == d)))
+
     for v in board.vias:
         if v.net in nets:
             lo, hi = sorted(order.get(name, 0) for name in v.layers)
-            out.append(Hole(v.net or "", (v.position.x, v.position.y), v.size / 2, frozenset(copper[lo : hi + 1])))
+            add(v.net or "", (v.position.x, v.position.y), {la: v.diameter(la) for la in copper[lo : hi + 1]})
     for p in board.pads:
-        on = frozenset(la for la in p.layers if la in order)
+        on = [la for la in p.layers if la in order]
         if p.net in nets and len(on) > 1:
-            out.append(Hole(p.net or "", (p.position.x, p.position.y), min(p.size) / 2, on))
+            round_on = {la: d for la, d in p.rings if la in on}
+            add(p.net or "", (p.position.x, p.position.y), round_on)
+            add(p.net or "", p.middle, {la: min(p.size) for la in on if la not in round_on})
     return out
 
 

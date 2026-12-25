@@ -56,7 +56,8 @@ def items_by_layer(board: Board, tracks: bool = True) -> dict[str, Places]:
         for layer in copper[lo : hi + 1]:
             add(layer, at, ("via", i, v.net or ""))
     for i, p in enumerate(board.pads):
-        at = np.array([[p.position.x, p.position.y]])
+        spots = {(p.position.x, p.position.y), p.middle} if p.drill else {p.middle}
+        at = np.array(sorted(spots))
         for layer in p.layers:
             if layer in order:
                 add(layer, at, ("pad", i, p.net or ""))
@@ -72,7 +73,8 @@ def items_by_layer(board: Board, tracks: bool = True) -> dict[str, Places]:
 
 
 def foreign_copper(board: Board, places: dict[str, Places] | None = None) -> list[Foreign]:
-    """Tracks (points at most 0.1 mm apart), via and pad centres, or `places`, inside a fill of another net."""
+    """Tracks (points at most 0.1 mm apart), vias and pads (the middle of the hole and of the copper), or `places`,
+    inside a fill of another net."""
     poured = tuple(z for z in board.zones if not z.drawn)
     nets = sorted({z.net for z in poured if z.net and z.fills})
     planes = Planes(board.model_copy(update={"zones": poured}), nets)

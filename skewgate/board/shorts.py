@@ -87,8 +87,7 @@ def _chords(arc: Arc) -> int:
 
 def _pad_part(board: Board, item: Item, net: str, owner: int) -> _Part | None:
     pad = board.pads[item.index]
-    assert item.center is not None
-    (hx, hy), c = item.half, (item.center[0] + pad.offset[0], item.center[1] + pad.offset[1])
+    (hx, hy), c = item.half, item.middle
     what = f"pad {pad.refdes}.{pad.pin}"
     if pad.shape not in KNOWN or min(hx, hy) <= 0:
         return None
@@ -105,10 +104,9 @@ def _pad_part(board: Board, item: Item, net: str, owner: int) -> _Part | None:
     if pad.shape == "oval":
         x, y = max(hx - hy, 0.0), max(hy - hx, 0.0)
         return _Part(net, what, owner, (at(-x, -y), at(x, y)), min(hx, hy), refdes=pad.refdes)
-    corner = item.corner if pad.corner_ratio is None or pad.shape == "rect" else pad.corner_ratio * min(pad.size)
-    x, y = hx - corner, hy - corner
+    x, y = hx - item.corner, hy - item.corner
     corners = np.asarray([at(-x, -y), at(x, -y), at(x, y), at(-x, y)], dtype=np.float64)
-    return _Part(net, what, owner, (c, c), math.hypot(hx, hy), corners, corner, pad.refdes)
+    return _Part(net, what, owner, (c, c), math.hypot(hx, hy), corners, item.corner, pad.refdes)
 
 
 def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
@@ -130,10 +128,8 @@ def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
                 else:
                     parts = [_Part(net, "track", owner, line, item.width / 2) for line in _cut(*item.path)]
             elif item.kind == "via" and c is not None:
-                via = board.vias[item.index]
                 parts = [_Part(net, "via", owner, (c, c), item.width / 2)]
-                if via.rings:
-                    bare = dict.fromkeys(item.layers, via.drill / 2) | {la: d / 2 for la, d in via.rings}
+                bare = {la: d / 2 for la, d in item.rings}
             elif item.kind == "pad" and c is not None:
                 pad = board.pads[item.index]
                 bare = {la: d / 2 for la, d in pad.rings}

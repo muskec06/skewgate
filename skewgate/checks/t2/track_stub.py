@@ -47,6 +47,12 @@ def _holds(item: Item, p: tuple[float, float], grow: float = 0.0) -> bool:
     return touches(item, Item("via", -1, item.layers, (0, 0, 0, 0), center=p, width=2 * grow))
 
 
+def _there(track: Item, others: Iterable[Item]) -> list[Item]:
+    """The items with the copper they have on the layer of the track; as they are beside a via."""
+    layer = next(iter(track.layers))
+    return [o.on(layer) for o in others] if track.kind == "track" else list(others)
+
+
 def _walk(path: tuple[tuple[float, float], ...]) -> list[tuple[float, tuple[float, float]]]:
     """(distance from the start, point) along a track."""
     out = [(0.0, path[0])]
@@ -95,7 +101,7 @@ def track_stubs(board: Board, net: str, items: list[Item]) -> list[Stub]:
         item = items[i]
         if i not in alive:
             continue
-        others = [items[j] for j in sorted(near[i] & alive)]
+        others = _there(item, (items[j] for j in sorted(near[i] & alive)))
         if item.kind == "via":
             if len(others) > 1 or planes & item.layers:
                 continue
@@ -143,7 +149,7 @@ def track_stubs(board: Board, net: str, items: list[Item]) -> list[Stub]:
 def _dead_now(
     items: list[Item], near: dict[int, set[int]], alive: set[int], j: int, seen: set[tuple[int, int]]
 ) -> bool:
-    others = [items[n] for n in near[j] & alive]
+    others = _there(items[j], (items[n] for n in near[j] & alive))
     if items[j].kind == "via":
         return len(others) < 2
     return any((j, k) not in seen and not any(_holds(o, items[j].ends[k]) for o in others) for k in (0, 1))
@@ -153,7 +159,7 @@ def _wrong_pad(board: Board, by_net: dict[str, list[Item]], stub: Stub) -> str |
     """The pad of another net that the free end lies on, as U1.A5 (NET): the track went to the wrong pin."""
     for net, items in sorted(by_net.items()):
         for item in items if net != stub.net else ():
-            if item.kind == "pad" and stub.layer in item.layers and _holds(item, stub.at):
+            if item.kind == "pad" and stub.layer in item.layers and _holds(item.on(stub.layer), stub.at):
                 pad = board.pads[item.index]
                 return f"{pad.refdes}.{pad.pin} ({net})"
     return None

@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Changed
+
+- All checks take a pad's copper where the file has it: shifted from its hole, with its own corner radius, and vias and pads with the ring of
+  each layer. Before, t1.short alone did (D-280). On 132 public files two false dead branches (t2.track_stub) go; nothing else changes.
+
 ## 0.21.0 — 2026-12-25
 
 Phase 65 (not published to a package index, D-093). One new check at tier 1, for files that KiCad's DRC cannot read above all; it can name

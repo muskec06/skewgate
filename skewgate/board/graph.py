@@ -5,7 +5,9 @@
 Rules (approximations, stated so reports can say what was assumed):
 - A track connects to another item on a shared copper layer when one of its
   ends lies on the other item (inside a pad, a via ring or a track's width).
-- A via spans every copper layer between its two layers.
+- A via spans every copper layer between its two layers. Where the file gives it no ring, or one of another size, that
+  is what a track or fill on the layer has to reach (D-280); the same for the round copper of a pad.
+- The copper of a pad may lie beside its hole: a track or via joins at either (D-280).
 - A pad's copper shape is its size rectangle in either orientation; a through-hole pad joins all its layers.
 - A via joins a pad when its centre is in the pad, or its ring reaches 0.01 mm into the pad's copper as it is turned on
   the board (D-241); for round pads, and where the angle is not known, the pad's inscribed circle (D-058).
@@ -18,7 +20,7 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from itertools import pairwise
 
@@ -56,7 +58,10 @@ class Item:
     ends: tuple[XY, ...] = ()  # track ends
     path: tuple[XY, ...] = ()  # track centerline (arc: start, mid, end)
     width: float = 0.0  # track width or via diameter
-    center: XY | None = None  # pad / via center
+    center: XY | None = None  # via, or pad at its hole
+    shifted: XY | None = None  # middle of the pad's copper where that is not `center`
+    hole: float = 0.0  # radius of the hole of a shifted pad
+    rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where a via or pad is round with another size
     half: XY = (0.0, 0.0)  # pad half size
     angle: float | None = None  # pad angle, None for a round pad or when it is not known
     corner: float = 0.0  # radius of the pad's corners
@@ -66,6 +71,22 @@ class Item:
     @cached_property
     def corners(self) -> Floats:
         return np.asarray(self.outline, dtype=np.float64)
+
+    @property
+    def middle(self) -> XY:
+        """Of a pad's copper."""
+        at = self.shifted or self.center
+        assert at is not None
+        return at
+
+    def on(self, layer: str) -> Item:
+        """The item with the copper it has on `layer`."""
+        d = dict(self.rings).get(layer) if self.rings else None
+        if d is None:
+            return self
+        if self.kind == "via":
+            return replace(self, width=d, rings=())
+        return replace(self, half=(d / 2, d / 2), angle=0.0, corner=d / 2, shifted=None, hole=0.0, rings=())
 
 
 @dataclass
@@ -96,20 +117,31 @@ def path_dist(p: XY, path: tuple[XY, ...]) -> float:
     return min(_seg_dist(p, a, b) for a, b in pairwise(path))
 
 
+def _hole_gap(p: XY, pad: Item) -> float:
+    """Distance from a point to the hole of a shifted pad."""
+    if pad.shifted is None or pad.center is None or not pad.hole:
+        return math.inf
+    return max(0.0, math.dist(p, pad.center) - pad.hole)
+
+
 def in_pad(p: XY, pad: Item, grow: float = 0.0) -> bool:
-    assert pad.center is not None
-    dx, dy = abs(p[0] - pad.center[0]), abs(p[1] - pad.center[1])
+    if pad.shifted is not None and _hole_gap(p, pad) <= grow + EPS:
+        return True
+    x, y = pad.middle
+    dx, dy = abs(p[0] - x), abs(p[1] - y)
     hx, hy = pad.half[0] + grow + EPS, pad.half[1] + grow + EPS
     return (dx <= hx and dy <= hy) or (dx <= hy and dy <= hx)
 
 
 def pad_gap(p: XY, pad: Item) -> float:
     """Distance from a point to the copper of a pad whose angle is known; 0 inside."""
-    assert pad.center is not None and pad.angle is not None
-    dx, dy = p[0] - pad.center[0], p[1] - pad.center[1]
+    assert pad.angle is not None
+    (x, y), hole = pad.middle, _hole_gap(p, pad)
+    dx, dy = p[0] - x, p[1] - y
     cos, sin = math.cos(math.radians(pad.angle)), math.sin(math.radians(pad.angle))
     hx, hy = pad.half[0] - pad.corner, pad.half[1] - pad.corner
-    return max(0.0, _rect_dist((dx * cos - dy * sin, dx * sin + dy * cos), 0.0, 0.0, hx, hy) - pad.corner)
+    gap = _rect_dist((dx * cos - dy * sin, dx * sin + dy * cos), 0.0, 0.0, hx, hy) - pad.corner
+    return min(hole, max(0.0, gap))
 
 
 def _cross(a: XY, b: XY, c: XY, d: XY) -> bool:
@@ -135,8 +167,9 @@ def path_gap(a: tuple[XY, ...], b: tuple[XY, ...]) -> float:
 
 def track_in_pad(path: tuple[XY, ...], width: float, pad: Item) -> bool:
     """Track copper overlaps the pad rectangle (either orientation, as `in_pad`), or a point of it the pad as turned."""
-    assert pad.center is not None
-    cx, cy = pad.center
+    if pad.shifted is not None and pad.center is not None and path_dist(pad.center, path) <= pad.hole + width / 2 + EPS:
+        return True
+    cx, cy = pad.middle
     for hx, hy in {pad.half, (pad.half[1], pad.half[0])}:
         if any(_rect_dist(p, cx, cy, hx, hy) <= width / 2 + EPS for p in path):
             return True
@@ -281,7 +314,7 @@ def _points(item: Item) -> tuple[XY, ...]:
     """Points that must lie in a zone or pad for this item to join it."""
     if item.kind == "track":
         return item.ends
-    return (item.center,) if item.center is not None else ()
+    return () if item.center is None else (item.center,) if item.shifted is None else (item.center, item.shifted)
 
 
 def _reach(item: Item) -> float:
@@ -294,14 +327,15 @@ def _reach(item: Item) -> float:
 
 def pad_corners(pad: Item) -> Floats | None:
     """The copper of a pad whose angle is known as a polygon, rounded corners cut straight; None for other pads."""
-    if pad.angle is None or pad.center is None:
+    if pad.angle is None or pad.center is None or min(pad.half) <= 0:
         return None
     (hx, hy), cut = pad.half, pad.corner * (1 - math.sqrt(0.5))  # the cut goes through the arcs' middle
     rim = 2 * cut
     x = np.asarray([hx - rim, hx, hx, hx - rim, rim - hx, -hx, -hx, rim - hx], dtype=np.float64)
     y = np.asarray([-hy, rim - hy, hy - rim, hy, hy, hy - rim, rim - hy, -hy], dtype=np.float64)
     cos, sin = math.cos(math.radians(pad.angle)), math.sin(math.radians(pad.angle))
-    return np.stack((pad.center[0] + x * cos + y * sin, pad.center[1] - x * sin + y * cos), axis=1)
+    cx, cy = pad.middle
+    return np.stack((cx + x * cos + y * sin, cy - x * sin + y * cos), axis=1)
 
 
 def _in_zone(corners: Floats, pts: tuple[XY, ...], reach: float) -> bool:
@@ -315,8 +349,18 @@ def _in_zone(corners: Floats, pts: tuple[XY, ...], reach: float) -> bool:
 
 
 def touches(a: Item, b: Item) -> bool:
-    if not (a.layers & b.layers):
+    shared = a.layers & b.layers
+    if not shared:
         return False
+    if not (a.rings or b.rings):
+        return _touch(a, b)
+    ra, rb = dict(a.rings), dict(b.rings)
+    kinds = {(ra.get(la), rb.get(la)): la for la in sorted(shared)}  # one layer of each combination
+    return any(_touch(a.on(la), b.on(la)) for la in kinds.values())
+
+
+def _touch(a: Item, b: Item) -> bool:
+    """`touches` for two items on a common layer, as they are there."""
     if a.kind == "zone" or b.kind == "zone":
         zone, other = (a, b) if a.kind == "zone" else (b, a)
         if other.kind == "zone":  # same-net zones that overlap fill as one area
@@ -338,16 +382,14 @@ def touches(a: Item, b: Item) -> bool:
         assert a.center is not None and b.center is not None
         return math.dist(a.center, b.center) <= (a.width + b.width) / 2 + EPS
     if a.kind == "pad" and b.kind == "pad":
-        assert a.center is not None
-        return in_pad(a.center, b, grow=max(a.half))
+        return in_pad(a.middle, b, grow=max(a.half))
     via, pad = (a, b) if a.kind == "via" else (b, a)
     assert via.center is not None
-    assert pad.center is not None
     if in_pad(via.center, pad) or (pad.angle is not None and pad_gap(via.center, pad) <= via.width / 2 - OVERLAP_MM):
         return True
     # via ring overlapping the pad: tested against the pad's inscribed circle so that a
     # dog-bone via next to a BGA ball does not short-cut its neck (D-058)
-    return math.dist(via.center, pad.center) <= min(pad.half) + via.width / 2 + EPS
+    return math.dist(via.center, pad.middle) <= min(pad.half) + via.width / 2 + EPS
 
 
 def _bbox(points: list[XY], grow: float) -> tuple[float, float, float, float]:
@@ -376,8 +418,24 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
             layers = frozenset(la for la in pad.layers if la in order)
             corner = CORNER.get(pad.shape)
             angle = None if corner is None else pad.angle
-            box = _bbox([c], max(half) + EPS)
-            item = Item("pad", i, layers, box, center=c, half=half, angle=angle, corner=(corner or 0.0) * min(pad.size))
+            if pad.shape == "roundrect" and pad.corner_ratio is not None:
+                corner = pad.corner_ratio
+            shifted = pad.middle if any(pad.offset) else None
+            hole = (pad.drill or 0.0) / 2 if shifted else 0.0
+            wide = max(*half, hole, *(d / 2 for _, d in pad.rings))
+            item = Item(
+                kind="pad",
+                index=i,
+                layers=layers,
+                bbox=_bbox([c, shifted or c], wide + EPS),
+                center=c,
+                shifted=shifted,
+                hole=hole,
+                half=half,
+                angle=angle,
+                corner=(corner or 0.0) * min(pad.size),
+                rings=pad.rings,
+            )
             out[pad.net].append(item)
     for i, seg in enumerate(board.segments):
         if seg.net:
@@ -397,7 +455,9 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
             lo, hi = sorted(order.get(name, 0) for name in via.layers)
             c = _xy(via.position)
             layers = frozenset(copper[lo : hi + 1])
-            out[via.net].append(Item("via", i, layers, _bbox([c], via.size), center=c, width=via.size))
+            rings = tuple((la, via.diameter(la)) for la in copper[lo : hi + 1]) if via.rings else ()
+            box = _bbox([c], max(via.size, *(d for _, d in rings)) if rings else via.size)
+            out[via.net].append(Item("via", i, layers, box, center=c, width=via.size, rings=rings))
     for i, zone in enumerate(board.zones):
         if zone.net and zone.fills is not None:
             for f in zone.fills:
@@ -425,7 +485,8 @@ def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
         pts = _along(item.path) if z.fill and item.kind == "track" else _points(item)
         owner += [i] * len(pts)
         points += pts
-        reach += [_reach(item)] * len(pts)
+        near_by = max(_reach(item.on(la)) for la in item.layers & z.layers) if item.rings else _reach(item)
+        reach += [near_by] * len(pts)
     if not points:
         return []
     at, near = np.asarray(points, dtype=np.float64), np.asarray(reach, dtype=np.float64)
@@ -435,7 +496,7 @@ def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
         joined[rest] = nearest_edge(at[rest], z.corners, float(near.max()) + EPS) <= near[rest] + EPS
     out = {owner[k] for k in np.flatnonzero(joined).tolist()}
     for i in set(owner) - out if z.fill else ():  # a long pad can reach the fill with its end alone (58/02)
-        shape = pad_corners(items[i]) if items[i].kind == "pad" else None
+        shape = pad_corners(items[i].on(next(iter(z.layers)))) if items[i].kind == "pad" else None
         if shape is not None and zones_overlap(shape, z.corners):
             out.add(i)
     return sorted(out)

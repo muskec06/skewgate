@@ -95,6 +95,10 @@ class Via(_Frozen):
     net: str | None
     rings: tuple[tuple[str, float], ...] = ()
 
+    def diameter(self, layer: str) -> float:
+        """Of the copper around the hole on a layer of the span."""
+        return dict(self.rings).get(layer, self.drill) if self.rings else self.size
+
 
 class Pad(_Frozen):
     """A footprint pad at its absolute board position."""
@@ -116,6 +120,11 @@ class Pad(_Frozen):
     offset: tuple[float, float] = (0.0, 0.0)  # from `position` to the middle of the copper, on the board (D-278)
     corner_ratio: float | None = None  # corner radius over the smaller side, where the file gives it
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where the copper is not `shape` and `size` but round
+
+    @property
+    def middle(self) -> tuple[float, float]:
+        """Of the copper; `position` is the hole's where there is one."""
+        return (self.position.x + self.offset[0], self.position.y + self.offset[1])
 
 
 class Footprint(_Frozen):

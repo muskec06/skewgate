@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-66/01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-66/02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-65-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
 
@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | pending | |
+| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | HASH |
 | [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | pending | |
 | [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
@@ -105,6 +105,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-shifted-pads-and-rings — done (HASH)
+- What exists: board/graph.py `Item.on(layer)`, `Item.middle`, `Item.rings`; model.py `Pad.middle`, `Via.diameter(layer)`; used by foreign.py, slots.py, return_via.py, length.py, track_stub.py, shorts.py; tests/test_copper_place.py
+- Next step will use: board/shorts.py `_pad_part`, `_parts`; zones with `drawn` (graphics.py `drawn_pad`, ipc2581.py); scratchpad list of public files
+- Run: uv run pytest -q tests/test_copper_place.py
+- Decision: D-280 (one picture of the copper for all checks)
+- Open/problem: t2.via_stub counts a through pad on all its layers as used; KiCad padstacks (own shape per layer) are read with one shape
+
 ### 04-phase65-gate — done (7332eac)
 - What exists: scripts/gate_phase65.py (`shorts_found`) -> evals/phase65_gate.json PASS; phase-66 step files; phase report
 - Next step will use: docs/steps/phase-66/01-shifted-pads-and-rings.md; board/graph.py `_net_items`, `touches`; board/foreign.py; board/rings.py; Pad.offset, Pad.rings, Via.rings
@@ -117,11 +124,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase64.py as the pattern; run_gates.py; eval/seed.py for seeded copper; keep out/shared-runs (D-275)
 - Run: uv run pytest -q -m package
 - Decision: none; not published (D-093)
-
-### 02-shorts-on-public-boards — done (9cba863)
-- What exists: board/rings.py `with_rings`; Via.rings, Pad.rings, Pad.offset, Pad.corner_ratio, Board.marks_net_ties; table and items 50-53 in docs/triage/blind-runs.md
-- Next step will use: CHANGELOG "Unreleased"; phase-64/03 as the pattern; code of 0.20.0 (fbb72b7) for the old report
-- Run: uv run pytest -q tests/test_short.py tests/test_ipc_shapes.py
-- Decision: D-278 (edge on edge counts; free pads on which two nets meet; pads of one part on each other are a tie where the file has no word for it)
-- Open/problem: pads of a drawn shape are not looked at (6517 of 8111 on testcase 1, the note counts them); the other checks still take a shifted pad at its hole
-- Open/problem: kicad-cli did not finish the IPC-2581 export of artix-dc-scm and data-center-dram-tester in 20 min

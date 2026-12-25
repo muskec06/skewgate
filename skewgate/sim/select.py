@@ -87,11 +87,7 @@ def target_for(
 def _endpoint_pads(board: Board, constraints: Constraints) -> list[tuple[float, float, float]]:
     """(x, y, half the pad's larger side) of every pad of an `endpoints` device."""
     refs = {r for ends in constraints.spec.endpoints.values() for r in ends}
-    return [
-        (p.position.x, p.position.y, max(p.size) / 2)
-        for p in board.pads
-        if any(fnmatch.fnmatchcase(p.refdes, r) for r in refs)
-    ]
+    return [(*p.middle, max(p.size) / 2) for p in board.pads if any(fnmatch.fnmatchcase(p.refdes, r) for r in refs)]
 
 
 def _nearest(pads: list[tuple[float, float, float]], x: float, y: float) -> float:

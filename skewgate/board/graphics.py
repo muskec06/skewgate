@@ -152,9 +152,6 @@ def unread(
             add("a via with its own size per layer (read with one size)", via)
     for foot in children(root, "footprint"):
         for pad in children(foot, "pad"):
-            offset = child(child(pad, "drill") or [], "offset")
-            if offset and any(float(v) for v in atoms(offset)):
-                add("a pad whose copper is off its hole (read at the hole)", pad)
             if "custom" in atoms(pad)[1:3]:
                 add("a pad of a drawn shape (measured from its anchor)", pad)
             if child(pad, "padstack") is not None:

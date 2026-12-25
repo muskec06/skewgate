@@ -557,10 +557,10 @@ _Node = tuple[str, str, str]  # (net, refdes, pin)
 
 
 def _stacked(a: Pad, b: Pad) -> bool:
-    """Two pads on a common layer whose centres lie within the smaller pad (zero-length join)."""
+    """Two pads on a common layer whose middles lie within the smaller pad (zero-length join)."""
     reach = min(min(a.size), min(b.size)) / 2
     shared = set(a.layers) & set(b.layers)
-    return bool(shared) and math.dist((a.position.x, a.position.y), (b.position.x, b.position.y)) <= reach + EPS
+    return bool(shared) and math.dist(a.middle, b.middle) <= reach + EPS
 
 
 JOIN_WIDTH_MM = 0.127
