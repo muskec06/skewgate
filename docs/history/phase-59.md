@@ -17,4 +17,4 @@
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
 | [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | 3ed8e90 |
 | [03c-pins-without-functions](steps/phase-59/03c-pins-without-functions.md) | done | 23766dd |
-| [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | done | HASH |
+| [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | done | 7905705 |

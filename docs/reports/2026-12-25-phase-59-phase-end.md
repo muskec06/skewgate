@@ -14,7 +14,7 @@ edit. Version 0.16.0.
 | 59/03 ddr-from-ipc | fe827f3 | BeagleBone Black, DDR3, from the .xml to a tier 2 report |
 | 59/03b release-0160 | 3ed8e90 | version 0.16.0 with a release note |
 | 59/03c pins-without-functions | 23766dd | the processor side of a Zynq-7000 told by its balls (D-261) |
-| 59/04 phase59-gate | HASH | gate PASS; phase 60 written |
+| 59/04 phase59-gate | 7905705 | gate PASS; phase 60 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

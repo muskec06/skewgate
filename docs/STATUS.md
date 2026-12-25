@@ -99,7 +99,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase59-gate — done (HASH)
+### 04-phase59-gate — done (7905705)
 - What exists: scripts/gate_phase59.py -> evals/phase59_gate.json PASS; phase-60 step files; report docs/reports/2026-12-25-phase-59-phase-end.md
 - Next step will use: docs/steps/phase-60/01-ipc-speed.md; skewgate/board/ipc2581.py `_Reader`
 - Run: python3 scripts/run_gates.py 59
