@@ -15,4 +15,4 @@
 | [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
 | [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
 | [03-release-0200](steps/phase-64/03-release-0200.md) | done | df92989 |
-| [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | done | HASH |
+| [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | done | fbb72b7 |

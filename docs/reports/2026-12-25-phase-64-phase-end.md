@@ -12,7 +12,7 @@ nothing is found, and `skewgate diff` names groups that came closer to a limit t
 | 64/01 margins-of-skew | f313e3e | margins of the delay limits in findings.json and the text (D-273) |
 | 64/02 margins-tier-2-and-page | 85f9efe | impedance, stubs, return vias, crosstalk; "Limits per group" in the page; diff |
 | 64/03 release-0200 | f32c612 | version 0.20.0 with a release note |
-| 64/04 phase64-gate | HASH | gate PASS; phase 65 written |
+| 64/04 phase64-gate | fbb72b7 | gate PASS; phase 65 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

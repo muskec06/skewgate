@@ -104,7 +104,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase64-gate — done (HASH)
+### 04-phase64-gate — done (fbb72b7)
 - What exists: scripts/gate_phase64.py -> evals/phase64_gate.json PASS; shared_runs.py `source_state`; phase-65 step files; phase report
 - Next step will use: docs/steps/phase-65/01-shorts.md; board/graph.py `touches`, `net_items`, `_near_pairs`; checks/t1/stale_fill.py; Board.joins
 - Run: python3 scripts/run_gates.py 64
