@@ -78,7 +78,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | a3938a2 |
 | [03-second-look](steps/phase-57/03-second-look.md) | done | 8d0c543 |
-| [03b-release-0140](steps/phase-57/03b-release-0140.md) | done | HASH |
+| [03b-release-0140](steps/phase-57/03b-release-0140.md) | done | e947af7 |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
 
 ## Open items
@@ -97,7 +97,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-release-0140 — done (HASH)
+### 03b-release-0140 — done (e947af7)
 - What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
 - Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
 - Run: uv run pytest -q -m package
