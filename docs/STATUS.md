@@ -76,7 +76,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | HASH |
+| [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
 | [02-read-them](steps/phase-58/02-read-them.md) | pending | |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | pending | |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
@@ -97,7 +97,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-what-is-not-read — done (HASH)
+### 01-what-is-not-read — done (0af9ba5)
 - What exists: board/graphics.py `copper_graphics`, `unread`; `Board.unread`; the line in report/coverage.py; tests/test_board_graphics.py
 - Next step will use: `unread` (kinds to read next: custom pads, drill offset, backdrill); docs/triage/blind-runs.md problem 30
 - Run: uv run pytest -q tests/test_board_graphics.py
