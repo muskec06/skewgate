@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-64/04-phase64-gate](steps/phase-64/04-phase64-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-63-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
+**Next step:** [phase-65/01-shorts](steps/phase-65/01-shorts.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-64-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64
 
 ## Phases
 
@@ -76,16 +76,17 @@ Rules: CLAUDE.md → "Session routine".
 | 61 | Places, sizes, release | 4 | done (gate PASS) |
 | 62 | Honest connections | 4 | done (gate PASS) |
 | 63 | Copper that leads nowhere | 4 | done (gate PASS) |
-| 64 | How close to the limit | 4 | active |
+| 64 | How close to the limit | 4 | done (gate PASS) |
+| 65 | Files without a DRC | 4 | active |
 
-## Phase 64 — How close to the limit
+## Phase 65 — Files without a DRC
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
-| [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
-| [03-release-0200](steps/phase-64/03-release-0200.md) | done | df92989 |
-| [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
+| [01-shorts](steps/phase-65/01-shorts.md) | pending | |
+| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | pending | |
+| [03-release-0210](steps/phase-65/03-release-0210.md) | pending | |
+| [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
 
 ## Open items
 
@@ -103,6 +104,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase64-gate — done (HASH)
+- What exists: scripts/gate_phase64.py -> evals/phase64_gate.json PASS; shared_runs.py `source_state`; phase-65 step files; phase report
+- Next step will use: docs/steps/phase-65/01-shorts.md; board/graph.py `touches`, `net_items`, `_near_pairs`; checks/t1/stale_fill.py; Board.joins
+- Run: python3 scripts/run_gates.py 64
+- Decision: D-275 (openEMS result kept), D-276 (phase 65)
+- Open/problem: do not delete out/shared-runs before a gate run, stale results are not used and the openEMS one saves 5 min
+
 ### 03-release-0200 — done (df92989)
 - What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
 - Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
@@ -114,9 +122,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: phase-63/03 as the pattern; CHANGELOG "Unreleased"; code of phase-63/03 (0.19.0) for the old report
 - Run: uv run pytest -q tests/test_margins.py
 - Decision: a row per group and check in the page, a column per check stayed mostly empty; t2.reference_plane has limit 0, so no margin
-
-### 01-margins-of-skew — done (f313e3e)
-- What exists: report/model.py `Margin`, `CheckResult.margins`, `Report.margins`; checks/t1/skew.py; report/write.py `margin_line`, `used`
-- Next step will use: the same for t2 checks; report/html.py; report/diff.py `FindingsDiff`
-- Run: uv run pytest -q tests/test_margins.py
-- Decision: D-273

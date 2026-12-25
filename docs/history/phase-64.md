@@ -1,0 +1,18 @@
+# Phase 64 — How close to the limit
+
+## Handoff notes
+
+### 01-margins-of-skew — done (f313e3e)
+- What exists: report/model.py `Margin`, `CheckResult.margins`, `Report.margins`; checks/t1/skew.py; report/write.py `margin_line`, `used`
+- Next step will use: the same for t2 checks; report/html.py; report/diff.py `FindingsDiff`
+- Run: uv run pytest -q tests/test_margins.py
+- Decision: D-273
+
+## Phase 64 — How close to the limit
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
+| [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
+| [03-release-0200](steps/phase-64/03-release-0200.md) | done | df92989 |
+| [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | done | HASH |

@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "46 passed in 25.28s"
+    "pytest": "46 passed in 9.78s"
   },
   "fast_solves": {
     "as_recorded": true,
@@ -17,9 +17,9 @@
       ]
     },
     "pass": true,
-    "seconds": 37.8,
+    "seconds": 42.0,
     "walls_s": [
-      37.8
+      42.0
     ]
   },
   "gate": "phase37",
@@ -66,26 +66,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.19.0",
+    "cli": "skewgate 0.20.0",
     "entry_0_5_0": true,
     "entry_0_6_0": true,
     "pass": true,
-    "pyproject": "0.19.0",
+    "pyproject": "0.20.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 7.82s"
+    "wheel": "1 passed in 3.95s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.2,
-      "reference_mask_range": 5.5,
-      "zynq7035-som_mask_range": 9.0
+      "reference": 4.5,
+      "reference_mask_range": 5.2,
+      "zynq7035-som_mask_range": 8.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.6,
+    "t2_wall_s": 9.3,
     "t2_walls_s": [
-      11.6
+      9.3
     ]
   },
   "verdicts": {

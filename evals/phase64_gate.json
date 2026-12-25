@@ -1,0 +1,959 @@
+{
+  "allegro": {
+    "bare_named": true,
+    "bare_nothing_new": true,
+    "layers": [
+      "L2 (Gnd)",
+      "L5 (Gnd)",
+      "L7 (Gnd)"
+    ],
+    "pass": true,
+    "planes": true,
+    "positive_ground_open": true,
+    "relief_filled": true,
+    "relief_open_same": true
+  },
+  "altium": {
+    "boards": {
+      "flyby-fixture": {
+        "moved": true,
+        "open": true,
+        "pads": true,
+        "pads_read": 214,
+        "routed": true,
+        "vias": true,
+        "vias_read": 128
+      },
+      "zynq7020-som": {
+        "moved": true,
+        "open": true,
+        "pads": true,
+        "pads_read": 1766,
+        "routed": true,
+        "vias": true,
+        "vias_read": 941
+      }
+    },
+    "pass": true
+  },
+  "closer": {
+    "named": 127,
+    "pass": true
+  },
+  "connections": {
+    "boards": {
+      "flyby-fixture": {
+        "assumed": 0,
+        "covered": true,
+        "kicad": 0,
+        "named": true,
+        "open": 0
+      },
+      "hdi-fixture": {
+        "assumed": 1,
+        "covered": true,
+        "kicad": 1,
+        "named": true,
+        "open": 0
+      },
+      "mpsoc-fixture": {
+        "assumed": 0,
+        "covered": true,
+        "kicad": 0,
+        "named": true,
+        "open": 0
+      },
+      "zynq7020-som without fills": {
+        "assumed": 16,
+        "covered": true,
+        "kicad": 16,
+        "named": true,
+        "open": 0
+      }
+    },
+    "emptied_has_some": true,
+    "filled_names_none": true,
+    "pass": true
+  },
+  "drawn": {
+    "boards": {
+      "flyby-fixture": {
+        "lines": 237,
+        "open": 0,
+        "open_without": 65,
+        "pass": true,
+        "segments": 237
+      },
+      "hdi-fixture": {
+        "lines": 62,
+        "open": 0,
+        "open_without": 11,
+        "pass": true,
+        "segments": 62
+      },
+      "mpsoc-fixture": {
+        "lines": 287,
+        "open": 0,
+        "open_without": 101,
+        "pass": true,
+        "segments": 287
+      },
+      "polarfire-som": {
+        "lines": 11271,
+        "open": 0,
+        "open_without": 470,
+        "pass": true,
+        "segments": 11271
+      },
+      "zynq7020-som": {
+        "lines": 6304,
+        "open": 0,
+        "open_without": 389,
+        "pass": true,
+        "segments": 6304
+      }
+    },
+    "pass": true
+  },
+  "functions": {
+    "board": "mpsoc-fixture",
+    "findings": 2,
+    "gap_named": true,
+    "nothing_guessed": true,
+    "pass": true,
+    "same": true,
+    "source_named": true
+  },
+  "gate": "phase64",
+  "gates": {
+    "gates": {
+      "phase10": true,
+      "phase11": true,
+      "phase12": true,
+      "phase13": true,
+      "phase14": true,
+      "phase15": true,
+      "phase16": true,
+      "phase17": true,
+      "phase18": true,
+      "phase19": true,
+      "phase20": true,
+      "phase21": true,
+      "phase22": true,
+      "phase23": true,
+      "phase24": true,
+      "phase25": true,
+      "phase26": true,
+      "phase27": true,
+      "phase28": true,
+      "phase29": true,
+      "phase30": true,
+      "phase31": true,
+      "phase32": true,
+      "phase33": true,
+      "phase34": true,
+      "phase35": true,
+      "phase36": true,
+      "phase37": true,
+      "phase38": true,
+      "phase39": true,
+      "phase40": true,
+      "phase41": true,
+      "phase42": true,
+      "phase43": true,
+      "phase44": true,
+      "phase45": true,
+      "phase46": true,
+      "phase47": true,
+      "phase48": true,
+      "phase49": true,
+      "phase5": true,
+      "phase50": true,
+      "phase51": true,
+      "phase52": true,
+      "phase53": true,
+      "phase54": true,
+      "phase55": true,
+      "phase56": true,
+      "phase57": true,
+      "phase58": true,
+      "phase59": true,
+      "phase60": true,
+      "phase61": true,
+      "phase62": true,
+      "phase63": true,
+      "phase8": true,
+      "phase9": true
+    },
+    "limit_s": 1800.0,
+    "pass": true,
+    "stale": [],
+    "wall_s": 1134.9
+  },
+  "init": {
+    "boards": {
+      "artix-dc-scm": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3",
+          "artix7"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "butterstick": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ecp5-ddr3",
+          "ecp5"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "data-center-dram-tester": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr4",
+          "7series"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "flyby-fixture": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "mpsoc-fixture": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr4",
+          "ultrascale"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "zynq7020-som": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "zynq-ps-ddr3",
+          "zynq7"
+        ],
+        "pass": true,
+        "prefixes": true
+      },
+      "zynq7035-som": {
+        "endpoints": true,
+        "includes": true,
+        "packs": [
+          "ddr3",
+          "zynq-ps-ddr3",
+          "zynq7"
+        ],
+        "pass": true,
+        "prefixes": true
+      }
+    },
+    "pass": true
+  },
+  "large": {
+    "findings": 1500,
+    "findings_times_copies": true,
+    "in_time": true,
+    "pads": 9560,
+    "pads_enough": true,
+    "pass": true,
+    "ran": true,
+    "seconds": 1.5
+  },
+  "layer_names": {
+    "boards": {
+      "flyby-fixture": {
+        "findings": 73,
+        "names": true,
+        "own_names_used": true,
+        "page": true,
+        "same_findings": true,
+        "same_with_own_names": true,
+        "text": true
+      },
+      "zynq7020-som": {
+        "findings": 34,
+        "names": true,
+        "own_names_used": true,
+        "page": true,
+        "same_findings": true,
+        "same_with_own_names": true,
+        "text": true
+      }
+    },
+    "pass": true
+  },
+  "loading": {
+    "collector_on": true,
+    "in_time": true,
+    "limit_s": 5.0,
+    "pads": 1766,
+    "pads_there": true,
+    "pass": true,
+    "seconds": 1.1
+  },
+  "lpddr4": {
+    "groups": 11,
+    "longer_net_found": true,
+    "memories": [
+      [
+        "U12",
+        "AB"
+      ]
+    ],
+    "missing": 0,
+    "named_by_init": 54,
+    "open_net_found": true,
+    "pass": true,
+    "t2_checks_s": 35.8
+  },
+  "lpddr4_pack": {
+    "compared": 7,
+    "pass": true,
+    "wrong": []
+  },
+  "margins": {
+    "boards": {
+      "artix-dc-scm": {
+        "margins": 11,
+        "over": 7,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "butterstick": {
+        "margins": 8,
+        "over": 4,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "data-center-dram-tester": {
+        "margins": 53,
+        "over": 15,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "flyby-fixture": {
+        "margins": 22,
+        "over": 4,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "hdi-fixture": {
+        "margins": 6,
+        "over": 3,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "mpsoc-fixture": {
+        "margins": 20,
+        "over": 2,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "polarfire-som": {
+        "margins": 16,
+        "over": 0,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "zynq7020-som": {
+        "margins": 5,
+        "over": 1,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      },
+      "zynq7035-som": {
+        "margins": 28,
+        "over": 3,
+        "same_groups": true,
+        "shown": true,
+        "sound": true,
+        "values": true
+      }
+    },
+    "checks": [
+      "t1.clock_lag",
+      "t1.delay_range",
+      "t1.pair_skew",
+      "t1.skew",
+      "t2.impedance",
+      "t2.return_via",
+      "t2.via_stub"
+    ],
+    "margins": 169,
+    "pass": true
+  },
+  "memories": {
+    "boards": {
+      "artix-dc-scm": [
+        "U7"
+      ],
+      "butterstick": [
+        "U11",
+        "U12"
+      ],
+      "data-center-dram-tester": [],
+      "flyby-fixture": [],
+      "hdi-fixture": [],
+      "zynq7020-som": [
+        "U1"
+      ],
+      "zynq7035-som": [
+        "U10",
+        "U12",
+        "U13",
+        "U9"
+      ]
+    },
+    "pass": true
+  },
+  "named": {
+    "empty_board": "refused",
+    "here": [
+      "artix-dc-scm"
+    ],
+    "made_up_stack": 1,
+    "named": [
+      "a curve",
+      "a back-drilled via"
+    ],
+    "pass": true
+  },
+  "names": {
+    "boards": {
+      "artix-dc-scm": {
+        "groups": 7,
+        "missing": 0,
+        "named_by_init": 47,
+        "nets": 48,
+        "pass": true
+      },
+      "butterstick": {
+        "groups": 9,
+        "missing": 0,
+        "named_by_init": 54,
+        "nets": 54,
+        "pass": true
+      },
+      "zynq7020-som": {
+        "groups": 6,
+        "missing": 0,
+        "named_by_init": 72,
+        "nets": 72,
+        "pass": true
+      },
+      "zynq7035-som": {
+        "groups": 23,
+        "missing": 0,
+        "named_by_init": 348,
+        "nets": 348,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "no_pack": {
+    "boards": 8,
+    "packs": [],
+    "pass": true
+  },
+  "old_report": {
+    "changed": 0,
+    "gone": 0,
+    "new": 0,
+    "pass": true,
+    "same": 14,
+    "written_by": "0.19.0"
+  },
+  "packs": {
+    "packs": 4,
+    "pass": true,
+    "wrong": []
+  },
+  "parts": {
+    "packs": {
+      "10CX220YF780I5G": [
+        "altera-ddr3"
+      ],
+      "5CSEBA6U23I7": [
+        "altera-ddr3-balanced"
+      ],
+      "GW5A-LV25UG324": [
+        "gowin-ddr3"
+      ],
+      "Ti180J484I3": [
+        "efinix-lpddr4"
+      ]
+    },
+    "pass": true
+  },
+  "pass": true,
+  "phase_tests": {
+    "pass": true,
+    "pytest": "49 passed in 6 files"
+  },
+  "places": {
+    "kicad_has_none": true,
+    "pass": true,
+    "same_findings": true,
+    "units": {
+      "in": {
+        "at_the_pads": true,
+        "findings": 33,
+        "named": true,
+        "unit": true
+      },
+      "mm": {
+        "at_the_pads": true,
+        "findings": 33,
+        "named": true,
+        "unit": true
+      }
+    }
+  },
+  "release": {
+    "changelog": true,
+    "cli": "skewgate 0.20.0",
+    "entry_0_20_0": true,
+    "entry_0_5_0": true,
+    "pass": true,
+    "pyproject": "0.20.0",
+    "stale_goldens": [],
+    "wheel": "1 passed in 3.33s"
+  },
+  "report_first": {
+    "boards": 9,
+    "pass": true,
+    "wrong": {}
+  },
+  "returns": {
+    "boards": {
+      "artix-dc-scm": {
+        "lost": [],
+        "named": 5
+      },
+      "butterstick": {
+        "lost": [],
+        "named": 5
+      },
+      "data-center-dram-tester": {
+        "lost": [],
+        "named": 5
+      },
+      "flyby-fixture": {
+        "lost": [],
+        "named": 5
+      },
+      "hdi-fixture": {
+        "lost": [],
+        "named": 3
+      },
+      "mpsoc-fixture": {
+        "lost": [],
+        "named": 0
+      },
+      "polarfire-som": {
+        "lost": [],
+        "named": 5
+      },
+      "zynq7020-som": {
+        "lost": [],
+        "named": 5
+      },
+      "zynq7035-som": {
+        "lost": [],
+        "named": 5
+      }
+    },
+    "named": 38,
+    "pass": true
+  },
+  "same_packs": {
+    "boards": {
+      "flyby-fixture": {
+        "groups": [
+          7,
+          6
+        ],
+        "packs": [
+          "ddr3"
+        ],
+        "pass": true
+      },
+      "mpsoc-fixture": {
+        "groups": [
+          10,
+          5
+        ],
+        "packs": [
+          "ddr4",
+          "ultrascale"
+        ],
+        "pass": true
+      },
+      "zynq7020-som": {
+        "groups": [
+          3,
+          3
+        ],
+        "packs": [
+          "zynq-ps-ddr3",
+          "zynq7"
+        ],
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "series": {
+    "boards": {
+      "artix-dc-scm": {
+        "chains": 32,
+        "pairs_joined": 0
+      },
+      "butterstick": {
+        "chains": 2,
+        "pairs_joined": 0
+      },
+      "data-center-dram-tester": {
+        "chains": 57,
+        "pairs_joined": 0
+      },
+      "flyby-fixture": {
+        "chains": 0,
+        "pairs_joined": 0
+      },
+      "hdi-fixture": {
+        "chains": 0,
+        "pairs_joined": 0
+      },
+      "zynq7020-som": {
+        "chains": 30,
+        "pairs_joined": 0
+      },
+      "zynq7035-som": {
+        "chains": 57,
+        "pairs_joined": 0
+      }
+    },
+    "pass": true
+  },
+  "sheets": {
+    "as_own_reader": true,
+    "grown_mm": 0.1,
+    "no_stackup": "skipped",
+    "pass": true
+  },
+  "shown_names": {
+    "as_kicad": true,
+    "names": 63,
+    "none_left": true,
+    "pass": true,
+    "some_there": true
+  },
+  "stubs": {
+    "boards": {
+      "artix-dc-scm": {
+        "differ": [],
+        "longest_mm": 0.441,
+        "nets": 48,
+        "note": ""
+      },
+      "butterstick": {
+        "differ": [],
+        "longest_mm": 1.27,
+        "nets": 55,
+        "note": "1.27 mm"
+      },
+      "data-center-dram-tester": {
+        "differ": [],
+        "longest_mm": 1.429,
+        "nets": 144,
+        "note": ""
+      },
+      "flyby-fixture": {
+        "differ": [],
+        "longest_mm": 0.0,
+        "nets": 65,
+        "note": ""
+      },
+      "hdi-fixture": {
+        "differ": [],
+        "longest_mm": 0.675,
+        "nets": 10,
+        "note": ""
+      },
+      "mpsoc-fixture": {
+        "differ": [],
+        "longest_mm": 0.0,
+        "nets": 98,
+        "note": ""
+      },
+      "polarfire-som": {
+        "differ": [],
+        "longest_mm": 1.333,
+        "nets": 54,
+        "note": "1.33 mm"
+      },
+      "zynq7020-som": {
+        "differ": [],
+        "longest_mm": 0.868,
+        "nets": 70,
+        "note": "0.87 mm"
+      },
+      "zynq7035-som": {
+        "differ": [],
+        "longest_mm": 1.294,
+        "nets": 338,
+        "note": "1.29 mm"
+      }
+    },
+    "pass": true,
+    "with_stub": 7
+  },
+  "times": {
+    "pass": true,
+    "t1_budget_s": 10.0,
+    "t1_wall_s": {
+      "reference": 4.5,
+      "reference_mask_range": 5.2,
+      "zynq7035-som_mask_range": 8.4
+    },
+    "t2_budget_s": 300.0,
+    "t2_wall_s": 9.3,
+    "t2_walls_s": [
+      9.3
+    ]
+  },
+  "to_fill": {
+    "boards": {
+      "artix-dc-scm": {
+        "check": 1,
+        "fill": 4
+      },
+      "butterstick": {
+        "check": 4,
+        "fill": 4
+      },
+      "data-center-dram-tester": {
+        "check": 1,
+        "fill": 5
+      },
+      "flyby-fixture": {
+        "check": 2,
+        "fill": 4
+      },
+      "hdi-fixture": {
+        "check": 1,
+        "fill": 4
+      },
+      "mpsoc-fixture": {
+        "check": 3,
+        "fill": 4
+      },
+      "polarfire-som": {
+        "check": 4,
+        "fill": 4
+      },
+      "zynq7020-som": {
+        "check": 3,
+        "fill": 5
+      },
+      "zynq7035-som": {
+        "check": 6,
+        "fill": 3
+      }
+    },
+    "pass": true
+  },
+  "track_stubs": {
+    "boards": {
+      "artix-dc-scm": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "butterstick": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "data-center-dram-tester": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "flyby-fixture": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "hdi-fixture": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "mpsoc-fixture": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "polarfire-som": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "zynq7020-som": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      },
+      "zynq7035-som": {
+        "clean": 0,
+        "found": 10,
+        "right": true,
+        "seeded": 10
+      }
+    },
+    "pass": true,
+    "seeded": 90
+  },
+  "triage": {
+    "boards": {
+      "artix-dc-scm": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 79,
+        "undecided": 1
+      },
+      "butterstick": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 60
+      },
+      "data-center-dram-tester": {
+        "pass": true,
+        "problems": [],
+        "retired": 40,
+        "true": 72,
+        "undecided": 1
+      },
+      "flyby-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 8
+      },
+      "hdi-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 6
+      },
+      "mpsoc-fixture": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 4
+      },
+      "polarfire-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0
+      },
+      "zynq7020-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 23,
+        "undecided": 2
+      },
+      "zynq7035-som": {
+        "pass": true,
+        "problems": [],
+        "retired": 0,
+        "true": 209,
+        "undecided": 27
+      }
+    },
+    "pass": true
+  },
+  "two_readers": {
+    "boards": {
+      "flyby-fixture": {
+        "angles": true,
+        "open": true,
+        "pads": 214,
+        "routed": true,
+        "turned": 0,
+        "vias": true
+      },
+      "hdi-fixture": {
+        "angles": true,
+        "open": true,
+        "pads": 22,
+        "routed": true,
+        "turned": 0,
+        "vias": true
+      },
+      "mpsoc-fixture": {
+        "angles": true,
+        "open": true,
+        "pads": 205,
+        "routed": true,
+        "turned": 0,
+        "vias": true
+      },
+      "zynq7020-som": {
+        "angles": true,
+        "open": true,
+        "pads": 963,
+        "routed": true,
+        "turned": 29,
+        "vias": true
+      }
+    },
+    "pass": true
+  }
+}

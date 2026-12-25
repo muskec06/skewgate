@@ -78,7 +78,7 @@
     "boards": {
       "artix-dc-scm": {
         "area_mm": 23.8,
-        "kb": 136,
+        "kb": 137,
         "linked": true,
         "mark_mm": 0.43,
         "marks": 80,
@@ -88,7 +88,7 @@
       },
       "butterstick": {
         "area_mm": 11.2,
-        "kb": 155,
+        "kb": 156,
         "linked": true,
         "mark_mm": 0.2,
         "marks": 60,
@@ -98,7 +98,7 @@
       },
       "data-center-dram-tester": {
         "area_mm": 69.7,
-        "kb": 150,
+        "kb": 156,
         "linked": true,
         "mark_mm": 1.25,
         "marks": 73,
@@ -108,7 +108,7 @@
       },
       "flyby-fixture": {
         "area_mm": 40.0,
-        "kb": 20,
+        "kb": 23,
         "linked": true,
         "mark_mm": 0.72,
         "marks": 8,
@@ -118,7 +118,7 @@
       },
       "hdi-fixture": {
         "area_mm": 29.5,
-        "kb": 16,
+        "kb": 17,
         "linked": true,
         "mark_mm": 0.53,
         "marks": 6,
@@ -128,7 +128,7 @@
       },
       "zynq7020-som": {
         "area_mm": 9.6,
-        "kb": 104,
+        "kb": 105,
         "linked": true,
         "mark_mm": 0.17,
         "marks": 25,
@@ -138,7 +138,7 @@
       },
       "zynq7035-som": {
         "area_mm": 65.7,
-        "kb": 356,
+        "kb": 360,
         "linked": true,
         "mark_mm": 1.18,
         "marks": 236,
@@ -210,26 +210,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.19.0",
+    "cli": "skewgate 0.20.0",
     "entry_0_5_0": true,
     "entry_0_9_0": true,
     "pass": true,
-    "pyproject": "0.19.0",
+    "pyproject": "0.20.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 11.94s"
+    "wheel": "1 passed in 6.38s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.2,
-      "reference_mask_range": 5.5,
-      "zynq7035-som_mask_range": 9.0
+      "reference": 4.5,
+      "reference_mask_range": 5.2,
+      "zynq7035-som_mask_range": 8.4
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 11.6,
+    "t2_wall_s": 9.3,
     "t2_walls_s": [
-      11.6
+      9.3
     ]
   },
   "triage": {
