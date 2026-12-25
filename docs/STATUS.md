@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-first](steps/phase-56/01-own-first.md) | done | HASH |
+| [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
 | [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | pending | |
 | [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
@@ -95,7 +95,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-own-first — done (HASH)
+### 01-own-first — done (c316f8a)
 - What exists: skewgate/report/causes.py `headline`, `capped`, `by_kicad`; summary and page count KiCad's DRC apart and after the own findings.
 - Next step will use: write.py `_worst_first`, causes.py `causes`; the source of a finding (init's end in "guess: check").
 - Run: `uv run pytest -q tests/test_report_order.py`
