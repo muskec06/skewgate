@@ -293,7 +293,8 @@ class _Reader:
                     pin_function=value(pad, "pinfunction"),
                     free=value(pad, "pintype") == "free",
                     offset=_offset(drill_node, turn),
-                    corner_ratio=number(pad, "roundrect_rratio"),
+                    corner_ratio=_corner_ratio(pad, pa[2] if len(pa) > 2 else ""),
+                    chamfers=_chamfers(pad, min(float(v) for v in size[:2])),
                     die_length=number(pad, "die_length"),
                     die_delay=number(pad, "die_delay"),
                     angle=turn,
@@ -303,7 +304,7 @@ class _Reader:
                 on = [la for la in pads[-1].layers if la in self.copper]
                 at_xy = (pads[-1].position.x, pads[-1].position.y)
                 shapes = drawn_pad(pad, at_xy, turn)
-                self.pad_copper += pad_zones(pads[-1].net, on, shapes, self.filled)
+                self.pad_copper += pad_zones(pads[-1].net, on, shapes, self.filled, refdes)
         return Footprint(
             refdes=refdes,
             lib_id=args[0] if args else "",
@@ -412,6 +413,21 @@ class _Reader:
 
 
 # -- .kicad_pro (JSON) ---------------------------------------------------------
+def _corner_ratio(pad: list[Node], shape: str) -> float | None:
+    if shape == "custom":
+        return 0.0 if value(child(pad, "options") or [], "anchor") == "rect" else 0.5
+    return number(pad, "roundrect_rratio")
+
+
+def _chamfers(pad: list[Node], side: float) -> tuple[float, float, float, float] | None:
+    cut = (number(pad, "chamfer_ratio") or 0.0) * side
+    names = atoms(child(pad, "chamfer") or [])
+    if not cut or not names:
+        return None
+    a, b, c, d = (cut if n in names else 0.0 for n in ("top_left", "top_right", "bottom_right", "bottom_left"))
+    return a, b, c, d
+
+
 def _tie_groups(node: list[Node]) -> tuple[tuple[str, ...], ...]:
     """KiCad `(net_tie_pad_groups "1,2,3" "4,5")`: one pin group per string."""
     found = child(node, "net_tie_pad_groups")

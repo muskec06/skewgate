@@ -485,3 +485,18 @@ t2.track_stub: two entries go, none come. Tier 2 on the nine boards: all 2253 fi
 
 54. **A track into the shifted copper of a connector pad** was a dead branch of 0.145 mm, since the pad was taken at its position.
 55. **A track into the corner of a large pad** (corner radius 0.11 of the side, taken as 0.25) was one of length 0.
+
+## Drawn pads in t1.short (phase-66/02)
+
+The 218 files of phase-65/02 that load (KiCad boards, their exports, IPC-2581 files of other tools), before and after:
+
+| | |
+|---|---|
+| pads left out | 8134 before, 56 now: all on testcase 5, fiducials on a negative plane, where the file draws no copper |
+| findings | the same; against KiCad's DRC 86 pairs by both, 10 by skewgate alone and 16 by KiCad alone, as in the table of phase-65/02 |
+| a speck of copper of another net inside each drawn shape of 16 files | all found, 11,000 places |
+| a speck 0.004 to 0.03 mm outside each | named only where it lies on other copper of that net, looked up apart from the check |
+| time | 0.6 s on the reference board; 7 s on testcase 1, with 6517 drawn pads, four files at a time |
+
+56. **A pin drawn as three pads**: KiCad calls the nets of an unconnected pin NC, NC_1 and NC_2, which gave three errors on one board. Pads of
+    one pin of one part no longer count.

@@ -120,7 +120,7 @@ def drawn_pad(pad: list[Node], at: XY, angle: float) -> list[tuple[XY, ...]]:
     return [tuple((at[0] + x * cos + y * sin, at[1] - x * sin + y * cos) for x, y in s) for s in shapes if len(s) >= 3]
 
 
-def pad_zones(net: str, layers: Iterable[str], shapes: list[tuple[XY, ...]], filled: bool) -> list[Zone]:
+def pad_zones(net: str, layers: Iterable[str], shapes: list[tuple[XY, ...]], filled: bool, part: str) -> list[Zone]:
     """Shapes of a custom pad as copper areas; `teardrop` keeps them from counting as a plane or supply."""
     out: list[Zone] = []
     for layer in layers:
@@ -128,7 +128,9 @@ def pad_zones(net: str, layers: Iterable[str], shapes: list[tuple[XY, ...]], fil
             fill = Fill(layer=layer, xy=tuple(v for p in shape for v in p))
             corners = tuple(Point(x=x, y=y) for x, y in shape)
             fills = (fill,) if filled else None
-            out.append(Zone(net=net, layers=(layer,), outline=corners, fills=fills, teardrop=True, drawn=True))
+            out.append(
+                Zone(net=net, layers=(layer,), outline=corners, fills=fills, teardrop=True, drawn=True, part=part)
+            )
     return out
 
 

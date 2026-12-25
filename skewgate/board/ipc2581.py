@@ -240,14 +240,27 @@ def _rounded(w: float, h: float, r: float) -> list[tuple[float, float]]:
     return out
 
 
+def _chamfered(el: ET.Element, scale: float) -> list[tuple[float, float]]:
+    """Corners of a RectCham around 0/0, y down."""
+    x, y, cut = _f(el, "width") * scale / 2, _f(el, "height") * scale / 2, _f(el, "chamfer") * scale
+    out: list[tuple[float, float]] = []
+    for name, sx, sy in (("upperLeft", -1, -1), ("upperRight", 1, -1), ("lowerRight", 1, 1), ("lowerLeft", -1, 1)):
+        if (el.get(name) or "").lower() != "true":
+            out.append((sx * x, sy * y))
+        else:
+            ends = [(sx * x, sy * (y - cut)), (sx * (x - cut), sy * y)]
+            out += ends if sx * sy > 0 else ends[::-1]
+    return out
+
+
 def _points(ring: list[XY]) -> tuple[Point, ...]:
     return tuple(Point(x=x, y=y) for x, y in ring)
 
 
-def _area(net: str, layer: str, ring: list[XY], pad: bool = False) -> Zone:
+def _area(net: str, layer: str, ring: list[XY], pad: bool = False, part: str | None = None) -> Zone:
     """A drawn area; the shape of a pad does not count as a plane or supply (D-256)."""
     fill = Fill(layer=layer, xy=tuple(v for p in ring for v in p))
-    return Zone(net=net, layers=(layer,), outline=_points(ring), fills=(fill,), teardrop=pad, drawn=True)
+    return Zone(net=net, layers=(layer,), outline=_points(ring), fills=(fill,), teardrop=pad, drawn=True, part=part)
 
 
 def _drawn_outlines(board: Board) -> bool:
@@ -277,7 +290,7 @@ class _Reader:
                 shape = next(iter(entry), None)
                 if shape is not None:
                     self.shapes[entry.get("id", "")] = self._shape(shape, scale)
-                    if _tag(shape) == "Contour":
+                    if _tag(shape) in ("Contour", "RectCham"):
                         self.drawn[entry.get("id", "")] = (entry, scale)
         for dic in _kids(content, "DictionaryUser") if content is not None else ():
             for entry in _kids(dic, "EntryUser"):
@@ -362,7 +375,9 @@ class _Reader:
             if tag == "Polygon":
                 k = scale / self.mm
                 ring = [(x * k, y * k) for x, y in self._ring(el)]
-            elif tag in ("Circle", "RectCenter", "RectRound", "RectCham", "Oval"):
+            elif tag == "RectCham":
+                ring = _chamfered(el, scale)
+            elif tag in ("Circle", "RectCenter", "RectRound", "Oval"):
                 kind, w, h = self._shape(el, scale)
                 r = min(w, h) / 2 if kind in ("circle", "oval") else _f(el, "radius") * scale
                 ring = _rounded(w, h, r)
@@ -476,11 +491,13 @@ class _Reader:
             prim = self.primitive(el)
             std = _kid(el, "StandardPrimitiveRef")
             std = std if std is not None else _kid(el, "UserPrimitiveRef")
-            if net and prim[0] == "custom" and std is not None and layer not in voids:
-                rings = [ring for ring, _, _ in self._shapes(std.get("id", ""), pos, xf)]
-                zones.extend(_area(net, layer, ring, pad=True) for ring in rings)
-                pos = _on_copper(pos, rings)
             pin = _kid(el, "PinRef")
+            if net and prim[0] in ("custom", "chamfered") and std is not None and layer not in voids:
+                raw = pin.get("componentRef", "") if pin is not None else None
+                part = None if raw is None else self.ref_renames.get(raw, raw)
+                rings = [ring for ring, _, _ in self._shapes(std.get("id", ""), pos, xf)]
+                zones.extend(_area(net, layer, ring, pad=True, part=part) for ring in rings)
+                pos = _on_copper(pos, rings)
             if pin is not None:
                 key = (pin.get("componentRef", ""), pin.get("pin", ""))
                 pad_feats.setdefault(key, []).append((layer, pos, prim, rot, net))

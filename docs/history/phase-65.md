@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0210 — done (a940873)
+- What exists: version 0.21.0, CHANGELOG, tests/data/findings-0.20.0.json (code of 0.20.0, flyby-fixture)
+- Next step will use: scripts/gate_phase64.py as the pattern; run_gates.py; eval/seed.py for seeded copper; keep out/shared-runs (D-275)
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-shorts-on-public-boards — done (9cba863)
 - What exists: board/rings.py `with_rings`; Via.rings, Pad.rings, Pad.offset, Pad.corner_ratio, Board.marks_net_ties; table and items 50-53 in docs/triage/blind-runs.md
 - Next step will use: CHANGELOG "Unreleased"; phase-64/03 as the pattern; code of 0.20.0 (fbb72b7) for the old report

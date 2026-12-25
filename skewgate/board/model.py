@@ -118,7 +118,10 @@ class Pad(_Frozen):
     angle: float | None = None  # degrees, counter-clockwise on screen, of `size` on the board; None: not known (D-241)
     free: bool = False  # KiCad pin type free: joined to nothing inside the part, so any net may run over it (D-277)
     offset: tuple[float, float] = (0.0, 0.0)  # from `position` to the middle of the copper, on the board (D-278)
-    corner_ratio: float | None = None  # corner radius over the smaller side, where the file gives it
+    # corner radius over the smaller side, where the file gives it; of a custom pad: that of its anchor of `size`
+    corner_ratio: float | None = None
+    # mm cut off the corners at (-x, -y), (x, -y), (x, y), (-x, y) of the pad before it is turned
+    chamfers: tuple[float, float, float, float] | None = None
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where the copper is not `shape` and `size` but round
 
     @property
@@ -161,6 +164,7 @@ class Zone(_Frozen):
     min_thickness: float | None = None
     teardrop: bool = False
     drawn: bool = False
+    part: str | None = None  # refdes of the pad whose shape it is
 
 
 # Larger values between signals are terminations, straps and dividers; 50 Ohm lines are matched in series too (D-230).

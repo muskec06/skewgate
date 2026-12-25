@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""Copper of two nets that overlaps: tracks, arcs, vias and pads, without fills (skewgate.board.foreign has these).
+"""Copper of two nets that overlaps: tracks, arcs, vias, pads and drawn areas, without poured fills
+(skewgate.board.foreign has these).
 
 Everything is cut into short capsules (a line with a radius; a via is one without length), which are compared where they
-share a cell of a grid. A rectangular pad counts there with the circle around it and is then taken with its corners."""
+share a cell of a grid. A rectangular pad counts there with the circle around it and is then taken with its corners.
+A drawn shape is as good as its edges, and what lies inside it without meeting one is looked up (D-281)."""
 
 from __future__ import annotations
 
@@ -16,14 +18,16 @@ from itertools import combinations, pairwise
 import numpy as np
 from numpy.typing import NDArray
 
-from skewgate.board.graph import XY, Floats, Item, net_items, path_gap
-from skewgate.board.model import Arc, Board
+from skewgate.board.graph import XY, Floats, Item, inside, nearest_edge, net_items
+from skewgate.board.model import Arc, Board, Pad, Zone
 from skewgate.board.samples import arc_points
 
 CELL_MM = 1.0
 ARC_MM = 0.02  # an arc is looked up as chords that leave it by no more, and measured as
 FINE = 8  # times as many, which leave it by 1 / 64 of that
 TOUCH_MM = 1e-4  # copper this near touches: files round by as much
+SMALL_MM = 1.5  # a convex shape no farther from its middle is compared as a whole, others edge by edge
+FAR_MM = 1e6
 KNOWN = ("circle", "oval", "rect", "roundrect")  # pad shapes that `size` and `angle` describe
 
 type Ints = NDArray[np.int64]
@@ -49,10 +53,11 @@ class _Part:
     owner: int
     line: tuple[XY, XY]
     radius: float
-    corners: Floats | None = None  # rectangular pads: the corners' middles, with
+    corners: Floats | None = None  # rectangular pads and small convex shapes: the corners' middles, with
     corner: float = 0.0  # this radius around them
     refdes: str = ""  # of a pad
     arc: tuple[Arc, int, int] | None = None  # the line is chord k of n of this arc
+    area: Floats | None = None  # the line is part of an edge of this drawn shape
 
 
 @dataclass(frozen=True)
@@ -85,17 +90,22 @@ def _chords(arc: Arc) -> int:
     return max(2, math.ceil(length / math.sqrt(8 * radius * ARC_MM)))
 
 
-def _pad_part(board: Board, item: Item, net: str, owner: int) -> _Part | None:
-    pad = board.pads[item.index]
-    (hx, hy), c = item.half, item.middle
+def _capsule(net: str, what: str, owner: int, ends: tuple[XY, XY], radius: float, refdes: str = "") -> _Part:
+    return _Part(net, what, owner, ends, radius, refdes=refdes)
+
+
+def _pad_part(pad: Pad, item: Item, owner: int) -> _Part | None:
+    """The copper that `size` describes; of a custom pad its anchor."""
+    (hx, hy), c, net = item.half, item.middle, pad.net or ""
     what = f"pad {pad.refdes}.{pad.pin}"
-    if pad.shape not in KNOWN or min(hx, hy) <= 0:
+    anchor = pad.shape == "custom" and pad.corner_ratio is not None
+    if (pad.shape not in KNOWN and not anchor) or min(hx, hy) <= 0:
         return None
-    if pad.shape in ("circle", "oval") and abs(hx - hy) < 1e-6:
-        return _Part(net, what, owner, (c, c), hx, refdes=pad.refdes)
-    if item.angle is None or pad.shape == "circle":
+    if (pad.shape in ("circle", "oval") and abs(hx - hy) < 1e-6) or (anchor and pad.corner_ratio == 0.5):
+        return _capsule(net, what, owner, (c, c), hx, pad.refdes)
+    if pad.angle is None or pad.shape == "circle":
         return None
-    turn = math.radians(item.angle)
+    turn = math.radians(pad.angle)
     cos, sin = math.cos(turn), math.sin(turn)
 
     def at(x: float, y: float) -> XY:
@@ -103,21 +113,99 @@ def _pad_part(board: Board, item: Item, net: str, owner: int) -> _Part | None:
 
     if pad.shape == "oval":
         x, y = max(hx - hy, 0.0), max(hy - hx, 0.0)
-        return _Part(net, what, owner, (at(-x, -y), at(x, y)), min(hx, hy), refdes=pad.refdes)
+        return _capsule(net, what, owner, (at(-x, -y), at(x, y)), min(hx, hy), pad.refdes)
+    if pad.chamfers:
+        corners = np.asarray([at(*p) for p in _cut_corners(hx, hy, item.corner, pad.chamfers)], dtype=np.float64)
+        return _Part(net, what, owner, (c, c), math.hypot(hx, hy), corners, 0.0, pad.refdes)
     x, y = hx - item.corner, hy - item.corner
     corners = np.asarray([at(-x, -y), at(x, -y), at(x, y), at(-x, y)], dtype=np.float64)
     return _Part(net, what, owner, (c, c), math.hypot(hx, hy), corners, item.corner, pad.refdes)
+
+
+def _cut_corners(hx: float, hy: float, radius: float, cuts: tuple[float, float, float, float]) -> list[XY]:
+    """A rectangle with some corners cut straight, the others round."""
+    out: list[XY] = []
+    for k, (sx, sy, cut) in enumerate(zip((-1, 1, 1, -1), (-1, -1, 1, 1), cuts, strict=True)):
+        if cut > 0:
+            ends = [(sx * hx, sy * (hy - cut)), (sx * (hx - cut), sy * hy)]
+            out += ends if k % 2 == 0 else ends[::-1]
+        else:
+            turns = [math.pi * (1 + k / 2 + n / 16) for n in range(9 if radius > 0 else 1)]
+            x, y = sx * (hx - radius), sy * (hy - radius)
+            out += [(x + radius * math.cos(t), y + radius * math.sin(t)) for t in turns]
+    return out
+
+
+def _convex(ring: Floats) -> bool:
+    d = np.roll(ring, -1, axis=0) - ring
+    d = d[np.hypot(d[:, 0], d[:, 1]) > 1e-9]
+    if len(d) < 3:
+        return False
+    after = np.roll(d, -1, axis=0)
+    turn = np.arctan2(d[:, 0] * after[:, 1] - d[:, 1] * after[:, 0], (d * after).sum(axis=1))
+    return bool((turn >= -1e-6).all() or (turn <= 1e-6).all()) and abs(abs(float(turn.sum())) - 2 * math.pi) < 1e-3
+
+
+def _shape_parts(ring: Floats, net: str, what: str, owner: int, refdes: str) -> list[_Part]:
+    """A drawn shape: by its corners when it is small and convex, else its edges, which `_inside` completes."""
+    low, high = ring.min(axis=0), ring.max(axis=0)
+    c = (float(low[0] + high[0]) / 2, float(low[1] + high[1]) / 2)
+    radius = float(np.hypot(ring[:, 0] - c[0], ring[:, 1] - c[1]).max())
+    if radius <= SMALL_MM and _convex(ring):
+        return [_Part(net, what, owner, (c, c), radius, ring, 0.0, refdes)]
+    edges = [e for a, b in _ring(ring) if a != b for e in _cut(a, b)]
+    return [_Part(net, what, owner, e, 0.0, refdes=refdes, area=ring) for e in edges]
+
+
+@dataclass(frozen=True)
+class _Drawn:
+    zone: Zone
+    rings: list[tuple[str, Floats]]  # layer, corners
+
+
+def _drawn(zone: Zone) -> _Drawn:
+    if zone.fills is not None:
+        found = [(f.layer, np.asarray(f.xy, dtype=np.float64).reshape(-1, 2)) for f in zone.fills]
+    else:
+        corners = np.asarray([(p.x, p.y) for p in zone.outline], dtype=np.float64).reshape(-1, 2)
+        found = [(la, corners) for la in zone.layers]
+    return _Drawn(zone, [(la, ring) for la, ring in found if len(ring) >= 3])
+
+
+def _pad_shapes(board: Board) -> tuple[dict[int, list[_Drawn]], list[_Drawn]]:
+    """Drawn shapes by the number of the pad they belong to (the nearest of that part and net), and the others."""
+    pads: dict[tuple[str, str | None], list[int]] = defaultdict(list)
+    for i, p in enumerate(board.pads):
+        if p.shape not in KNOWN:
+            pads[(p.refdes, p.net)].append(i)
+    of: dict[int, list[_Drawn]] = defaultdict(list)
+    rest: list[_Drawn] = []
+    for zone in board.zones:
+        if not zone.drawn or not zone.net:
+            continue
+        shape = _drawn(zone)
+        among = [i for i in pads.get((zone.part or "", zone.net), []) if set(zone.layers) & set(board.pads[i].layers)]
+        if not among or not shape.rings:
+            rest.append(shape)
+        elif len(among) == 1:
+            of[among[0]].append(shape)
+        else:
+            ring = shape.rings[0][1]
+            at = np.asarray([board.pads[i].middle for i in among], dtype=np.float64)
+            away = np.where(inside(at, ring), 0.0, nearest_edge(at, ring, FAR_MM))
+            of[among[int(np.argmin(away))]].append(shape)
+    return of, rest
 
 
 def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
     """Layer -> its parts, and the number of pads left out because their shape is not known."""
     out: dict[str, list[_Part]] = defaultdict(list)
     left = owner = 0
+    shapes, rest = _pad_shapes(board)
     for net, items in sorted(net_items(board).items()):
         for item in items:
             owner += 1
             parts: list[_Part] = []
-            bare: dict[str, float] = {}  # layers with another radius around the hole
             c = item.center
             if item.kind == "track":
                 if len(item.path) == 3:
@@ -127,22 +215,32 @@ def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
                     parts = [_Part(net, "track", owner, ab, item.width / 2, arc=(arc, k, n)) for k, ab in chords]
                 else:
                     parts = [_Part(net, "track", owner, line, item.width / 2) for line in _cut(*item.path)]
-            elif item.kind == "via" and c is not None:
-                parts = [_Part(net, "via", owner, (c, c), item.width / 2)]
-                bare = {la: d / 2 for la, d in item.rings}
-            elif item.kind == "pad" and c is not None:
+            what, refdes = "via", ""
+            if item.kind == "via" and c is not None:
+                parts = [_capsule(net, what, owner, (c, c), item.width / 2)]
+            elif item.kind == "pad":
                 pad = board.pads[item.index]
-                bare = {la: d / 2 for la, d in pad.rings}
-                part = _pad_part(board, item, net, owner)
-                left += part is None
+                what, refdes = f"pad {pad.refdes}.{pad.pin}", pad.refdes
+                part = _pad_part(pad, item, owner)
                 parts = [part] if part else []
-            for layer in item.layers if parts else ():
-                if layer in bare:
-                    assert c is not None
-                    out[layer].append(_Part(net, parts[0].what, owner, (c, c), bare[layer], refdes=parts[0].refdes))
+                left += part is None and item.index not in shapes
+            bare = {la: d / 2 for la, d in item.rings}  # layers with another radius around the hole
+            for layer in item.layers:
+                if layer in bare and c is not None:
+                    if parts or item.index in shapes:
+                        out[layer].append(_capsule(net, what, owner, (c, c), bare[layer], refdes))
                 else:
                     out[layer] += parts
-    return out, left
+            for shape in shapes.get(item.index, []) if item.kind == "pad" else ():
+                for layer, ring in shape.rings:
+                    if layer not in bare:
+                        out[layer] += _shape_parts(ring, net, what, owner, refdes)
+    for shape in rest:
+        owner += 1
+        what = "pad" if shape.zone.teardrop else "area"
+        for layer, ring in shape.rings:
+            out[layer] += _shape_parts(ring, shape.zone.net or "", what, owner, shape.zone.part or "")
+    return {la: parts for la, parts in out.items() if parts}, left
 
 
 def _near(lines: Floats, radius: Floats, net: Ints) -> Iterator[tuple[Ints, Ints]]:
@@ -209,7 +307,8 @@ def _depth(a: _Part, b: _Part) -> float:
     radius = a.corner + (b.radius if b.corners is None else b.corner)
     apart = _apart_along(a.corners, other)
     if 0 < apart <= radius + TOUCH_MM + ARC_MM:  # a corner may be the nearest, which the edges do not tell
-        apart = min(path_gap(e, f) for e in _ring(a.corners) for f in _ring(other))
+        p, q = (np.asarray([(*e[0], *e[1]) for e in _ring(x)], dtype=np.float64) for x in (a.corners, other))
+        apart = float(_apart(np.repeat(p, len(q), axis=0), np.tile(q, (len(p), 1))).min())
     return radius - apart
 
 
@@ -282,7 +381,48 @@ def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]]) -> Ite
             key = (a.owner, b.owner)
             if depth >= -TOUCH_MM and (key not in found or (-depth, a.line, b.line) < found[key].rank):
                 found[key] = _Overlap(layer, a, b, depth)
+    for a, b, depth in _inside(parts):
+        a, b = sorted((a, b), key=lambda p: p.net)
+        key = (a.owner, b.owner)
+        if (a.net, b.net) not in tied and (key not in found or found[key].depth < depth):
+            found[key] = _Overlap(layer, a, b, depth)
     yield from found.values()
+
+
+def _width(part: _Part) -> float:
+    """The smallest extent of a part."""
+    if part.corners is None:
+        return 2 * part.radius
+    edges = np.roll(part.corners, -1, axis=0) - part.corners
+    size = np.hypot(edges[:, 0], edges[:, 1])
+    edges = edges[size > 1e-9] / size[size > 1e-9, None]
+    if not len(edges):
+        return 2 * part.corner
+    return float(np.ptp(part.corners @ np.stack((edges[:, 1], -edges[:, 0])), axis=0).min()) + 2 * part.corner
+
+
+def _inside(parts: list[_Part]) -> Iterator[tuple[_Part, _Part, float]]:
+    """(part, edge of a drawn shape, depth) where the middle of a part lies in a shape of another net."""
+    areas: dict[int, _Part] = {}
+    for p in parts:
+        if p.area is not None:
+            areas.setdefault(id(p.area), p)
+    if not areas:
+        return
+    middles = np.asarray([[(a + b) / 2 for a, b in zip(*p.line, strict=True)] for p in parts], dtype=np.float64)
+    for edge in areas.values():
+        ring = edge.area
+        assert ring is not None
+        near = np.flatnonzero(((middles >= ring.min(axis=0)) & (middles <= ring.max(axis=0))).all(axis=1))
+        near = near[[parts[k].net != edge.net for k in near.tolist()]] if len(near) else near
+        hit = near[inside(middles[near], ring)] if len(near) else near
+        if not len(hit):
+            continue
+        away = nearest_edge(middles[hit], ring, FAR_MM)
+        for k, far in zip(hit.tolist(), away.tolist(), strict=True):
+            p = parts[k]
+            wide = _width(p)
+            yield p, edge, min(wide, wide / 2 + far) if wide else far
 
 
 def shorts(board: Board) -> tuple[list[Short], int]:
@@ -294,7 +434,8 @@ def shorts(board: Board) -> tuple[list[Short], int]:
     on: dict[str, set[str]] = defaultdict(set)  # net -> nets that it overlaps
     for layer in (la for la in board.copper_layers if la in by_layer):
         for o in _overlaps(by_layer[layer], layer, tied):
-            pairs[(o.a.net, o.b.net)].append(o)
+            if not (o.a.refdes and o.a.what == o.b.what):  # pads of one pin, whatever their nets are called
+                pairs[(o.a.net, o.b.net)].append(o)
     if not board.marks_net_ties:  # pads that a part has on each other are meant to join their nets
         ties = [n for n, rows in pairs.items() if any(o.a.refdes and o.a.refdes == o.b.refdes for o in rows)]
         for nets in ties:

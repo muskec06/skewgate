@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-66/02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-66/03-release-0220](steps/phase-66/03-release-0220.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-65-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
 
@@ -85,7 +85,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
-| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | pending | |
+| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | HASH |
 | [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
 
@@ -105,6 +105,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-drawn-pads-in-shorts — done (HASH)
+- What exists: board/shorts.py `_pad_shapes`, `_shape_parts`, `_inside`; model.py `Zone.part`, `Pad.chamfers`, `Pad.corner_ratio` of a custom pad's anchor; load.py `_chamfers`; ipc2581.py `_chamfered`
+- Next step will use: skewgate/__init__.py version, CHANGELOG "Unreleased", tests/data/findings-0.21.0.json (written by the code of b45b357)
+- Run: uv run pytest -q tests/test_short.py
+- Decision: D-281 (drawn pads by their outline)
+- Open/problem: 56 pads of testcase 5 stay left out (negative plane); copper without a net is not looked at
+
 ### 01-shifted-pads-and-rings — done (1e7810d)
 - What exists: board/graph.py `Item.on(layer)`, `Item.middle`, `Item.rings`; model.py `Pad.middle`, `Via.diameter(layer)`; used by foreign.py, slots.py, return_via.py, length.py, track_stub.py, shorts.py; tests/test_copper_place.py
 - Next step will use: board/shorts.py `_pad_part`, `_parts`; zones with `drawn` (graphics.py `drawn_pad`, ipc2581.py); scratchpad list of public files
@@ -118,9 +125,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 65
 - Decision: D-279 (phase 66)
 - Open/problem: when KiCad opens a file it gives a track that joins no pad of its net the net of the copper it lies on, so its DRC and its export do not show such a short; t1.short on the .kicad_pcb does
-
-### 03-release-0210 — done (a940873)
-- What exists: version 0.21.0, CHANGELOG, tests/data/findings-0.20.0.json (code of 0.20.0, flyby-fixture)
-- Next step will use: scripts/gate_phase64.py as the pattern; run_gates.py; eval/seed.py for seeded copper; keep out/shared-runs (D-275)
-- Run: uv run pytest -q -m package
-- Decision: none; not published (D-093)
