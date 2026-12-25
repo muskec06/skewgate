@@ -159,16 +159,21 @@ def _wrong_pad(board: Board, by_net: dict[str, list[Item]], stub: Stub) -> str |
     return None
 
 
+def group_of(constraints: Constraints, net: str) -> str | None:
+    """The first group whose patterns match the net."""
+    groups = constraints.spec.groups
+    return next((g.name for g in groups if any(fnmatch.fnmatchcase(net, p) for p in g.nets)), None)
+
+
 @check("t2.track_stub", 2)
 def track_stub(board: Board, constraints: Constraints) -> CheckResult:
-    patterns = [(g.name, g.nets) for g in constraints.spec.groups]
-    if not patterns:
+    if not constraints.spec.groups:
         raise SkipCheck("no groups in constraints")
     by_net = net_items(board)
     findings: list[Finding] = []
     nets = 0
     for net in sorted(n.name for n in board.nets):
-        group = next((name for name, ps in patterns if any(fnmatch.fnmatchcase(net, p) for p in ps)), None)
+        group = group_of(constraints, net)
         if group is None or net not in by_net:
             continue
         nets += 1
