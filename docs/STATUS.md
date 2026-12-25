@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | HASH |
+| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
 | [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | pending | |
 | [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
@@ -105,7 +105,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-shifted-pads-and-rings — done (HASH)
+### 01-shifted-pads-and-rings — done (1e7810d)
 - What exists: board/graph.py `Item.on(layer)`, `Item.middle`, `Item.rings`; model.py `Pad.middle`, `Via.diameter(layer)`; used by foreign.py, slots.py, return_via.py, length.py, track_stub.py, shorts.py; tests/test_copper_place.py
 - Next step will use: board/shorts.py `_pad_part`, `_parts`; zones with `drawn` (graphics.py `drawn_pad`, ipc2581.py); scratchpad list of public files
 - Run: uv run pytest -q tests/test_copper_place.py
