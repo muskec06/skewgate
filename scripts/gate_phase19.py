@@ -59,6 +59,7 @@ def repeatability() -> dict[str, object]:
     return {"runs": runs, "identical": same, "openems": openems, "pass": ok}
 
 
+@shared_runs.once("gate19-openems")
 def openems_twice() -> dict[str, object]:
     """Tier 3 no longer runs openEMS unless asked (D-184): one address line of the reference board, solved twice."""
     line = z0_line(LINE, F_MAX)

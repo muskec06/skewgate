@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""The parts of gates that are judged against a tight time limit, taken before the gates with nothing beside them.
+"""The parts of gates that have to be alone on the machine, taken before the gates.
+
+First what is judged against a tight time limit; then two things that fill all cores by themselves and that would starve
+the gates beside them: gate 19's openEMS solves, and the tier-2 runs that many gates share (KiCad's DRC gave up after its
+300 s beside openEMS and three gates, phase-54/02).
 
 scripts/run_gates.py runs this first. Each part is the gate's own function and is stored per code, tests and scripts
 when it passes (shared_runs.once, timed); the gate that owns it reads the stored result. A part that fails here is not
@@ -14,6 +18,7 @@ import sys
 from collections.abc import Callable
 
 import gate_phase16
+import gate_phase19
 import gate_phase29
 import gate_phase30
 import gate_phase32
@@ -21,6 +26,18 @@ import gate_phase35
 import gate_phase37
 import gate_phase38
 import gate_phase41
+import gate_phase47
+import gate_phase53
+import shared_runs
+
+
+def tier2() -> dict[str, object]:
+    """Gates judge the findings; here it only counts that every check ran."""
+    runs = shared_runs.tier2([*gate_phase29.BOARDS, gate_phase47.FIXTURE, gate_phase53.BOARD])
+    failed = [f"{n} {c['rule_id']}" for n, d in runs.items() for c in d.get("checks", []) if c["status"] == "failed"]
+    empty = [n for n, d in runs.items() if not d.get("checks")]
+    return {"failed": failed + empty, "pass": not failed and not empty}
+
 
 PARTS: tuple[Callable[[], dict[str, object]], ...] = (
     gate_phase16.t1_wall,
@@ -31,6 +48,8 @@ PARTS: tuple[Callable[[], dict[str, object]], ...] = (
     gate_phase37.fast_solves,
     gate_phase38.solved_crosstalk,
     gate_phase41.ranking,
+    gate_phase19.openems_twice,
+    tier2,
 )
 
 
