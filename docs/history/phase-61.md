@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase61-gate — done (f21131f)
+- What exists: scripts/gate_phase61.py -> evals/phase61_gate.json PASS; phase-62 step files; report docs/reports/2026-12-25-phase-61-phase-end.md
+- Next step will use: docs/steps/phase-62/01-areas-without-fill.md; checks/t1/open_net.py; board/graph.py `build_graph`
+- Run: python3 scripts/run_gates.py 61
+- Decision: D-267 (phase 62)
+- Open/problem: none
+
 ### 03-release-0170 — done (4c7d3fd)
 - What exists: version 0.17.0, CHANGELOG, tests/data/findings-0.16.0.json (code of 0.16.0, flyby-fixture)
 - Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`

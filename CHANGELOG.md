@@ -3,7 +3,9 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.18.0 — 2026-12-25
+
+Phase 62 (not published to a package index, D-093). No finding changes; the report says more about what "0 open" rests on.
 
 ### Changed
 
