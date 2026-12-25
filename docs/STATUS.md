@@ -82,7 +82,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
-| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | HASH |
+| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | ff536a5 |
 | [03-release-0190](steps/phase-63/03-release-0190.md) | pending | |
 | [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | pending | |
 
@@ -102,7 +102,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-stubs-on-public-boards — done (HASH)
+### 02-stubs-on-public-boards — done (ff536a5)
 - What exists: track_stub.py `_wrong_pad`, turned pads, planes without a net; table in docs/triage/blind-runs.md
 - Next step will use: phase-62/03 as the pattern; CHANGELOG "Unreleased"; code of 8fb89b9 (0.18.0) for the old report
 - Run: uv run pytest -q tests/test_track_stub.py
