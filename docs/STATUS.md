@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-areas-without-fill](steps/phase-62/01-areas-without-fill.md) | done | 3d65a67 |
-| [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | done | HASH |
+| [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | done | 66b3446 |
 | [03-release-0180](steps/phase-62/03-release-0180.md) | pending | |
 | [04-phase62-gate](steps/phase-62/04-phase62-gate.md) | pending | |
 
@@ -101,7 +101,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-names-as-shown — done (HASH)
+### 02-names-as-shown — done (66b3446)
 - What exists: board/net_names.py `shown`; report/names.py applies it on output; coverage.py hint; causes.py "under 0.01 mm"
 - Next step will use: phase-61/03 as the pattern; CHANGELOG "Unreleased"; code of 4c7d3fd (0.17.0) for the old report
 - Run: uv run pytest -q tests/test_shown_names.py
