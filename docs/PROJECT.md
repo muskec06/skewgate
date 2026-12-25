@@ -127,6 +127,7 @@ step files of the next phase from this list.
 | 55 | Other FPGA makers | sources; packs; sixth blind round; gate |
 | 56 | What the report says first | own findings apart from KiCad's; cited before guessed; release 0.13.0; gate |
 | 57 | Measured without a limit | via stubs and return vias listed; init's to-do; second look; gate |
+| 58 | What the reader leaves out | unread copper named, then read; two readers on public boards; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

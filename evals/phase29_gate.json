@@ -57,19 +57,19 @@
       "zynq7035-som": true
     },
     "wall_s": {
-      "reference": 7.4,
-      "reference_with_mask_eps_r": 5.7,
-      "zynq7035-som": 5.7
+      "reference": 7.0,
+      "reference_with_mask_eps_r": 7.7,
+      "zynq7035-som": 8.2
     },
     "walls_s": {
       "reference": [
-        7.4
+        7.0
       ],
       "reference_with_mask_eps_r": [
-        5.7
+        7.7
       ],
       "zynq7035-som": [
-        5.7
+        8.2
       ]
     }
   },

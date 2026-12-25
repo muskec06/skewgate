@@ -88,7 +88,7 @@
       },
       "butterstick": {
         "area_mm": 11.2,
-        "kb": 154,
+        "kb": 155,
         "linked": true,
         "mark_mm": 0.2,
         "marks": 60,
@@ -128,7 +128,7 @@
       },
       "zynq7020-som": {
         "area_mm": 9.6,
-        "kb": 103,
+        "kb": 104,
         "linked": true,
         "mark_mm": 0.17,
         "marks": 25,
@@ -138,7 +138,7 @@
       },
       "zynq7035-som": {
         "area_mm": 65.7,
-        "kb": 355,
+        "kb": 356,
         "linked": true,
         "mark_mm": 1.18,
         "marks": 236,
@@ -210,26 +210,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.13.0",
+    "cli": "skewgate 0.14.0",
     "entry_0_5_0": true,
     "entry_0_9_0": true,
     "pass": true,
-    "pyproject": "0.13.0",
+    "pyproject": "0.14.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 9.42s"
+    "wheel": "1 passed in 8.22s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.7,
-      "reference_mask_range": 6.4,
-      "zynq7035-som_mask_range": 8.6
+      "reference": 6.4,
+      "reference_mask_range": 8.8,
+      "zynq7035-som_mask_range": 8.2
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.3,
+    "t2_wall_s": 12.4,
     "t2_walls_s": [
-      12.3
+      12.4
     ]
   },
   "triage": {

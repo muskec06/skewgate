@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-57/04-phase57-gate](steps/phase-57/04-phase57-gate.md)
-**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-56-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56
+**Next step:** [phase-58/01-what-is-not-read](steps/phase-58/01-what-is-not-read.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-57-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57
 
 ## Phases
 
@@ -69,17 +69,17 @@ Rules: CLAUDE.md → "Session routine".
 | 54 | PolarFire DDR and 0.12.0 | 4 | done (gate PASS) |
 | 55 | Other FPGA makers | 4 | done (gate PASS) |
 | 56 | What the report says first | 4 | done (gate PASS) |
-| 57 | Measured without a limit | 5 | active |
+| 57 | Measured without a limit | 5 | done (gate PASS) |
+| 58 | What the reader leaves out | 4 | active |
 
-## Phase 57 — Measured without a limit
+## Phase 58 — What the reader leaves out
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
-| [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | a3938a2 |
-| [03-second-look](steps/phase-57/03-second-look.md) | done | 8d0c543 |
-| [03b-release-0140](steps/phase-57/03b-release-0140.md) | done | e947af7 |
-| [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
+| [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | pending | |
+| [02-read-them](steps/phase-58/02-read-them.md) | pending | |
+| [03-two-readers](steps/phase-58/03-two-readers.md) | pending | |
+| [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
 ## Open items
 
@@ -97,6 +97,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase57-gate — done (HASH)
+- What exists: scripts/gate_phase57.py -> evals/phase57_gate.json PASS; phase-58 step files; report docs/reports/2026-12-25-phase-57-phase-end.md
+- Next step will use: docs/steps/phase-58/01-what-is-not-read.md; skewgate/board/load.py `_Reader`; report/coverage.py for the not-checked line
+- Run: python3 scripts/run_gates.py 57
+- Decision: D-254 (phase 58)
+- Open/problem: none
+
 ### 03b-release-0140 — done (e947af7)
 - What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
 - Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
@@ -110,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-253 (sheets of a dielectric; no thickness is no result)
 - Checked: longest stub of 2701 nets on 46 public boards equal to an own count; findings of the nine boards here unchanged
 - Open/problem: findings change on boards with dielectrics of several sheets: needs a release note (0.14.0)
-
-### 02-init-to-do — done (a3938a2)
-- What exists: constraints/init.py `ToFill(str)`, `InitResult.lines(more)`; the CLI prints `fill:` lines before `check:` lines
-- Next step will use: `longest_stubs` (via_stub.py) and `farthest` (return_via.py); docs/triage/blind-runs.md for the numbers
-- Run: uv run pytest -q tests/test_constraints_init.py
-- Decision: D-252 (two kinds of notes, not the three planned)
-- Checked: 105 public boards: written files the same, every line kept (docs/triage/blind-runs.md)

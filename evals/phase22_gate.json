@@ -20,7 +20,7 @@
     "exit": 0,
     "lines": [
       "python: ok (3.12.3)",
-      "skewgate: ok (version 0.13.0)",
+      "skewgate: ok (version 0.14.0)",
       "kicad-cli: ok (version 10.0.9)",
       "openEMS: ok (found)",
       "t3 cache: ok (out/cache/t3: 0 section(s), 0.0 MB)",

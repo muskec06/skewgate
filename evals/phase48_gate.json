@@ -47,7 +47,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1305.0
+    "wall_s": 1421.8
   },
   "init": {
     "boards": {
@@ -135,17 +135,17 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "98 passed in 4 files"
+    "pytest": "99 passed in 4 files"
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.13.0",
+    "cli": "skewgate 0.14.0",
     "entry_0_10_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.13.0",
+    "pyproject": "0.14.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 5.15s"
+    "wheel": "1 passed in 6.60s"
   },
   "seven_series": {
     "banks": [
@@ -167,14 +167,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.7,
-      "reference_mask_range": 6.4,
-      "zynq7035-som_mask_range": 8.6
+      "reference": 6.4,
+      "reference_mask_range": 8.8,
+      "zynq7035-som_mask_range": 8.2
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.3,
+    "t2_wall_s": 12.4,
     "t2_walls_s": [
-      12.3
+      12.4
     ]
   },
   "triage": {
