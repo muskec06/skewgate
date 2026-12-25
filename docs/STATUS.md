@@ -77,7 +77,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | a3938a2 |
-| [03-second-look](steps/phase-57/03-second-look.md) | done | HASH |
+| [03-second-look](steps/phase-57/03-second-look.md) | done | 8d0c543 |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
 
 ## Open items
@@ -96,7 +96,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-second-look — done (HASH)
+### 03-second-look — done (8d0c543)
 - What exists: board/load.py `_plies` (addsublayer), delay.py `_weighted` (unknown if one sheet is), via_stub.py `unmeasured`, `NO_THICKNESS`
 - Next step will use: docs/triage/blind-runs.md problems 27-29; scripts/gate_phase56.py as the model of the gate
 - Run: uv run pytest -q tests/test_board_load.py tests/test_via_stub.py
