@@ -57,8 +57,9 @@ def items_by_layer(board: Board) -> dict[str, tuple[list[tuple[float, float]], l
 
 def foreign_copper(board: Board) -> list[Foreign]:
     """Tracks (points at most 0.1 mm apart), via and pad centres inside a fill of another net."""
-    nets = sorted({z.net for z in board.zones if z.net and z.fills})
-    planes = Planes(board, nets)
+    poured = tuple(z for z in board.zones if not z.drawn)
+    nets = sorted({z.net for z in poured if z.net and z.fills})
+    planes = Planes(board.model_copy(update={"zones": poured}), nets)
     out: list[Foreign] = []
     for layer, (points, items) in items_by_layer(board).items() if nets else ():
         at = np.asarray(points, dtype=np.float64)

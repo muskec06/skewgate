@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
-from skewgate.board.graphics import copper_graphics, unread
+from skewgate.board.graphics import copper_graphics, drawn_pad, pad_zones, unread
 from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
@@ -131,6 +131,7 @@ class _Reader:
             if len(args) >= 2:
                 self.codes[args[0]] = args[1]
         # one filled zone: the file was saved with fills, a zone without any holds no copper (D-203)
+        self.pad_copper: list[Zone] = []  # shapes of custom pads, collected with the footprints
         self.filled = any(child(z, "filled_polygon") for z in children(root, "zone"))
         self.layers = self._layers()
         self.copper = tuple(layer.name for layer in self.layers if layer.is_copper)
@@ -253,6 +254,11 @@ class _Reader:
                     angle=float(local[2]) if len(local) > 2 else 0.0,  # the file has it with the footprint's added
                 )
             )
+            if pads[-1].shape == "custom" and pads[-1].net:
+                on = [la for la in pads[-1].layers if la in self.copper]
+                at_xy = (pads[-1].position.x, pads[-1].position.y)
+                shapes = drawn_pad(pad, at_xy, float(local[2]) if len(local) > 2 else 0.0)
+                self.pad_copper += pad_zones(pads[-1].net, on, shapes, self.filled)
         return Footprint(
             refdes=refdes,
             lib_id=args[0] if args else "",
@@ -332,7 +338,7 @@ class _Reader:
         drawn = copper_graphics(self.root, self.net_of, self.copper, self.filled)
         segments += drawn[0]
         arcs += drawn[1]
-        zones += drawn[2]
+        zones += drawn[2] + self.pad_copper
         general = child(self.root, "general")
         return Board(
             version=self.version,

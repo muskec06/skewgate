@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03b-release-0140 — done (e947af7)
+- What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
+- Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
+- Run: uv run pytest -q -m package
+- Decision: none
+
 ### 03-second-look — done (8d0c543)
 - What exists: board/load.py `_plies` (addsublayer), delay.py `_weighted` (unknown if one sheet is), via_stub.py `unmeasured`, `NO_THICKNESS`
 - Next step will use: docs/triage/blind-runs.md problems 27-29; scripts/gate_phase56.py as the model of the gate

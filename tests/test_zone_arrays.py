@@ -11,9 +11,12 @@ from itertools import pairwise
 import numpy as np
 
 from skewgate.board.graph import (
+    EPS,
+    OVERLAP_MM,
     _cross,  # pyright: ignore[reportPrivateUsage]
     in_polygon,
     inside,
+    path_dist,
     zones_overlap,
 )
 
@@ -31,7 +34,20 @@ def _outline(rnd: random.Random) -> list[XY]:
 def _plain(a: list[XY], b: list[XY]) -> bool:
     if any(in_polygon(p, tuple(b)) for p in a) or any(in_polygon(p, tuple(a)) for p in b):
         return True
-    return any(_cross(p, q, r, t) for p, q in pairwise((*a, a[0])) for r, t in pairwise((*b, b[0])))
+    if any(_cross(p, q, r, t) for p, q in pairwise((*a, a[0])) for r, t in pairwise((*b, b[0]))):
+        return True
+    on = [p for p in a if path_dist(p, (*b, b[0])) <= EPS] + [p for p in b if path_dist(p, (*a, a[0])) <= EPS]
+    return any(max(abs(p[0] - q[0]), abs(p[1] - q[1])) >= OVERLAP_MM for p in on for q in on)  # a common edge
+
+
+def test_edge_on_edge_joins_and_a_corner_does_not() -> None:
+    """phase-58/02: two fills that meet along a line are one piece of copper."""
+    square = np.asarray([(0.0, 0.0), (2.0, 0.0), (2.0, 2.0), (0.0, 2.0)])
+    assert zones_overlap(square, square + np.asarray((2.0, 0.0))) and zones_overlap(
+        square, square + np.asarray((0.5, 2.0))
+    )
+    assert not zones_overlap(square, np.asarray([(2.0, 1.0), (3.0, 0.0), (4.0, 1.0), (3.0, 2.0)]))
+    assert not zones_overlap(square, square + np.asarray((2.001, 0.0)))
 
 
 def test_same_answers_on_random_outlines() -> None:

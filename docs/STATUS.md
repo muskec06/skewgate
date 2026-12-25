@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-58/02-read-them](steps/phase-58/02-read-them.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-58/03-two-readers](steps/phase-58/03-two-readers.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-57-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57
 
@@ -77,7 +77,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
-| [02-read-them](steps/phase-58/02-read-them.md) | pending | |
+| [02-read-them](steps/phase-58/02-read-them.md) | done | HASH |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | pending | |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
@@ -97,6 +97,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-read-them — done (HASH)
+- What exists: graphics.py `drawn_pad`, `pad_zones`; graph.py `pad_corners`, `zones_overlap` (common edge); `Zone.drawn`
+- Next step will use: tests/test_reader_equivalence.py; board/ipc2581.py; `kicad-cli pcb export ipc2581`
+- Run: uv run pytest -q tests/test_board_graphics.py tests/test_zone_arrays.py
+- Decision: D-256 (custom pads by their shape; joints of pads and fills)
+- Checked: open nets of 104 public boards against KiCad: only explained differences left; nine boards here unchanged
+- Open/problem: back-drilled vias are named, not subtracted (no board seen has one); findings change: release note needed (0.15.0)
+
 ### 01-what-is-not-read — done (0af9ba5)
 - What exists: board/graphics.py `copper_graphics`, `unread`; `Board.unread`; the line in report/coverage.py; tests/test_board_graphics.py
 - Next step will use: `unread` (kinds to read next: custom pads, drill offset, backdrill); docs/triage/blind-runs.md problem 30
@@ -111,9 +119,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 57
 - Decision: D-254 (phase 58)
 - Open/problem: none
-
-### 03b-release-0140 — done (e947af7)
-- What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
-- Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
-- Run: uv run pytest -q -m package
-- Decision: none

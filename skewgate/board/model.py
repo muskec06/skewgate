@@ -135,7 +135,8 @@ class Fill(_Frozen):
 class Zone(_Frozen):
     """A copper zone. `fills` is the copper of the last fill in the file: empty when nothing was filled there, None when
     the file holds no fills at all, so that only the outline is known (D-203). A fill has no part narrower than
-    `min_thickness`. `teardrop`: KiCad's widening of a track at a pad or via, no plane or supply."""
+    `min_thickness`. `teardrop`: KiCad's widening of a track at a pad or via, no plane or supply. `drawn`: a
+    graphic or the shape of a custom pad, which KiCad does not refill (D-255)."""
 
     net: str | None
     layers: tuple[str, ...]
@@ -144,6 +145,7 @@ class Zone(_Frozen):
     fills: tuple[Fill, ...] | None = None
     min_thickness: float | None = None
     teardrop: bool = False
+    drawn: bool = False
 
 
 # Larger values between signals are terminations, straps and dividers; 50 Ohm lines are matched in series too (D-230).

@@ -247,12 +247,19 @@ def _within(rows: Floats, lo: Floats, hi: Floats) -> Floats:
 
 
 def zones_overlap(pa: Floats, pb: Floats) -> bool:
-    """Outlines share area: a vertex inside the other, or crossing edges."""
+    """Outlines share area or a piece of edge: a vertex inside the other, crossing edges, or a common stretch."""
     lo, hi = np.maximum(pa.min(axis=0), pb.min(axis=0)), np.minimum(pa.max(axis=0), pb.max(axis=0))
-    if bool((lo > hi).any()):
+    if bool((lo > hi + EPS).any()):
         return False
     if bool(inside(_within(pa, lo, hi), pb).any()) or bool(inside(_within(pb, lo, hi), pa).any()):
         return True
+    met: list[Floats] = []  # corners of one on the edge of the other
+    for a, b in ((pa, pb), (pb, pa)):
+        near = _within(a, lo - EPS, hi + EPS)
+        if len(near):
+            met.append(near[nearest_edge(near, b, EPS) <= EPS])
+    if met and len(on := np.concatenate(met)) > 1 and float(np.ptp(on, axis=0).max()) >= OVERLAP_MM:
+        return True  # edge on edge, without a corner inside or a proper crossing (58/02); one point is no joint
     ea = _within(np.hstack((pa, np.roll(pa, -1, axis=0))), lo, hi)
     eb = _within(np.hstack((pb, np.roll(pb, -1, axis=0))), lo, hi)
     return any(_any_cross(part, eb) for part in _chunks(ea, len(eb)))
@@ -284,6 +291,18 @@ def _reach(item: Item) -> float:
     return item.width / 2
 
 
+def pad_corners(pad: Item) -> Floats | None:
+    """The copper of a pad whose angle is known as a polygon, rounded corners cut straight; None for other pads."""
+    if pad.angle is None or pad.center is None:
+        return None
+    (hx, hy), cut = pad.half, pad.corner * (1 - math.sqrt(0.5))  # the cut goes through the arcs' middle
+    rim = 2 * cut
+    x = np.asarray([hx - rim, hx, hx, hx - rim, rim - hx, -hx, -hx, rim - hx], dtype=np.float64)
+    y = np.asarray([-hy, rim - hy, hy - rim, hy, hy, hy - rim, rim - hy, -hy], dtype=np.float64)
+    cos, sin = math.cos(math.radians(pad.angle)), math.sin(math.radians(pad.angle))
+    return np.stack((pad.center[0] + x * cos + y * sin, pad.center[1] - x * sin + y * cos), axis=1)
+
+
 def _in_zone(corners: Floats, pts: tuple[XY, ...], reach: float) -> bool:
     """A point inside the outline, or copper within `reach` of its edge (a via centred on the
     boundary overlaps the fill)."""
@@ -301,7 +320,10 @@ def touches(a: Item, b: Item) -> bool:
         zone, other = (a, b) if a.kind == "zone" else (b, a)
         if other.kind == "zone":  # same-net zones that overlap fill as one area
             return zones_overlap(zone.corners, other.corners)
-        return _in_zone(zone.corners, _points(other), _reach(other))
+        if _in_zone(zone.corners, _points(other), _reach(other)):
+            return True
+        shape = pad_corners(other) if other.kind == "pad" and zone.fill else None
+        return shape is not None and zones_overlap(shape, zone.corners)
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":
@@ -412,7 +434,12 @@ def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
     rest = np.flatnonzero(~joined)
     if len(rest):
         joined[rest] = nearest_edge(at[rest], z.corners, float(near.max()) + EPS) <= near[rest] + EPS
-    return sorted({owner[k] for k in np.flatnonzero(joined).tolist()})
+    out = {owner[k] for k in np.flatnonzero(joined).tolist()}
+    for i in set(owner) - out if z.fill else ():  # a long pad can reach the fill with its end alone (58/02)
+        shape = pad_corners(items[i]) if items[i].kind == "pad" else None
+        if shape is not None and zones_overlap(shape, z.corners):
+            out.add(i)
+    return sorted(out)
 
 
 def _along(path: tuple[XY, ...]) -> tuple[XY, ...]:

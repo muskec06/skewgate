@@ -4,16 +4,19 @@
 
 A line, arc, rectangle, circle or polygon on a copper layer can carry a net; KiCad then treats it as copper of that net.
 Lines and arcs become tracks. A filled shape becomes a zone with one fill, and the pen around it tracks of its width; a
-shape without fill is its pen alone. Graphics without a net are no part of a connection and stay out, as do curves."""
+shape without fill is its pen alone. The shapes of a custom pad become areas beside the pad's anchor. Graphics
+without a net are no part of a connection and stay out, as do curves."""
 
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from itertools import pairwise
 
 from skewgate.board.model import Arc, Fill, Point, Segment, Zone
 from skewgate.board.sexpr import Node, atoms, child, children, number, value
+
+type XY = tuple[float, float]
 
 KINDS = ("gr_line", "gr_arc", "gr_rect", "gr_circle", "gr_poly")
 CORNERS = 48  # of the polygon that stands for a filled circle
@@ -74,8 +77,59 @@ def copper_graphics(
                     segments.append(Segment(start=a, end=b, width=width, layer=layer, net=net))
             if value(node, "fill") in ("yes", "solid"):
                 fill = Fill(layer=layer, xy=tuple(v for p in corners for v in (p.x, p.y)))
-                zones.append(Zone(net=net, layers=(layer,), outline=tuple(corners), fills=(fill,) if filled else None))
+                zones.append(
+                    Zone(
+                        net=net, layers=(layer,), outline=tuple(corners), fills=(fill,) if filled else None, drawn=True
+                    )
+                )
     return segments, arcs, zones
+
+
+def _strip(a: XY, b: XY, width: float) -> list[XY]:
+    """The rectangle a pen of `width` covers from a to b, its ends cut square half a width beyond."""
+    length = math.dist(a, b)
+    ux, uy = ((b[0] - a[0]) / length, (b[1] - a[1]) / length) if length else (1.0, 0.0)
+    h = width / 2
+    ends = ((a[0] - ux * h, a[1] - uy * h), (b[0] + ux * h, b[1] + uy * h))
+    (px, py), (qx, qy) = ends
+    return [
+        (px - uy * h, py + ux * h),
+        (qx - uy * h, qy + ux * h),
+        (qx + uy * h, qy - ux * h),
+        (px + uy * h, py - ux * h),
+    ]
+
+
+def drawn_pad(pad: list[Node], at: XY, angle: float) -> list[tuple[XY, ...]]:
+    """The shapes of a custom pad as polygons on the board; `angle`: the pad's, the footprint's added."""
+    cos, sin = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    shapes: list[list[XY]] = []
+    for node in child(pad, "primitives") or []:
+        if not isinstance(node, list) or node[0] not in KINDS:
+            continue
+        width = number(node, "width") or 0.0
+        if node[0] in ("gr_line", "gr_arc"):
+            path = [_pt(node, k) for k in (("start", "mid", "end") if node[0] == "gr_arc" else ("start", "end"))]
+        else:
+            path = _outline(node)
+            if value(node, "fill") not in ("no", "none"):  # older files say nothing: a filled shape
+                shapes.append([(p.x, p.y) for p in path])
+            path = [*path, path[0]]
+        if width > 0:
+            shapes += [_strip((a.x, a.y), (b.x, b.y), width) for a, b in pairwise(path)]
+    return [tuple((at[0] + x * cos + y * sin, at[1] - x * sin + y * cos) for x, y in s) for s in shapes if len(s) >= 3]
+
+
+def pad_zones(net: str, layers: Iterable[str], shapes: list[tuple[XY, ...]], filled: bool) -> list[Zone]:
+    """Shapes of a custom pad as copper areas; `teardrop` keeps them from counting as a plane or supply."""
+    out: list[Zone] = []
+    for layer in layers:
+        for shape in shapes:
+            fill = Fill(layer=layer, xy=tuple(v for p in shape for v in p))
+            corners = tuple(Point(x=x, y=y) for x, y in shape)
+            fills = (fill,) if filled else None
+            out.append(Zone(net=net, layers=(layer,), outline=corners, fills=fills, teardrop=True, drawn=True))
+    return out
 
 
 def unread(
@@ -102,7 +156,7 @@ def unread(
             if offset and any(float(v) for v in atoms(offset)):
                 add("a pad whose copper is off its hole (read at the hole)", pad)
             if "custom" in atoms(pad)[1:3]:
-                add("a pad of a drawn shape (read as its anchor)", pad)
+                add("a pad of a drawn shape (measured from its anchor)", pad)
             if child(pad, "padstack") is not None:
                 add("a pad with its own shape per layer (read with one shape)", pad)
     return {k: sorted(v) for k, v in sorted(found.items())}

@@ -329,3 +329,14 @@ nets of a group; boards):
 
 KiCad's own list of unconnected items on the same boards names the same nets as `t1.open_net` in 2757 cases; about 24 nets are open for
 skewgate alone and about 30 for KiCad alone. Step 58/02 looks at these.
+
+Step 58/02 found why nets were open for skewgate alone, and fixed all but one kind:
+
+31. **A custom pad was only its anchor.** Its drawn shapes are areas of copper now (7 of the 12 boards concerned).
+32. **A long pad joined a fill only by its centre.** The whole pad counts now, rounded corners cut straight.
+33. **Two fills that meet along an edge** were two pieces; a common stretch of 0.01 mm or more joins them, a single point does not.
+
+On 104 boards `t1.open_net` and KiCad's unconnected items now differ in these nets only: one via that reaches less than 0.01 mm into a pad
+(KiCad joins it, skewgate does not: 0.01 mm is less than drill tolerance); tracks and arcs whose ends miss each other by nanometres (KiCad
+leaves them open, their copper overlaps); and boards saved with unfilled zones, whose outlines count as copper here (D-203). In all,
+75 false `t1.open_net` errors are gone since 58/01; the findings of the nine boards here are the same.
