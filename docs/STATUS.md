@@ -83,7 +83,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
-| [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | HASH |
+| [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
 | [03-release-0200](steps/phase-64/03-release-0200.md) | pending | |
 | [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
 
@@ -103,7 +103,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-margins-tier-2-and-page — done (HASH)
+### 02-margins-tier-2-and-page — done (85f9efe)
 - What exists: report/margins.py `up_to`, `between`; margins of impedance, via_stub, return_via, crosstalk; html `_margins`; diff `closer`
 - Next step will use: phase-63/03 as the pattern; CHANGELOG "Unreleased"; code of phase-63/03 (0.19.0) for the old report
 - Run: uv run pytest -q tests/test_margins.py
