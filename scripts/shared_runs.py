@@ -222,7 +222,7 @@ def once(name: str) -> Callable[[Callable[[], dict[str, object]]], Callable[[], 
 
 @once("reader-equivalence")
 def reader_equivalence() -> dict[str, object]:
-    """tests/test_reader_equivalence.py: seconds and the outcome by board. Gate 35 judges the time, gate 12 the boards."""
+    """tests/test_reader_equivalence.py: seconds and outcome by board, for gates 35 and 12."""
     start = time.perf_counter()
     cmd = [sys.executable, "-m", "pytest", "-v", "--color=no", "tests/test_reader_equivalence.py"]
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
