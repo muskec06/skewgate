@@ -19,6 +19,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 
 from skewgate.board.foreign import foreign_copper, items_by_layer
@@ -162,6 +163,25 @@ def _one_contour(rings: list[list[Point]]) -> tuple[float, ...]:
     return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in (p.x, p.y))
 
 
+def _rounded(w: float, h: float, r: float) -> list[tuple[float, float]]:
+    """Corners of a w x h rectangle around 0/0 with rounded corners, eight steps each."""
+    r = min(r, w / 2, h / 2)
+    if r <= 0:
+        return [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    out: list[tuple[float, float]] = []
+    for quarter, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for k in range(9):
+            t = math.pi / 2 * (quarter + k / 8)
+            out.append((sx * (w / 2 - r) + r * math.cos(t), sy * (h / 2 - r) + r * math.sin(t)))
+    return out
+
+
+def _area(net: str, layer: str, ring: list[Point], pad: bool = False) -> Zone:
+    """A drawn area; the shape of a pad does not count as a plane or supply (D-256)."""
+    fill = Fill(layer=layer, xy=tuple(v for p in ring for v in (p.x, p.y)))
+    return Zone(net=net, layers=(layer,), outline=tuple(ring), fills=(fill,), teardrop=pad, drawn=True)
+
+
 def _drawn_outlines(board: Board) -> bool:
     """Whether the contours are outlines as drawn: many vias and pads of other nets lie inside them."""
     holes = {i for items in (its for _, its in items_by_layer(board).values()) for i in items if i[0] != "track"}
@@ -181,12 +201,18 @@ class _Reader:
         content = _kid(root, "Content")
         self.shapes: dict[str, tuple[str, float, float]] = {}
         self.widths: dict[str, float] = {}
+        self.drawn: dict[str, tuple[ET.Element, float]] = {}  # shapes drawn by their corners, and their unit
         for dic in _kids(content, "DictionaryStandard") if content is not None else ():
             scale = _units(dic, self.mm)
             for entry in _kids(dic, "EntryStandard"):
                 shape = next(iter(entry), None)
                 if shape is not None:
                     self.shapes[entry.get("id", "")] = self._shape(shape, scale)
+                    if _tag(shape) == "Contour":
+                        self.drawn[entry.get("id", "")] = (entry, scale)
+        for dic in _kids(content, "DictionaryUser") if content is not None else ():
+            for entry in _kids(dic, "EntryUser"):
+                self.drawn[entry.get("id", "")] = (entry, _units(dic, self.mm))
         for dic in _kids(content, "DictionaryLineDesc") if content is not None else ():
             scale = _units(dic, self.mm)
             for entry in _kids(dic, "EntryLineDesc"):
@@ -245,6 +271,28 @@ class _Reader:
             if _tag(child) in ("Circle", "RectCenter", "RectRound", "RectCham", "Oval"):
                 return self._shape(child, self.mm)
         return "custom", 0.0, 0.0
+
+    def _shapes(self, ref: str, at: Point, xform: ET.Element | None) -> Iterator[tuple[list[Point], bool, float]]:
+        """The shapes of a dictionary entry placed on the board: corners, whether filled, width of the pen (D-257)."""
+        entry, scale = self.drawn.get(ref, (None, 1.0))
+        turn = math.radians(_f(xform, "rotation")) if xform is not None else 0.0
+        flip = -1.0 if xform is not None and (xform.get("mirror") or "").lower() == "true" else 1.0
+        cos, sin = math.cos(turn), math.sin(turn)
+        for el in entry.iter() if entry is not None else ():
+            tag = _tag(el)
+            if tag == "Polygon":
+                k = scale / self.mm
+                ring = [(p.x * k, p.y * k) for p in self._ring(el)]
+            elif tag in ("Circle", "RectCenter", "RectRound", "RectCham", "Oval"):
+                kind, w, h = self._shape(el, scale)
+                r = min(w, h) / 2 if kind in ("circle", "oval") else _f(el, "radius") * scale
+                ring = _rounded(w, h, r)
+            else:
+                continue
+            desc, fill = _kid(el, "LineDesc"), _kid(el, "FillDesc")
+            hollow = fill is not None and (fill.get("fillProperty") or "").upper() in ("HOLLOW", "VOID")
+            placed = [Point(x=at.x + x * flip * cos + y * sin, y=at.y - x * flip * sin + y * cos) for x, y in ring]
+            yield placed, not hollow, _f(desc, "lineWidth") * scale if desc is not None else 0.0
 
     def net(self, name: str | None) -> str | None:
         if name is None or name.strip().lower() in _NO_NET:
@@ -342,6 +390,7 @@ class _Reader:
             for st in _kids(feature, "Set"):
                 net = self.net(st.get("net"))
                 seen(net)
+                teardrop = (st.get("geometryUsage") or "").upper() == "TEARDROP"
                 is_via = (st.get("padUsage") or "").upper() == "VIA"
                 for el in st.iter():
                     tag = _tag(el)
@@ -365,13 +414,33 @@ class _Reader:
                         if poly is not None:
                             rings = [self._ring(poly), *(self._ring(cut) for cut in _kids(el, "Cutout"))]
                             fill = Fill(layer=layer, xy=_one_contour(rings))
-                            zones.append(Zone(net=net, layers=(layer,), outline=self._outline(poly), fills=(fill,)))
+                            zones.append(
+                                Zone(
+                                    net=net,
+                                    layers=(layer,),
+                                    outline=self._outline(poly),
+                                    fills=(fill,),
+                                    teardrop=teardrop,
+                                )
+                            )
+                    elif tag == "Features" and net and (user := _kid(el, "UserPrimitiveRef")) is not None:
+                        loc = _kid(el, "Location")
+                        at = self.pt(loc) if loc is not None else Point(x=0, y=0)
+                        for ring, filled, pen in self._shapes(user.get("id", ""), at, _kid(el, "Xform")):
+                            if filled:
+                                zones.append(_area(net, layer, ring))
+                            for a, b in pairwise([*ring, ring[0]]) if pen > 0 else ():
+                                segments.append(Segment(start=a, end=b, width=pen, layer=layer, net=net))
                     elif tag == "Pad":
                         loc = _kid(el, "Location")
                         pos = self.pt(loc) if loc is not None else Point(x=0, y=0)
                         xf = _kid(el, "Xform")
                         rot = _f(xf, "rotation") if xf is not None else 0.0
                         prim = self.primitive(el)
+                        std = _kid(el, "StandardPrimitiveRef")
+                        if net and prim[0] == "custom" and std is not None:
+                            for ring, _, _ in self._shapes(std.get("id", ""), pos, xf):
+                                zones.append(_area(net, layer, ring, pad=True))
                         pin = _kid(el, "PinRef")
                         if pin is not None:
                             key = (pin.get("componentRef", ""), pin.get("pin", ""))
@@ -456,7 +525,8 @@ class _Reader:
     ) -> None:
         layers = tuple(sorted({f[0] for f in feats}, key=order.index))
         _, pos, (shape, w, h), rot, net = feats[0]
-        if round(rot) % 180 == 90:
+        square = abs(rot / 90 - round(rot / 90)) < 1e-3
+        if square and round(rot / 90) % 2:
             w, h = h, w
         hole = self._hole_at(holes, pos, vias=False)
         pads.append(
@@ -470,7 +540,7 @@ class _Reader:
                 shape=shape,
                 size=(w, h),
                 drill=hole[2] if hole is not None else None,
-                angle=0.0 if round(rot) % 90 == 0 else None,  # w and h are turned already
+                angle=0.0 if square else rot % 360,  # w and h are turned already
             )
         )
 

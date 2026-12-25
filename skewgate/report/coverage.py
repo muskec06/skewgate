@@ -28,11 +28,25 @@ GROUP_LIMITS: dict[str, tuple[str, ...]] = {
     "t2.crosstalk": ("max_crosstalk",),
 }
 
+KICAD_ER = 4.5  # of KiCad's FR4 in a stackup it makes up itself
 NAMED = 5  # nets of a line about unread copper
 
 
 def _missing_limits(group: Group, ran: set[str]) -> list[str]:
     return [rule for rule, fields in GROUP_LIMITS.items() if rule in ran and not any(getattr(group, f) for f in fields)]
+
+
+def _default_stack(board: Board) -> str | None:
+    """KiCad fills in a stackup that nobody entered: every dielectric the same, er 4.5 (D-257)."""
+    if board.stackup is None:
+        return None
+    sheets = [s for s in board.stackup.layers if s.type in ("core", "prepreg")]
+    if len(sheets) < 3 or {(s.thickness, s.epsilon_r) for s in sheets} != {(sheets[0].thickness, KICAD_ER)}:
+        return None
+    return (
+        f"stackup: all {len(sheets)} dielectrics are {sheets[0].thickness:.3g} mm with er {KICAD_ER}, as KiCad writes "
+        "them when no stackup was entered: figures for impedance, delay and via stubs rest on it"
+    )
 
 
 def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], runs: Iterable[CheckRun]) -> list[str]:
@@ -53,6 +67,8 @@ def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], ru
         for pattern in g.nets:
             if not any(fnmatch.fnmatchcase(n, pattern) for n in names):
                 out.append(f"group {g.name}: net pattern {pattern} matches no net on the board")
+    if (line := _default_stack(board)) is not None:
+        out.append(line)
     patterns = [p for g in constraints.spec.groups for p in g.nets]
     for what, nets in board.unread.items():
         mine = [n for n in nets if any(fnmatch.fnmatchcase(n, p) for p in patterns)]

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase57-gate — done (4101d20)
+- What exists: scripts/gate_phase57.py -> evals/phase57_gate.json PASS; phase-58 step files; report docs/reports/2026-12-25-phase-57-phase-end.md
+- Next step will use: docs/steps/phase-58/01-what-is-not-read.md; skewgate/board/load.py `_Reader`; report/coverage.py for the not-checked line
+- Run: python3 scripts/run_gates.py 57
+- Decision: D-254 (phase 58)
+- Open/problem: none
+
 ### 03b-release-0140 — done (e947af7)
 - What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
 - Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py

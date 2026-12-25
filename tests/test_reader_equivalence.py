@@ -9,6 +9,8 @@ rather than outlines; the copper layer names map back by stack order (D-047). Ki
 writes the dielectric stack shifted by one (silkscreen as the first dielectric, the last
 prepreg dropped), so via lengths are compared with the KiCad stackup and the exported total is
 only reported (D-056).
+On public boards (phase-58/03): zones without fills are not exported, a board without a stackup gets a
+made-up one, and a colon in a net name becomes an underscore.
 """
 
 import math

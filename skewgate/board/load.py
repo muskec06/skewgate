@@ -83,6 +83,8 @@ def load_board(path: str | Path) -> Board:
             "board, which keeps its design rules too"
         )
     board = _Reader(root, version, _read_project(path.with_suffix(".kicad_pro"))).board()
+    if not board.copper_layers:
+        raise BoardFormatError(f"{path}: no copper layers: an empty board file")
     return board.model_copy(update={"source": str(path)})
 
 
@@ -283,6 +285,11 @@ class _Reader:
             net=self.net_of(node),
         )
 
+    def _track_layer(self, node: list[Node]) -> str:
+        """The copper layer of a track; one free of solder mask lists the mask too: (layers "B.Cu" "B.Mask")."""
+        names = atoms(child(node, "layer") or child(node, "layers") or [])
+        return next((n for n in names if n in self.copper), names[0] if names else "")
+
     def _zone(self, node: list[Node]) -> Zone:
         layer_node = child(node, "layers") or child(node, "layer")
         polygon = child(node, "polygon")
@@ -314,7 +321,7 @@ class _Reader:
                         start=_pt(child(node, "start")),
                         end=_pt(child(node, "end")),
                         width=number(node, "width") or 0.0,
-                        layer=value(node, "layer") or "",
+                        layer=self._track_layer(node),
                         net=self.net_of(node),
                     )
                 )
@@ -325,7 +332,7 @@ class _Reader:
                         mid=_pt(child(node, "mid")),
                         end=_pt(child(node, "end")),
                         width=number(node, "width") or 0.0,
-                        layer=value(node, "layer") or "",
+                        layer=self._track_layer(node),
                         net=self.net_of(node),
                     )
                 )

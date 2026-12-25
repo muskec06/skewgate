@@ -340,3 +340,22 @@ On 104 boards `t1.open_net` and KiCad's unconnected items now differ in these ne
 (KiCad joins it, skewgate does not: 0.01 mm is less than drill tolerance); tracks and arcs whose ends miss each other by nanometres (KiCad
 leaves them open, their copper overlaps); and boards saved with unfilled zones, whose outlines count as copper here (D-203). In all,
 75 false `t1.open_net` errors are gone since 58/01; the findings of the nine boards here are the same.
+
+Step 58/03 read 88 public boards twice: the KiCad file with one reader, `kicad-cli pcb export ipc2581` of it with the other.
+
+| compared | the same on | the rest |
+|---|---:|---|
+| vias, place by place | 88 of 88 | |
+| routed length per net and layer | 78, then 80 | our IPC-2581 reader (34), our KiCad reader (37); left: one net renamed by the export, pens and rounded corners of drawn rectangles on supply nets (up to 4 mm) |
+| nets with gaps (6171 the same) | 72, then 84 | our IPC-2581 reader (34, 35); four boards saved with unfilled zones, which the export leaves out |
+| findings of tiers 1 and 2, with the constraints `init` writes | 67, then 70 | 18 below; die lengths, which the format lacks, left out |
+
+34. **Shapes from the dictionary of an IPC-2581 file** (rectangles, circles, polygons with a net, custom pads) were not read at all.
+35. **A pad at 45 degrees lost its angle** there and counted as its inscribed circle.
+36. **Teardrops counted as supplies** there: no signal went on through a series resistor. The file marks them.
+37. **A track free of solder mask** (`(layers "B.Cu" "B.Mask")`) had no layer in the KiCad reader (1 track on 88 boards).
+38. **An empty board file** gave "0 findings"; it is refused now.
+
+What stays different comes from the export: boards without a stackup get one made up (10: every dielectric the same, er 4.5, now named in "not
+checked", also in the 8 KiCad files that carry it), unfilled zones are gone (6), pads without a net are gone, so that stale fills show less (2).
+Colons in net names become underscores there, and pads that lie on each other count as one.
