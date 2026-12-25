@@ -12,7 +12,7 @@ The sixth blind round found that SDR SDRAM and PSRAM got DDR3 limits; they no lo
 | 55/01 maker-sources | 876c713 | documents of Altera, Efinix and Gowin read; Lattice Nexus and Efinix Trion have no usable numbers |
 | 55/02 maker-packs | 2b811df | altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3 |
 | 55/03 maker-boards | ba19080 | six public boards; no DDR pack without strobes (D-246) |
-| 55/04 phase55-gate | HASH | gate PASS; phase 56 written |
+| 55/04 phase55-gate | b533d8f | gate PASS; phase 56 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

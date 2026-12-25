@@ -16,4 +16,4 @@
 | [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
 | [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | 2b811df |
 | [03-maker-boards](steps/phase-55/03-maker-boards.md) | done | ba19080 |
-| [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | done | HASH |
+| [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | done | b533d8f |
