@@ -30,6 +30,7 @@ from skewgate.board.model import (
     Via,
     Zone,
 )
+from skewgate.board.rings import with_rings
 from skewgate.board.sexpr import Node, SExprError, atoms, child, children, number, parse, value
 
 # KiCad 6 (20211014) is the oldest layout we read; KiCad 7-10 share it (D-017, D-045, D-059).
@@ -101,6 +102,26 @@ def _load(path: Path) -> Board:
     return board.model_copy(update={"source": str(path)})
 
 
+def _offset(drill: list[Node] | None, turn: float) -> tuple[float, float]:
+    """The shift of a pad's copper from its hole, turned with the pad."""
+    x, y = ([float(v) for v in atoms(child(drill or [], "offset") or [])] + [0.0, 0.0])[:2]
+    cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    return (x * cos + y * sin, y * cos - x * sin) if x or y else (0.0, 0.0)
+
+
+def _sure_layers(node: list[Node], ends: tuple[str, str]) -> frozenset[str] | None:
+    """Of a via or pad whose unused layers are removed: the layers where it has copper by the file; None for others."""
+
+    def on(name: str) -> bool:
+        return child(node, name) is not None and value(node, name) != "no"
+
+    if not on("remove_unused_layers"):
+        return None
+    return frozenset(atoms(child(node, "zone_layer_connections") or [])) | frozenset(
+        ends if on("keep_end_layers") else ()
+    )
+
+
 def _pt(node: list[Node] | None) -> Point:
     if node is None:
         raise BoardFormatError("missing coordinate")
@@ -147,6 +168,8 @@ class _Reader:
                 self.codes[args[0]] = args[1]
         # one filled zone: the file was saved with fills, a zone without any holds no copper (D-203)
         self.pad_copper: list[Zone] = []  # shapes of custom pads, collected with the footprints
+        self.trimmed_vias: dict[int, frozenset[str]] = {}  # copper only where something joins them -> sure layers
+        self.trimmed_pads: dict[tuple[int, int], frozenset[str]] = {}
         self.filled = any(child(z, "filled_polygon") for z in children(root, "zone"))
         self.layers = self._layers()
         self.copper = tuple(layer.name for layer in self.layers if layer.is_copper)
@@ -224,7 +247,7 @@ class _Reader:
         ranks = _class_ranks(_settings(self.project))
         return tuple(Net(name=n, netclass=_assign_class(n, self.project, ranks)) for n in names)
 
-    def _footprint(self, node: list[Node]) -> Footprint:
+    def _footprint(self, node: list[Node], number_of_part: int) -> Footprint:
         args = atoms(node)
         at = atoms(child(node, "at") or ["at", "0", "0"])
         ox, oy = float(at[0]), float(at[1])
@@ -251,6 +274,10 @@ class _Reader:
             size = atoms(child(pad, "size") or ["size", "0", "0"])
             drill_node = child(pad, "drill")
             drill_args = [a for a in atoms(drill_node) if a != "oval"] if drill_node else []
+            turn = float(local[2]) if len(local) > 2 else 0.0  # the file has it with the footprint's added
+            sure = _sure_layers(pad, (self.copper[0], self.copper[-1])) if drill_args else None
+            if sure is not None:
+                self.trimmed_pads[(number_of_part, len(pads))] = sure
             pads.append(
                 Pad(
                     refdes=refdes,
@@ -265,15 +292,17 @@ class _Reader:
                     drill=float(drill_args[0]) if drill_args else None,
                     pin_function=value(pad, "pinfunction"),
                     free=value(pad, "pintype") == "free",
+                    offset=_offset(drill_node, turn),
+                    corner_ratio=number(pad, "roundrect_rratio"),
                     die_length=number(pad, "die_length"),
                     die_delay=number(pad, "die_delay"),
-                    angle=float(local[2]) if len(local) > 2 else 0.0,  # the file has it with the footprint's added
+                    angle=turn,
                 )
             )
             if pads[-1].shape == "custom" and pads[-1].net:
                 on = [la for la in pads[-1].layers if la in self.copper]
                 at_xy = (pads[-1].position.x, pads[-1].position.y)
-                shapes = drawn_pad(pad, at_xy, float(local[2]) if len(local) > 2 else 0.0)
+                shapes = drawn_pad(pad, at_xy, turn)
                 self.pad_copper += pad_zones(pads[-1].net, on, shapes, self.filled)
         return Footprint(
             refdes=refdes,
@@ -352,8 +381,11 @@ class _Reader:
                 )
             elif key == "via":
                 vias.append(self._via(node))
+                sure = _sure_layers(node, vias[-1].layers)
+                if sure is not None:
+                    self.trimmed_vias[len(vias) - 1] = sure
             elif key == "footprint":
-                footprints.append(self._footprint(node))
+                footprints.append(self._footprint(node, len(footprints)))
             elif key == "zone":
                 zones.append(self._zone(node))
         drawn = copper_graphics(self.root, self.net_of, self.copper, self.filled)
@@ -361,7 +393,7 @@ class _Reader:
         arcs += drawn[1]
         zones += drawn[2] + self.pad_copper
         general = child(self.root, "general")
-        return Board(
+        board = Board(
             version=self.version,
             generator=value(self.root, "generator"),
             thickness=number(general, "thickness") if general else None,
@@ -376,6 +408,7 @@ class _Reader:
             zones=tuple(zones),
             unread=unread(self.root, self.net_of, self.copper),
         )
+        return with_rings(board, self.trimmed_vias, self.trimmed_pads)
 
 
 # -- .kicad_pro (JSON) ---------------------------------------------------------

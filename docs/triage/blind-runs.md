@@ -451,3 +451,27 @@ and `via_dangling`, and of the seven IPC-2581 testcases and BeagleBone Black.
     such a pad now joins it for every check. t1.open_net gives the same findings on the 121 files that load.
 48. **Vias on a negative plane without a net** counted as unused; the file does not say whose the plane is, so they are left out (D-260).
 49. **An end on a wrong pad** now names that pad and its net.
+
+## Shorts (phase-65/02)
+
+t1.short on the 102 public KiCad boards that load and have a DRC result, against KiCad's `shorting_items` and `tracks_crossing`, by pairs of
+nets; then on the exports of 88 of them and on 20 public IPC-2581 files.
+
+| | |
+|---|---|
+| pairs of nets named by both | 86 |
+| only KiCad names it, with copper of no net | 49: solder jumpers and drawings without a net, not looked at |
+| only KiCad names it, else | 16, all with a track of length zero that it takes for a crossing; the copper is apart |
+| only skewgate names it | 10: a pad on which two nets meet, where KiCad names one of them or none; a track over several items, where KiCad names one; two crossings that KiCad reports as a clearance |
+| the same board read from its export | the same pairs on 82 of 88; the others are revisions of one board, with free pads (a warning there) and with the KiCad fault below |
+| IPC-2581 files of other tools | none on 19 of 20; the one with findings was written by KiCad 9 and shows the fault below |
+| exports of the nine boards here | seven written: as the .kicad_pcb on five; 2 and 25 warnings more on zynq7035-som and polarfire-som, for balls that only the .kicad_pcb calls free; kicad-cli did not finish artix-dc-scm and data-center-dram-tester in 20 min |
+| time | about 3 s on the slowest file |
+
+50. **Copper off its hole**: a pad whose copper is shifted was looked at around the hole. Now read, turned with the pad.
+    KiCad's own IPC-2581 export (9.0.9 and 10.0.9) adds the shift without turning it, so these pads are in a wrong place in the file;
+    nothing in the file tells, use the .kicad_pcb.
+51. **Vias and pads without a ring on unused layers** were taken as whole: 39 false findings on one board, and 168 on testcase 1, whose rings
+    are smaller inside. Now read per layer.
+52. **A free pad on which two nets meet** joins them; a free pad alone does not.
+53. **Net ties in an export** were errors on zynq7035-som; pads of one part on each other now count as a tie where the file cannot say so.

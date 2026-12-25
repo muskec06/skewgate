@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0200 — done (df92989)
+- What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
+- Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-margins-tier-2-and-page — done (85f9efe)
 - What exists: report/margins.py `up_to`, `between`; margins of impedance, via_stub, return_via, crosstalk; html `_margins`; diff `closer`
 - Next step will use: phase-63/03 as the pattern; CHANGELOG "Unreleased"; code of phase-63/03 (0.19.0) for the old report

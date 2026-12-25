@@ -442,7 +442,7 @@ class _Reader:
         zones: list[Zone] = []
         holes: list[_Hole] = []  # drill layer, pos, diameter, net, plating
         pad_feats: dict[tuple[str, str], list[_Feat]] = {}
-        via_pads: dict[tuple[int, int], float] = {}
+        via_pads: dict[tuple[int, int], dict[str, float]] = {}
         net_order: list[str] = []
 
         def seen(net: str | None) -> None:
@@ -486,7 +486,8 @@ class _Reader:
                 pad_feats.setdefault(key, []).append((layer, pos, prim, rot, net))
             elif is_via and layer not in voids:
                 k = _key(pos.x, pos.y)
-                via_pads[k] = max(via_pads.get(k, 0.0), prim[1], prim[2])
+                there = via_pads.setdefault(k, {})
+                there[layer] = max(there.get(layer, 0.0), prim[1], prim[2])
 
         for ln in _walk(self.step, "LogicalNet"):
             seen(self.net(ln.get("name")))
@@ -575,6 +576,7 @@ class _Reader:
             layers=self.layers(),
             layer_aliases=self.aliases(),
             file_axes=_axes(self.mm),
+            marks_net_ties=False,
             stackup=stackup,
             nets=tuple(Net(name=n) for n in net_order),
             footprints=self._footprints(pad_feats, holes),
@@ -650,10 +652,20 @@ class _Reader:
         layers = tuple(sorted({f[0] for f in feats}, key=order.index))
         feats = [f for f in feats if f[0] not in self.negative] or feats  # there the shape is that of the hole
         _, pos, (shape, w, h), rot, net = feats[0]
+        hole = holes.get(_key(pos.x, pos.y))
+        by_layer: dict[str, list[tuple[str, float, float]]] = {}
+        for f in feats:
+            by_layer.setdefault(f[0], []).append(f[2])
+        rings: list[tuple[str, float]] = []
+        drill: float = hole[2] if hole is not None else 0.0
+        for la in layers if drill > 0 else ():
+            prims = by_layer.get(la, [])
+            if prims and (shape, w, h) not in prims:  # another pad here: round, or taken as its hole
+                rounds = all(p[0] == "circle" for p in prims)
+                rings.append((la, max(p[1] for p in prims) if rounds else drill))
         square = abs(rot / 90 - round(rot / 90)) < 1e-3
         if square and round(rot / 90) % 2:
             w, h = h, w
-        hole = holes.get(_key(pos.x, pos.y))
         pads.append(
             Pad(
                 refdes=ref,
@@ -666,6 +678,7 @@ class _Reader:
                 size=(w, h),
                 drill=hole[2] if hole is not None else None,
                 angle=0.0 if square else rot % 360,  # w and h are turned already
+                rings=tuple(rings),
             )
         )
 
@@ -732,7 +745,7 @@ class _Reader:
                     out[rd.get("name", "")] = value
         return out
 
-    def _vias(self, holes: list[_Hole], via_pads: dict[tuple[int, int], float]) -> tuple[Via, ...]:
+    def _vias(self, holes: list[_Hole], via_pads: dict[tuple[int, int], dict[str, float]]) -> tuple[Via, ...]:
         order = list(self.copper.values())
         out: list[Via] = []
         for drill_layer, pos, dia, net, plating in holes:
@@ -743,6 +756,11 @@ class _Reader:
                 a, b = b, a
             outer = {a, b} & {order[0], order[-1]}
             kind = "through" if {a, b} == {order[0], order[-1]} else "blind" if outer else "buried"
-            size = via_pads.get(_key(pos.x, pos.y), dia)
-            out.append(Via(position=pos, size=size, drill=dia, layers=(a, b), via_type=kind, net=net))
+            there = via_pads.get(_key(pos.x, pos.y), {})
+            size = max(there.values(), default=dia)
+            span = order[order.index(a) : order.index(b) + 1] if a in order and b in order else []
+            on = [la for la in span if la not in self.negative]
+            same = not there or all(abs(there.get(la, 0.0) - size) < 1e-6 for la in on)
+            rings = () if same else tuple((la, there[la]) for la in on if la in there)
+            out.append(Via(position=pos, size=size, drill=dia, layers=(a, b), via_type=kind, net=net, rings=rings))
         return tuple(out)

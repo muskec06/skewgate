@@ -45,7 +45,7 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t1.short": Explanation(
         1,
-        "tracks, vias and pads of two nets that overlap on a layer",
+        "tracks, vias and pads of two nets that touch or overlap on a layer; no clearances, no fills",
         (m.COPPER_OVERLAP,),
         (),
         (),

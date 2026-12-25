@@ -10,19 +10,20 @@ from __future__ import annotations
 import math
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from itertools import combinations, pairwise
 
 import numpy as np
 from numpy.typing import NDArray
 
-from skewgate.board.graph import XY, Floats, Item, net_items, pad_corners, path_gap
-from skewgate.board.model import Board
+from skewgate.board.graph import XY, Floats, Item, net_items, path_gap
+from skewgate.board.model import Arc, Board
 from skewgate.board.samples import arc_points
 
 CELL_MM = 1.0
-ARC_PARTS = 16
-OVERLAP_MM = 0.01  # copper that overlaps by less is a matter of rounding
+ARC_MM = 0.02  # an arc is looked up as chords that leave it by no more, and measured as
+FINE = 8  # times as many, which leave it by 1 / 64 of that
+TOUCH_MM = 1e-4  # copper this near touches: files round by as much
 KNOWN = ("circle", "oval", "rect", "roundrect")  # pad shapes that `size` and `angle` describe
 
 type Ints = NDArray[np.int64]
@@ -48,7 +49,10 @@ class _Part:
     owner: int
     line: tuple[XY, XY]
     radius: float
-    corners: Floats | None = None  # rectangular pads
+    corners: Floats | None = None  # rectangular pads: the corners' middles, with
+    corner: float = 0.0  # this radius around them
+    refdes: str = ""  # of a pad
+    arc: tuple[Arc, int, int] | None = None  # the line is chord k of n of this arc
 
 
 @dataclass(frozen=True)
@@ -69,49 +73,79 @@ def _cut(a: XY, b: XY) -> Iterator[tuple[XY, XY]]:
     yield from pairwise(at)
 
 
+def _chords(arc: Arc) -> int:
+    """How many chords leave the arc by ARC_MM at most: a chord c on radius r leaves it by c * c / 8 r."""
+    a, b, c = arc_points(arc, 2)
+    ab, bc, ac = math.dist(a, b), math.dist(b, c), math.dist(a, c)
+    twice_area = abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]))
+    if twice_area < 1e-9:
+        return 1
+    radius = ab * bc * ac / (2 * twice_area)
+    length = (ab + bc) * math.pi / 2  # at most: that of two half circles
+    return max(2, math.ceil(length / math.sqrt(8 * radius * ARC_MM)))
+
+
 def _pad_part(board: Board, item: Item, net: str, owner: int) -> _Part | None:
     pad = board.pads[item.index]
     assert item.center is not None
-    (hx, hy), c = item.half, item.center
+    (hx, hy), c = item.half, (item.center[0] + pad.offset[0], item.center[1] + pad.offset[1])
     what = f"pad {pad.refdes}.{pad.pin}"
     if pad.shape not in KNOWN or min(hx, hy) <= 0:
         return None
     if pad.shape in ("circle", "oval") and abs(hx - hy) < 1e-6:
-        return _Part(net, what, owner, (c, c), hx)
+        return _Part(net, what, owner, (c, c), hx, refdes=pad.refdes)
     if item.angle is None or pad.shape == "circle":
         return None
+    turn = math.radians(item.angle)
+    cos, sin = math.cos(turn), math.sin(turn)
+
+    def at(x: float, y: float) -> XY:
+        return (c[0] + x * cos + y * sin, c[1] - x * sin + y * cos)
+
     if pad.shape == "oval":
-        long, turn = abs(hx - hy), math.radians(item.angle + (0 if hx > hy else 90))
-        d = (long * math.cos(turn), -long * math.sin(turn))
-        return _Part(net, what, owner, ((c[0] - d[0], c[1] - d[1]), (c[0] + d[0], c[1] + d[1])), min(hx, hy))
-    return _Part(net, what, owner, (c, c), math.hypot(hx, hy), pad_corners(item))
+        x, y = max(hx - hy, 0.0), max(hy - hx, 0.0)
+        return _Part(net, what, owner, (at(-x, -y), at(x, y)), min(hx, hy), refdes=pad.refdes)
+    corner = item.corner if pad.corner_ratio is None or pad.shape == "rect" else pad.corner_ratio * min(pad.size)
+    x, y = hx - corner, hy - corner
+    corners = np.asarray([at(-x, -y), at(x, -y), at(x, y), at(-x, y)], dtype=np.float64)
+    return _Part(net, what, owner, (c, c), math.hypot(hx, hy), corners, corner, pad.refdes)
 
 
 def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
     """Layer -> its parts, and the number of pads left out because their shape is not known."""
     out: dict[str, list[_Part]] = defaultdict(list)
     left = owner = 0
-    pads = Counter(p.net for p in board.pads)
     for net, items in sorted(net_items(board).items()):
         for item in items:
             owner += 1
-            if item.kind == "pad" and board.pads[item.index].free and pads[net] == 1:
-                continue
             parts: list[_Part] = []
+            bare: dict[str, float] = {}  # layers with another radius around the hole
+            c = item.center
             if item.kind == "track":
-                points = list(item.path)
-                if len(points) == 3:
-                    points = arc_points(board.arcs[item.index - len(board.segments)], ARC_PARTS)
-                for a, b in pairwise(points):
-                    parts += [_Part(net, "track", owner, line, item.width / 2) for line in _cut(a, b)]
-            elif item.kind == "via" and item.center is not None:
-                parts = [_Part(net, "via", owner, (item.center, item.center), item.width / 2)]
-            elif item.kind == "pad":
-                pad = _pad_part(board, item, net, owner)
-                left += pad is None
-                parts = [pad] if pad else []
+                if len(item.path) == 3:
+                    arc = board.arcs[item.index - len(board.segments)]
+                    n = _chords(arc)
+                    chords = enumerate(pairwise(arc_points(arc, n)))
+                    parts = [_Part(net, "track", owner, ab, item.width / 2, arc=(arc, k, n)) for k, ab in chords]
+                else:
+                    parts = [_Part(net, "track", owner, line, item.width / 2) for line in _cut(*item.path)]
+            elif item.kind == "via" and c is not None:
+                via = board.vias[item.index]
+                parts = [_Part(net, "via", owner, (c, c), item.width / 2)]
+                if via.rings:
+                    bare = dict.fromkeys(item.layers, via.drill / 2) | {la: d / 2 for la, d in via.rings}
+            elif item.kind == "pad" and c is not None:
+                pad = board.pads[item.index]
+                bare = {la: d / 2 for la, d in pad.rings}
+                part = _pad_part(board, item, net, owner)
+                left += part is None
+                parts = [part] if part else []
             for layer in item.layers if parts else ():
-                out[layer] += parts
+                if layer in bare:
+                    assert c is not None
+                    out[layer].append(_Part(net, parts[0].what, owner, (c, c), bare[layer], refdes=parts[0].refdes))
+                else:
+                    out[layer] += parts
     return out, left
 
 
@@ -159,27 +193,53 @@ def _apart(p: Floats, q: Floats) -> Floats:
 
 def _apart_along(p: Floats, q: Floats) -> float:
     """Widest gap between two convex shapes along the normals of their edges; negative: how far they overlap."""
-    edges = np.concatenate([np.roll(p, -1, axis=0) - p, np.roll(q, -1, axis=0) - q])
+    edges = np.concatenate([p[1:] - p[:-1], p[:1] - p[-1:], q[1:] - q[:-1], q[:1] - q[-1:]])
     size = np.hypot(edges[:, 0], edges[:, 1])
+    if not (size > 1e-9).any():
+        return math.dist(p[0], q[0])
     edges = edges[size > 1e-9] / size[size > 1e-9, None]
-    normal = np.stack((edges[:, 1], -edges[:, 0]))
+    # the edges themselves too: a shape can be as thin as a line
+    normal = np.stack((np.append(edges[:, 1], edges[:, 0]), np.append(-edges[:, 0], edges[:, 1])))
     a, b = p @ normal, q @ normal
     return float(np.maximum(b.min(axis=0) - a.max(axis=0), a.min(axis=0) - b.max(axis=0)).max())
 
 
 def _depth(a: _Part, b: _Part) -> float:
-    """How far a rectangular pad and another part overlap; 0 or less: not."""
+    """How far a rectangular pad and another part overlap; negative: the gap between them."""
     if a.corners is None:
         a, b = b, a
     assert a.corners is not None
     other = np.asarray(b.line, dtype=np.float64) if b.corners is None else b.corners
-    radius = b.radius if b.corners is None else 0.0
+    radius = a.corner + (b.radius if b.corners is None else b.corner)
     apart = _apart_along(a.corners, other)
-    if apart < 0 or b.corners is not None:
-        return radius - apart
-    # outside: a corner may be the nearest, which the normals do not tell
-    ring: list[XY] = [(float(x), float(y)) for x, y in a.corners]
-    return radius - min(path_gap(edge, b.line) for edge in pairwise((*ring, ring[0])))
+    if 0 < apart <= radius + TOUCH_MM + ARC_MM:  # a corner may be the nearest, which the edges do not tell
+        apart = min(path_gap(e, f) for e in _ring(a.corners) for f in _ring(other))
+    return radius - apart
+
+
+def _fine(part: _Part) -> list[_Part]:
+    """The part of an arc in shorter chords; other parts as they are."""
+    if part.arc is None:
+        return [part]
+    arc, k, n = part.arc
+    points = arc_points(arc, n * FINE)[k * FINE : (k + 1) * FINE + 1]
+    return [replace(part, line=ab, arc=None) for ab in pairwise(points)]
+
+
+def _overlap(a: _Part, b: _Part) -> float:
+    if a.corners is None and b.corners is None:
+        p, q = (np.asarray([(*x.line[0], *x.line[1]) for x in _fine(part)], dtype=np.float64) for part in (a, b))
+        apart = _apart(np.repeat(p, len(q), axis=0), np.tile(q, (len(p), 1)))
+        return a.radius + b.radius - float(apart.min())
+    depth = _depth(a, b)
+    if (a.arc is None and b.arc is None) or depth < -TOUCH_MM - ARC_MM:
+        return depth
+    return max(_depth(x, y) for x in _fine(a) for y in _fine(b))
+
+
+def _ring(corners: Floats) -> list[tuple[XY, XY]]:
+    points: list[XY] = [(float(x), float(y)) for x, y in corners]
+    return list(pairwise((*points, points[0])))
 
 
 def _places(rows: list[_Overlap]) -> list[list[_Overlap]]:
@@ -213,39 +273,52 @@ def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]]) -> Ite
     lines = np.asarray([(*p.line[0], *p.line[1]) for p in parts], dtype=np.float64)
     radius = np.asarray([p.radius for p in parts], dtype=np.float64)
     number = {n: i for i, n in enumerate(sorted({p.net for p in parts}))}
+    curved = np.asarray([p.arc is not None for p in parts], dtype=np.bool_)
+    reach = radius + TOUCH_MM + np.where(curved, ARC_MM, 0.0)
     found: dict[tuple[int, int], _Overlap] = {}
-    for i, j in _near(lines, radius, np.asarray([number[p.net] for p in parts], dtype=np.int64)):
-        over = radius[i] + radius[j] - _apart(lines[i], lines[j])
-        for k in np.flatnonzero(over >= OVERLAP_MM).tolist():
+    for i, j in _near(lines, reach, np.asarray([number[p.net] for p in parts], dtype=np.int64)):
+        over = reach[i] + reach[j] - _apart(lines[i], lines[j])
+        for k in np.flatnonzero(over >= 0).tolist():
             a, b = sorted((parts[int(i[k])], parts[int(j[k])]), key=lambda p: p.net)
             if (a.net, b.net) in tied:
                 continue
-            depth = float(over[k]) if a.corners is None and b.corners is None else _depth(a, b)
+            depth = _overlap(a, b)
             key = (a.owner, b.owner)
-            if depth >= OVERLAP_MM and (key not in found or (-depth, a.line, b.line) < found[key].rank):
+            if depth >= -TOUCH_MM and (key not in found or (-depth, a.line, b.line) < found[key].rank):
                 found[key] = _Overlap(layer, a, b, depth)
     yield from found.values()
 
 
 def shorts(board: Board) -> tuple[list[Short], int]:
-    """The places where two nets overlap, and the number of pads whose shape is not known. Nets that a net tie joins
-    are left out, and pads of pins that are free by the file."""
+    """The places where two nets overlap, and the number of pads whose shape is not known. Left out: nets that a net tie
+    joins, and a pad of a pin that is free by the file, unless two other nets meet on it."""
     tied = _tied(board)
     by_layer, left = _parts(board)
     pairs: dict[tuple[str, str], list[_Overlap]] = defaultdict(list)
+    on: dict[str, set[str]] = defaultdict(set)  # net -> nets that it overlaps
     for layer in (la for la in board.copper_layers if la in by_layer):
         for o in _overlaps(by_layer[layer], layer, tied):
             pairs[(o.a.net, o.b.net)].append(o)
+    if not board.marks_net_ties:  # pads that a part has on each other are meant to join their nets
+        ties = [n for n, rows in pairs.items() if any(o.a.refdes and o.a.refdes == o.b.refdes for o in rows)]
+        for nets in ties:
+            del pairs[nets]
+    for a, b in pairs:
+        on[a].add(b)
+        on[b].add(a)
+    pads = Counter(p.net for p in board.pads if p.net)
+    alone = {n for n in on if pads[n] == 1 and len(on[n]) == 1}
+    free = {p.net for p in board.pads if p.free} & alone
     order = {name: i for i, name in enumerate(board.copper_layers)}
-    pads = Counter(p.net for p in board.pads)
     out: list[Short] = []
     for nets, rows in sorted(pairs.items()):
-        for place in _places(rows):
+        for place in _places(rows) if not free & {*nets} else ():
             worst = min(place, key=lambda o: (round(-o.depth, 6), order[o.layer], o.a.owner, o.b.owner))
             # the smaller part says best where it is
             (x0, y0), (x1, y1) = min((worst.a, worst.b), key=lambda p: math.dist(*p.line) + p.radius).line
             items = len({(o.a.owner, o.b.owner) for o in place})
             at = ((x0 + x1) / 2, (y0 + y1) / 2)
-            lone = next((n for n in nets if pads[n] == 1), None)
-            out.append(Short(nets, worst.layer, (worst.a.what, worst.b.what), worst.depth, at, items, lone))
+            lone = next((n for n in nets if n in alone), None)
+            what = (worst.a.what, worst.b.what)
+            out.append(Short(nets, worst.layer, what, max(worst.depth, 0.0), at, items, lone))
     return sorted(out, key=lambda s: (s.nets, s.at)), left

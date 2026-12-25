@@ -84,7 +84,8 @@ class Arc(_Frozen):
 
 
 class Via(_Frozen):
-    """A via; ``layers`` is the (top, bottom) copper span."""
+    """A via; ``layers`` is the (top, bottom) copper span. `rings`: (layer, diameter) where the copper around the hole
+    is not the same on every layer; a layer of the span that is not named has the hole alone (D-278)."""
 
     position: Point
     size: float
@@ -92,6 +93,7 @@ class Via(_Frozen):
     layers: tuple[str, str]
     via_type: str = "through"
     net: str | None
+    rings: tuple[tuple[str, float], ...] = ()
 
 
 class Pad(_Frozen):
@@ -111,6 +113,9 @@ class Pad(_Frozen):
     die_delay: float | None = None  # ps, KiCad 10 pad-to-die delay (package delay given in the board, D-140)
     angle: float | None = None  # degrees, counter-clockwise on screen, of `size` on the board; None: not known (D-241)
     free: bool = False  # KiCad pin type free: joined to nothing inside the part, so any net may run over it (D-277)
+    offset: tuple[float, float] = (0.0, 0.0)  # from `position` to the middle of the copper, on the board (D-278)
+    corner_ratio: float | None = None  # corner radius over the smaller side, where the file gives it
+    rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where the copper is not `shape` and `size` but round
 
 
 class Footprint(_Frozen):
@@ -223,6 +228,7 @@ class Board(_Frozen):
     layers: tuple[Layer, ...]
     layer_aliases: dict[str, str] = {}  # model copper name -> name in the source file (IPC-2581)
     file_axes: FileAxes | None = None  # None: the file has the model's own (KiCad)
+    marks_net_ties: bool = True  # False: the file has no word for them, pads on each other in a part count as one
     stackup: Stackup | None = None
     nets: tuple[Net, ...]
     net_classes: tuple[NetClass, ...] = ()

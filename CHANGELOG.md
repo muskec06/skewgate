@@ -9,6 +9,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - t1.short: tracks, arcs, vias and pads of two nets that overlap on a layer, also on files that KiCad's DRC cannot read (IPC-2581). A
   warning where one of the nets has a single pad, else an error (D-277).
+- The readers take the shift of a pad's copper from its hole, the corner radius of KiCad pads, and rings that are not the same on every layer
+  (KiCad's removed unused layers, pads per layer of IPC-2581); t1.short uses them, the other checks do not yet (D-278).
 
 ## 0.20.0 — 2026-12-25
 

@@ -49,9 +49,9 @@ KINDS = ("track", "via", "pad")
 @pytest.mark.parametrize("kind_b", KINDS)
 def test_each_pair_of_kinds(kind_a: str, kind_b: str) -> None:
     assert _found(_items(kind_a, kind_b, 0.01)) == []
-    assert _found(_items(kind_a, kind_b, 0.0)) == []
-    got = _found(_items(kind_a, kind_b, -0.05))
-    assert [(nets, depth) for nets, _, depth, _ in got] == [(("A", "B"), 0.05)]
+    for depth in (0.0, 0.05):  # edge on edge is a short too
+        got = _found(_items(kind_a, kind_b, -depth))
+        assert [(nets, deep) for nets, _, deep, _ in got] == [(("A", "B"), depth)]
 
 
 def test_tracks_that_cross_and_other_layers() -> None:
@@ -131,3 +131,59 @@ def test_two_nets_with_many_pads_are_an_error() -> None:
     b.track("A", [(2, 0), (2, 1)])
     result = short(b.build(), constraints_from_data({"version": 1}))
     assert isinstance(result, CheckResult) and [f.severity for f in result.findings] == ["error"]
+
+
+def test_copper_off_the_hole(tmp_path: Path) -> None:
+    b = BoardBuilder().pad("U1", "1", "A", (0, 0), size=(0.4, 0.4)).via("B", (0.6, 0), size=0.4)
+    path = b.write(tmp_path / "offset.kicad_pcb")
+    assert _found(load_board(path)) == []
+    text = path.read_text()
+    assert text.count("(size 0.4 0.4)") == 1
+    path.write_text(text.replace("(size 0.4 0.4)", "(size 0.4 0.4) (drill (offset 0.3 0))"))
+    assert [d for _, _, d, _ in _found(load_board(path))] == [0.1]
+    # turned by 90 degrees (counter-clockwise on screen) the copper goes up, away from the via
+    path.write_text(re.sub(r"(\(at [^()]*)\) \(size 0.4 0.4\)", r"\1 90) (size 0.4 0.4) (drill (offset 0.3 0))", text))
+    (pad,) = load_board(path).pads
+    assert pad.offset == pytest.approx((0.0, -0.3))
+    assert _found(load_board(path)) == []
+
+
+def test_corner_ratio_of_the_file() -> None:
+    board = BoardBuilder().pad("U1", "1", "A", (0, 0), size=(1, 1)).via("B", (0.6, 0.6), size=0.4).build()
+    assert len(_found(_pad(board, "U1", shape="roundrect", corner_ratio=0.05))) == 1
+    assert _found(_pad(board, "U1", shape="roundrect", corner_ratio=0.5)) == []
+
+
+def test_layers_without_a_ring(tmp_path: Path) -> None:
+    b = BoardBuilder().via("A", (0, 0), size=0.5, drill=0.2).track("B", [(0.3, -2), (0.3, 2)], "In1.Cu", 0.1)
+    b.track("A", [(0, 0), (-2, 0)], "In2.Cu").track("C", [(0.3, -2), (0.3, 2)], "In2.Cu", 0.1)
+    path = b.write(tmp_path / "rings.kicad_pcb")
+    assert [n for n, *_ in _found(load_board(path))] == [("A", "B"), ("A", "C")]
+    text = path.read_text()
+    trimmed = text.replace("(drill 0.2)", "(drill 0.2) (remove_unused_layers yes) (keep_end_layers yes)")
+    path.write_text(trimmed)
+    board = load_board(path)
+    assert board.vias[0].rings == (("F.Cu", 0.5), ("In2.Cu", 0.5), ("B.Cu", 0.5))
+    assert [n for n, *_ in _found(board)] == [("A", "C")]  # its own track holds the ring there
+    path.write_text(trimmed.replace("end_layers yes)", 'end_layers yes) (zone_layer_connections "In1.Cu")'))
+    assert load_board(path).vias[0].rings == ()  # copper on every layer
+    path.write_text(text.replace("(drill 0.2)", "(drill 0.2) (remove_unused_layers no)"))
+    assert load_board(path).vias[0].rings == ()
+
+
+def test_a_free_pad_on_which_two_nets_meet() -> None:
+    b = BoardBuilder().pad("U2", "1", "NC", (0, 0))
+    for net, x, y in (("A", -0.2, 5), ("B", 0.2, 8)):
+        b.pad("U1", net, net, (x, y)).pad("U3", net, net, (x, -y)).track(net, [(x, y), (x, -y)], width=0.1)
+    board = _pad(b.build(), "U2", free=True)
+    result = short(board, constraints_from_data({"version": 1}))
+    assert isinstance(result, CheckResult)
+    assert [(f.subject, f.severity) for f in result.findings] == [("A", "error"), ("B", "error")]
+
+
+def test_net_ties_where_the_file_has_no_word_for_them() -> None:
+    b = BoardBuilder().pad("NT1", "1", "A", (0, 0)).pad("NT1", "2", "B", (0.2, 0)).track("A", [(0, 0), (0, 5)])
+    b.pad("U1", "1", "C", (5, 0)).pad("U2", "1", "B", (5.2, 0))
+    board = b.build()
+    assert [n for n, *_ in _found(board)] == [("A", "B"), ("B", "C")]
+    assert [n for n, *_ in _found(board.model_copy(update={"marks_net_ties": False}))] == [("B", "C")]

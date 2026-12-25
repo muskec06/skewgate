@@ -7,7 +7,7 @@ KiCad's DRC finds these on KiCad files; files of other tools have no DRC here. F
 from __future__ import annotations
 
 from skewgate.board.model import Board
-from skewgate.board.shorts import OVERLAP_MM, shorts
+from skewgate.board.shorts import shorts
 from skewgate.checks.registry import CheckResult, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
@@ -46,7 +46,7 @@ def short(board: Board, constraints: Constraints) -> CheckResult:
         )
         for s in found
     ]
-    note = f"copper of two nets: {len(findings)} place(s) that overlap by {OVERLAP_MM} mm or more"
+    note = f"copper of two nets: {len(findings)} place(s) that touch or overlap"
     if unknown:
         note += f"; {unknown} pad(s) left out, their shape is not known"
     return CheckResult(findings, note=note)

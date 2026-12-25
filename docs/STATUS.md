@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-65/02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-65/03-release-0210](steps/phase-65/03-release-0210.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-64-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64
 
@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
-| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | pending | |
+| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | HASH |
 | [03-release-0210](steps/phase-65/03-release-0210.md) | pending | |
 | [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
 
@@ -104,6 +104,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-shorts-on-public-boards — done (HASH)
+- What exists: board/rings.py `with_rings`; Via.rings, Pad.rings, Pad.offset, Pad.corner_ratio, Board.marks_net_ties; table and items 50-53 in docs/triage/blind-runs.md
+- Next step will use: CHANGELOG "Unreleased"; phase-64/03 as the pattern; code of 0.20.0 (fbb72b7) for the old report
+- Run: uv run pytest -q tests/test_short.py tests/test_ipc_shapes.py
+- Decision: D-278 (edge on edge counts; free pads on which two nets meet; pads of one part on each other are a tie where the file has no word for it)
+- Open/problem: pads of a drawn shape are not looked at (6517 of 8111 on testcase 1, the note counts them); the other checks still take a shifted pad at its hole
+- Open/problem: kicad-cli did not finish the IPC-2581 export of artix-dc-scm and data-center-dram-tester in 20 min
+
 ### 01-shorts — done (632b860)
 - What exists: board/shorts.py `shorts(board) -> (list[Short], pads of unknown shape)`; checks/t1/short.py; Pad.free (KiCad pin type free)
 - Next step will use: scratchpad list of public boards or a new crawl; kicad-cli pcb drc `shorting_items` and `tracks_crossing` (the latter also counts tracks of zero length, false on zynq7020-som)
@@ -117,9 +125,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 64
 - Decision: D-275 (openEMS result kept), D-276 (phase 65)
 - Open/problem: do not delete out/shared-runs before a gate run, stale results are not used and the openEMS one saves 5 min
-
-### 03-release-0200 — done (df92989)
-- What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
-- Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
-- Run: uv run pytest -q -m package
-- Decision: none; not published (D-093)

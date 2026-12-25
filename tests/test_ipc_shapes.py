@@ -160,3 +160,18 @@ def test_loading_leaves_the_garbage_collector_as_it_was(tmp_path: Path, text: st
     except BoardFormatError:
         assert text
     assert gc.isenabled()
+
+
+def test_rings_per_layer(tmp_path: Path) -> None:
+    """Phase-65/02 (D-278): a via or pad has the copper that the file gives on each layer."""
+    vias = {v.position.x: v for v in _board(tmp_path, "").vias}
+    assert vias[9].size == 0.6 and dict(vias[9].rings) == {"F.Cu": 0.6}
+    text = IPC.read_text()
+    whole = '<Set net="GND" padUsage="VIA"><Pad><Location x="9" y="-20"/><Circle diameter="{}"/></Pad></Set>'
+    assert whole.format("0.6") in text
+    other = '<LayerFeature layerRef="{}">'
+    bottom = "BOTTOM"
+    path = tmp_path / "two.xml"
+    path.write_text(text.replace(other.format(bottom), other.format(bottom) + whole.format("0.5"), 1))
+    via = next(v for v in load_board(path).vias if v.position.x == 9)
+    assert via.size == 0.6 and dict(via.rings) == {"F.Cu": 0.6, "B.Cu": 0.5}
