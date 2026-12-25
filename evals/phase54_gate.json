@@ -53,7 +53,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1678.4
+    "wall_s": 949.1
   },
   "init": {
     "boards": {
@@ -143,7 +143,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 44.8
+    "t2_checks_s": 54.4
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -233,7 +233,7 @@
     "pass": true,
     "pyproject": "0.15.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.72s"
+    "wheel": "1 passed in 4.88s"
   },
   "series": {
     "boards": {
@@ -272,14 +272,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.8,
-      "reference_mask_range": 8.4,
-      "zynq7035-som_mask_range": 8.6
+      "reference": 8.1,
+      "reference_mask_range": 7.8,
+      "zynq7035-som_mask_range": 9.7
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 13.1,
+    "t2_wall_s": 12.1,
     "t2_walls_s": [
-      13.1
+      12.1
     ]
   },
   "triage": {
