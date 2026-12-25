@@ -85,7 +85,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
-| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | HASH |
+| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | 5d342dd |
 | [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
 
@@ -105,7 +105,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-drawn-pads-in-shorts — done (HASH)
+### 02-drawn-pads-in-shorts — done (5d342dd)
 - What exists: board/shorts.py `_pad_shapes`, `_shape_parts`, `_inside`; model.py `Zone.part`, `Pad.chamfers`, `Pad.corner_ratio` of a custom pad's anchor; load.py `_chamfers`; ipc2581.py `_chamfered`
 - Next step will use: skewgate/__init__.py version, CHANGELOG "Unreleased", tests/data/findings-0.21.0.json (written by the code of b45b357)
 - Run: uv run pytest -q tests/test_short.py
