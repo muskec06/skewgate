@@ -8,8 +8,10 @@ import pytest
 from typer.testing import CliRunner
 
 from skewgate.board import BoardFormatError, load_board
+from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board
 from skewgate.cli import app
+from tests.fixtures.builder import BoardBuilder
 
 DATA = Path(__file__).parent / "data"
 BOARD = DATA / "four_layer.kicad_pcb"
@@ -116,3 +118,27 @@ def test_via_kind_from_span(keyword: str, span: tuple[str, str], kind: str) -> N
     from skewgate.board.load import _via_kind  # pyright: ignore[reportPrivateUsage]
 
     assert _via_kind(keyword, span) == kind
+
+
+def test_dielectric_of_several_sheets(tmp_path: Path) -> None:
+    """KiCad writes a second prepreg sheet inside the layer, after `addsublayer` (phase-57/03, D-253)."""
+    text = BoardBuilder().text()
+    row = next(line for line in text.splitlines() if '"dielectric 2"' in line)
+    more = '(thickness 0.1) (material "1080") (epsilon_r 3.9) (loss_tangent 0.02)'
+    path = tmp_path / "b.kicad_pcb"
+
+    def between(addition: str) -> tuple[float | None, tuple[float, float] | None, list[str]]:
+        path.write_text(text.replace(row, row[:-1] + addition + ")"), encoding="utf-8")
+        board = load_board(path)
+        assert board.stackup is not None
+        delays, names = StackupDelays(board), [la.name for la in board.stackup.layers if la.name[0] == "d"]
+        return delays.via_length("In1.Cu", "In2.Cu"), delays.dielectric_between("In1.Cu", "In2.Cu"), names
+
+    length, one, _ = between("")
+    assert length is not None and one is not None
+    longer, two, names = between(" addsublayer " + more)
+    assert longer == pytest.approx(length + 0.1) and names[1:3] == ["dielectric 2", "dielectric 2 (2)"]
+    assert two == pytest.approx((one[0] + 0.1, (one[0] * one[1] + 0.1 * 3.9) / (one[0] + 0.1)))
+    # a sheet without eps_r: the height is known, the dielectric is not
+    height, unknown, _ = between(" addsublayer (thickness 0.1)")
+    assert height == longer and unknown is None

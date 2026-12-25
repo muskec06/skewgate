@@ -41,9 +41,9 @@ def microstrip_eps_eff(eps_r: float, h: float, w: float) -> float:
 
 
 def _weighted(layers: list[StackupLayer]) -> tuple[float, float] | None:
-    """(total thickness, thickness-weighted eps_r) of dielectric layers; None if unknown."""
-    diel = [la for la in layers if la.type != "copper" and la.thickness and la.epsilon_r]
-    if not diel:
+    """(total thickness, thickness-weighted eps_r) of dielectric layers; None if unknown, for one of them or for all."""
+    diel = [la for la in layers if la.type != "copper" and la.thickness]
+    if not diel or not all(la.epsilon_r for la in diel):
         return None
     total = sum(la.thickness or 0.0 for la in diel)
     return total, sum((la.thickness or 0.0) * (la.epsilon_r or 0.0) for la in diel) / total

@@ -294,3 +294,18 @@ five "worst" of 54 boards with own findings:
 `constraints init` on 105 public boards of the rounds above: 7 `check:` lines at the median, 13 at most, all alike. The same lines now come
 in two kinds (D-252): what to fill in first (4 at the median, 5 at most), then init's own choices (3 and 9). The written files are the same
 byte for byte and no line was lost.
+
+## Via notes against an own count (57/03)
+
+The notes of D-251 on 105 public boards: no crash, at most 3 s for both together (a 12-layer board with 3779 vias). 46 boards have a via
+stub on a group net; a separate script that reads the file text and shares no code with skewgate computed the longest stub of all 2701 group
+nets of these. 44 boards agreed on every net, two on none. Problems found:
+
+27. **A dielectric of several sheets was read as its first sheet.** KiCad writes the further sheets inside the same stackup layer, after the
+    word `addsublayer`; 5 of 105 boards have such layers. Via lengths, inner-layer impedance and speed were computed for a stackup that is
+    too thin. Fixed (D-253); all 46 boards agree now. On one board 13 impedance findings and one skew finding were false and are gone.
+    None of the boards in this repository has such a layer; their findings are the same as before.
+28. **No stackup looked like no stub.** Ten boards give no layer thicknesses; a stub there counted as 0 mm, so t2.via_stub with a `max_stub`
+    found nothing and called itself done. It now counts as not run when it measured nothing and lists vias it could not measure.
+29. **Stubs over the whole board thickness** on 14 boards: vias used on one layer alone (an unfinished route or a test point). Measured
+    right; the note now says so.

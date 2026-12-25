@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase56-gate — done (ad94443)
+- What exists: scripts/gate_phase56.py -> evals/phase56_gate.json PASS; phase-57 step files; report docs/reports/2026-12-25-phase-56-phase-end.md
+- Next step will use: docs/steps/phase-57/01-stubs-without-limit.md; checks/t2/crosstalk.py (the note of D-197) as the model
+- Run: python3 scripts/run_gates.py 56
+- Decision: D-250 (phase 57)
+- Open/problem: none
+
 ### 03-release-0130 — done (6db8a9f)
 - What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
 - Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.

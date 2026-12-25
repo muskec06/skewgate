@@ -13,11 +13,13 @@ import fnmatch
 from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import Item, net_items, touching_pairs
 from skewgate.board.model import Board
-from skewgate.checks.registry import LISTED, SkipCheck, check
+from skewgate.checks.registry import LISTED, CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 from skewgate.sim.stub import stub_resonance_hz
+
+NO_THICKNESS = "the board file gives no thickness for the layers (no stackup)"
 
 
 def via_stubs(
@@ -50,6 +52,11 @@ def via_stubs(
     return out
 
 
+def unmeasured(delays: StackupDelays, span: tuple[str, str], used: tuple[str, ...]) -> bool:
+    """Whether the board file gives no thickness for an unused end of the barrel: via_stubs counts such an end as 0."""
+    return delays.via_length(span[0], used[0]) is None or delays.via_length(used[-1], span[1]) is None
+
+
 def stub_span(delays: StackupDelays, span: tuple[str, str], used: tuple[str, ...]) -> tuple[str, str]:
     """The unused end of the barrel that is the stub: the longer one, the upper of two equal ones."""
     up = (delays.via_length(span[0], used[0]) or 0.0, (span[0], used[0]))
@@ -63,40 +70,51 @@ def longest_stubs(board: Board, constraints: Constraints) -> str | None:
     patterns = [p for g in constraints.spec.groups for p in g.nets]
     names = sorted(n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in patterns))
     by_net, delays = net_items(board), StackupDelays(board)
-    vias = with_stub = 0
-    same: dict[tuple[float, tuple[str, str]], list[tuple[str, int]]] = {}
+    vias = with_stub = unknown = 0
+    same: dict[tuple[float, tuple[str, str], bool], list[tuple[str, int]]] = {}
     for net in names:
         stubs = via_stubs(board, net, by_net, delays)
         vias += len(stubs)
         with_stub += sum(s[3] > 0 for s in stubs)
+        unknown += sum(unmeasured(delays, span, used) for _, span, used, _ in stubs)
         if stubs:
             index, span, used, stub = max(stubs, key=lambda s: (s[3], -s[0]))
             if stub > 0:
-                same.setdefault((round(stub, 3), stub_span(delays, span, used)), []).append((net, index))
+                key = (round(stub, 3), stub_span(delays, span, used), len(used) == 1)
+                same.setdefault(key, []).append((net, index))
     if not vias:
         return None
+    if unknown and not with_stub:
+        return f"via stubs not measured: {NO_THICKNESS}, needed for {unknown} of {vias} vias on group nets"
     rows: list[str] = []
-    for (stub, end), nets in sorted(same.items(), key=lambda kv: (-kv[0][0], kv[1][0]))[:LISTED]:
+    for (stub, end, dead), nets in sorted(same.items(), key=lambda kv: (-kv[0][0], kv[1][0]))[:LISTED]:
         diel, at = delays.dielectric_between(*end), board.vias[nets[0][1]].position
         wave = f", quarter wave at {stub_resonance_hz(stub, diel[1]) / 1e9:.0f} GHz" if diel and diel[1] else ""
         others = f" and {len(nets) - 1} more nets" if len(nets) > 1 else ""
-        rows.append(f"{stub:.2f} mm ({end[0]} to {end[1]}{wave}) on {nets[0][0]} at {at.x:.1f}/{at.y:.1f}{others}")
+        way = ", a via used on one layer alone" if dead else ""
+        rows.append(f"{stub:.2f} mm ({end[0]} to {end[1]}{wave}{way}) on {nets[0][0]} at {at.x:.1f}/{at.y:.1f}{others}")
     head = f"via stubs without a limit, not judged: {with_stub} of {vias} vias on group nets have one"
+    head += f", {unknown} not measured ({NO_THICKNESS})" if unknown else ""
     return head + (f"; longest per net: {', '.join(rows)}" if rows else "")
 
 
 @check("t2.via_stub", 2)
-def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
+def via_stub(board: Board, constraints: Constraints) -> CheckResult:
     groups = [g for g in constraints.spec.groups if g.max_stub is not None]
     if not groups:
         raise SkipCheck("no group has max_stub", longest_stubs(board, constraints))
     findings: list[Finding] = []
+    gaps: list[str] = []
+    vias = unknown = 0
     names = sorted(n.name for n in board.nets)
     by_net, delays = net_items(board), StackupDelays(board)
     for g in groups:
         assert g.max_stub is not None
+        open_ends = 0
         for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
             for index, span, layers, stub in via_stubs(board, net, by_net, delays):
+                vias += 1
+                open_ends += unmeasured(delays, span, layers)
                 if stub <= g.max_stub.value + 1e-9:
                     continue
                 via = board.vias[index]
@@ -121,4 +139,9 @@ def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
                         ),
                     )
                 )
-    return findings
+        unknown += open_ends
+        if open_ends:
+            gaps.append(f"t2.via_stub: group {g.name}: {open_ends} vias not measured, {NO_THICKNESS}")
+    if unknown and unknown == vias:
+        raise SkipCheck(f"{NO_THICKNESS}, no via stub can be measured")
+    return CheckResult(findings, not_checked=tuple(gaps))

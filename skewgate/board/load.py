@@ -107,6 +107,18 @@ def _copper_order(name: str) -> int:
     return int(m.group(1)) if m else 5_000
 
 
+def _plies(layer: list[Node]) -> list[list[Node]]:
+    """The sheets of one stackup layer: KiCad writes a dielectric of several sheets as one layer, the values of each
+    further sheet after the word `addsublayer` (D-253)."""
+    out: list[list[Node]] = [["layer"]]
+    for item in layer[1:]:
+        if item == "addsublayer":
+            out.append(["layer"])
+        else:
+            out[-1].append(item)
+    return out
+
+
 class _Reader:
     def __init__(self, root: list[Node], version: int, project: dict[str, Any]) -> None:
         self.root = root
@@ -167,16 +179,18 @@ class _Reader:
         layers: list[StackupLayer] = []
         for item in children(stack, "layer"):
             args = atoms(item)
-            layers.append(
-                StackupLayer(
-                    name=args[0] if args else "",
-                    type=value(item, "type") or "",
-                    thickness=number(item, "thickness"),
-                    material=value(item, "material"),
-                    epsilon_r=number(item, "epsilon_r"),
-                    loss_tangent=number(item, "loss_tangent"),
+            name, kind = args[0] if args else "", value(item, "type") or ""
+            for n, ply in enumerate(_plies(item), 1):
+                layers.append(
+                    StackupLayer(
+                        name=name if n == 1 else f"{name} ({n})",
+                        type=kind,
+                        thickness=number(ply, "thickness"),
+                        material=value(ply, "material"),
+                        epsilon_r=number(ply, "epsilon_r"),
+                        loss_tangent=number(ply, "loss_tangent"),
+                    )
                 )
-            )
         return Stackup(layers=tuple(layers))
 
     def _nets(self) -> tuple[Net, ...]:

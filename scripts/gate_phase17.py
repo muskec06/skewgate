@@ -90,7 +90,7 @@ def via_stub_speed() -> dict[str, object]:
     board = load_board(DDR4 / "data-center-rdimm-ddr4-tester.kicad_pcb")
     constraints, _ = resolve(load_constraints(DDR4 / "constraints.yaml"), board)
     start = time.perf_counter()
-    findings = via_stub(board, constraints)
+    findings = via_stub(board, constraints).findings
     seconds = time.perf_counter() - start
     patterns = [p for g in constraints.spec.groups if g.max_stub is not None for p in g.nets]
     nets = sorted(n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in patterns))

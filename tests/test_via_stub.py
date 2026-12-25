@@ -8,7 +8,10 @@ from skewgate.checks.registry import REGISTRY, SkipCheck, run_checks
 from skewgate.checks.t2.via_stub import via_stub, via_stubs
 from skewgate.constraints import Constraints, constraints_from_data, load_constraints
 from tests.fixtures.boards import FIXTURES
+from tests.fixtures.builder import BoardBuilder
 from tests.fixtures.expected import STUB
+
+SOURCE = {"document": "test", "revision": "1", "section": "1"}
 
 
 def test_stub_lengths() -> None:
@@ -24,7 +27,7 @@ def test_stub_lengths() -> None:
 
 def test_check() -> None:
     board = FIXTURES["via_stub"]().build()
-    (f,) = via_stub(board, load_constraints(STUB))
+    (f,) = via_stub(board, load_constraints(STUB)).findings
     assert (f.subject, f.x, f.y, f.limit, f.unit) == ("HS", 5.0, 0.0, 0.5, "mm")
     assert f.measured == pytest.approx(2.14) and "backdrill not modelled" in f.message
     with pytest.raises(SkipCheck):
@@ -45,8 +48,7 @@ def test_shared_items_give_same_stubs() -> None:
 def test_without_a_limit_the_longest_are_named() -> None:
     """phase-57/01: a check without its limit does not run, but its note says what it measured (D-251)."""
     board = FIXTURES["via_stub"]().build()
-    source = {"document": "test", "revision": "1", "section": "1"}
-    group = {"name": "G", "nets": ["HS", "LS"], "max_skew": "10 ps", "source": source}
+    group = {"name": "G", "nets": ["HS", "LS"], "max_skew": "10 ps", "source": SOURCE}
     findings, (run,) = run_checks(
         board, constraints_from_data({"version": 1, "groups": [group]}), [REGISTRY["t2.via_stub"]]
     )
@@ -60,3 +62,25 @@ def test_without_groups_there_is_no_note() -> None:
     with pytest.raises(SkipCheck) as got:
         via_stub(FIXTURES["via_stub"]().build(), Constraints())
     assert got.value.note is None
+
+
+def test_no_stackup_is_not_a_clean_board() -> None:
+    """phase-57/03: without layer thicknesses a stub counted as 0 mm and the board looked clean."""
+    board = FIXTURES["via_stub"]().build().model_copy(update={"stackup": None})
+    with pytest.raises(SkipCheck, match="no stackup"):
+        via_stub(board, load_constraints(STUB))
+    data = {"version": 1, "groups": [{"name": "G", "nets": ["HS"], "max_skew": "10 ps", "source": SOURCE}]}
+    with pytest.raises(SkipCheck) as got:
+        via_stub(board, constraints_from_data(data))
+    assert got.value.note is not None and got.value.note.startswith("via stubs not measured: ")
+
+
+def test_a_via_used_on_one_layer_is_named_so() -> None:
+    board = BoardBuilder()
+    board.track("A", [(0.0, 0.0), (5.0, 0.0)])
+    board.via("A", (5.0, 0.0))
+    data = {"version": 1, "groups": [{"name": "G", "nets": ["A"], "max_skew": "10 ps", "source": SOURCE}]}
+    with pytest.raises(SkipCheck) as got:
+        via_stub(board.build(), constraints_from_data(data))
+    assert got.value.note is not None and "(F.Cu to B.Cu, " in got.value.note
+    assert "a via used on one layer alone) on A" in got.value.note
