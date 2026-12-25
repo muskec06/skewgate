@@ -87,6 +87,7 @@ def _read(root: ET.Element, folder: str) -> Board:
     return load_board(path)
 
 
+@shared_runs.once("gate59-altium")
 def altium(boards: Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True
@@ -137,6 +138,7 @@ def _planes(root: ET.Element, polarity: str, relief: bool) -> list[str]:
     return changed
 
 
+@shared_runs.once("gate59-allegro")
 def allegro(boards: Loaded) -> dict[str, object]:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "b.xml"
@@ -169,6 +171,7 @@ def allegro(boards: Loaded) -> dict[str, object]:
     return {**row, "layers": layers, "pass": all(row.values())}
 
 
+@shared_runs.once("gate59-same_packs")
 def same_packs(boards: Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True

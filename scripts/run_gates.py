@@ -33,7 +33,7 @@ CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
 WAITING = "SKEWGATE_GATE_WAITING"  # names the file that exists while a gate waits for earlier ones
 # The gates with most work of their own start first; at the end each waits for the earlier ones.
-EARLY = (19, 5, 12, 46, 45, 58, 59)
+EARLY = (19, 5, 12, 46, 45, 58, 59, 60)
 JOBS = 4
 MOST = 12
 VENV = ROOT / ".venv" / "bin" / "python"
