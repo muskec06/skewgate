@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
-| [02-gate-time](steps/phase-54/02-gate-time.md) | done | HASH |
+| [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
 | [03-release-0120](steps/phase-54/03-release-0120.md) | pending | |
 | [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
 
@@ -93,7 +93,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-gate-time — done (HASH)
+### 02-gate-time — done (7065b6c)
 - What exists: scripts/gate_alone.py (`PARTS`), run_gates.py (`wait`, `wall`, one batch, `JOBS`, `MOST`), shared_runs.py (`cold`,
   `reader_equivalence`). Chain of gates 5, 8-52: 1370.2 s of 1800 s (1718.2 s before); all gates pass, no part lost.
 - Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.11.0.json as in b7562e4 (phase-50/03b).
