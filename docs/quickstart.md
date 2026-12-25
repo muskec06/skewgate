@@ -29,7 +29,8 @@ uv run skewgate constraints init boards/hdi-fixture/hdi-fixture.kicad_pcb \
 ```
 
 It picks the rule packs from the net names (here ddr3), the plane layers from the zones and the
-two footprints the lane nets run between, and prints `check:` lines for what it could not decide.
+two footprints the lane nets run between, and prints two kinds of lines: `fill:` for
+what it may not invent and a check waits for (the field, the check, where the value is found), `check:` for what it chose itself.
 Limits come only from the packs, which cite their documents; guesses carry `verified: false`
 (docs/constraints.md, "Start from the board").
 

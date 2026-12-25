@@ -249,8 +249,8 @@ def constraints_init(
     spec = constraints.spec
     typer.echo(f"written: {out} (includes: {', '.join(result.packs) or 'none'})")
     typer.echo(f"groups after packs: {len(spec.groups)}, layers: {len(spec.layers)}, fpga: {len(spec.fpga)}")
-    for note in [*result.notes, *notes]:
-        typer.echo(f"check: {note}")
+    for line in result.lines(notes):
+        typer.echo(line)
 
 
 def _init_compare(board: Path, path: Path, packs: tuple[str, ...]) -> None:

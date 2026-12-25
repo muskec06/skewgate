@@ -188,3 +188,16 @@ def test_plane_layers_from_the_fills() -> None:
     got = layer_roles(filled({"GND": (0, 40), "V1": (0, 16), "V2": (17, 30)}))
     assert got == [("In1.Cu", "plane", ["GND"]), ("In2.Cu", "plane", ["V1", "V2"])]
     assert layer_roles(filled({"GND": (0, 40), "V1": (0, 16)})) == [("In1.Cu", "plane", ["GND"])]
+
+
+def test_what_to_fill_in_comes_first() -> None:
+    """phase-57/02 (D-252): missing values first, one line each, the choices of init after them."""
+    board = load_board(ROOT / "boards" / "flyby-fixture" / "flyby-fixture.kicad_pcb")
+    result = build(board, "flyby-fixture.kicad_pcb")
+    lines = result.lines(["from a pack"])
+    kinds = [line.split(": ", 1)[0] for line in lines]
+    assert kinds == sorted(kinds, reverse=True) and set(kinds) == {"fill", "check"}
+    assert len(lines) == len(result.notes) + 1 and lines[-1] == "check: from a pack"
+    fills = [line for line in lines if line.startswith("fill: ")]
+    assert sum("max_stub" in f for f in fills) == 1 and any("t2.crosstalk" in f for f in fills)
+    assert any(line.startswith("check: fly-by: ") for line in lines)

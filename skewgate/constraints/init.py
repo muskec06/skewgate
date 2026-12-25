@@ -145,11 +145,20 @@ FAMILIES = {
 IGNORED_NETS = {"", "NC"}
 
 
+class ToFill(str):
+    """A note on something init may not invent and a check waits for; the rest are choices to look over (D-252)."""
+
+
 @dataclass
 class InitResult:
     text: str
     packs: list[str] = field(default_factory=list[str])
     notes: list[str] = field(default_factory=list[str])
+
+    def lines(self, more: Sequence[str] = ()) -> list[str]:
+        """What the CLI prints of the notes and of `more`: what to fill in first, each kind in its own order."""
+        fill = [f"fill: {n}" for n in self.notes if isinstance(n, ToFill)]
+        return fill + [f"check: {n}" for n in [*self.notes, *more] if not isinstance(n, ToFill)]
 
 
 def _area(xs: Sequence[float], ys: Sequence[float]) -> float:
@@ -816,18 +825,24 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         if low := [p for p in starts if _command_bus(p, wired)]:
             shown = ", ".join(f"{p}CA0 to CA{max(_command_bus(p, wired))}" for p in low)
             notes.append(
-                f"no memory pack: {shown} are the command nets of an LPDDR or DDR5 memory for which no pack has "
-                "limits; write groups by hand"
+                ToFill(
+                    f"no memory pack: {shown} are the command nets of an LPDDR or DDR5 memory for which no pack has "
+                    "limits; write groups by hand"
+                )
             )
         elif sdr:
             notes.append(
-                "no memory pack: DQ<n> nets but no net called DQS on the board: SDR SDRAM, HyperRAM or flash, for "
-                "which no pack has limits; for a DDR memory whose strobes have other names give --pack"
+                ToFill(
+                    "no memory pack: DQ<n> nets but no net called DQS on the board: SDR SDRAM, HyperRAM or flash, for "
+                    "which no pack has limits; for a DDR memory whose strobes have other names give --pack"
+                )
             )
         else:
             notes.append(
-                f"no memory pack: no {MIN_DQ} nets that fit the DQ<n> lane pattern have a strobe pair or addresses "
-                "beside them; write groups by hand"
+                ToFill(
+                    f"no memory pack: no {MIN_DQ} nets that fit the DQ<n> lane pattern have a strobe pair or addresses "
+                    "beside them; write groups by hand"
+                )
             )
     if fpga and family and family.pack:
         includes.append(family.pack)
@@ -837,7 +852,12 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         )
     else:
         known = ", ".join(f.label for f in FAMILIES.values())
-        notes.append(f"no FPGA family pack: no footprint names a known part ({known}); add an fpga entry by hand")
+        notes.append(
+            ToFill(
+                f"no FPGA family pack: no footprint names a known part ({known}); add an fpga entry by hand for "
+                "t1.skew die delay and t2.fpga_pins"
+            )
+        )
         if mem and not forced:
             notes.append(
                 f"memory pack {mem[0]}: its limits are AMD's for its own memory controllers, and no such part was "
@@ -933,7 +953,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             lines.append(f'endpoints: {{{ends}{extra}"*": [{first}, {second}]}}')
         rank_lines += pins.lines
     elif mem:
-        notes.append("endpoints: lane nets reach fewer than two footprints; set endpoints by hand")
+        notes.append(ToFill("endpoints: lane nets reach fewer than two footprints; set endpoints by hand"))
     roles = layer_roles(board)
     if roles:
         lines += ["", "layers:"]
@@ -947,8 +967,11 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         if mixed:
             notes.append(f"layers {', '.join(mixed)}: plane with other nets' tracks, written as mixed")
     else:
-        notes.append("no plane layer found from zones; t2.layer_role and t2.reference_plane will skip")
+        notes.append(
+            ToFill("no plane layer found from zones; t2.layer_role and t2.reference_plane will skip without `layers`")
+        )
     gnd = next((p for _, role, plane in roles if role == "plane" for p in plane if "GND" in p.upper()), None)
+    limits: list[ToFill] = []  # said last: the board can be checked without them
     if lane and gnd:
         name = kind
         if not fpga:
@@ -962,12 +985,17 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             "    verified: false",
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]
-        notes.append(f"group {name}: no max_stub (needs a cited value); t2.via_stub may skip")
-        notes.append(
-            f"group {name}: no rise_time and max_crosstalk; t2.crosstalk skips without rise_time (fastest edge from "
-            "the memory data sheet's output slew rate) and only lists the largest noise without max_crosstalk, a limit "
-            "from your guideline (docs/constraints.md)"
-        )
+        limits = [
+            ToFill(
+                f"group {name}: no max_stub and max_return_via (limits from your guideline); without them t2.via_stub "
+                "and t2.return_via only list the longest stubs and the farthest return vias"
+            ),
+            ToFill(
+                f"group {name}: no rise_time and max_crosstalk; t2.crosstalk skips without rise_time (fastest edge "
+                "from the memory data sheet's output slew rate) and only lists the largest noise without "
+                "max_crosstalk, a limit from your guideline (docs/constraints.md)"
+            ),
+        ]
     if rank_lines:
         if "groups:" not in lines:
             lines += ["", "groups:"]
@@ -984,16 +1012,22 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             f"    source: {src}{_q(f'footprint {fp.refdes} value {fp.value}')}}}",
         ]
         notes.append(
-            f"fpga {fp.refdes}: no package_delays or {family.pin_files}; "
-            "add them for t1.skew die delay and t2.fpga_pins"
+            ToFill(
+                f"fpga {fp.refdes}: no package_delays or {family.pin_files}; "
+                "add them for t1.skew die delay and t2.fpga_pins"
+            )
         )
     if die_lines := _die_hint(board, fpga[1].refdes if fpga else None, fpga[0] if fpga else "", lane):
         lines += ["", *die_lines]
         notes.append(
-            f"fpga {fpga[1].refdes if fpga else ''}: its pads store die lengths, which count in ps only with "
-            "die_length_ps_per_mm (the commented entry at the end); without it t1.skew judges the board part alone"
+            ToFill(
+                f"fpga {fpga[1].refdes if fpga else ''}: its pads store die lengths, which count in ps only with "
+                "die_length_ps_per_mm (the commented entry at the end); without it t1.skew judges the board part alone"
+            )
         )
     if mask_lines := _mask_hint(board):
         lines += ["", *mask_lines]
-        notes.append("solder mask: the board gives no thickness or no eps_r; fill solder_mask for solved outer speeds")
-    return InitResult("\n".join(lines) + "\n", includes, notes)
+        limits.append(
+            ToFill("solder mask: the board gives no thickness or no eps_r; fill solder_mask for solved outer speeds")
+        )
+    return InitResult("\n".join(lines) + "\n", includes, [*notes, *limits])

@@ -288,3 +288,9 @@ five "worst" of 54 boards with own findings:
 | Entries against a value init guessed | 113 of 266 | 38 of 266 |
 | Boards (of 51 with cited limits broken) whose five were all guesses | 15 | 0 |
 | Different causes shown | 98 | 151 |
+
+## What init asks for (57/02)
+
+`constraints init` on 105 public boards of the rounds above: 7 `check:` lines at the median, 13 at most, all alike. The same lines now come
+in two kinds (D-252): what to fill in first (4 at the median, 5 at most), then init's own choices (3 and 9). The written files are the same
+byte for byte and no line was lost.

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-57/02-init-to-do](steps/phase-57/02-init-to-do.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-57/03-second-look](steps/phase-57/03-second-look.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-56-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56
 
@@ -76,7 +76,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
-| [02-init-to-do](steps/phase-57/02-init-to-do.md) | pending | |
+| [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | HASH |
 | [03-second-look](steps/phase-57/03-second-look.md) | pending | |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
 
@@ -96,6 +96,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-init-to-do — done (HASH)
+- What exists: constraints/init.py `ToFill(str)`, `InitResult.lines(more)`; the CLI prints `fill:` lines before `check:` lines
+- Next step will use: `longest_stubs` (via_stub.py) and `farthest` (return_via.py); docs/triage/blind-runs.md for the numbers
+- Run: uv run pytest -q tests/test_constraints_init.py
+- Decision: D-252 (two kinds of notes, not the three planned)
+- Checked: 105 public boards: written files the same, every line kept (docs/triage/blind-runs.md)
+
 ### 01-stubs-without-limit — done (d972844)
 - What exists: `SkipCheck(reason, note)`; via_stub.py `longest_stubs`, `stub_span`; return_via.py `farthest`, `_changes`; `LISTED` in registry.py
 - Next step will use: skewgate/constraints/init.py, the notes that `build` collects and the CLI prints as "check: ..."
@@ -110,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 56
 - Decision: D-250 (phase 57)
 - Open/problem: none
-
-### 03-release-0130 — done (6db8a9f)
-- What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
-- Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.
-- Run: `uv run pytest -q -m package tests/test_package.py`
-- Decision: none. Own findings of the nine boards here are the same with the code of 0.12.0 and 0.13.0.
-- Open/problem: not published (D-093, the owner's decision).

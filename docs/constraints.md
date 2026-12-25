@@ -13,7 +13,8 @@ Each block below is a complete file (they are validated by tests/test_docs.py).
 uv run skewgate constraints init board.kicad_pcb --out constraints.yaml
 ```
 
-writes a skeleton and prints `check:` lines for what it could not decide (D-113). From the board
+writes a skeleton, then prints `fill:` lines for what it may not invent and a check waits for, and `check:` lines for
+what it chose itself (D-113, D-252). From the board
 model alone it picks the memory pack (ddr3 or ddr4, or the vendor's own) and its net-name prefix (the prefix with the
 most `DQ<n>` nets; ddr4 when that prefix also has `BG<n>` or `ACT`), the artix7 pack when a
 footprint names an XC7A part, `endpoints` (the two footprints with the most pads on the lane

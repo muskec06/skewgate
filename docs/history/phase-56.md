@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-release-0130 — done (6db8a9f)
+- What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
+- Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.
+- Run: `uv run pytest -q -m package tests/test_package.py`
+- Decision: none. Own findings of the nine boards here are the same with the code of 0.12.0 and 0.13.0.
+- Open/problem: not published (D-093, the owner's decision).
+
 ### 02-cited-before-guessed — done (92cb453)
 - What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
 - Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
