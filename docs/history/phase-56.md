@@ -17,4 +17,4 @@
 | [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
 | [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | 92cb453 |
 | [03-release-0130](steps/phase-56/03-release-0130.md) | done | 6db8a9f |
-| [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | done | HASH |
+| [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | done | ad94443 |

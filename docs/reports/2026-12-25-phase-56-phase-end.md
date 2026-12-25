@@ -12,7 +12,7 @@ findings against a cited limit come before those against a value init guessed. V
 | 56/01 own-first | c316f8a | two count lines; "499 or more" where KiCad stops listing (D-248) |
 | 56/02 cited-before-guessed | 92cb453 | "limit not verified" and its place in the order (D-249) |
 | 56/03 release-0130 | 6db8a9f | version 0.13.0; reports of 0.12.0 are read |
-| 56/04 phase56-gate | HASH | gate PASS; phase 57 written |
+| 56/04 phase56-gate | ad94443 | gate PASS; phase 57 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
