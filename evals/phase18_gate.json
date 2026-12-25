@@ -21,25 +21,25 @@
   "shared_items": {
     "boards": {
       "artix-dc-scm": {
-        "per_net_s": 1.71,
+        "per_net_s": 1.68,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 9,
-        "shared_s": 1.7
+        "shared_s": 1.55
       },
       "butterstick": {
-        "per_net_s": 1.9,
+        "per_net_s": 1.32,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 0,
-        "shared_s": 2.82
+        "shared_s": 1.72
       },
       "data-center-dram-tester": {
-        "per_net_s": 6.95,
+        "per_net_s": 6.43,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 49,
-        "shared_s": 6.56
+        "shared_s": 6.4
       },
       "hdi-fixture": {
         "per_net_s": 0.01,
@@ -63,13 +63,13 @@
       {
         "exit": 1,
         "note": "field solve: 1 section(s) solved of 1 candidates (via_stub 1/1); 1 from cache",
-        "seconds": 1.4
+        "seconds": 1.1
       }
     ],
     "same_findings": true
   },
   "watch_diff": {
     "pass": true,
-    "pytest": "5 passed in 0.60s"
+    "pytest": "5 passed in 0.49s"
   }
 }

@@ -45,7 +45,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1520.6
+    "wall_s": 1434.7
   },
   "ipc2581": {
     "boards": {
@@ -140,14 +140,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.4,
-      "reference_mask_range": 5.2,
-      "zynq7035-som_mask_range": 8.0
+      "reference": 5.1,
+      "reference_mask_range": 5.4,
+      "zynq7035-som_mask_range": 9.6
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.1,
+    "t2_wall_s": 10.8,
     "t2_walls_s": [
-      12.1
+      10.8
     ]
   },
   "triage": {

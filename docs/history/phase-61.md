@@ -1,0 +1,18 @@
+# Phase 61 — Places, sizes, release
+
+## Handoff notes
+
+### 01-places-of-the-file — done (dded0ba)
+- What exists: board/model.py `FileAxes`, `Board.file_axes`, `Report.file_axes`; report/names.py `place`, `area`, `axes_line`
+- Next step will use: checks/registry.py seconds per check; docs/triage/blind-runs.md (times of 60/01); public boards over 5000 pads
+- Run: uv run pytest -q tests/test_file_places.py
+- Decision: D-266
+
+## Phase 61 — Places, sizes, release
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
+| [02-large-boards](steps/phase-61/02-large-boards.md) | done | 3399d2c |
+| [03-release-0170](steps/phase-61/03-release-0170.md) | done | 4c7d3fd |
+| [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | done | HASH |
