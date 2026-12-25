@@ -83,7 +83,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
 | [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | ff536a5 |
-| [03-release-0190](steps/phase-63/03-release-0190.md) | done | HASH |
+| [03-release-0190](steps/phase-63/03-release-0190.md) | done | 2ef256b |
 | [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | pending | |
 
 ## Open items
@@ -102,7 +102,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0190 — done (HASH)
+### 03-release-0190 — done (2ef256b)
 - What exists: version 0.19.0, CHANGELOG, tests/data/findings-0.18.0.json (code of 0.18.0, flyby-fixture)
 - Next step will use: scripts/gate_phase62.py as the pattern; checks/t2/track_stub.py `track_stub`
 - Run: uv run pytest -q -m package
