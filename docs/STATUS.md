@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-54/02-gate-time](steps/phase-54/02-gate-time.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-54/03-release-0120](steps/phase-54/03-release-0120.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-53-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
 
@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
-| [02-gate-time](steps/phase-54/02-gate-time.md) | pending | |
+| [02-gate-time](steps/phase-54/02-gate-time.md) | done | HASH |
 | [03-release-0120](steps/phase-54/03-release-0120.md) | pending | |
 | [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
 
@@ -93,6 +93,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-gate-time — done (HASH)
+- What exists: scripts/gate_alone.py (`PARTS`), run_gates.py (`wait`, `wall`, one batch, `JOBS`, `MOST`), shared_runs.py (`cold`,
+  `reader_equivalence`). Chain of gates 5, 8-52: 1370.2 s of 1800 s (1718.2 s before); all gates pass, no part lost.
+- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.11.0.json as in b7562e4 (phase-50/03b).
+- Run: `python3 scripts/run_gates.py 5 $(seq 8 53)`
+- Decision: D-243. A new part with a tight limit, or one that fills all cores, goes into `PARTS`.
+- Open/problem: gate_alone.py runs only with more than one gate; a single gate measures its own times, so nothing else may run then.
+
 ### 01-polarfire-ddr — done (95d8e10)
 - What exists: rules/polarfire-ddr3.yaml, rules/polarfire-ddr4.yaml; init.py `POLARFIRE`; tests/test_polarfire_pack.py.
 - Next step will use: evals/gate_runs.json (seconds and start of each gate); scripts/run_gates.py `BATCHES`, scripts/shared_runs.py. The
@@ -106,11 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 53
 - Decision: D-242 (phase 54)
 - Open/problem: none
-
-### 03-triage — done (101391e)
-- What exists: `Pad.angle` (model.py, load.py, ipc2581.py), graph.py `pad_gap`, `CORNER`, `OVERLAP_MM`; docs/triage/polarfire-som.md and .yaml
-  (no own finding).
-- Next step will use: scripts/gate_phase52.py as the model; polarfire-som is not in gate_phase29.BOARDS, so gate 53 runs it itself.
-- Run: `uv run pytest -q tests/test_connectivity.py`
-- Decision: D-241. The other boards here have the same findings as before.
-- Open/problem: none; impedance on this board is judged with a wide band (the guide leaves 40 or 50 ohm open).

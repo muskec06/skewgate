@@ -21,32 +21,32 @@
   "shared_items": {
     "boards": {
       "artix-dc-scm": {
-        "per_net_s": 0.28,
+        "per_net_s": 0.42,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 9,
-        "shared_s": 0.47
+        "shared_s": 0.48
       },
       "butterstick": {
-        "per_net_s": 0.02,
+        "per_net_s": 0.04,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 0,
-        "shared_s": 0.16
+        "shared_s": 0.18
       },
       "data-center-dram-tester": {
-        "per_net_s": 1.45,
+        "per_net_s": 2.82,
         "return_via_findings": "skip: no group has max_return_via",
         "same": true,
         "sections": 49,
-        "shared_s": 2.19
+        "shared_s": 1.79
       },
       "hdi-fixture": {
-        "per_net_s": 0.0,
+        "per_net_s": 0.01,
         "return_via_findings": 2,
         "same": true,
         "sections": 2,
-        "shared_s": 0.01
+        "shared_s": 0.02
       }
     },
     "pass": true
@@ -58,18 +58,18 @@
       {
         "exit": 1,
         "note": "field solve: 1 section(s) solved of 1 candidates (via_stub 1/1)",
-        "seconds": 1.0
+        "seconds": 1.1
       },
       {
         "exit": 1,
         "note": "field solve: 1 section(s) solved of 1 candidates (via_stub 1/1); 1 from cache",
-        "seconds": 1.0
+        "seconds": 1.6
       }
     ],
     "same_findings": true
   },
   "watch_diff": {
     "pass": true,
-    "pytest": "5 passed in 0.72s"
+    "pytest": "5 passed in 0.84s"
   }
 }

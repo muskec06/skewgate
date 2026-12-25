@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 03-triage — done (101391e)
+- What exists: `Pad.angle` (model.py, load.py, ipc2581.py), graph.py `pad_gap`, `CORNER`, `OVERLAP_MM`; docs/triage/polarfire-som.md and .yaml
+  (no own finding).
+- Next step will use: scripts/gate_phase52.py as the model; polarfire-som is not in gate_phase29.BOARDS, so gate 53 runs it itself.
+- Run: `uv run pytest -q tests/test_connectivity.py`
+- Decision: D-241. The other boards here have the same findings as before.
+- Open/problem: none; impedance on this board is judged with a wide band (the guide leaves 40 or 50 ohm open).
+
 ### 02-polarfire-board — done (96156fc)
 - What exists: boards/polarfire-som (scripts/fetch_boards.sh, constraints.yaml, boards/README.md); fetch downloads only the named files
   (six boards in 19 s instead of whole trees).

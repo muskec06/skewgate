@@ -31,11 +31,17 @@
     "sections": 4
   },
   "via_kinds": {
-    "pass": true,
-    "pytest": {
-      "ButterStick": "1 passed, 2 deselected in 130.06s (0:02:10)",
-      "artix-dc-scm": "1 passed, 2 deselected in 72.62s (0:01:12)",
-      "four_layer": "1 passed, 2 deselected in 2.27s"
-    }
+    "boards": {
+      "ButterStick": [
+        "PASSED"
+      ],
+      "artix-dc-scm": [
+        "PASSED"
+      ],
+      "four_layer": [
+        "PASSED"
+      ]
+    },
+    "pass": true
   }
 }
