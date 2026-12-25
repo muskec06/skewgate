@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
 | [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | 2b811df |
-| [03-maker-boards](steps/phase-55/03-maker-boards.md) | done | HASH |
+| [03-maker-boards](steps/phase-55/03-maker-boards.md) | done | ba19080 |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
 
 ## Open items
@@ -94,7 +94,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-maker-boards — done (HASH)
+### 03-maker-boards — done (ba19080)
 - What exists: docs/triage/blind-runs.md, sixth round; init.py `_strobed`, `_is_dram`, `_die_hint`; no DDR pack for SDR SDRAM, HyperRAM, PSRAM.
 - Next step will use: gate parts packs (limits of the four packs), parts, no pack without strobes; findings of the own boards.
 - Run: `uv run pytest -q tests/test_lpddr4_init.py tests/test_maker_packs.py`
