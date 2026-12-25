@@ -108,9 +108,11 @@ def board_tier2(name: str) -> tuple[int, dict[str, Any]]:
 
 def tier2(names: Iterable[str]) -> dict[str, dict[str, Any]]:
     """findings.json of `board_tier2` for each board."""
-    wanted = sorted(names)
+    # the largest board first, so that its long DRC does not run by itself at the end
+    wanted = sorted(names, key=lambda n: (-sum(p.stat().st_size for p in (ROOT / "boards" / n).glob("*.kicad_pcb")), n))
     with ThreadPoolExecutor(3) as pool:
-        return {n: data for n, (_, data) in zip(wanted, pool.map(board_tier2, wanted), strict=True)}
+        runs = {n: data for n, (_, data) in zip(wanted, pool.map(board_tier2, wanted), strict=True)}
+    return {n: runs[n] for n in sorted(runs)}
 
 
 def solved[T](kind: str, items: list[T], solve: Callable[[list[T]], Iterable[Any]]) -> list[Any]:

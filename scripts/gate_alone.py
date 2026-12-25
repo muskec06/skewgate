@@ -4,8 +4,8 @@
 """The parts of gates that have to be alone on the machine, taken before the gates.
 
 First what is judged against a tight time limit; then two things that fill all cores by themselves and that would starve
-the gates beside them: gate 19's openEMS solves, and the tier-2 runs that many gates share (KiCad's DRC gave up after its
-300 s beside openEMS and three gates, phase-54/02).
+the gates beside them: gate 19's openEMS solves, and the tier-2 runs that many gates share (KiCad's DRC gave up after
+its 300 s beside openEMS and three gates, phase-54/02).
 
 scripts/run_gates.py runs this first. Each part is the gate's own function and is stored per code, tests and scripts
 when it passes (shared_runs.once, timed); the gate that owns it reads the stored result. A part that fails here is not
