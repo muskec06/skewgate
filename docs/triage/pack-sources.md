@@ -62,6 +62,31 @@ zynq-ps-ddr3 (phase-27/01d, D-141): UG933 v1.13.1 (2019-03-14) read in the scrat
 delay; p. 65 "Route the CK traces to be equal to or longer than the DQS traces per byte lane" is
 used as CK minus DQS delay >= 0 (a length rule read as delay). No P-N pair value in UG933.
 
+## Other FPGA makers (phase-55/01)
+
+Read on 2026-12-25 on the makers' own sites. "Verbatim" numbers; conversions are said. Vendor files are not in the repository (D-096).
+
+| Maker, families | Document | DQ, DM to DQS | Address, command to CK | CK to DQS | Inside pairs | Impedance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Altera Arria 10, Cyclone 10 GX, Stratix V, Arria V GZ; DDR3 | EMIF handbook vol. 2 (683385, 17.0, 2023-03-06), 2.6.2 Table 33 and 2.6.3; same text in 683106 11.4.4 (Arria 10) and 683663 6.4.4 (Cyclone 10 GX) | +/-10 ps | +/-20 ps at each component | CK not shorter than DQS | +/-2 ps (CK) | none given: 2.2.3 asks for a simulation |
+| Altera Cyclone V, Arria V; DDR3 | same handbook: 2.6.2 sends families without write leveling to the DDR2 table, 2.2.4; vol. 3 (683841) 1.17: the leveling chains do not apply to Arria V and Cyclone V | +/-10 ps | "all data, address, and command signals" +/-50 ps | "should closely match", no number | +/-2 ps (CK) | none given |
+| Altera; LPDDR2 | same handbook, 4.1.4 Table 40 | +/-10 ps | +/-20 ps | +/-50 ps | +/-2 ps | none given |
+| Efinix Titanium; LPDDR4, LPDDR4x | UG-PCB-DDR-TI v1.2 (12/2022), Tables 3 and 4 | 75 ps | 100 ps | 350 ps, CK longer than DQS | under 1 ps | 40 / 80 ohm +/-10 % |
+| Efinix Topaz; LPDDR4 | UG-PCB-DDR-TZ v1.0 (12/2024), Tables 3 and 4 | 75 ps | 100 ps | 350 ps, CK longer than DQS | under 1 ps | 40 / 80 ohm +/-10 % |
+| Gowin GW2A, GW3A, GW5A; DDR2, DDR3 | TN662-1.3.2E (05/28/2026), 4.4.6 and 4.4.7 | +/-20 mil, DQS longest | group +/-20 mil; clock 250 mil (42 ps) longer than the average of the others | groups +/-50 mil | 10 mil | 50 / 100 ohm +/-10 % |
+
+No usable numbers: Lattice Nexus (CertusPro-NX, MachXO5-NX), FPGA-IPUG-02127 for IP v2.8.0 was searched, it has no board rules; Efinix Trion
+(DDR3, LPDDR3), its guide's pages are gone from the site.
+
+What to keep in mind for the packs:
+- Altera calls its table recommendations and "not hard requirements", and measures from ball to ball; the FPGA's package counts above 800 MHz.
+- Efinix calls its skew table "for reference only"; the FPGA's package length has to be counted.
+- Gowin gives lengths and the speed with them: 1000 mil are about 165 ps. +/-20 mil are 3.3 ps, 10 mil 1.65 ps.
+- Efinix Table 3 has tighter lengths (address +/-30 mil) and names Table 4 as "actual delay requirement"; Table 4 counts.
+
+Chosen for packs: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3. Public KiCad boards with DDR name Cyclone V, Arria V,
+Cyclone 10 GX, GW2A and GW5A parts (GitHub code search); one Efinix board with LPDDR4 is in the fifth blind round. LPDDR2 is not read by init.
+
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 
 Searched 2026-12-22 for values that t2.crosstalk can cite on DDR3/DDR4 lanes. Edge rate: found. Coupled-noise

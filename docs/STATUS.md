@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-55/01-maker-sources](steps/phase-55/01-maker-sources.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-55/02-maker-packs](steps/phase-55/02-maker-packs.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-54-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
 
@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-maker-sources](steps/phase-55/01-maker-sources.md) | pending | |
+| [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | HASH |
 | [02-maker-packs](steps/phase-55/02-maker-packs.md) | pending | |
 | [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
@@ -94,6 +94,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-maker-sources — done (HASH)
+- What exists: docs/triage/pack-sources.md, section "Other FPGA makers": six rows with document, section and number.
+- Next step will use: that section; rules/polarfire-ddr3.yaml and init.py `FAMILIES`, `POLARFIRE` as the model.
+- Run: `grep -n "Other FPGA makers" -A 30 docs/triage/pack-sources.md`
+- Decision: four packs of three makers: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3.
+- Open/problem: Lattice Nexus and Efinix Trion have no usable numbers; Altera and Efinix call theirs recommendations, the packs must say so.
+
 ### 04-phase54-gate — done (2cece27)
 - What exists: scripts/gate_phase54.py -> evals/phase54_gate.json PASS; phase-55 step files; report docs/reports/2026-12-25-phase-54-phase-end.md
 - Next step will use: docs/triage/pack-sources.md (format of its tables)
@@ -108,11 +115,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q -m package tests/test_package.py`
 - Decision: none. Not published to a package index (D-093).
 - Open/problem: none; own findings of the eight older boards are those of 0.11.0.
-
-### 02-gate-time — done (7065b6c)
-- What exists: scripts/gate_alone.py (`PARTS`), run_gates.py (`wait`, `wall`, one batch, `JOBS`, `MOST`), shared_runs.py (`cold`,
-  `reader_equivalence`). Chain of gates 5, 8-52: 1370.2 s of 1800 s (1718.2 s before); all gates pass, no part lost.
-- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.11.0.json as in b7562e4 (phase-50/03b).
-- Run: `python3 scripts/run_gates.py 5 $(seq 8 53)`
-- Decision: D-243. A new part with a tight limit, or one that fills all cores, goes into `PARTS`.
-- Open/problem: gate_alone.py runs only with more than one gate; a single gate measures its own times, so nothing else may run then.

@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 02-gate-time — done (7065b6c)
+- What exists: scripts/gate_alone.py (`PARTS`), run_gates.py (`wait`, `wall`, one batch, `JOBS`, `MOST`), shared_runs.py (`cold`,
+  `reader_equivalence`). Chain of gates 5, 8-52: 1370.2 s of 1800 s (1718.2 s before); all gates pass, no part lost.
+- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.11.0.json as in b7562e4 (phase-50/03b).
+- Run: `python3 scripts/run_gates.py 5 $(seq 8 53)`
+- Decision: D-243. A new part with a tight limit, or one that fills all cores, goes into `PARTS`.
+- Open/problem: gate_alone.py runs only with more than one gate; a single gate measures its own times, so nothing else may run then.
+
 ### 01-polarfire-ddr — done (95d8e10)
 - What exists: rules/polarfire-ddr3.yaml, rules/polarfire-ddr4.yaml; init.py `POLARFIRE`; tests/test_polarfire_pack.py.
 - Next step will use: evals/gate_runs.json (seconds and start of each gate); scripts/run_gates.py `BATCHES`, scripts/shared_runs.py. The
