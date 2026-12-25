@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Shapes, angles and teardrops of an IPC-2581 file, and stackups nobody entered (phase-58/03, D-257)."""
 
+import gc
 from pathlib import Path
 
 import pytest
@@ -147,3 +148,15 @@ def test_track_free_of_mask_has_its_copper_layer(tmp_path: Path) -> None:
     assert text.count('(layer "B.Cu")') == 1
     path.write_text(text.replace('(layer "B.Cu")', '(layers "B.Cu" "B.Mask")'))
     assert [s.layer for s in load_board(path).segments] == ["B.Cu"]
+
+
+@pytest.mark.parametrize("text", [None, "no board"])
+def test_loading_leaves_the_garbage_collector_as_it_was(tmp_path: Path, text: str | None) -> None:
+    path = tmp_path / "b.xml"
+    path.write_text(text or IPC.read_text())
+    assert gc.isenabled()
+    try:
+        load_board(path)
+    except BoardFormatError:
+        assert text
+    assert gc.isenabled()

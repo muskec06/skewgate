@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03b-release-0160 — done (3ed8e90)
+- What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
+- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0
+- Run: uv run pytest -q -m package
+- Open/problem: not published (D-093)
+
 ### 03-ddr-from-ipc — done (fe827f3)
 - What exists: ipc2581.py `_fillet`; pipeline.py note "layers here and in the file"; kicad_drc.py skips other files; BeagleBone Black table in docs/triage/blind-runs.md
 - Next step will use: version 0.16.0, CHANGELOG, tests/data/findings-0.15.0.json written by the 0.15.0 code (commit b7d8690)

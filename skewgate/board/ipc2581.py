@@ -23,7 +23,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from skewgate.board.foreign import foreign_copper, items_by_layer
-from skewgate.board.graph import in_polygon
+from skewgate.board.graph import XY, in_polygon
 from skewgate.board.model import (
     Arc,
     Board,
@@ -59,7 +59,7 @@ class Ipc2581Error(ValueError):
 
 
 def _tag(el: ET.Element) -> str:
-    return el.tag.rsplit("}", 1)[-1]
+    return el.tag  # without the namespace, see load_ipc2581
 
 
 def _kids(el: ET.Element, name: str) -> Iterator[ET.Element]:
@@ -153,6 +153,8 @@ def load_ipc2581(path: str | Path) -> Board:
         root = ET.fromstring(path.read_text(encoding="utf-8"))
     except ET.ParseError as exc:
         raise Ipc2581Error(f"{path}: not valid XML: {exc}") from exc
+    for el in root.iter():
+        el.tag = el.tag.rsplit("}", 1)[-1]
     if _tag(root) != "IPC-2581":
         raise Ipc2581Error(f"{path}: not an IPC-2581 file (root <{_tag(root)}>)")
     board = _Reader(root).board()
@@ -161,23 +163,38 @@ def load_ipc2581(path: str | Path) -> Board:
     return board.model_copy(update={"source": str(path)})
 
 
-def _curve(start: Point, mid: Point, end: Point, centre: Point) -> list[Point]:
+def _arc_mid(start: XY, end: XY, center: XY, cw_ipc: bool) -> XY:
+    """Mid point of an arc in model coordinates; the y flip turns IPC clockwise into
+    counter-clockwise by angle in the model frame."""
+    a0 = math.atan2(start[1] - center[1], start[0] - center[0])
+    a1 = math.atan2(end[1] - center[1], end[0] - center[0])
+    r = math.dist(start, center)
+    # model frame (y down): IPC clockwise means increasing angle
+    sweep = (a1 - a0) % (2 * math.pi) if cw_ipc else -((a0 - a1) % (2 * math.pi))
+    if sweep == 0:
+        sweep = 2 * math.pi if cw_ipc else -2 * math.pi
+    am = a0 + sweep / 2
+    return center[0] + r * math.cos(am), center[1] + r * math.sin(am)
+
+
+def _curve(start: XY, mid: XY, end: XY, centre: XY) -> list[XY]:
     """Points along an arc through `mid`, without its start."""
-    a0, am = (math.atan2(p.y - centre.y, p.x - centre.x) for p in (start, mid))
+    cx, cy = centre
+    a0, am = (math.atan2(y - cy, x - cx) for x, y in (start, mid))
     half = (am - a0 + math.pi) % (2 * math.pi) - math.pi  # half the sweep, at most half a turn
-    r = math.dist((start.x, start.y), (centre.x, centre.y))
+    r = math.dist(start, centre)
     n = max(2, math.ceil(2 * abs(half) * r / CURVE_MM))
     turns = (a0 + 2 * half * k / n for k in range(1, n))
-    return [*(Point(x=centre.x + r * math.cos(a), y=centre.y + r * math.sin(a)) for a in turns), end]
+    return [*((cx + r * math.cos(a), cy + r * math.sin(a)) for a in turns), end]
 
 
-def _one_contour(rings: list[list[Point]]) -> tuple[float, ...]:
+def _one_contour(rings: list[list[XY]]) -> tuple[float, ...]:
     """The first ring with the others cut out of it: each is reached over a cut of no width, as KiCad writes holes."""
     outer, *cuts = [r for r in rings if r] or [[]]
     points = list(outer)
     for cut in cuts:
         points += [outer[0], *cut, cut[0]]
-    return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in (p.x, p.y))
+    return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in p)
 
 
 def _fillet(el: ET.Element) -> bool:
@@ -186,17 +203,17 @@ def _fillet(el: ET.Element) -> bool:
     return any((a.get("value") or "").lower() == "true" for a in marks)
 
 
-def _on_copper(at: Point, rings: list[list[Point]]) -> Point:
+def _on_copper(at: Point, rings: list[list[XY]]) -> Point:
     """`at`, or beside a C-shaped pad, whose middle has no copper, the nearest place on it (phase-59/02)."""
-    if not rings or any(in_polygon((at.x, at.y), tuple((p.x, p.y) for p in ring)) for ring in rings):
+    if not rings or any(in_polygon((at.x, at.y), tuple(ring)) for ring in rings):
         return at
     best, where = math.inf, at
     for ring in rings:
-        for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
-            dx, dy = b.x - a.x, b.y - a.y
+        for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
+            dx, dy = bx - ax, by - ay
             long = dx * dx + dy * dy
-            t = max(0.0, min(1.0, ((at.x - a.x) * dx + (at.y - a.y) * dy) / long)) if long else 0.0
-            x, y = a.x + t * dx, a.y + t * dy
+            t = max(0.0, min(1.0, ((at.x - ax) * dx + (at.y - ay) * dy) / long)) if long else 0.0
+            x, y = ax + t * dx, ay + t * dy
             far = math.dist((at.x, at.y), (x, y))
             if 0 < far < best:
                 more = 1 + EDGE_MM / far
@@ -217,16 +234,21 @@ def _rounded(w: float, h: float, r: float) -> list[tuple[float, float]]:
     return out
 
 
-def _area(net: str, layer: str, ring: list[Point], pad: bool = False) -> Zone:
+def _points(ring: list[XY]) -> tuple[Point, ...]:
+    return tuple(Point(x=x, y=y) for x, y in ring)
+
+
+def _area(net: str, layer: str, ring: list[XY], pad: bool = False) -> Zone:
     """A drawn area; the shape of a pad does not count as a plane or supply (D-256)."""
-    fill = Fill(layer=layer, xy=tuple(v for p in ring for v in (p.x, p.y)))
-    return Zone(net=net, layers=(layer,), outline=tuple(ring), fills=(fill,), teardrop=pad, drawn=True)
+    fill = Fill(layer=layer, xy=tuple(v for p in ring for v in p))
+    return Zone(net=net, layers=(layer,), outline=_points(ring), fills=(fill,), teardrop=pad, drawn=True)
 
 
 def _drawn_outlines(board: Board) -> bool:
     """Whether the contours are outlines as drawn: many vias and pads of other nets lie inside them."""
-    holes = {i for items in (its for _, its in items_by_layer(board).values()) for i in items if i[0] != "track"}
-    inside = {i for f in foreign_copper(board) for i in f.items if i[0] != "track"}
+    places = items_by_layer(board, tracks=False)
+    holes = {i for _, items in places.values() for i in items}
+    inside = {i for f in foreign_copper(board, places) for i in f.items}
     return len(inside) > DRAWN_SHARE * len(holes)
 
 
@@ -297,8 +319,12 @@ class _Reader:
             return shape, _f(el, "width") * scale, _f(el, "height") * scale
         return "custom", 0.0, 0.0
 
+    def xy(self, el: ET.Element, xa: str = "x", ya: str = "y") -> XY:
+        return _f(el, xa) * self.mm, -_f(el, ya) * self.mm
+
     def pt(self, el: ET.Element, xa: str = "x", ya: str = "y") -> Point:
-        return Point(x=_f(el, xa) * self.mm, y=-_f(el, ya) * self.mm)
+        x, y = self.xy(el, xa, ya)
+        return Point(x=x, y=y)
 
     def width(self, el: ET.Element) -> float:
         ref = _kid(el, "LineDescRef")
@@ -316,7 +342,7 @@ class _Reader:
                 return self._shape(child, self.mm)
         return "custom", 0.0, 0.0
 
-    def _shapes(self, ref: str, at: Point, xform: ET.Element | None) -> Iterator[tuple[list[Point], bool, float]]:
+    def _shapes(self, ref: str, at: Point, xform: ET.Element | None) -> Iterator[tuple[list[XY], bool, float]]:
         """The shapes of a dictionary entry placed on the board: corners, whether filled, width of the pen (D-257).
 
         Turned first, then mirrored: only so do Allegro's oblong pads at 45 degrees lie on their tracks (D-260).
@@ -329,7 +355,7 @@ class _Reader:
             tag = _tag(el)
             if tag == "Polygon":
                 k = scale / self.mm
-                ring = [(p.x * k, p.y * k) for p in self._ring(el)]
+                ring = [(x * k, y * k) for x, y in self._ring(el)]
             elif tag in ("Circle", "RectCenter", "RectRound", "RectCham", "Oval"):
                 kind, w, h = self._shape(el, scale)
                 r = min(w, h) / 2 if kind in ("circle", "oval") else _f(el, "radius") * scale
@@ -338,7 +364,7 @@ class _Reader:
                 continue
             desc, fill = _kid(el, "LineDesc"), _kid(el, "FillDesc")
             hollow = fill is not None and (fill.get("fillProperty") or "").upper() in ("HOLLOW", "VOID")
-            placed = [Point(x=at.x + flip * (x * cos + y * sin), y=at.y - x * sin + y * cos) for x, y in ring]
+            placed = [(at.x + flip * (x * cos + y * sin), at.y - x * sin + y * cos) for x, y in ring]
             yield placed, not hollow, _f(desc, "lineWidth") * scale if desc is not None else 0.0
 
     def net(self, name: str | None) -> str | None:
@@ -347,17 +373,8 @@ class _Reader:
         return self.renames.get(name, name)
 
     def arc(self, start: Point, end: Point, center: Point, cw_ipc: bool) -> Point:
-        """Mid point of an arc in model coordinates; the y flip turns IPC clockwise into
-        counter-clockwise by angle in the model frame."""
-        a0 = math.atan2(start.y - center.y, start.x - center.x)
-        a1 = math.atan2(end.y - center.y, end.x - center.x)
-        r = math.dist((start.x, start.y), (center.x, center.y))
-        # model frame (y down): IPC clockwise means increasing angle
-        sweep = (a1 - a0) % (2 * math.pi) if cw_ipc else -((a0 - a1) % (2 * math.pi))
-        if sweep == 0:
-            sweep = 2 * math.pi if cw_ipc else -2 * math.pi
-        am = a0 + sweep / 2
-        return Point(x=center.x + r * math.cos(am), y=center.y + r * math.sin(am))
+        x, y = _arc_mid((start.x, start.y), (end.x, end.y), (center.x, center.y), cw_ipc)
+        return Point(x=x, y=y)
 
     # -- sections ------------------------------------------------------------
     def layers(self) -> tuple[Layer, ...]:
@@ -426,7 +443,7 @@ class _Reader:
             if net is not None and net not in net_order:
                 net_order.append(net)
 
-        voids: dict[str, list[tuple[str | None, list[Point]]]] = {la: [] for la in self.negative}
+        voids: dict[str, list[tuple[str | None, list[XY]]]] = {la: [] for la in self.negative}
         contacts: dict[str, set[str]] = {la: set() for la in self.negative}
 
         def etched(el: ET.Element, layer: str, net: str | None) -> None:
@@ -439,7 +456,7 @@ class _Reader:
                     return
                 _, w, h = self.primitive(el)
                 corners = _rounded(max(w, h), max(w, h), max(w, h) / 2) if w > 0 else []
-                voids[layer].append((net, [Point(x=at.x + x, y=at.y + y) for x, y in corners]))
+                voids[layer].append((net, [(at.x + x, at.y + y) for x, y in corners]))
             elif _tag(el) == "Contour" and _kid(el, "Cutout") is None and (poly := _kid(el, "Polygon")) is not None:
                 voids[layer].append((None, self._ring(poly)))
 
@@ -520,7 +537,8 @@ class _Reader:
                             if filled:
                                 zones.append(_area(net, layer, ring))
                             for a, b in pairwise([*ring, ring[0]]) if pen > 0 else ():
-                                segments.append(Segment(start=a, end=b, width=pen, layer=layer, net=net))
+                                s, e = _points([a, b])
+                                segments.append(Segment(start=s, end=e, width=pen, layer=layer, net=net))
                     elif tag == "Pad":
                         pad(el, layer, net, is_via)
         stacked: list[_Hole] = []
@@ -562,34 +580,34 @@ class _Reader:
         frame = board.extent()
         if frame is not None:
             x0, y0, x1, y1 = frame[0] - BORDER_MM, frame[1] - BORDER_MM, frame[2] + BORDER_MM, frame[3] + BORDER_MM
-            edge = [Point(x=x, y=y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            edge = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
             for la in known:
                 (net,) = contacts[la]
                 fill = Fill(layer=la, xy=_one_contour([edge, *(ring for _, ring in voids[la])]))
-                zones.append(Zone(net=net, layers=(la,), outline=tuple(edge), fills=(fill,)))
+                zones.append(Zone(net=net, layers=(la,), outline=_points(edge), fills=(fill,)))
         unknown = tuple(la for la in self.negative if la not in known)
         return board.model_copy(update={"zones": tuple(zones), "unknown_planes": unknown})
 
     def _outline(self, poly: ET.Element) -> tuple[Point, ...]:
-        pts: list[Point] = []
+        pts: list[XY] = []
         for el in poly:
             if _tag(el) in ("PolyBegin", "PolyStepSegment", "PolyStepCurve"):
-                pts.append(self.pt(el))
+                pts.append(self.xy(el))
         if len(pts) > 1 and pts[0] == pts[-1]:
             pts.pop()
-        return tuple(pts)
+        return _points(pts)
 
-    def _ring(self, poly: ET.Element) -> list[Point]:
+    def _ring(self, poly: ET.Element) -> list[XY]:
         """Corners of a closed polygon, curves in steps of CURVE_MM."""
-        pts: list[Point] = []
+        pts: list[XY] = []
         for el in poly:
             tag = _tag(el)
             if tag == "PolyStepCurve" and pts:
-                end, centre = self.pt(el), self.pt(el, "centerX", "centerY")
+                end, centre = self.xy(el), self.xy(el, "centerX", "centerY")
                 clockwise = (el.get("clockwise") or "false").lower() == "true"
-                pts += _curve(pts[-1], self.arc(pts[-1], end, centre, clockwise), end, centre)
+                pts += _curve(pts[-1], _arc_mid(pts[-1], end, centre, clockwise), end, centre)
             elif tag in ("PolyBegin", "PolyStepSegment"):
-                pts.append(self.pt(el))
+                pts.append(self.xy(el))
         if len(pts) > 1 and pts[0] == pts[-1]:
             pts.pop()
         return pts
@@ -612,13 +630,6 @@ class _Reader:
                 arcs.append(Arc(start=prev, mid=mid, end=cur, width=width, layer=layer, net=net))
                 prev = cur
 
-    def _hole_at(self, holes: list[_Hole], pos: Point, vias: bool) -> _Hole | None:
-        k = _key(pos.x, pos.y)
-        for h in holes:
-            if (h[4] == "VIA") == vias and _key(h[1].x, h[1].y) == k:
-                return h
-        return None
-
     def _pad(
         self,
         pads: list[Pad],
@@ -626,7 +637,7 @@ class _Reader:
         pin: str,
         feats: list[_Feat],
         order: list[str],
-        holes: list[_Hole],
+        holes: dict[tuple[int, int], _Hole],
         net_hint: str | None,
     ) -> None:
         layers = tuple(sorted({f[0] for f in feats}, key=order.index))
@@ -635,7 +646,7 @@ class _Reader:
         square = abs(rot / 90 - round(rot / 90)) < 1e-3
         if square and round(rot / 90) % 2:
             w, h = h, w
-        hole = self._hole_at(holes, pos, vias=False)
+        hole = holes.get(_key(pos.x, pos.y))
         pads.append(
             Pad(
                 refdes=ref,
@@ -665,6 +676,13 @@ class _Reader:
                 if net is not None:
                     pin_nets[(pr.get("componentRef", ""), pr.get("pin", ""))] = net
         order = list(self.copper.values())
+        plain: dict[tuple[int, int], _Hole] = {}
+        for h in holes:
+            if h[4] != "VIA":
+                plain.setdefault(_key(h[1].x, h[1].y), h)
+        pads_of: dict[str, list[tuple[str, list[_Feat]]]] = {}
+        for (cref, pin), feats in pad_feats.items():
+            pads_of.setdefault(cref, []).append((pin, feats))
         out: list[Footprint] = []
         for comp in _kids(self.step, "Component"):
             raw = comp.get("refDes", "")
@@ -672,7 +690,7 @@ class _Reader:
             loc = _kid(comp, "Location")
             xf = _kid(comp, "Xform")
             pads: list[Pad] = []
-            own = sorted((pin, feats) for (cref, pin), feats in pad_feats.items() if cref == raw)
+            own = sorted(pads_of.get(raw, []), key=lambda p: p[0])
             pins = {pin for pin, _ in own}
             for raw_pin, all_feats in own:
                 m = _SUFFIX.fullmatch(raw_pin)  # pin C1 beside refdes C1 is written C1_1 (D-056)
@@ -681,7 +699,7 @@ class _Reader:
                 for f in all_feats:  # several pads may share one pin number (shield, thermal)
                     by_pos.setdefault(_key(f[1].x, f[1].y), []).append(f)
                 for _, feats in sorted(by_pos.items()):
-                    self._pad(pads, ref, pin, feats, order, holes, net_hint=pin_nets.get((raw, raw_pin)))
+                    self._pad(pads, ref, pin, feats, order, plain, net_hint=pin_nets.get((raw, raw_pin)))
             out.append(
                 Footprint(
                     refdes=ref,

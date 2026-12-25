@@ -3,6 +3,12 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Changed
+
+- Boards load in half the time or less, KiCad and IPC-2581 files alike; findings are the same.
+
 ## 0.16.0 — 2026-12-25
 
 Phase 59 (not published to a package index, D-093). **Findings change on IPC-2581 files that Altium or Cadence Allegro wrote.** Findings of

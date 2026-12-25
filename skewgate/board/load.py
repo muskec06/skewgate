@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import fnmatch
+import gc
 import json
 import math
 import re
@@ -55,8 +56,20 @@ class BoardFormatError(ValueError):
 
 def load_board(path: str | Path) -> Board:
     """Parse ``path`` into a Board: a KiCad .kicad_pcb (net classes from a sibling
-    ``.kicad_pro``) or an IPC-2581 XML file, picked by content (D-047)."""
-    path = Path(path)
+    ``.kicad_pro``) or an IPC-2581 XML file, picked by content (D-047).
+
+    A file becomes a million small objects without cycles; Python's cycle search over them took up to half of the time
+    (phase-60/01), so it rests meanwhile."""
+    resting = gc.isenabled()
+    gc.disable()
+    try:
+        return _load(Path(path))
+    finally:
+        if resting:
+            gc.enable()
+
+
+def _load(path: Path) -> Board:
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:

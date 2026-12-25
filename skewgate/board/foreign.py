@@ -28,8 +28,11 @@ class Foreign:
     y: float
 
 
-def items_by_layer(board: Board) -> dict[str, tuple[list[tuple[float, float]], list[Item]]]:
-    """Layer -> points and the item that each belongs to."""
+type Places = dict[str, tuple[list[tuple[float, float]], list[Item]]]  # layer -> points, the item of each
+
+
+def items_by_layer(board: Board, tracks: bool = True) -> Places:
+    """Layer -> points and the item that each belongs to; `tracks`: with points along them."""
     copper = board.copper_layers
     order = {name: i for i, name in enumerate(copper)}
     out: dict[str, tuple[list[tuple[float, float]], list[Item]]] = defaultdict(lambda: ([], []))
@@ -47,21 +50,21 @@ def items_by_layer(board: Board) -> dict[str, tuple[list[tuple[float, float]], l
             if layer in order:
                 add(layer, p.position.x, p.position.y, ("pad", i, p.net or ""))
     n = 0
-    for net, tracks in track_points(board).items():
-        for t in tracks:
+    for net, lines in track_points(board).items() if tracks else ():
+        for t in lines:
             n += 1
             for x, y in t.points.tolist():
                 add(t.layer, x, y, ("track", n, net))
     return out
 
 
-def foreign_copper(board: Board) -> list[Foreign]:
-    """Tracks (points at most 0.1 mm apart), via and pad centres inside a fill of another net."""
+def foreign_copper(board: Board, places: Places | None = None) -> list[Foreign]:
+    """Tracks (points at most 0.1 mm apart), via and pad centres, or `places`, inside a fill of another net."""
     poured = tuple(z for z in board.zones if not z.drawn)
     nets = sorted({z.net for z in poured if z.net and z.fills})
     planes = Planes(board.model_copy(update={"zones": poured}), nets)
     out: list[Foreign] = []
-    for layer, (points, items) in items_by_layer(board).items() if nets else ():
+    for layer, (points, items) in (items_by_layer(board) if places is None else places).items() if nets else ():
         at = np.asarray(points, dtype=np.float64)
         for net in nets:
             hit = [k for k in np.flatnonzero(planes.over(at, [net], [layer])).tolist() if items[k][2] != net]

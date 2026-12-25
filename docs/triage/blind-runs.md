@@ -404,3 +404,16 @@ Then `init` read three boards of this repository twice, from the KiCad file and 
 45. **Zynq-7000 without pin functions** got the limits of the logic side for the processor's memory: which side it is was read from the
     functions alone, which the format lacks. The balls tell it now; also for two public KiCad boards whose footprints have no functions.
 46. **A lane without a strobe** was left out without a word (mpsoc-fixture, whose strobes only the pin functions name).
+
+Step 60/01 shortened the reading of files; the board models are the same, value by value, on 36 of these files.
+
+| file | before | after |
+|---|---:|---:|
+| BeagleBone Black (.xml, 43 MB) | 8.3 s | 2.8 s |
+| testcase 1 (.xml, 8111 pads) | 22.7 s | 5.0 s |
+| zynq7020-som, exported (.xml) | 4.7 s | 1.3 s |
+| artix-dc-scm (.kicad_pcb) | 4.5 s | 2.2 s |
+| zynq7035-som (.kicad_pcb) | 2.5 s | 1.3 s |
+
+Half of it was Python's search for reference cycles among a million small objects; the rest corners kept as models, lists searched once per
+pad, and track points tested against every area only to be left out of the count. Tier 1 on BeagleBone Black takes 6 s.

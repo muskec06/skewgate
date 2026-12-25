@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-60/01-ipc-speed](steps/phase-60/01-ipc-speed.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-60/02-names-of-the-file](steps/phase-60/02-names-of-the-file.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-59-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59
 
@@ -78,7 +78,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | pending | |
+| [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | HASH |
 | [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | pending | |
 | [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | pending | |
 | [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
@@ -99,6 +99,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-ipc-speed — done (HASH)
+- What exists: load.py `load_board` rests the garbage collector; ipc2581.py corners as pairs (`xy`, `_arc_mid`, `_curve`), pads and holes by index; foreign.py `Places`
+- Next step will use: `Board.layer_aliases`; report/text, page and pull request writers; pipeline.py note "layers here and in the file"
+- Run: uv run pytest -q tests/test_ipc_shapes.py
+- Decision: none; models equal on 36 public files, times in docs/triage/blind-runs.md
+
 ### 04-phase59-gate — done (7905705)
 - What exists: scripts/gate_phase59.py -> evals/phase59_gate.json PASS; phase-60 step files; report docs/reports/2026-12-25-phase-59-phase-end.md
 - Next step will use: docs/steps/phase-60/01-ipc-speed.md; skewgate/board/ipc2581.py `_Reader`
@@ -111,9 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)
 - Run: uv run pytest -q tests/test_pins_without_functions.py
 - Decision: D-261
-
-### 03b-release-0160 — done (3ed8e90)
-- What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
-- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0
-- Run: uv run pytest -q -m package
-- Open/problem: not published (D-093)
