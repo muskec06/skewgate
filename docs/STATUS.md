@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
 | [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | b13d91b |
-| [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | done | HASH |
+| [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | done | 7333cfc |
 | [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
 
 ## Open items
@@ -99,7 +99,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-functions-from-the-package-file — done (HASH)
+### 03-functions-from-the-package-file — done (7333cfc)
 - What exists: package_delay.py `parse_pin_functions(text)`, pinout.py `Pinout.functions(package)`, fpga_pins.py `with_functions(board, fpga, fam, base)`
 - Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py
 - Run: uv run pytest -q tests/test_pin_functions_from_file.py
