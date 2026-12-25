@@ -132,6 +132,7 @@ step files of the next phase from this list.
 | 60 | Everyday use with other tools | faster IPC-2581 files; layer names of the file; pin functions from the package file; gate |
 | 61 | Places, sizes, release | coordinates of the file; large boards; version 0.17.0; gate |
 | 62 | Honest connections | areas without a fill; net names as shown; version 0.18.0; gate |
+| 63 | Copper that leads nowhere | track stubs; public boards; version 0.19.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
