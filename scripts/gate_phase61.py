@@ -65,6 +65,7 @@ SAME = 0.05  # ps, mm or count, between two exports of one board
 LARGE_S = 10.0
 
 
+@shared_runs.once("gate61-places")
 def places(boards: Loaded) -> dict[str, object]:
     path = boards[SOM][0]
     exe = find_kicad_cli()

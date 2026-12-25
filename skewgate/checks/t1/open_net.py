@@ -31,7 +31,7 @@ def _beyond_doubt(graph: NetGraph, board: Board, islands: list[list[Pad]]) -> li
     return ([one] if one else []) + [isl for isl in islands if id(isl[0]) not in reach]
 
 
-def _by_outline(graph: NetGraph, board: Board) -> bool:
+def by_outline(graph: NetGraph, board: Board) -> bool:
     """Whether the pads are one island only because an area without a fill in the file counts as copper (D-268)."""
     stored = [item for item in graph.items if item.kind != "zone" or item.fill]
     return len(stored) < len(graph.items) and len(build_graph(graph.net, stored).pad_islands(board)) > 1
@@ -49,7 +49,7 @@ def open_net(board: Board, constraints: Constraints) -> CheckResult:
             continue  # a single pad is not a connection
         if len(islands) == 1:
             complete += 1
-            if _by_outline(graph, board):
+            if by_outline(graph, board):
                 assumed.append(graph.net)
             continue
         islands = _beyond_doubt(graph, board, islands)

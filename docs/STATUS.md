@@ -114,7 +114,7 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-269; names stay stored inside, so constraints and triage files need no change
 
 ### 01-areas-without-fill — done (3d65a67)
-- What exists: checks/t1/open_net.py `_by_outline`; its nets in the note and `not_checked`
+- What exists: checks/t1/open_net.py `by_outline`; its nets in the note and `not_checked`
 - Next step will use: report/names.py `in_file_words` (display only: names inside skewgate stay raw, the .kicad_dru needs them)
 - Run: uv run pytest -q tests/test_connectivity.py
 - Decision: D-268
