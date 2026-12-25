@@ -61,6 +61,7 @@ from gate_phase59 import Loaded  # pyright: ignore[reportPrivateUsage]
 from skewgate.board import load_board
 from skewgate.board.kicad_drc import find_kicad_cli
 from skewgate.board.model import Board, Point, Segment
+from skewgate.board.net_names import shown
 from skewgate.board.shorts import shorts
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,7 +79,9 @@ type Pair = tuple[str, str]
 
 
 def _pair(a: str, b: str) -> Pair:
-    return (a, b) if a < b else (b, a)
+    """In order, and as KiCad shows them (a file has {slash} for /)."""
+    a, b = sorted((shown(a), shown(b)))
+    return a, b
 
 
 def _found(path_or_board: Path | Board) -> dict[Pair, bool]:
