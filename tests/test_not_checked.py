@@ -34,7 +34,7 @@ def test_bus_tier_1() -> None:
     assert "  tiers not run: 2, 3" in text
 
 
-def test_hdi_tier_3_lists_only_skipped_checks() -> None:
+def test_hdi_tier_3_lists_skipped_checks_and_the_unfilled_area() -> None:
     report = run_pipeline(HDI / "hdi-fixture.kicad_pcb", 3, HDI / "constraints.yaml")
     assert [g for g in report.not_checked if not g.startswith("kicad.drc")] == [
         "t1.delay_range (T1): skipped, no group has min_delay or max_delay",
@@ -43,6 +43,7 @@ def test_hdi_tier_3_lists_only_skipped_checks() -> None:
         "t2.crosstalk (T2): skipped, no group has rise_time (needs a cited edge rate, docs/constraints.md)",
         "t2.decoupling (T2): skipped, no decoupling rules in the constraints",
         "t2.fpga_pins (T2): skipped, no fpga entry in the constraints",
+        "t1.open_net: areas without a fill taken as copper, so GND may be open; fill the areas and save",
     ]
 
 

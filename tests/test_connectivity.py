@@ -183,3 +183,32 @@ def test_fills_of_a_zone_are_apart_unless_something_joins_them() -> None:
     assert opened(left, right) == 1
     assert opened(left, right, track=True) == 0  # the track crosses both areas, its ends lie in them
     assert opened(left) == 1  # nothing filled at J2
+
+
+def _poured(fill: tuple[float, ...] | None) -> CheckResult:
+    """Two pads 10 mm apart under an area of their net: without fills in the file, or with `fill` stored."""
+    b = BoardBuilder().pad("U1", "1", "GND", (0, 0)).pad("U2", "1", "GND", (10, 0))
+    b.pad("U1", "2", "A", (0, 5)).pad("U2", "2", "A", (10, 5)).track("A", [(0, 5), (10, 5)])
+    board = b.zone("GND", "F.Cu", [(-1, -1), (11, -1), (11, 1), (-1, 1)]).build()
+    fills = None if fill is None else (Fill(layer="F.Cu", xy=fill),)
+    zones = tuple(z.model_copy(update={"fills": fills}) for z in board.zones)
+    result = open_net(board.model_copy(update={"zones": zones}), Constraints())
+    assert isinstance(result, CheckResult)
+    return result
+
+
+def test_an_area_without_its_fill_is_an_assumption() -> None:
+    """D-268: the outline still counts as copper, and the report says what rests on it."""
+    got = _poured(None)
+    assert not got.findings
+    assert got.note == "connections: 2 complete, 0 open; 1 complete only if areas without a fill in the file are poured"
+    assert got.not_checked == (
+        "t1.open_net: areas without a fill taken as copper, so GND may be open; fill the areas and save",
+    )
+
+
+def test_a_stored_fill_is_no_assumption() -> None:
+    whole = _poured((-1, -1, 11, -1, 11, 1, -1, 1))
+    assert (whole.note, whole.not_checked) == ("connections: 2 complete, 0 open", ())
+    half = _poured((-1, -1, 5, -1, 5, 1, -1, 1))
+    assert [f.subject for f in half.findings] == ["GND"] and half.not_checked == ()

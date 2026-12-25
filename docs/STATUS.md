@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-62/01-areas-without-fill](steps/phase-62/01-areas-without-fill.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-62/02-names-as-shown](steps/phase-62/02-names-as-shown.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-61-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61
 
@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-areas-without-fill](steps/phase-62/01-areas-without-fill.md) | pending | |
+| [01-areas-without-fill](steps/phase-62/01-areas-without-fill.md) | done | HASH |
 | [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | pending | |
 | [03-release-0180](steps/phase-62/03-release-0180.md) | pending | |
 | [04-phase62-gate](steps/phase-62/04-phase62-gate.md) | pending | |
@@ -101,6 +101,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-areas-without-fill — done (HASH)
+- What exists: checks/t1/open_net.py `_by_outline`; its nets in the note and `not_checked`
+- Next step will use: report/names.py `in_file_words` (display only: names inside skewgate stay raw, the .kicad_dru needs them)
+- Run: uv run pytest -q tests/test_connectivity.py
+- Decision: D-268
+
 ### 04-phase61-gate — done (f21131f)
 - What exists: scripts/gate_phase61.py -> evals/phase61_gate.json PASS; phase-62 step files; report docs/reports/2026-12-25-phase-61-phase-end.md
 - Next step will use: docs/steps/phase-62/01-areas-without-fill.md; checks/t1/open_net.py; board/graph.py `build_graph`
@@ -113,9 +119,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`
 - Run: uv run pytest -q -m package
 - Decision: none; not published (D-093)
-
-### 02-large-boards — done (3399d2c)
-- What exists: foreign.py `Places` as arrays, planes.py `_in_box`, graph.py `build_graph` with one box table; table in docs/triage/blind-runs.md
-- Next step will use: docs/steps/phase-59 03b as the pattern; CHANGELOG "Unreleased"; tests/data/findings-0.15.0.json
-- Run: uv run skewgate check <board> --tier 1
-- Decision: none; every large board within 10 s / 5 min

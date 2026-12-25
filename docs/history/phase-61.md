@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-large-boards — done (3399d2c)
+- What exists: foreign.py `Places` as arrays, planes.py `_in_box`, graph.py `build_graph` with one box table; table in docs/triage/blind-runs.md
+- Next step will use: docs/steps/phase-59 03b as the pattern; CHANGELOG "Unreleased"; tests/data/findings-0.15.0.json
+- Run: uv run skewgate check <board> --tier 1
+- Decision: none; every large board within 10 s / 5 min
+
 ### 01-places-of-the-file — done (dded0ba)
 - What exists: board/model.py `FileAxes`, `Board.file_axes`, `Report.file_axes`; report/names.py `place`, `area`, `axes_line`
 - Next step will use: checks/registry.py seconds per check; docs/triage/blind-runs.md (times of 60/01); public boards over 5000 pads

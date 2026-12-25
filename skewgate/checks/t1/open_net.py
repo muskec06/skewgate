@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from skewgate.board.graph import NetGraph, connectivity
+from skewgate.board.graph import NetGraph, build_graph, connectivity
 from skewgate.board.model import Board, Pad
 from skewgate.checks.registry import CheckResult, check
 from skewgate.constraints.model import Constraints
@@ -31,17 +31,26 @@ def _beyond_doubt(graph: NetGraph, board: Board, islands: list[list[Pad]]) -> li
     return ([one] if one else []) + [isl for isl in islands if id(isl[0]) not in reach]
 
 
+def _by_outline(graph: NetGraph, board: Board) -> bool:
+    """Whether the pads are one island only because an area without a fill in the file counts as copper (D-268)."""
+    stored = [item for item in graph.items if item.kind != "zone" or item.fill]
+    return len(stored) < len(graph.items) and len(build_graph(graph.net, stored).pad_islands(board)) > 1
+
+
 @check("t1.open_net", 1)
 def open_net(board: Board, constraints: Constraints) -> CheckResult:
     del constraints
     findings: list[Finding] = []
     complete = unknown = 0
+    assumed: list[str] = []
     for graph in connectivity(board):
         islands = graph.pad_islands(board)
         if sum(len(isl) for isl in islands) < 2:
             continue  # a single pad is not a connection
         if len(islands) == 1:
             complete += 1
+            if _by_outline(graph, board):
+                assumed.append(graph.net)
             continue
         islands = _beyond_doubt(graph, board, islands)
         if len(islands) == 1:
@@ -72,4 +81,9 @@ def open_net(board: Board, constraints: Constraints) -> CheckResult:
         note += (
             f", {unknown} not judged: they may be joined on {', '.join(board.unknown_planes)}, a plane without a net"
         )
-    return CheckResult(findings=findings, note=note)
+    gaps: tuple[str, ...] = ()
+    if assumed:
+        note += f"; {len(assumed)} complete only if areas without a fill in the file are poured"
+        names = ", ".join(assumed[:5]) + (f" and {len(assumed) - 5} more" if len(assumed) > 5 else "")
+        gaps = (f"t1.open_net: areas without a fill taken as copper, so {names} may be open; fill the areas and save",)
+    return CheckResult(findings=findings, note=note, not_checked=gaps)
