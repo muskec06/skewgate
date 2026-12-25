@@ -16,4 +16,4 @@
 | [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
 | [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
 | [03-release-0120](steps/phase-54/03-release-0120.md) | done | e8ca422 |
-| [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | done | HASH |
+| [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | done | 2cece27 |

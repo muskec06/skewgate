@@ -12,7 +12,7 @@ holds what phases 51 to 54 added, and the gates need over a quarter less time wi
 | 54/01 polarfire-ddr | 95d8e10 | packs polarfire-ddr3 and polarfire-ddr4 from the memory controller guide, rev. H |
 | 54/02 gate-time | 7065b6c | what must be alone runs first, then all gates in one batch |
 | 54/03 release-0120 | e8ca422 | version 0.12.0; the wheel is checked for every pack |
-| 54/04 phase54-gate | HASH | gate PASS; phase 55 written |
+| 54/04 phase54-gate | 2cece27 | gate PASS; phase 55 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
