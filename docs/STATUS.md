@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-64/03-release-0200](steps/phase-64/03-release-0200.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-64/04-phase64-gate](steps/phase-64/04-phase64-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-63-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
 
@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
 | [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
-| [03-release-0200](steps/phase-64/03-release-0200.md) | pending | |
+| [03-release-0200](steps/phase-64/03-release-0200.md) | done | HASH |
 | [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
 
 ## Open items
@@ -103,6 +103,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0200 — done (HASH)
+- What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
+- Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-margins-tier-2-and-page — done (85f9efe)
 - What exists: report/margins.py `up_to`, `between`; margins of impedance, via_stub, return_via, crosstalk; html `_margins`; diff `closer`
 - Next step will use: phase-63/03 as the pattern; CHANGELOG "Unreleased"; code of phase-63/03 (0.19.0) for the old report
@@ -114,10 +120,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: the same for t2 checks; report/html.py; report/diff.py `FindingsDiff`
 - Run: uv run pytest -q tests/test_margins.py
 - Decision: D-273
-
-### 04-phase63-gate — done (3554603)
-- What exists: scripts/gate_phase63.py -> evals/phase63_gate.json PASS; phase-64 step files; report docs/reports/2026-12-25-phase-63-phase-end.md
-- Next step will use: docs/steps/phase-64/01-margins-of-skew.md; checks/registry.py `CheckResult`; checks/t1/skew.py; report/model.py `CheckRun`
-- Run: python3 scripts/run_gates.py 63
-- Decision: D-272 (phase 64)
-- Open/problem: none
