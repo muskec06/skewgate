@@ -76,7 +76,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
 | [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | 92cb453 |
-| [03-release-0130](steps/phase-56/03-release-0130.md) | done | HASH |
+| [03-release-0130](steps/phase-56/03-release-0130.md) | done | 6db8a9f |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
 
 ## Open items
@@ -95,7 +95,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0130 — done (HASH)
+### 03-release-0130 — done (6db8a9f)
 - What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
 - Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.
 - Run: `uv run pytest -q -m package tests/test_package.py`
