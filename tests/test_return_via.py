@@ -63,3 +63,20 @@ def test_skip_and_schema() -> None:
     del bad["groups"][0]["reference"]  # type: ignore[index]
     with pytest.raises(ValueError, match="reference"):
         constraints_from_data(bad)
+
+
+def _unlimited(gnd_via: tuple[float, float] | None) -> str:
+    data = _c()
+    del data["groups"][0]["max_return_via"]  # type: ignore[index]
+    with pytest.raises(SkipCheck, match="no group has max_return_via") as got:
+        return_via(_board(gnd_via=gnd_via).build(), constraints_from_data(data))
+    assert got.value.note is not None
+    return got.value.note
+
+
+def test_without_a_limit_the_farthest_are_named() -> None:
+    """phase-57/01 (D-251)."""
+    note = _unlimited((5.5, 0.0))
+    assert "2 reference changes without a limit, not judged" in note
+    assert "S2 10.01 mm at 5.0/10.0 (F.Cu to " in note and note.index("S2 10.01") < note.index("S1 0.50 mm")
+    assert "S1 none found" in _unlimited(None)

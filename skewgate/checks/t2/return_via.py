@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import fnmatch
 import math
+from collections.abc import Iterator
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -25,9 +27,10 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import net_items
 from skewgate.board.model import Board, Via
 from skewgate.board.planes import FILLED, OUTLINES, Planes
-from skewgate.checks.registry import CheckResult, SkipCheck, check
+from skewgate.checks.registry import LISTED, CheckResult, SkipCheck, check
 from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.schema import Group
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
@@ -35,16 +38,22 @@ NOTE = "stitching capacitors between plane nets not checked"
 
 
 class _Vias:
-    """What the planes of the reference nets look like at the board's vias: rows of `board.vias`."""
+    """What the planes of the reference nets look like at the board's vias: rows of `board.vias`. The planes are looked
+    at around the vias of `signals` alone, and joins at the vias of the plane's own net."""
 
-    def __init__(self, board: Board, nets: tuple[str, ...]) -> None:
+    def __init__(self, board: Board, nets: tuple[str, ...], signals: set[str]) -> None:
         self.copper = list(board.copper_layers)
         self.planes = Planes(board, nets)
         at = np.asarray([(v.position.x, v.position.y) for v in board.vias], dtype=np.float64).reshape(-1, 2)
         size = np.asarray([v.size / 2 for v in board.vias], dtype=np.float64)
         layers = sorted({layer for z in board.zones if z.net in nets for layer in z.layers} & set(self.copper))
-        self.plane = {(n, la): self.planes.around(at, n, la) for n in nets for la in layers}
-        self.joined = {(n, la): self.planes.joins(at, size, n, la) for n in nets for la in layers}
+        mine = np.asarray([v.net in signals for v in board.vias], dtype=np.bool_)
+        self.plane = {(n, la): np.zeros(len(at), dtype=np.bool_) for n in nets for la in layers}
+        self.joined = {k: v.copy() for k, v in self.plane.items()}
+        for n, la in self.plane:
+            own = np.asarray([v.net == n for v in board.vias], dtype=np.bool_)
+            self.plane[n, la][mine] = self.planes.around(at[mine], n, la)
+            self.joined[n, la][own] = self.planes.joins(at[own], size[own], n, la)
 
     def refs(self, layer: str, via: int) -> dict[str, set[str]]:
         """Reference layer -> nets with a plane around the via on the copper layers next to `layer`."""
@@ -63,22 +72,43 @@ def _spans(board: Board, via: Via, a: str, b: str) -> bool:
     return all(lo <= copper.index(x) <= hi for x in (a, b))
 
 
-@check("t2.return_via", 2)
-def return_via(board: Board, constraints: Constraints) -> CheckResult:
-    groups = [g for g in constraints.spec.groups if g.max_return_via is not None]
-    if not groups:
-        raise SkipCheck("no group has max_return_via")
-    findings: list[Finding] = []
-    filled: list[bool] = []
-    other_net = no_plane = checked = 0
+@dataclass(frozen=True)
+class _Change:
+    """A via at which a net changes its reference plane; `best`: distance to the nearest return via, inf for none."""
+
+    net: str
+    at: tuple[float, float]
+    used: tuple[str, ...]
+    start: dict[str, set[str]]
+    end: dict[str, set[str]]
+    shared: set[str]
+    best: float
+
+
+@dataclass
+class _Counts:
+    checked: int = 0
+    other_net: int = 0
+    no_plane: int = 0
+    filled: list[bool] = field(default_factory=list[bool])
+
+    def note(self, verb: str = "checked") -> str:
+        note = f"return vias: {self.checked} reference changes {verb}"
+        if self.other_net:
+            note += f", {self.other_net} between different plane nets (stitching capacitor, not checked)"
+        if self.no_plane:
+            note += f", {self.no_plane} with a side over no reference zone"
+        return f"{note}; {FILLED if all(self.filled) else OUTLINES}; {NOTE}"
+
+
+def _changes(board: Board, groups: list[Group], counts: _Counts) -> Iterator[tuple[Group, _Change]]:
     names = sorted(n.name for n in board.nets)
     by_net, delays = net_items(board), StackupDelays(board)  # once per board (phase-18/01)
     for g in groups:
-        assert g.max_return_via is not None
-        limit = g.max_return_via.value
-        seen = _Vias(board, g.reference)
-        filled.append(seen.planes.filled)
-        for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
+        nets = [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)]
+        seen = _Vias(board, g.reference, set(nets))
+        counts.filled.append(seen.planes.filled)
+        for net in nets:
             for vi, _, used, _ in via_stubs(board, net, by_net, delays):
                 if len(used) < 2:
                     continue
@@ -86,15 +116,15 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                 at = (via.position.x, via.position.y)
                 start, end = seen.refs(used[0], vi), seen.refs(used[-1], vi)
                 if not start or not end:
-                    no_plane += 1
+                    counts.no_plane += 1
                     continue
                 if set(start) & set(end):
                     continue  # one reference layer serves both sides
                 shared = {n for ns in start.values() for n in ns} & {n for ns in end.values() for n in ns}
                 if not shared:
-                    other_net += 1
+                    counts.other_net += 1
                     continue
-                checked += 1
+                counts.checked += 1
                 best = math.inf
                 for i, v in enumerate(board.vias):
                     if v.net in shared and any(
@@ -104,35 +134,61 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                         if v.net in start[a] & end[b]
                     ):
                         best = min(best, math.dist(at, (v.position.x, v.position.y)))
-                if best <= limit + 1e-9:
-                    continue
-                measured = round(best, 3) if math.isfinite(best) else None
-                findings.append(
-                    Finding(
-                        rule_id="t2.return_via",
-                        group=g.name,
-                        method=methods.RETURN_VIA,
-                        tier=2,
-                        severity=Severity.WARNING,
-                        subject=net,
-                        x=round(at[0], 3),
-                        y=round(at[1], 3),
-                        layer=used[0],
-                        measured=measured,
-                        limit=limit,
-                        unit="mm",
-                        source=str(g.max_return_via.source),
-                        message=(
-                            f"group {g.name}: via from {used[0]} to {used[-1]} changes reference from "
-                            f"{'/'.join(sorted(start))} to {'/'.join(sorted(end))}; nearest "
-                            f"{'/'.join(sorted(shared))} via spanning both "
-                            + (f"{best:.2f} mm away" if math.isfinite(best) else "not found")
-                        ),
-                    )
-                )
-    note = f"return vias: {checked} reference changes checked"
-    if other_net:
-        note += f", {other_net} between different plane nets (stitching capacitor, not checked)"
-    if no_plane:
-        note += f", {no_plane} with a side over no reference zone"
-    return CheckResult(findings, note=f"{note}; {FILLED if all(filled) else OUTLINES}; {NOTE}")
+                yield g, _Change(net, at, used, start, end, shared, best)
+
+
+def farthest(board: Board, constraints: Constraints) -> str | None:
+    """The LISTED nets whose reference changes farthest from a return via, for constraints without max_return_via
+    (D-251)."""
+    counts = _Counts()
+    worst: dict[str, _Change] = {}
+    for _, c in _changes(board, [g for g in constraints.spec.groups if g.reference], counts):
+        if c.net not in worst or c.best > worst[c.net].best:
+            worst[c.net] = c
+    if not counts.checked:
+        return None
+    far = sorted(worst.values(), key=lambda c: (-round(c.best, 3) if math.isfinite(c.best) else -math.inf, c.net))
+    rows = [
+        f"{c.net} {f'{c.best:.2f} mm' if math.isfinite(c.best) else 'none found'} at {c.at[0]:.1f}/{c.at[1]:.1f} "
+        f"({c.used[0]} to {c.used[-1]})"
+        for c in far[:LISTED]
+    ]
+    return f"{counts.note('without a limit, not judged')}; farthest per net: {', '.join(rows)}"
+
+
+@check("t2.return_via", 2)
+def return_via(board: Board, constraints: Constraints) -> CheckResult:
+    groups = [g for g in constraints.spec.groups if g.max_return_via is not None]
+    if not groups:
+        raise SkipCheck("no group has max_return_via", farthest(board, constraints))
+    findings: list[Finding] = []
+    counts = _Counts()
+    for g, c in _changes(board, groups, counts):
+        assert g.max_return_via is not None
+        limit, best = g.max_return_via.value, c.best
+        if best <= limit + 1e-9:
+            continue
+        findings.append(
+            Finding(
+                rule_id="t2.return_via",
+                group=g.name,
+                method=methods.RETURN_VIA,
+                tier=2,
+                severity=Severity.WARNING,
+                subject=c.net,
+                x=round(c.at[0], 3),
+                y=round(c.at[1], 3),
+                layer=c.used[0],
+                measured=round(best, 3) if math.isfinite(best) else None,
+                limit=limit,
+                unit="mm",
+                source=str(g.max_return_via.source),
+                message=(
+                    f"group {g.name}: via from {c.used[0]} to {c.used[-1]} changes reference from "
+                    f"{'/'.join(sorted(c.start))} to {'/'.join(sorted(c.end))}; nearest "
+                    f"{'/'.join(sorted(c.shared))} via spanning both "
+                    + (f"{best:.2f} mm away" if math.isfinite(best) else "not found")
+                ),
+            )
+        )
+    return CheckResult(findings, note=counts.note())

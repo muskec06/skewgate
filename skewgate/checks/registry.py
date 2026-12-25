@@ -31,12 +31,17 @@ type FileCheckFn = Callable[[Path], list[Finding] | CheckResult]
 type Outcome = tuple[list[Finding], CheckRun]
 
 
-class SkipCheck(Exception):
-    """Raise inside a check when it cannot run (e.g. missing constraint or tool)."""
+LISTED = 5  # nets a note names when there is no limit to judge by
 
-    def __init__(self, reason: str) -> None:
+
+class SkipCheck(Exception):
+    """Raise inside a check when it cannot run (e.g. missing constraint or tool). `note`: what it measured all the
+    same, for the summary; the check still counts as not run (D-251)."""
+
+    def __init__(self, reason: str, note: str | None = None) -> None:
         super().__init__(reason)
         self.reason = reason
+        self.note = note
 
 
 @dataclass(frozen=True)
@@ -108,7 +113,7 @@ def _outcome(spec: CheckSpec, call: Callable[[], list[Finding] | CheckResult]) -
     try:
         result = call()
     except SkipCheck as exc:
-        return [], CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="skipped", reason=exc.reason)
+        return [], CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="skipped", reason=exc.reason, note=exc.note)
     except Exception as exc:  # a crashing check must not hide the others
         reason = f"{type(exc).__name__}: {exc}"
         return [], CheckRun(rule_id=spec.rule_id, tier=spec.tier, status="failed", reason=reason)

@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-57/01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-57/02-init-to-do](steps/phase-57/02-init-to-do.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-56-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56
 
@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | pending | |
+| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | HASH |
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | pending | |
 | [03-second-look](steps/phase-57/03-second-look.md) | pending | |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
@@ -96,6 +96,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-stubs-without-limit — done (HASH)
+- What exists: `SkipCheck(reason, note)`; via_stub.py `longest_stubs`, `stub_span`; return_via.py `farthest`, `_changes`; `LISTED` in registry.py
+- Next step will use: skewgate/constraints/init.py, the notes that `build` collects and the CLI prints as "check: ..."
+- Run: uv run pytest -q tests/test_via_stub.py tests/test_return_via.py
+- Decision: D-251 (a skipped check may carry a note of what it measured)
+- Checked: own findings of the nine boards unchanged; 673 return-via findings at a trial limit of 0.3 mm equal to the old code's
+- Open/problem: a skipped check still shows 0 s run time; on a dense 12-layer board the return-via note costs about 3 s
+
 ### 04-phase56-gate — done (ad94443)
 - What exists: scripts/gate_phase56.py -> evals/phase56_gate.json PASS; phase-57 step files; report docs/reports/2026-12-25-phase-56-phase-end.md
 - Next step will use: docs/steps/phase-57/01-stubs-without-limit.md; checks/t2/crosstalk.py (the note of D-197) as the model
@@ -109,11 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q -m package tests/test_package.py`
 - Decision: none. Own findings of the nine boards here are the same with the code of 0.12.0 and 0.13.0.
 - Open/problem: not published (D-093, the owner's decision).
-
-### 02-cited-before-guessed — done (92cb453)
-- What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
-- Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
-  (it has to come from the code of tag-less 0.12.0, commit e8ca422, on flyby-fixture).
-- Run: `uv run pytest -q tests/test_report_order.py`
-- Decision: D-249 (guesses after cited limits, two per cause among the worst).
-- Open/problem: none.

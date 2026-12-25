@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 02-cited-before-guessed — done (92cb453)
+- What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
+- Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
+  (it has to come from the code of tag-less 0.12.0, commit e8ca422, on flyby-fixture).
+- Run: `uv run pytest -q tests/test_report_order.py`
+- Decision: D-249 (guesses after cited limits, two per cause among the worst).
+- Open/problem: none.
+
 ### 01-own-first — done (c316f8a)
 - What exists: skewgate/report/causes.py `headline`, `capped`, `by_kicad`; summary and page count KiCad's DRC apart and after the own findings.
 - Next step will use: write.py `_worst_first`, causes.py `causes`; the source of a finding (init's end in "guess: check").

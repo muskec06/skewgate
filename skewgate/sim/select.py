@@ -25,7 +25,7 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import SkipCheck
 from skewgate.checks.t1.spacing import parallel_overlap
 from skewgate.checks.t2.crosstalk import PartLines, crosstalk_pairs, sum_parts
-from skewgate.checks.t2.via_stub import via_stubs
+from skewgate.checks.t2.via_stub import stub_span, via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import ImpedanceTarget
@@ -291,9 +291,7 @@ def via_stub_candidates(board: Board, constraints: Constraints) -> list[Section]
             for vi, (top, bottom), used, stub in via_stubs(board, net, by_net, delays):
                 if stub > g.max_stub.value:
                     v = board.vias[vi]
-                    hi, lo = used[0], used[-1]
-                    up, down = delays.via_length(top, hi) or 0.0, delays.via_length(lo, bottom) or 0.0
-                    span = (top, hi) if up >= down else (lo, bottom)
+                    span = stub_span(delays, (top, bottom), used)
                     diel = delays.dielectric_between(*span)
                     out.append(
                         Section(

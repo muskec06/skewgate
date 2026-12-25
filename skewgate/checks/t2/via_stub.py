@@ -13,10 +13,11 @@ import fnmatch
 from skewgate.board.delay import StackupDelays
 from skewgate.board.graph import Item, net_items, touching_pairs
 from skewgate.board.model import Board
-from skewgate.checks.registry import SkipCheck, check
+from skewgate.checks.registry import LISTED, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
+from skewgate.sim.stub import stub_resonance_hz
 
 
 def via_stubs(
@@ -49,11 +50,46 @@ def via_stubs(
     return out
 
 
+def stub_span(delays: StackupDelays, span: tuple[str, str], used: tuple[str, ...]) -> tuple[str, str]:
+    """The unused end of the barrel that is the stub: the longer one, the upper of two equal ones."""
+    up = (delays.via_length(span[0], used[0]) or 0.0, (span[0], used[0]))
+    down = (delays.via_length(used[-1], span[1]) or 0.0, (used[-1], span[1]))
+    return up[1] if up[0] >= down[0] else down[1]
+
+
+def longest_stubs(board: Board, constraints: Constraints) -> str | None:
+    """The LISTED longest stubs of all groups' nets, for constraints without max_stub (D-251). Each net counts with its
+    longest; nets whose stub is the same piece of barrel share an entry."""
+    patterns = [p for g in constraints.spec.groups for p in g.nets]
+    names = sorted(n.name for n in board.nets if any(fnmatch.fnmatchcase(n.name, p) for p in patterns))
+    by_net, delays = net_items(board), StackupDelays(board)
+    vias = with_stub = 0
+    same: dict[tuple[float, tuple[str, str]], list[tuple[str, int]]] = {}
+    for net in names:
+        stubs = via_stubs(board, net, by_net, delays)
+        vias += len(stubs)
+        with_stub += sum(s[3] > 0 for s in stubs)
+        if stubs:
+            index, span, used, stub = max(stubs, key=lambda s: (s[3], -s[0]))
+            if stub > 0:
+                same.setdefault((round(stub, 3), stub_span(delays, span, used)), []).append((net, index))
+    if not vias:
+        return None
+    rows: list[str] = []
+    for (stub, end), nets in sorted(same.items(), key=lambda kv: (-kv[0][0], kv[1][0]))[:LISTED]:
+        diel, at = delays.dielectric_between(*end), board.vias[nets[0][1]].position
+        wave = f", quarter wave at {stub_resonance_hz(stub, diel[1]) / 1e9:.0f} GHz" if diel and diel[1] else ""
+        others = f" and {len(nets) - 1} more nets" if len(nets) > 1 else ""
+        rows.append(f"{stub:.2f} mm ({end[0]} to {end[1]}{wave}) on {nets[0][0]} at {at.x:.1f}/{at.y:.1f}{others}")
+    head = f"via stubs without a limit, not judged: {with_stub} of {vias} vias on group nets have one"
+    return head + (f"; longest per net: {', '.join(rows)}" if rows else "")
+
+
 @check("t2.via_stub", 2)
 def via_stub(board: Board, constraints: Constraints) -> list[Finding]:
     groups = [g for g in constraints.spec.groups if g.max_stub is not None]
     if not groups:
-        raise SkipCheck("no group has max_stub")
+        raise SkipCheck("no group has max_stub", longest_stubs(board, constraints))
     findings: list[Finding] = []
     names = sorted(n.name for n in board.nets)
     by_net, delays = net_items(board), StackupDelays(board)

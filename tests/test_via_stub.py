@@ -4,9 +4,9 @@
 
 import pytest
 
-from skewgate.checks.registry import SkipCheck
+from skewgate.checks.registry import REGISTRY, SkipCheck, run_checks
 from skewgate.checks.t2.via_stub import via_stub, via_stubs
-from skewgate.constraints import Constraints, load_constraints
+from skewgate.constraints import Constraints, constraints_from_data, load_constraints
 from tests.fixtures.boards import FIXTURES
 from tests.fixtures.expected import STUB
 
@@ -40,3 +40,23 @@ def test_shared_items_give_same_stubs() -> None:
     by_net, delays = net_items(board), StackupDelays(board)
     for net in ("HS", "LS"):
         assert via_stubs(board, net, by_net, delays) == via_stubs(board, net)
+
+
+def test_without_a_limit_the_longest_are_named() -> None:
+    """phase-57/01: a check without its limit does not run, but its note says what it measured (D-251)."""
+    board = FIXTURES["via_stub"]().build()
+    source = {"document": "test", "revision": "1", "section": "1"}
+    group = {"name": "G", "nets": ["HS", "LS"], "max_skew": "10 ps", "source": source}
+    findings, (run,) = run_checks(
+        board, constraints_from_data({"version": 1, "groups": [group]}), [REGISTRY["t2.via_stub"]]
+    )
+    assert not findings and run.status == "skipped" and run.reason == "no group has max_stub"
+    # 2.14 mm in eps_r 4.3: 299.79 / (4 x 2.14 x sqrt(4.3)) = 16.9 GHz; LS has no stub
+    assert run.note is not None and "not judged: 1 of " in run.note
+    assert "2.14 mm (In1.Cu to B.Cu, quarter wave at 17 GHz) on HS at 5.0/0.0" in run.note and "LS" not in run.note
+
+
+def test_without_groups_there_is_no_note() -> None:
+    with pytest.raises(SkipCheck) as got:
+        via_stub(FIXTURES["via_stub"]().build(), Constraints())
+    assert got.value.note is None
