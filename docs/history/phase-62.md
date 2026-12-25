@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase62-gate — done (8c84378)
+- What exists: scripts/gate_phase62.py -> evals/phase62_gate.json PASS; phase-63 step files; report docs/reports/2026-12-25-phase-62-phase-end.md
+- Next step will use: docs/steps/phase-63/01-track-stubs.md; board/graph.py `NetGraph`, `touching_pairs`; checks/t2/via_stub.py
+- Run: python3 scripts/run_gates.py 62
+- Decision: D-270 (phase 63)
+- Open/problem: none
+
 ### 03-release-0180 — done (8fb89b9)
 - What exists: version 0.18.0, CHANGELOG, tests/data/findings-0.17.0.json (code of 0.17.0, flyby-fixture)
 - Next step will use: scripts/gate_phase61.py as the pattern; board/net_names.py `shown`; open_net.py `not_checked`
