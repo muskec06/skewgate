@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-59/03b-release-0160](steps/phase-59/03b-release-0160.md)
-**Report counter:** 3/5 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-59/04-phase59-gate](steps/phase-59/04-phase59-gate.md)
+**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-58-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58
 
@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-altium](steps/phase-59/01-altium.md) | done | cfe91a7 |
 | [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
-| [03b-release-0160](steps/phase-59/03b-release-0160.md) | pending | |
+| [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | HASH |
 | [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | pending | |
 
 ## Open items
@@ -99,6 +99,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-release-0160 — done (HASH)
+- What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
+- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0
+- Run: uv run pytest -q -m package
+- Open/problem: not published (D-093)
+
 ### 03-ddr-from-ipc — done (fe827f3)
 - What exists: ipc2581.py `_fillet`; pipeline.py note "layers here and in the file"; kicad_drc.py skips other files; BeagleBone Black table in docs/triage/blind-runs.md
 - Next step will use: version 0.16.0, CHANGELOG, tests/data/findings-0.15.0.json written by the 0.15.0 code (commit b7d8690)
@@ -111,9 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ipc_negative.py tests/test_ipc_shapes.py
 - Decision: D-260 (negative planes; turned first, then mirrored)
 - Open/problem: findings on IPC-2581 files change, so a release 0.16.0 is due before the gate; same commit as 59/01
-
-### 01-altium — done (cfe91a7)
-- What exists: ipc2581.py `_number`, `_function`, pads and holes under PadStack; coverage.py line "no pad has a net"; tests/test_ipc_altium.py
-- Next step will use: the same reader on Allegro files
-- Run: uv run pytest -q tests/test_ipc_altium.py
-- Decision: D-259

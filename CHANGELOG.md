@@ -3,6 +3,28 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.16.0 — 2026-12-25
+
+Phase 59 (not published to a package index, D-093). **Findings change on IPC-2581 files that Altium or Cadence Allegro wrote.** Findings of
+KiCad files stay the same.
+
+### Added
+
+- Pads, vias and nets of pins of Altium's IPC-2581 files (revisions A and B). Before, such a file had none and still "0 open nets" (D-259).
+- Negative planes: built from their thermal reliefs and holes. Where the file has no relief, "not checked" names the plane, nets that may
+  be joined on it are counted as not judged, and t2.reference_plane reports no gap over it (D-260).
+- "Not checked" says when tracks have nets and no pad has one (D-259).
+- The report lists the layer names of the file beside those used here.
+
+### Changed
+
+- kicad.drc is skipped on files that are not KiCad's; it was reported as failed.
+
+### Fixed
+
+- IPC-2581 files: a pad both turned and mirrored lies as drawn; a C-shaped pad connects by its copper; Allegro's teardrops are no areas; a
+  word in place of a number is read as "not given" (D-259, D-260).
+
 ## 0.15.0 — 2026-12-25
 
 Phase 58 (not published to a package index, D-093). **Findings change on boards with drawn copper, pads of a drawn shape or fills that touch

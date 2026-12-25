@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 01-altium — done (cfe91a7)
+- What exists: ipc2581.py `_number`, `_function`, pads and holes under PadStack; coverage.py line "no pad has a net"; tests/test_ipc_altium.py
+- Next step will use: the same reader on Allegro files
+- Run: uv run pytest -q tests/test_ipc_altium.py
+- Decision: D-259
+
 ### 04-phase58-gate — done (b7d8690)
 - What exists: scripts/gate_phase58.py -> evals/phase58_gate.json PASS; phase-59 step files; report docs/reports/2026-12-25-phase-58-phase-end.md
 - Next step will use: docs/steps/phase-59/01-altium.md; skewgate/board/ipc2581.py `_Reader.board`; report/coverage.py

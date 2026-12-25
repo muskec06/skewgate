@@ -82,7 +82,7 @@ def test_threshold_severity_and_duplicates() -> None:
     assert "| changed | t1.x | B |" in markdown(d)
 
 
-@pytest.mark.parametrize("version", ["0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0"])
+@pytest.mark.parametrize("version", ["0.9.0", "0.10.0", "0.11.0", "0.12.0", "0.13.0", "0.14.0", "0.15.0"])
 def test_reports_of_older_versions_are_read(version: str) -> None:
     """phase-50/03b: `--previous` with a report an older skewgate wrote."""
     path = Path(__file__).parent / "data" / f"findings-{version}.json"
