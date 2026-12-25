@@ -384,3 +384,17 @@ Allegro (test cases of the IPC-2581 consortium and BeagleBone Black). The files 
 42. **C-shaped pads** have no copper in their middle, where the pad is said to be; it now stands at the nearest place on its copper.
 
 BeagleBone Black names 1716 pins and has 1710 pads: the six others are unused pins without a component.
+
+Step 59/03 took BeagleBone Black (DDR3, one x16 device, six layers, Allegro) from the IPC-2581 file through `constraints init` and `check`
+to tier 2 without an edit.
+
+| | |
+|---|---|
+| `init` | 7 groups: 2 lanes, 2 strobe pairs, address and command, clock, all over the plane; 28 nets named by the memory's balls |
+| routed length of the 52 DDR nets | equal to the sum over the file's own lines and arcs |
+| time | `init` 10 s, `check` 16 s |
+| planes | gaps up to 23 mm over the memory's supply plane, which `init` offers as a second reference; with it, none above 0.4 mm |
+| by hand | a pack for the processor (none here), rise time, limits for stubs, thickness of the solder mask |
+
+43. **Allegro's teardrops** (attribute `FILLET`) counted as areas, 4125 in these files.
+44. **KiCad's DRC** was tried on the .xml and reported as failed; it is skipped now, and the report lists the file's own layer names.

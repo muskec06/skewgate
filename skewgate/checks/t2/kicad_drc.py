@@ -47,6 +47,8 @@ def kicad_drc_check(path: Path) -> CheckResult:
     """KiCad DRC on the board file; runs in a background thread next to the own checks (D-097).
 
     Tier 2: on a large board the DRC alone takes longer than the T1 budget (D-148)."""
+    if path.suffix != ".kicad_pcb":
+        raise SkipCheck("not a KiCad file; run the DRC of the tool that wrote it")
     exe = kicad_drc.find_kicad_cli()
     if exe is None:
         raise SkipCheck("kicad-cli not found")

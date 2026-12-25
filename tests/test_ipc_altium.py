@@ -11,6 +11,7 @@ import pytest
 from skewgate.board import load_board
 from skewgate.board.model import Board
 from skewgate.constraints import constraints_from_data
+from skewgate.pipeline import run_pipeline
 from skewgate.report.coverage import not_checked
 
 IPC = Path(__file__).parent / "data" / "four_layer.xml"
@@ -107,3 +108,10 @@ def test_unknown_units_stop_the_reader(tmp_path: Path, unit: str) -> None:
 
     with pytest.raises(ValueError, match="unknown units"):
         _load(tmp_path, units)
+
+
+def test_a_run_names_the_layers_and_leaves_the_drc_to_the_other_tool() -> None:
+    report = run_pipeline(IPC, 2)
+    assert "layers here and in the file: F.Cu = TOP, In1.Cu = GND1, In2.Cu = SIG2, B.Cu = BOTTOM" in report.notes
+    (drc,) = [c for c in report.checks if c.rule_id == "kicad.drc"]
+    assert drc.status == "skipped" and "not a KiCad file" in (drc.reason or "")

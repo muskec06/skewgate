@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase58-gate — done (b7d8690)
+- What exists: scripts/gate_phase58.py -> evals/phase58_gate.json PASS; phase-59 step files; report docs/reports/2026-12-25-phase-58-phase-end.md
+- Next step will use: docs/steps/phase-59/01-altium.md; skewgate/board/ipc2581.py `_Reader.board`; report/coverage.py
+- Run: python3 scripts/run_gates.py 58
+- Decision: D-258 (phase 59)
+- Open/problem: the gate chain is close to its 30 min of wall time
+
 ### 03b-release-0150 — done (e1770d0)
 - What exists: version 0.15.0; CHANGELOG entry; tests/data/findings-0.14.0.json (flyby-fixture, written by the 0.14.0 code)
 - Next step will use: scripts/gate_phase57.py as the model of gate_phase58.py, with old_report on 0.14.0

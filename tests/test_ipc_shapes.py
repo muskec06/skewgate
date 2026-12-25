@@ -109,8 +109,12 @@ def test_a_pad_without_copper_in_its_middle_stands_on_its_copper(tmp_path: Path)
     assert (at.x, at.y) == pytest.approx((29.69, 5))  # its edge is at 29.70
 
 
-def test_teardrops_are_no_supply(tmp_path: Path) -> None:
-    drop = f'<Set geometryUsage="TEARDROP" net="X"><Features><Contour>{TRIANGLE.format("")}</Contour></Features></Set>'
+@pytest.mark.parametrize(
+    "mark",
+    [' geometryUsage="TEARDROP" net="X">', ' net="X"><NonstandardAttribute name="FILLET" value="true" type="STRING"/>'],
+)
+def test_teardrops_are_no_supply(tmp_path: Path, mark: str) -> None:
+    drop = f"<Set{mark}<Features><Contour>{TRIANGLE.format('')}</Contour></Features></Set>"
     (zone,) = [z for z in _board(tmp_path, drop).zones if z.net == "X"]
     assert zone.teardrop
 

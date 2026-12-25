@@ -180,6 +180,12 @@ def _one_contour(rings: list[list[Point]]) -> tuple[float, ...]:
     return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in (p.x, p.y))
 
 
+def _fillet(el: ET.Element) -> bool:
+    """Allegro's mark of a teardrop."""
+    marks = [a for a in _kids(el, "NonstandardAttribute") if a.get("name") == "FILLET"]
+    return any((a.get("value") or "").lower() == "true" for a in marks)
+
+
 def _on_copper(at: Point, rings: list[list[Point]]) -> Point:
     """`at`, or beside a C-shaped pad, whose middle has no copper, the nearest place on it (phase-59/02)."""
     if not rings or any(in_polygon((at.x, at.y), tuple((p.x, p.y) for p in ring)) for ring in rings):
@@ -470,7 +476,7 @@ class _Reader:
             for st in _kids(feature, "Set"):
                 net = self.net(st.get("net"))
                 seen(net)
-                teardrop = (st.get("geometryUsage") or "").upper() == "TEARDROP"
+                teardrop = (st.get("geometryUsage") or "").upper() == "TEARDROP" or _fillet(st)
                 is_via = (st.get("padUsage") or "").upper() == "VIA"
                 for el in st.iter():
                     tag = _tag(el)
