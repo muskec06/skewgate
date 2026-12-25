@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
-| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | HASH |
+| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | 9cba863 |
 | [03-release-0210](steps/phase-65/03-release-0210.md) | pending | |
 | [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
 
@@ -104,7 +104,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-shorts-on-public-boards — done (HASH)
+### 02-shorts-on-public-boards — done (9cba863)
 - What exists: board/rings.py `with_rings`; Via.rings, Pad.rings, Pad.offset, Pad.corner_ratio, Board.marks_net_ties; table and items 50-53 in docs/triage/blind-runs.md
 - Next step will use: CHANGELOG "Unreleased"; phase-64/03 as the pattern; code of 0.20.0 (fbb72b7) for the old report
 - Run: uv run pytest -q tests/test_short.py tests/test_ipc_shapes.py
