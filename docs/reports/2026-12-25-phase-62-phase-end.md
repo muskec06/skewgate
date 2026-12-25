@@ -12,7 +12,7 @@ rests on them; until now it said "0 open" there. Net names read as KiCad shows t
 | 62/01 areas-without-fill | 3d65a67 | nets that are complete only over unfilled areas are named (D-268) |
 | 62/02 names-as-shown | 66b3446 | EN/PWRON instead of the stored form in reports; "under 0.01 mm" instead of "0.00 mm" (D-269) |
 | 62/03 release-0180 | 8fb89b9 | version 0.18.0 with a release note |
-| 62/04 phase62-gate | HASH | gate PASS; phase 63 written |
+| 62/04 phase62-gate | 8c84378 | gate PASS; phase 63 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

@@ -102,7 +102,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase62-gate — done (HASH)
+### 04-phase62-gate — done (8c84378)
 - What exists: scripts/gate_phase62.py -> evals/phase62_gate.json PASS; phase-63 step files; report docs/reports/2026-12-25-phase-62-phase-end.md
 - Next step will use: docs/steps/phase-63/01-track-stubs.md; board/graph.py `NetGraph`, `touching_pairs`; checks/t2/via_stub.py
 - Run: python3 scripts/run_gates.py 62
