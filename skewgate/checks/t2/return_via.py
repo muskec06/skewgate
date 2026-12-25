@@ -32,6 +32,7 @@ from skewgate.checks.t2.via_stub import via_stubs
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group
 from skewgate.report import methods
+from skewgate.report.margins import up_to
 from skewgate.report.model import Finding, Severity
 
 NOTE = "stitching capacitors between plane nets not checked"
@@ -163,9 +164,11 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
         raise SkipCheck("no group has max_return_via", farthest(board, constraints))
     findings: list[Finding] = []
     counts = _Counts()
+    rows: dict[str, list[tuple[float, str]]] = {}
     for g, c in _changes(board, groups, counts):
         assert g.max_return_via is not None
         limit, best = g.max_return_via.value, c.best
+        rows.setdefault(g.name, []).append((best, c.net))
         if best <= limit + 1e-9:
             continue
         findings.append(
@@ -191,4 +194,10 @@ def return_via(board: Board, constraints: Constraints) -> CheckResult:
                 ),
             )
         )
-    return CheckResult(findings, note=counts.note())
+    # a change without any via to come back through has no distance: the finding says so
+    margins = tuple(
+        up_to("t2.return_via", g.name, rows[g.name], g.max_return_via.value, "mm")
+        for g in groups
+        if g.max_return_via is not None and g.name in rows and all(math.isfinite(d) for d, _ in rows[g.name])
+    )
+    return CheckResult(findings, note=counts.note(), margins=margins)

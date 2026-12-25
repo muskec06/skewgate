@@ -31,7 +31,14 @@ ul{margin:.25rem 0}code{background:#f6f8fa;padding:0 .2rem}
 <li>parallel spacing: 233 segment pairs screened</li>
 <li>delay groups: 1 checked (package (pad-to-die) delay not included); outer-layer speed: F.Cu Hammerstad 1975 microstrip eps_eff (solder mask ignored): no solder mask thickness in the stackup</li>
 <li>track stubs: 0 on 8 group nets</li>
+<li>limits kept: 0 of 1 (one per group and check)</li>
 </ul>
+<h2>Limits per group</h2>
+<p>The worst value of each group against each of its limits.</p>
+<table>
+<tr><th>group</th><th>check</th><th>worst value</th><th>where</th></tr>
+<tr><td>DQ</td><td>t1.skew</td><td><span class="error">61.03 of 6 ps, 1017 %</span></td><td>DQ7</td></tr>
+</table>
 <h2>Findings by cause</h2>
 <ul>
 <li><span class="error">error</span> t1.skew DQ: 1 finding, to shorten by 9.65 mm</li>

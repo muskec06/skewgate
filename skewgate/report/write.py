@@ -101,9 +101,13 @@ def margin_line(report: Report) -> list[str]:
         parts.append(f"half used or more: {', '.join(f'{m.group} {used(m)}' for m in near[:MARGINS_SHOWN])}{more}")
     elif shares:
         parts.append(f"none uses more than {100 * shares[0][0]:.0f} % of its limit")
-    if windows := [m for m in kept if m.share is None]:
-        least = min(windows, key=lambda m: (m.room, m.rule_id, m.group))
-        parts.append(f"least room in a window: {least.group} {least.room:.4g} {least.unit} ({used(least)})")
+    windows = [m for m in kept if m.share is None]
+    if windows:
+        by_unit = sorted({m.unit for m in windows}, reverse=True)  # ps, ohm
+        least = [min((m for m in windows if m.unit == u), key=lambda m: (m.room, m.rule_id, m.group)) for u in by_unit]
+        parts.append(
+            f"least room in a window: {', '.join(f'{m.group} {m.room:.4g} {m.unit} ({used(m)})' for m in least)}"
+        )
     return ["; ".join(parts)]
 
 

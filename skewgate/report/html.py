@@ -18,7 +18,7 @@ from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
 from skewgate.report.names import axes_line, in_file_words, place
-from skewgate.report.write import device_parts, sort_findings
+from skewgate.report.write import device_parts, margin_line, sort_findings, used
 
 type Triage = dict[tuple[str, str], str]
 
@@ -52,6 +52,16 @@ def _loc(f: Finding, report: Report) -> str:
     if f.x is None or f.y is None:
         return _e(f.layer or "-")
     return _e(f"({place(report, f.x, f.y)})" + (f" {f.layer}" if f.layer else ""))
+
+
+def _margins(report: Report) -> list[str]:
+    """A row per group and check: a column per check would be empty for the most part (phase-64/02)."""
+    rows: list[list[str]] = []
+    for m in report.margins:
+        text = f'<span class="error">{_e(used(m))}</span>' if m.room < 0 else _e(used(m))
+        rows.append([_e(m.group), _e(m.rule_id), text, _e(m.net)])
+    out = ["<h2>Limits per group</h2>", "<p>The worst value of each group against each of its limits.</p>"]
+    return [*out, *_table(["group", "check", "worst value", "where"], rows)]
 
 
 def _table(
@@ -120,13 +130,15 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         *review,
         "</ul>",
     ]
-    notes = [*report.notes, *axes_line(report), *(r.note for r in report.checks if r.note)]
+    notes = [*report.notes, *axes_line(report), *(r.note for r in report.checks if r.note), *margin_line(report)]
     if notes:
         out += ["<h2>Notes</h2>", "<ul>", *(f"<li>{_e(n)}</li>" for n in notes), "</ul>"]
     if report.devices:
         out += ["<h2>Per device</h2>", "<p>From what t1.skew measured to each device; no extra check.</p>"]
         head = ["device", "groups", "worst address/command skew", "clock minus DQS lag", "findings"]
         out += _table(head, [[_e(c) for c in device_parts(d)] for d in report.devices], {1, 4})
+    if report.margins:
+        out += _margins(report)
     if report.findings:
         out += ["<h2>Findings by cause</h2>", "<ul>"]
         for cause in causes(report.findings, report.unverified):

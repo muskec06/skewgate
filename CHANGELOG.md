@@ -9,6 +9,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - `margins` in findings.json and a line in the text: the worst value of every group against each of its delay limits, over the limit or not,
   so that a lane at 8.2 of 8.3 ps no longer reads like one at 0.5 ps (D-273).
+- The same for impedance, via stubs, return vias and crosstalk; the page lists them under "Limits per group", and `skewgate diff` names groups
+  that kept their limit but came closer to it by more than a tenth.
 
 ## 0.19.0 — 2026-12-25
 

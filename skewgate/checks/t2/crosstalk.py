@@ -58,6 +58,7 @@ from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import complement
 from skewgate.constraints.schema import Group, SolderMask
 from skewgate.report import methods
+from skewgate.report.margins import up_to
 from skewgate.report.model import Change, Finding, Severity
 from skewgate.sim.coupled import NEXT_SOURCE, CoupledLine
 from skewgate.sim.noise import (
@@ -453,6 +454,7 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
     lines = PartLines(board, constraints.spec.solder_mask)
     worst: tuple[float, str] | None = None
     solved = 0
+    sums: dict[str, list[tuple[float, str]]] = {}  # per group; the screen's upper bound where it is enough
     for victim, screened in sum_parts(pairs).items():
         g = limits[screened[0].group]
         assert g.rise_time is not None
@@ -460,11 +462,13 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
             continue  # listed by _largest
         bound = sum(c.estimate_pct for c in screened)
         if bound <= g.max_crosstalk.value + 1e-9:
+            sums.setdefault(g.name, []).append((bound, victim))
             continue  # the screen is an upper bound: nothing to solve
         solved += 1
         parts = solved_sum(by_victim[victim], lines)
         total = 100 * sum(r.noise for _, r in parts)
         subject = _subject(victim, parts)
+        sums.setdefault(g.name, []).append((total, victim))
         if worst is None or (-round(total, 2), subject) < (-round(worst[0], 2), worst[1]):  # the findings' order
             worst = (total, subject)
         if total <= g.max_crosstalk.value + 1e-9:
@@ -510,4 +514,9 @@ def crosstalk(board: Board, constraints: Constraints) -> CheckResult:
             x, y, layer = parts[0][0].at
             rows.append(f"{_subject(victim, parts)} {pct:.1f} % at {x:.1f}/{y:.1f} {layer}")
         note += f"; {len(unlimited)} victims without max_crosstalk, not judged; largest solved noise: {', '.join(rows)}"
-    return CheckResult(findings, note=note + (f"; {speeds}" if speeds else ""))
+    margins = tuple(
+        up_to("t2.crosstalk", name, rows, limit.value, "%")
+        for name, rows in sorted(sums.items())
+        if (limit := limits[name].max_crosstalk) is not None
+    )
+    return CheckResult(findings, note=note + (f"; {speeds}" if speeds else ""), margins=margins)

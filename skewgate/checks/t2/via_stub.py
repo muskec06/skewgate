@@ -16,7 +16,8 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import LISTED, CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
-from skewgate.report.model import Finding, Severity
+from skewgate.report.margins import up_to
+from skewgate.report.model import Finding, Margin, Severity
 from skewgate.sim.stub import stub_resonance_hz
 
 NO_THICKNESS = "the board file gives no thickness for the layers (no stackup)"
@@ -105,16 +106,19 @@ def via_stub(board: Board, constraints: Constraints) -> CheckResult:
         raise SkipCheck("no group has max_stub", longest_stubs(board, constraints))
     findings: list[Finding] = []
     gaps: list[str] = []
+    margins: list[Margin] = []
     vias = unknown = 0
     names = sorted(n.name for n in board.nets)
     by_net, delays = net_items(board), StackupDelays(board)
     for g in groups:
         assert g.max_stub is not None
         open_ends = 0
+        rows: list[tuple[float, str]] = []
         for net in (n for n in names if any(fnmatch.fnmatchcase(n, p) for p in g.nets)):
             for index, span, layers, stub in via_stubs(board, net, by_net, delays):
                 vias += 1
                 open_ends += unmeasured(delays, span, layers)
+                rows.append((stub, net))
                 if stub <= g.max_stub.value + 1e-9:
                     continue
                 via = board.vias[index]
@@ -139,9 +143,11 @@ def via_stub(board: Board, constraints: Constraints) -> CheckResult:
                         ),
                     )
                 )
+        if rows and not open_ends:
+            margins.append(up_to("t2.via_stub", g.name, rows, g.max_stub.value, "mm"))
         unknown += open_ends
         if open_ends:
             gaps.append(f"t2.via_stub: group {g.name}: {open_ends} vias not measured, {NO_THICKNESS}")
     if unknown and unknown == vias:
         raise SkipCheck(f"{NO_THICKNESS}, no via stub can be measured")
-    return CheckResult(findings, not_checked=tuple(gaps))
+    return CheckResult(findings, not_checked=tuple(gaps), margins=tuple(margins))

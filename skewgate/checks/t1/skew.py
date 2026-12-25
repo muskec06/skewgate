@@ -18,6 +18,7 @@ from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.pairs import complement, find_pair, pair_base
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
+from skewgate.report.margins import between, up_to
 from skewgate.report.model import Change, DeviceRow, Finding, Margin, Severity
 from skewgate.sim.outer_speed import SolvedDelays
 
@@ -344,51 +345,19 @@ class _Verdicts:
     margins: list[Margin]
 
 
-def _up_to(rule: str, group: str, rows: list[tuple[float, str]], limit: Limit) -> Margin:
-    """The worst of (value, net) against a limit that counts from zero."""
-    worst, net = max(rows, key=lambda r: r[0])
-    return Margin(
-        rule_id=rule,
-        group=group,
-        net=net,
-        measured=round(worst, 3),
-        limit=round(limit.value, 3),
-        unit="ps",
-        room=round(limit.value - worst, 3),
-        share=round(worst / limit.value, 4) if limit.value > 0 else None,
-    )
-
-
-def _between(rule: str, group: str, rows: list[tuple[float, str]], lo: Limit | None, hi: Limit | None) -> Margin:
-    """The one of (value, net) with the least room to a lower or an upper limit; a window has no share."""
-
-    def room(value: float) -> tuple[float, float]:
-        """(room left, the nearer limit)."""
-        ends = [(value - lo.value, lo.value)] if lo is not None else []
-        ends += [(hi.value - value, hi.value)] if hi is not None else []
-        return min(ends)
-
-    left, limit, value, net = min((*room(v), v, n) for v, n in rows)
-    return Margin(
-        rule_id=rule,
-        group=group,
-        net=net,
-        measured=round(value, 3),
-        limit=round(limit, 3),
-        unit="ps",
-        room=round(left, 3),
-    )
+def _value(limit: Limit | None) -> float | None:
+    return None if limit is None else limit.value
 
 
 def _skew_margin(g: Group, ms: list[Member], refs: dict[str, float], limit: Limit) -> Margin:
     """Against the group's reference, or longest minus shortest at the one farther from the middle net."""
     if g.relative_to is not None:
         ref = _ref_delay(g, refs)
-        return _up_to("t1.skew", g.name, [(abs(m.delay - ref), m.net) for m in ms], limit)
+        return up_to("t1.skew", g.name, [(abs(m.delay - ref), m.net) for m in ms], limit.value, "ps")
     row = sorted(ms, key=lambda m: m.delay)
     lo, mid, hi = row[0], row[len(row) // 2], row[-1]
     end = hi if hi.delay - mid.delay >= mid.delay - lo.delay else lo
-    return _up_to("t1.skew", g.name, [(hi.delay - lo.delay, end.net)], limit)
+    return up_to("t1.skew", g.name, [(hi.delay - lo.delay, end.net)], limit.value, "ps")
 
 
 def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dict[str, float]) -> _Verdicts:
@@ -430,12 +399,14 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
             mine.extend(pairs)
             if pairs and g.max_pair_skew is not None:
                 rows = [(j.measured, j.key[2]) for j in pairs]
-                out.margins.append(_up_to("t1.pair_skew", g.name, rows, g.max_pair_skew))
+                out.margins.append(up_to("t1.pair_skew", g.name, rows, g.max_pair_skew.value, "ps"))
         lag_found, lag_text, res.lags = _clock_lag(g, ms, refs)
         mine.extend(lag_found)
         if lag_found:
             rows = [(j.measured, j.key[2]) for j in lag_found]
-            out.margins.append(_between("t1.clock_lag", g.name, rows, g.min_clock_lag, g.max_clock_lag))
+            out.margins.append(
+                between("t1.clock_lag", g.name, rows, _value(g.min_clock_lag), _value(g.max_clock_lag), "ps")
+            )
         if lag_text:
             out.lags.append(lag_text)
         res.findings = sum(j.finding is not None for j in mine)
@@ -598,7 +569,7 @@ def delay_range(board: Board, constraints: Constraints) -> CheckResult:
     for g in constraints.spec.groups:
         rows = [(j.measured, j.key[2]) for j in nominal if j.key[1] == g.name]
         if rows:
-            margins.append(_between("t1.delay_range", g.name, rows, g.min_delay, g.max_delay))
+            margins.append(between("t1.delay_range", g.name, rows, _value(g.min_delay), _value(g.max_delay), "ps"))
     return CheckResult(findings, note=tolerance, margins=tuple(margins))
 
 

@@ -20,8 +20,10 @@ from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.pairs import pair_base
+from skewgate.constraints.schema import ImpedanceTarget
 from skewgate.report import methods
-from skewgate.report.model import Change, Finding, Severity
+from skewgate.report.margins import between
+from skewgate.report.model import Change, Finding, Margin, Severity
 from skewgate.sim import select  # the module: it imports checks of this package itself
 from skewgate.sim.coupled import Z0_STRIPLINE_SOURCE, ZDIFF_SOURCE, SolveError, solve_extrapolated
 from skewgate.sim.microstrip import Z0_OUTER_SOURCE, ZDIFF_OUTER_SOURCE, OuterSection, line_z0, pair_zdiff
@@ -204,6 +206,7 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
     hidden: list[str] = []  # inside the tolerance with the nominal mask, outside at an end of its range
     kinds: dict[str, int] = {}
     widths: dict[tuple[object, ...], float | None] = {}  # findings of one layer and target share the search
+    solved: dict[str, tuple[ImpedanceTarget, list[tuple[float, str]]]] = {}
     ranged = parted = 0
     for s in sections:
         if s in left:
@@ -214,6 +217,8 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
         except SolveError as exc:
             raise SkipCheck(f"solve failed on {s.net}: {exc}") from exc
         kinds[s.kind] = kinds.get(s.kind, 0) + 1
+        if s.target is not None:
+            solved.setdefault(s.target.name, (s.target, []))[1].append((ohm, subject(s)))
         span = f"{min([ohm, *values]):.1f} to {max([ohm, *values]):.1f} ohm"
         outside = [_outside(s, v) for v in values]
         ranged += bool(values)
@@ -241,4 +246,8 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
         more = f", +{len(hidden) - MAX_HIDDEN} more" if len(hidden) > MAX_HIDDEN else ""
         note += f", {len(hidden)} more outside only at an end: {', '.join(hidden[:MAX_HIDDEN])}{more}"
     gaps = (f"t2.impedance: {len(left)} outer-layer section(s) left to openEMS in tier 3",) if left else ()
-    return CheckResult(findings, note=note, not_checked=gaps)
+    margins: list[Margin] = []
+    for name, (target, rows) in sorted(solved.items()):
+        middle, off = target.target.value, target.target.value * target.tolerance.value / 100
+        margins.append(between("t2.impedance", name, rows, middle - off, middle + off, "ohm"))
+    return CheckResult(findings, note=note, not_checked=gaps, margins=tuple(margins))

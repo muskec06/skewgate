@@ -15,10 +15,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
 
-from skewgate.report.model import Finding, Report
+from skewgate.report.model import Finding, Margin, Report
 from skewgate.report.names import in_file_words
+from skewgate.report.write import used
 
 CHANGE_FRACTION = 0.01
+CLOSER = 0.1
 
 type Key = tuple[str, str, str]
 
@@ -37,6 +39,7 @@ class FindingsDiff:
     gone: list[Finding] = field(default_factory=lambda: list[Finding]())
     changed: list[tuple[Finding, Finding]] = field(default_factory=lambda: list[tuple[Finding, Finding]]())
     same: int = 0
+    closer: list[tuple[Margin, Margin]] = field(default_factory=lambda: list[tuple[Margin, Margin]]())  # still kept
 
     def counts(self) -> dict[str, int]:
         return {"new": len(self.new), "gone": len(self.gone), "changed": len(self.changed), "same": self.same}
@@ -70,7 +73,16 @@ def diff_reports(old: Report, new: Report) -> FindingsDiff:
                 result.same += 1
         result.gone.extend(olds[len(news) :])
         result.new.extend(news[len(olds) :])
+    had = {(m.rule_id, m.group): m for m in old.margins}
+    pairs = [(o, m) for m in new.margins if (o := had.get((m.rule_id, m.group))) is not None]
+    result.closer = [(o, m) for o, m in pairs if m.room >= 0 and _closer(o, m)]
     return result
+
+
+def _closer(old: Margin, new: Margin) -> bool:
+    """Lost more than CLOSER of the limit, or of the room it had in a window."""
+    whole = old.limit if old.share is not None else old.room
+    return old.limit == new.limit and old.room - new.room > CLOSER * abs(whole)
 
 
 def _value(f: Finding) -> str:
@@ -95,6 +107,7 @@ def lines(d: FindingsDiff) -> list[str]:
     out += [f"  new: {d.new_names(_name(f))}: {_value(f)}" for f in d.new]
     out += [f"  gone: {d.old_names(_name(f))}: {_value(f)}" for f in d.gone]
     out += [f"  changed: {d.new_names(_name(n))}: {_value(o)} -> {_value(n)}" for o, n in d.changed]
+    out += [f"  closer to its limit: {n.rule_id} {n.group}: {used(o)} -> {used(n)}" for o, n in d.closer]
     return out
 
 
@@ -118,4 +131,7 @@ def markdown(d: FindingsDiff) -> str:
             f"| changed | {n.rule_id} | {d.new_names(f'{n.subject} | {n.layer or ""}')} | {_value(o)} | {_value(n)} |"
             for o, n in d.changed
         ]
+    if d.closer:
+        out += ["", "| Closer to its limit | Group | Before | After |", "| --- | --- | --- | --- |"]
+        out += [f"| {n.rule_id} | {n.group} | {used(o)} | {used(n)} |" for o, n in d.closer]
     return "\n".join(out) + "\n"
