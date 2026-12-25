@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Added
+
+- t1.short: tracks, arcs, vias and pads of two nets that overlap on a layer, also on files that KiCad's DRC cannot read (IPC-2581). A
+  warning where one of the nets has a single pad, else an error (D-277).
+
 ## 0.20.0 — 2026-12-25
 
 Phase 64 (not published to a package index, D-093). No finding changes; the report says how close the groups are to their limits.

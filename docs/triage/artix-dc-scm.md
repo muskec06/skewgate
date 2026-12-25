@@ -15,7 +15,7 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | ADDR/CLK nets measured as routed totals (VTT termination tails included) | false alarm | `endpoints: {"*": [U14, U7]}` measures FPGA to DRAM (D-037). |
 | DDR3_CS -170 ps | false alarm | DDR3_CS has no FPGA pin (strapped by R184); now left out with a note. |
 
-## Final run: 63 findings (with pkg_delays.csv, D-096; 62 before D-147)
+## Final run: 65 findings (with pkg_delays.csv, D-096; 62 before D-147, 63 before D-277)
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
 | t1.skew DQ/DM vs DQS (lanes 0, 1), with Vivado package delays | 16 | true | 6.7–45.4 ps against the ±5 ps limit. The package delay does not offset the board lengths (DQ3: longest trace 31.8 mm and 108 ps package, 40 ps over DQS0), so the earlier "compensated package" guess is wrong (D-096). |
@@ -24,6 +24,7 @@ Times (wall, this container): T1 5.5 s (budget 10 s), T2 9.5 s (budget 5 min). L
 | t1.pair_skew DDR3_CLK P−N 19.5 ps, DDR3_DQS0 P−N 3.4 ps | 2 | true | Board P/N difference plus the package P/N difference, against 2 ps. |
 | t2.reference_plane over the filled copper (phase-43/02, D-204): 23 errors, 11 warnings | 34 | true | 25 on B.Cu as before (next row), RAS longest with 4.33 mm; 9 data nets pass the edge of another via's clearance hole, 0.18 to 0.38 mm. |
 | of these on B.Cu (25 DDR3 nets) | 25 | true (by rule) | B.Cu tails to the VTT resistors run over the VTT/VCC3V3 areas of In6, not GND. Owner: allow VTT as reference for termination tails? |
+| t1.short D2.11 with D2.4, D2.12 with D2.3 (phase-65/01, D-277) | 2 | true | Tracks run through the unused channels of D2 and join pads of two net names; KiCad's shorting_items names the same two. |
 | t2.layer_role VCC3V3 3.55 mm on In1.Cu (GND plane) | 1 | true | A real track on the plane layer; may be an intended escape (set `max_escape`). |
 
 ## Rule gaps for the owner

@@ -19,11 +19,12 @@ def _run(tmp: Path, name: str) -> dict[str, dict[str, int]]:
 
 def test_bus_lengthen_and_cut(tmp_path: Path) -> None:
     got = _run(tmp_path, "bus_matched")
-    # side effects are real findings of the seeded board: the 5 mm detour of DQ0 runs next to DQ6,
-    # and the cut DQ0 is no longer measured pad to pad (skew changes)
-    assert got["lengthen"] == {"seeded": 1, "hit": 1, "extra": 1}
+    # side effects are real findings of the seeded board: the 5 mm detour of DQ0 runs next to DQ6
+    # and over other nets (t1.short), and the cut DQ0 is no longer measured pad to pad (skew changes)
+    assert got["lengthen"] == {"seeded": 1, "hit": 1, "extra": 2}
     assert got["cut"] == {"seeded": 1, "hit": 1, "extra": 1}
-    assert got["squeeze"] == {"seeded": 1, "hit": 1, "extra": 0}  # bus.yaml has a spacing rule
+    # bus.yaml has a spacing rule; the added copper also runs into the pads at the end of the track (t1.short)
+    assert got["squeeze"] == {"seeded": 1, "hit": 1, "extra": 1}
 
 
 def test_plane_gap(tmp_path: Path) -> None:

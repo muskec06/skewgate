@@ -10,6 +10,7 @@ from __future__ import annotations
 KICAD_DRC = "kicad-cli-drc"
 CONNECTIVITY = "connectivity"
 IN_FOREIGN_FILL = "in-foreign-fill"
+COPPER_OVERLAP = "copper-overlap"
 ROUTED_DELAY = "routed-delay"
 SEGMENT_GAP = "segment-gap"
 LAYER_ROLE = "layer-role"
@@ -30,6 +31,7 @@ METHODS: dict[str, str] = {
     KICAD_DRC: "KiCad's own DRC, run as `kicad-cli pcb drc` (subprocess); value as KiCad reports it",
     CONNECTIVITY: "pads, tracks, vias and zones joined by touching copper per net; open = more than one island",
     IN_FOREIGN_FILL: "tracks, arcs (points at most 0.1 mm apart), via and pad centres of other nets inside a zone fill",
+    COPPER_OVERLAP: "how far tracks, arcs, vias and pads of two nets lie over each other on a layer; fills left out",
     ROUTED_DELAY: "routed length per layer x stackup delay per mm, plus via, die and package delay where given",
     SEGMENT_GAP: "edge-to-edge gap of parallel track segments of two nets over the overlap length",
     LAYER_ROLE: "tracks found on a layer whose role in the constraints is plane",

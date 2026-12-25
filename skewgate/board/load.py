@@ -264,6 +264,7 @@ class _Reader:
                     size=(float(size[0]), float(size[1] if len(size) > 1 else size[0])),
                     drill=float(drill_args[0]) if drill_args else None,
                     pin_function=value(pad, "pinfunction"),
+                    free=value(pad, "pintype") == "free",
                     die_length=number(pad, "die_length"),
                     die_delay=number(pad, "die_delay"),
                     angle=float(local[2]) if len(local) > 2 else 0.0,  # the file has it with the footprint's added

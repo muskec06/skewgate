@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-margins-tier-2-and-page — done (85f9efe)
+- What exists: report/margins.py `up_to`, `between`; margins of impedance, via_stub, return_via, crosstalk; html `_margins`; diff `closer`
+- Next step will use: phase-63/03 as the pattern; CHANGELOG "Unreleased"; code of phase-63/03 (0.19.0) for the old report
+- Run: uv run pytest -q tests/test_margins.py
+- Decision: a row per group and check in the page, a column per check stayed mostly empty; t2.reference_plane has limit 0, so no margin
+
 ### 01-margins-of-skew — done (f313e3e)
 - What exists: report/model.py `Margin`, `CheckResult.margins`, `Report.margins`; checks/t1/skew.py; report/write.py `margin_line`, `used`
 - Next step will use: the same for t2 checks; report/html.py; report/diff.py `FindingsDiff`

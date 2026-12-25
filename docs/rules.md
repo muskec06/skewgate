@@ -8,6 +8,7 @@ model described here, not sign-off.
 | --- | --- | --- | --- | --- |
 | kicad.drc | 2 | KiCad's own DRC (`kicad-cli`) | the board's KiCad rules | skipped without kicad-cli; KiCad files only |
 | t1.open_net | 1 | copper islands per net (tracks, arcs, vias, pads, zone fills; overlap counts) | 1 island | zones as filled in the board file, thermal spokes included; a file without fills, or IPC-2581 with drawn outlines (D-211): outlines, where a pad cut off inside a zone does not show (D-203) |
+| t1.short | 1 | overlap of tracks, arcs, vias and pads of two nets on a layer, one finding per pair of nets and place | 0 | overlaps under 0.01 mm are taken as rounding; pads without a net, pads whose shape or angle the file does not give, and fills (t1.stale_fill) are left out; so are pads of pins that KiCad calls free; a net with one pad gives a warning (often a ball that is not connected inside the part); nets that a KiCad net tie joins are left out everywhere, files of other tools do not mark net ties, so one shows as a finding; no clearances (D-277) |
 | t1.stale_fill | 1 | tracks, vias and pads of other nets inside a zone fill, per zone net and layer | 0 | KiCad keeps fills clear of other nets, so this is a board changed after its last fill, or a short; a fill that became too small because copper went away is not seen (D-207) |
 | t1.delay_range | 1 | routed delay per net | group `min_delay` / `max_delay` | delay per layer from the stackup, outer layers as in t1.skew; package delay only with `fpga` data |
 | t1.skew | 1 | delay spread in a group, or offset from `relative_to` | `max_skew` | pad-to-pad between `endpoints`; package delay from `fpga.package_delays` or die lengths; groups `G` and `G_R1` (two ranks): branch delay rank 1 minus rank 0 on shared nets in the note, not judged (no limit); outer layers: solved speed with pair coupling when the stackup gives mask thickness and eps_r, else closed form (docs/t3.md, D-151); the note names the source |
@@ -36,6 +37,7 @@ value in summary.txt, a column and a legend in report.html). `skewgate diff` ign
 | connectivity | pads, tracks, vias and zones joined by touching copper per net; open = more than one island |
 | in-foreign-fill | tracks, arcs (points at most 0.1 mm apart), via and pad centres of other nets inside a zone fill |
 | routed-delay | routed length per layer x stackup delay per mm, plus via, die and package delay where given |
+| copper-overlap | how far tracks, arcs, vias and pads of two nets lie over each other on a layer; fills left out |
 | segment-gap | edge-to-edge gap of parallel track segments of two nets over the overlap length |
 | layer-role | tracks found on a layer whose role in the constraints is plane |
 | zone-under-track | track points at most 0.1 mm apart tested against the reference nets' copper on adjacent layers: the fills in the board file, else zone outlines; longest gap |

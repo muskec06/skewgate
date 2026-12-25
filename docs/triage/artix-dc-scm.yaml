@@ -322,3 +322,11 @@ findings:
   subject: DDR3_WE
   verdict: 'true'
   reason: "1.55 mm on B.Cu at (99.91, 148.44) without GND copper above or below in the board's own fill: In6.Cu is cleared there"
+- rule: t1.short
+  subject: unconnected-(D2-Pad11)
+  verdict: 'true'
+  reason: "a track joins D2.11 to D2.4, which has another net name; KiCad's DRC names it too (shorting_items). Both pins are unused"
+- rule: t1.short
+  subject: unconnected-(D2-Pad12)
+  verdict: 'true'
+  reason: "a track joins D2.12 to D2.3, which has another net name; KiCad's DRC names it too (shorting_items). Both pins are unused"

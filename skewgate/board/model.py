@@ -110,6 +110,7 @@ class Pad(_Frozen):
     die_length: float | None = None
     die_delay: float | None = None  # ps, KiCad 10 pad-to-die delay (package delay given in the board, D-140)
     angle: float | None = None  # degrees, counter-clockwise on screen, of `size` on the board; None: not known (D-241)
+    free: bool = False  # KiCad pin type free: joined to nothing inside the part, so any net may run over it (D-277)
 
 
 class Footprint(_Frozen):

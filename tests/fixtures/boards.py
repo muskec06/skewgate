@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable
 
 from tests.fixtures.builder import BoardBuilder
@@ -20,8 +21,11 @@ def _bus(extra: dict[int, float]) -> BoardBuilder:
         b.pad("U1", str(i + 1), net, (0, y)).pad("U2", str(i + 1), net, (BUS_X, y))
         h = 0.05 * i + extra.get(i, 0.0) / 2  # bump height; adds 2*h of length
         sign = 1 if i == 7 else -1 if i == 0 else 1
+        teeth = 1 if i in (0, 7) else math.ceil(h / 0.5)  # a higher bump would touch the next net
         if h > 0:
-            b.track(net, [(0, y), (10, y), (10, y + sign * h), (11, y + sign * h), (11, y), (BUS_X, y)])
+            top = y + sign * h / teeth
+            bumps = [p for x in range(10, 10 + 2 * teeth, 2) for p in ((x, y), (x, top), (x + 1, top), (x + 1, y))]
+            b.track(net, [(0, y), *bumps, (BUS_X, y)])
         else:
             b.track(net, [(0, y), (BUS_X, y)])
     b.zone("GND", "In1.Cu", [(-2, -8), (BUS_X + 2, -8), (BUS_X + 2, 14), (-2, 14)])

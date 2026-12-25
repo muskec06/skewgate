@@ -43,6 +43,14 @@ EXPLAIN: dict[str, Explanation] = {
         (),
         "docs/rules.md",
     ),
+    "t1.short": Explanation(
+        1,
+        "tracks, vias and pads of two nets that overlap on a layer",
+        (m.COPPER_OVERLAP,),
+        (),
+        (),
+        "docs/rules.md",
+    ),
     "t1.stale_fill": Explanation(
         1,
         "copper of one net inside the zone fill of another: the fills are older than the routing",
