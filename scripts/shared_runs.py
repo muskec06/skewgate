@@ -198,10 +198,28 @@ def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
         return row
 
 
-def once[**P](name: str) -> Callable[[Callable[P, dict[str, object]]], Callable[P, dict[str, object]]]:
+def source_state(modules: tuple[str, ...], *more: Path) -> dict[str, Any]:
+    """What a result depends on that needs nothing but these modules: the source of every file of skewgate that they
+    import, also indirectly, the files `more`, the versions of Python and numpy, and openEMS (D-275)."""
+    code = f"import sys, {', '.join(modules)}; import numpy; print(sys.version, numpy.__version__, sep='|');"
+    code += "print(*sorted(m.__file__ for n, m in sys.modules.items() if n.split('.')[0] == 'skewgate'), sep='\\n')"
+    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+    versions, *files = done.stdout.strip().splitlines()
+    h = hashlib.sha256()
+    for path in [*map(Path, files), *more]:
+        h.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
+    return {"source": h.hexdigest(), "versions": versions, "openEMS": state()["tools"]["openEMS"]}
+
+
+def once[**P](
+    name: str, key: Callable[[], dict[str, Any]] | None = None
+) -> Callable[[Callable[P, dict[str, object]]], Callable[P, dict[str, object]]]:
     """A gate part that later gates repeat runs once per code, tests and scripts, as a test file does. Only passes are
     kept; gates that run side by side wait for one another here. Arguments (the boards, already loaded) must be the same
-    in every gate: they are not part of the key."""
+    in every gate: they are not part of the key. `key` replaces the state of all code by what the part depends on."""
+
+    def current() -> dict[str, Any]:
+        return key() if key else state() | {"tests": _tests_hash()}
 
     def wrap(work: Callable[P, dict[str, object]]) -> Callable[P, dict[str, object]]:
         @functools.wraps(work)
@@ -210,11 +228,11 @@ def once[**P](name: str) -> Callable[[Callable[P, dict[str, object]]], Callable[
             path = OUT / f"part-{name}.json"
             with path.with_suffix(".lock").open("w") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
-                now = state() | {"tests": _tests_hash()}
+                now = current()
                 if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
                     return row["result"]
                 result = work(*args, **kwargs)
-                if result["pass"] and state() | {"tests": _tests_hash()} == now:
+                if result["pass"] and current() == now:
                     path.write_text(json.dumps({"state": now, "result": result}) + "\n", encoding="utf-8")
                 return result
 

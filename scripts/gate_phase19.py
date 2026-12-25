@@ -59,9 +59,14 @@ def repeatability() -> dict[str, object]:
     return {"runs": runs, "identical": same, "openems": openems, "pass": ok}
 
 
-@shared_runs.once("gate19-openems")
+def _solver() -> dict[str, object]:
+    return shared_runs.source_state(("skewgate.sim.openems", "skewgate.sim.microstrip"), Path(__file__).resolve())
+
+
+@shared_runs.once("gate19-openems", key=_solver)
 def openems_twice() -> dict[str, object]:
-    """Tier 3 no longer runs openEMS unless asked (D-184): one address line of the reference board, solved twice."""
+    """Tier 3 no longer runs openEMS unless asked (D-184): one address line of the reference board, solved twice. It
+    takes five minutes of all cores and depends on the solver code alone, so it is kept until that changes (D-275)."""
     line = z0_line(LINE, F_MAX)
 
     def solve(_: int) -> float:
