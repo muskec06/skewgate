@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0180 — done (8fb89b9)
+- What exists: version 0.18.0, CHANGELOG, tests/data/findings-0.17.0.json (code of 0.17.0, flyby-fixture)
+- Next step will use: scripts/gate_phase61.py as the pattern; board/net_names.py `shown`; open_net.py `not_checked`
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-names-as-shown — done (66b3446)
 - What exists: board/net_names.py `shown`; report/names.py applies it on output; coverage.py hint; causes.py "under 0.01 mm"
 - Next step will use: phase-61/03 as the pattern; CHANGELOG "Unreleased"; code of 4c7d3fd (0.17.0) for the old report

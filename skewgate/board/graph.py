@@ -134,7 +134,7 @@ def path_gap(a: tuple[XY, ...], b: tuple[XY, ...]) -> float:
 
 
 def track_in_pad(path: tuple[XY, ...], width: float, pad: Item) -> bool:
-    """Track copper overlaps the pad rectangle (either orientation, as `in_pad`)."""
+    """Track copper overlaps the pad rectangle (either orientation, as `in_pad`), or a point of it the pad as turned."""
     assert pad.center is not None
     cx, cy = pad.center
     for hx, hy in {pad.half, (pad.half[1], pad.half[0])}:
@@ -146,7 +146,8 @@ def track_in_pad(path: tuple[XY, ...], width: float, pad: Item) -> bool:
         edges = list(pairwise((*corners, corners[0])))
         if any(_cross(a, b, c, d) for a, b in pairwise(path) for c, d in edges):
             return True
-    return False
+    # a pad turned by another angle reaches beyond both boxes at its ends (63/02)
+    return pad.angle is not None and any(pad_gap(p, pad) <= width / 2 for p in path)
 
 
 def _rect_dist(p: XY, cx: float, cy: float, hx: float, hy: float) -> float:

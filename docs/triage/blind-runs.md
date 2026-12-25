@@ -433,3 +433,21 @@ Tier 1 and tier 2 (constraints as `init` writes them) on the largest public file
 
 All lie within 10 s and 5 min. t1.open_net and t1.stale_fill now look at boxes in one table instead of item by item; their findings (7497)
 are the same on all 112 public boards that load.
+
+## Track stubs (phase-63/02)
+
+t2.track_stub over every net (in use it looks at group nets only) of the 104 public KiCad boards that load, against KiCad's `track_dangling`
+and `via_dangling`, and of the seven IPC-2581 testcases and BeagleBone Black.
+
+| | |
+|---|---|
+| boards without a stub longer than its track is wide | 64 of 104, the finished ones; most others are unfinished work |
+| only KiCad names it | tracks lying on other tracks of the net (no copper sticks out), ends inside the joint, copper without any pad, vias of areas |
+| only skewgate names it | an end on the pad of another net (KiCad calls it a short); an end that copper without a net touches; a project that ignores the rule; tracks to a via that nothing else uses |
+| IPC-2581 | none on testcases 3, 5, 9 and 10 and on BeagleBone Black; 14, 3, 29 and 54 on testcases 1, 6, 11 and 12, there mostly hatched areas drawn as lines |
+| time | under 3 s with all nets on most files, 46 s on the slowest, for its ground; under 1 s for the groups of the nine boards here |
+
+47. **Long pads turned by 45 degrees** were taken along the axes, so 46 good ends counted as free; a track that meets only the tip of
+    such a pad now joins it for every check. t1.open_net gives the same findings on the 121 files that load.
+48. **Vias on a negative plane without a net** counted as unused; the file does not say whose the plane is, so they are left out (D-260).
+49. **An end on a wrong pad** now names that pad and its net.

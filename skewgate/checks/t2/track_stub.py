@@ -14,7 +14,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import pairwise
 
-from skewgate.board.graph import Item, build_graph, in_pad, net_items, path_dist, touches, touching_pairs
+from skewgate.board.graph import EPS, Item, build_graph, in_pad, net_items, pad_gap, path_dist, touches, touching_pairs
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
@@ -43,7 +43,7 @@ def _holds(item: Item, p: tuple[float, float], grow: float = 0.0) -> bool:
         assert item.center is not None
         return math.dist(p, item.center) <= item.width / 2 + grow
     if item.kind == "pad":
-        return in_pad(p, item, grow)
+        return in_pad(p, item, grow) if item.angle is None else pad_gap(p, item) <= grow + EPS
     return touches(item, Item("via", -1, item.layers, (0, 0, 0, 0), center=p, width=2 * grow))
 
 
@@ -78,7 +78,9 @@ def _meets(track: Item, start: int, others: Iterable[Item]) -> float | None:
 
 
 def track_stubs(board: Board, net: str, items: list[Item]) -> list[Stub]:
-    """The dead branches of a net, longest first; copper without a pad is left out (t1.open_net counts pads)."""
+    """The dead branches of a net, longest first; copper without a pad is left out (t1.open_net counts pads). A via that
+    reaches a plane whose net the file does not give may lead on there (D-260)."""
+    planes = set(board.unknown_planes)
     near: dict[int, set[int]] = {i: set() for i in range(len(items))}
     for i, j in touching_pairs(items):
         near[i].add(j)
@@ -95,7 +97,7 @@ def track_stubs(board: Board, net: str, items: list[Item]) -> list[Stub]:
             continue
         others = [items[j] for j in sorted(near[i] & alive)]
         if item.kind == "via":
-            if len(others) > 1:
+            if len(others) > 1 or planes & item.layers:
                 continue
             assert item.center is not None
             top = min(item.layers, key=board.copper_layers.index)
@@ -121,7 +123,13 @@ def track_stubs(board: Board, net: str, items: list[Item]) -> list[Stub]:
                 continue
         alive.discard(i)
         on = sorted(near[i] & alive)
-        leads = [j for j in on if items[j].kind in ("track", "via") and _dead_now(items, near, alive, j, seen)]
+        leads = [
+            j
+            for j in on
+            if items[j].kind in ("track", "via")
+            and not (items[j].kind == "via" and planes & items[j].layers)
+            and _dead_now(items, near, alive, j, seen)
+        ]
         if len(on) == 1 and leads:
             j = leads[0]
             if j not in tail or tail[j].length < stub.length:
@@ -141,6 +149,16 @@ def _dead_now(
     return any((j, k) not in seen and not any(_holds(o, items[j].ends[k]) for o in others) for k in (0, 1))
 
 
+def _wrong_pad(board: Board, by_net: dict[str, list[Item]], stub: Stub) -> str | None:
+    """The pad of another net that the free end lies on, as U1.A5 (NET): the track went to the wrong pin."""
+    for net, items in sorted(by_net.items()):
+        for item in items if net != stub.net else ():
+            if item.kind == "pad" and stub.layer in item.layers and _holds(item, stub.at):
+                pad = board.pads[item.index]
+                return f"{pad.refdes}.{pad.pin} ({net})"
+    return None
+
+
 @check("t2.track_stub", 2)
 def track_stub(board: Board, constraints: Constraints) -> CheckResult:
     patterns = [(g.name, g.nets) for g in constraints.spec.groups]
@@ -158,6 +176,8 @@ def track_stub(board: Board, constraints: Constraints) -> CheckResult:
             if stub.length <= stub.width:
                 continue  # no longer than the track is wide: its round end, not a branch
             way = "ends in a via that nothing else uses" if stub.via else "ends free"
+            if not stub.via and (pad := _wrong_pad(board, by_net, stub)):
+                way = f"ends on {pad}, a pad of another net"
             findings.append(
                 Finding(
                     rule_id="t2.track_stub",

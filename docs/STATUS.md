@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-63/02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-63/03-release-0190](steps/phase-63/03-release-0190.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-62-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62
 
@@ -82,7 +82,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
-| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | pending | |
+| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | HASH |
 | [03-release-0190](steps/phase-63/03-release-0190.md) | pending | |
 | [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | pending | |
 
@@ -102,6 +102,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-stubs-on-public-boards — done (HASH)
+- What exists: track_stub.py `_wrong_pad`, turned pads, planes without a net; table in docs/triage/blind-runs.md
+- Next step will use: phase-62/03 as the pattern; CHANGELOG "Unreleased"; code of 8fb89b9 (0.18.0) for the old report
+- Run: uv run pytest -q tests/test_track_stub.py
+- Decision: none
+
 ### 01-track-stubs — done (1f514bf)
 - What exists: checks/t2/track_stub.py (`track_stubs`, `Stub`), method track-stub-length; none on the nine boards, under 1 s each
 - Next step will use: run all public boards against KiCad's track_dangling; docs/triage/blind-runs.md for the table
@@ -114,9 +120,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 62
 - Decision: D-270 (phase 63)
 - Open/problem: none
-
-### 03-release-0180 — done (8fb89b9)
-- What exists: version 0.18.0, CHANGELOG, tests/data/findings-0.17.0.json (code of 0.17.0, flyby-fixture)
-- Next step will use: scripts/gate_phase61.py as the pattern; board/net_names.py `shown`; open_net.py `not_checked`
-- Run: uv run pytest -q -m package
-- Decision: none; not published (D-093)

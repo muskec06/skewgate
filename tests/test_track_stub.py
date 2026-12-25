@@ -66,6 +66,15 @@ def test_an_end_on_an_area_leads_somewhere() -> None:
     assert _stubs(b) == []
 
 
+def test_an_end_on_the_wrong_pad() -> None:
+    b = _line().pad("U3", "7", "B", (5, 3)).track("A", [(5, 0), (5, 3)], width=0.1)
+    result = track_stub(b.build(), GROUPS)
+    assert isinstance(result, CheckResult)
+    assert [f.message for f in result.findings] == [
+        "3.00 mm of track after the last junction ends on U3.7 (B), a pad of another net"
+    ]
+
+
 def test_findings_on_group_nets_longer_than_the_width() -> None:
     b = _line().track("A", [(5, 0), (5, 2)], width=0.1).track("A", [(7, 0), (7, 0.1)], width=0.1)
     b.pad("U1", "2", "B", (0, 8)).pad("U2", "2", "B", (10, 8)).track("B", [(0, 8), (10, 8)])
@@ -78,3 +87,24 @@ def test_findings_on_group_nets_longer_than_the_width() -> None:
     assert result.note == "track stubs: 1 on 1 group nets"
     with pytest.raises(SkipCheck):
         track_stub(b.build(), constraints_from_data({"version": 1}))
+
+
+def test_an_end_on_a_turned_pad() -> None:
+    """The corner of a long pad at 45 degrees lies outside the box of its size either way round."""
+    b = _line().pad("U3", "1", "A", (5, 3), size=(2.4, 0.4)).track("A", [(5, 0), (5.7, 2.3)], width=0.1)
+    board = b.build()
+    feet = tuple(
+        fp.model_copy(update={"pads": tuple(p.model_copy(update={"angle": 45.0, "shape": "rect"}) for p in fp.pads)})
+        if fp.refdes == "U3"
+        else fp
+        for fp in board.footprints
+    )
+    board = board.model_copy(update={"footprints": feet})
+    assert track_stubs(board, "A", net_items(board)["A"]) == []
+
+
+def test_a_via_on_a_plane_without_a_net_may_lead_on() -> None:
+    """D-260: the file does not say whose the plane is."""
+    board = _line().track("A", [(5, 0), (5, 2)], width=0.1).via("A", (5, 2)).build()
+    known = board.model_copy(update={"unknown_planes": ("In1.Cu",)})
+    assert track_stubs(known, "A", net_items(known)["A"]) == []
