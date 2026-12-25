@@ -48,9 +48,9 @@ def run_board(
 ) -> Report:
     """As run_pipeline, on a board model already loaded (or modified, e.g. by skewgate.eval)."""
     constraints, notes = resolve(load_constraints(constraints_path), board)
-    other = [f"{model} = {name}" for model, name in board.layer_aliases.items() if model != name]
+    other = {model: name for model, name in board.layer_aliases.items() if model != name}
     if other:
-        notes.append(f"layers here and in the file: {', '.join(other)}")
+        notes.append(f"layers here and in the file: {', '.join(f'{model} = {name}' for model, name in other.items())}")
     open_limits = unverified(constraints)
     if open_limits:
         notes.append(f"constraints: {len(open_limits)} limit(s) not verified against their source")
@@ -70,5 +70,6 @@ def run_board(
         notes=tuple(notes),
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
         devices=tuple(d for run in runs for d in run.devices),
+        layer_names=other,
         unverified=tuple(s for s in unverified_sources(constraints) if any(f.source == s for f in findings)),
     )

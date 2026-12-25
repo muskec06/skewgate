@@ -10,6 +10,7 @@ groups are derived from net names when the board is known (`resolve`).
 
 from __future__ import annotations
 
+import fnmatch
 import functools
 import re
 from collections import Counter, defaultdict
@@ -220,11 +221,33 @@ def bus_labels(buses: list[tuple[PackFile, str | None]], nets: list[str]) -> lis
     return out
 
 
+def _known_layers(spec: ConstraintSet, board: Board) -> ConstraintSet:
+    """The board's own entries may name layers as the file of another tool does (D-263)."""
+    ours = {name: model for model, name in board.layer_aliases.items() if name not in board.copper_layers}
+
+    def known(pattern: str) -> tuple[str, ...]:
+        if pattern in ours:
+            return (ours[pattern],)
+        if any(fnmatch.fnmatchcase(layer, pattern) for layer in board.copper_layers):
+            return (pattern,)
+        return tuple(m for name, m in ours.items() if fnmatch.fnmatchcase(name, pattern)) or (pattern,)
+
+    layers = tuple(r.model_copy(update={"name": ours.get(r.name, r.name)}) for r in spec.layers)
+    twice = sorted(n for n, k in Counter(r.name for r in layers).items() if k > 1)
+    if twice:
+        raise ConstraintsError(f"layers: {', '.join(f'{n} ({board.layer_aliases[n]})' for n in twice)} has two entries")
+    targets = tuple(
+        t.model_copy(update={"layers": tuple(dict.fromkeys(m for p in t.layers for m in known(p)))})
+        for t in spec.impedance
+    )
+    return spec.model_copy(update={"layers": layers, "impedance": targets}) if ours else spec
+
+
 def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[str]]:
     """Merge included packs (and their derived lane groups) under the board's constraints."""
-    spec = constraints.spec
+    spec = _known_layers(constraints.spec, board)
     if not spec.includes:
-        return constraints, []
+        return constraints.model_copy(update={"spec": spec}), []
     base = Path(constraints.source).parent if constraints.source else None
     merged: dict[str, dict[str, object]] = {section: {} for section in _SECTIONS}
     notes: list[str] = []

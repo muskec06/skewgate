@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-60/02-names-of-the-file](steps/phase-60/02-names-of-the-file.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-60/03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-59-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59
 
@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
-| [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | pending | |
+| [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | HASH |
 | [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | pending | |
 | [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
 
@@ -99,6 +99,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-names-of-the-file — done (HASH)
+- What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
+- Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
+- Run: uv run pytest -q tests/test_layer_names.py
+- Decision: D-263
+
 ### 01-ipc-speed — done (4061cad)
 - What exists: load.py `load_board` rests the garbage collector; ipc2581.py corners as pairs (`xy`, `_arc_mid`, `_curve`), pads and holes by index; foreign.py `Places`
 - Next step will use: `Board.layer_aliases`; report/text, page and pull request writers; pipeline.py note "layers here and in the file"
@@ -111,9 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 59
 - Decision: D-262 (phase 60)
 - Open/problem: none
-
-### 03c-pins-without-functions — done (23766dd)
-- What exists: constraints/zynqps.py `on_processor`; init.py notes on lanes without a strobe and on Zynq packages without a table; tests/test_pins_without_functions.py
-- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)
-- Run: uv run pytest -q tests/test_pins_without_functions.py
-- Decision: D-261

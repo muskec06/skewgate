@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03c-pins-without-functions — done (23766dd)
+- What exists: constraints/zynqps.py `on_processor`; init.py notes on lanes without a strobe and on Zynq packages without a table; tests/test_pins_without_functions.py
+- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)
+- Run: uv run pytest -q tests/test_pins_without_functions.py
+- Decision: D-261
+
 ### 03b-release-0160 — done (3ed8e90)
 - What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0

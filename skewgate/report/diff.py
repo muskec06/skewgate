@@ -11,9 +11,12 @@ CHANGE_FRACTION of the old value. The output order is deterministic.
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import partial
 
 from skewgate.report.model import Finding, Report
+from skewgate.report.names import in_file_words
 
 CHANGE_FRACTION = 0.01
 
@@ -28,6 +31,8 @@ def key(f: Finding) -> Key:
 class FindingsDiff:
     old_board: str
     new_board: str
+    old_names: Callable[[str], str] = str  # to the layer names of each file
+    new_names: Callable[[str], str] = str
     new: list[Finding] = field(default_factory=lambda: list[Finding]())
     gone: list[Finding] = field(default_factory=lambda: list[Finding]())
     changed: list[tuple[Finding, Finding]] = field(default_factory=lambda: list[tuple[Finding, Finding]]())
@@ -54,7 +59,7 @@ def _grouped(findings: tuple[Finding, ...]) -> dict[Key, list[Finding]]:
 
 
 def diff_reports(old: Report, new: Report) -> FindingsDiff:
-    result = FindingsDiff(old.board, new.board)
+    result = FindingsDiff(old.board, new.board, partial(in_file_words, old), partial(in_file_words, new))
     before, after = _grouped(old.findings), _grouped(new.findings)
     for k in sorted(before.keys() | after.keys()):
         olds, news = before.get(k, []), after.get(k, [])
@@ -87,9 +92,9 @@ def lines(d: FindingsDiff) -> list[str]:
     out = [
         f"{d.old_board} -> {d.new_board}: {c['new']} new, {c['gone']} gone, {c['changed']} changed, {c['same']} same"
     ]
-    out += [f"  new: {_name(f)}: {_value(f)}" for f in d.new]
-    out += [f"  gone: {_name(f)}: {_value(f)}" for f in d.gone]
-    out += [f"  changed: {_name(n)}: {_value(o)} -> {_value(n)}" for o, n in d.changed]
+    out += [f"  new: {d.new_names(_name(f))}: {_value(f)}" for f in d.new]
+    out += [f"  gone: {d.old_names(_name(f))}: {_value(f)}" for f in d.gone]
+    out += [f"  changed: {d.new_names(_name(n))}: {_value(o)} -> {_value(n)}" for o, n in d.changed]
     return out
 
 
@@ -103,10 +108,14 @@ def markdown(d: FindingsDiff) -> str:
     ]
     if d.new or d.gone or d.changed:
         out += ["", "| Change | Rule | Subject | Layer | Before | After |", "| --- | --- | --- | --- | --- | --- |"]
-        out += [f"| new | {f.rule_id} | {f.subject} | {f.layer or ''} | | {_value(f)} |" for f in d.new]
-        out += [f"| gone | {f.rule_id} | {f.subject} | {f.layer or ''} | {_value(f)} | |" for f in d.gone]
         out += [
-            f"| changed | {n.rule_id} | {n.subject} | {n.layer or ''} | {_value(o)} | {_value(n)} |"
+            f"| new | {f.rule_id} | {d.new_names(f'{f.subject} | {f.layer or ""}')} | | {_value(f)} |" for f in d.new
+        ]
+        out += [
+            f"| gone | {f.rule_id} | {d.old_names(f'{f.subject} | {f.layer or ""}')} | {_value(f)} | |" for f in d.gone
+        ]
+        out += [
+            f"| changed | {n.rule_id} | {d.new_names(f'{n.subject} | {n.layer or ""}')} | {_value(o)} | {_value(n)} |"
             for o, n in d.changed
         ]
     return "\n".join(out) + "\n"

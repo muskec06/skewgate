@@ -17,6 +17,7 @@ from skewgate.report.causes import UNVERIFIED, by_kicad, capped, causes, headlin
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
+from skewgate.report.names import in_file_words
 from skewgate.report.write import device_parts, sort_findings
 
 type Triage = dict[tuple[str, str], str]
@@ -190,4 +191,4 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         rows = [f"<li>{_e(m)}: {_e(METHODS.get(m, 'not in this version of skewgate'))}</li>" for m in used]
         out += ["<h2>Measurement methods</h2>", "<ul>", *rows, "</ul>"]
     out += ["</body>", "</html>"]
-    return "\n".join(out) + "\n"
+    return in_file_words(report, "\n".join(out) + "\n", markup=True)

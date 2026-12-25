@@ -93,8 +93,8 @@ uv run skewgate constraints init export/board.xml --out constraints.yaml
 uv run skewgate watch export/board.xml --tier 1 --constraints constraints.yaml
 ```
 
-Copper layers are renamed by stack order to F.Cu, In1.Cu, ..., B.Cu, so constraints.yaml
-uses those names; the report lists them beside those of the file (D-047). KiCad's DRC is left out. Give by hand what `init` names under
+Reports, the page and `diff` name copper layers as the file does. constraints.yaml takes the file's names or KiCad's
+(by stack order F.Cu, In1.Cu, ..., B.Cu), which `init` writes and findings.json keeps (D-047, D-263). KiCad's DRC is left out. Give by hand what `init` names under
 `fill:`. Tried on a DDR3 board that Allegro wrote (docs/triage/blind-runs.md), not on one from Xpedition. Not in IPC-2581: die
 lengths (give `fpga.package_delays`), pin functions and net classes. Pour the copper areas and enter the
 stackup before the export: KiCad leaves out areas that are not filled and makes up a stackup that is missing (D-257).

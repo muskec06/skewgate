@@ -5,6 +5,11 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+### Added
+
+- IPC-2581 files: the text report, the page and `diff` name copper layers as the file does; constraints.yaml accepts those
+  names beside KiCad's. findings.json keeps its names and gains `layer_names`.
+
 ### Changed
 
 - Boards load in half the time or less, KiCad and IPC-2581 files alike; findings are the same.

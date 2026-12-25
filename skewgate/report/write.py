@@ -9,6 +9,7 @@ from pathlib import Path
 
 from skewgate.report.causes import UNVERIFIED, causes, headline, worst
 from skewgate.report.model import DeviceRow, Finding, Report
+from skewgate.report.names import in_file_words
 
 MAX_LINES = 40
 NOT_CHECKED_LINES = 8
@@ -118,4 +119,4 @@ def summary(report: Report) -> str:
     room = MAX_LINES - len(tail)
     if len(lines) > room:
         lines = [*lines[: room - 1], f"... {len(lines) - (room - 1)} more lines in findings.json"]
-    return "\n".join([*lines, *tail])
+    return in_file_words(report, "\n".join([*lines, *tail]))
