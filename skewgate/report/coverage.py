@@ -14,6 +14,7 @@ import fnmatch
 from collections.abc import Iterable
 
 from skewgate.board.model import Board
+from skewgate.board.net_names import shown as as_shown
 from skewgate.constraints.model import Constraints
 from skewgate.constraints.schema import Group
 from skewgate.report.model import CheckRun
@@ -66,7 +67,9 @@ def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], ru
             out.append(f"group {g.name}: no limit for {', '.join(rules)}")
         for pattern in g.nets:
             if not any(fnmatch.fnmatchcase(n, pattern) for n in names):
-                out.append(f"group {g.name}: net pattern {pattern} matches no net on the board")
+                other = any(n != as_shown(n) and fnmatch.fnmatchcase(as_shown(n), pattern) for n in names)
+                hint = "; put * for its special characters, which KiCad stores as words" if other else ""
+                out.append(f"group {g.name}: net pattern {pattern} matches no net on the board{hint}")
     if (line := _default_stack(board)) is not None:
         out.append(line)
     if board.unknown_planes:

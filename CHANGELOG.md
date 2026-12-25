@@ -9,6 +9,9 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - t1.open_net names the nets that are complete only if areas without a fill in the file are poured, in its note and under "not checked";
   the report said "0 open" on boards with hundreds of missing connections in KiCad's DRC (D-268).
+- Reports write net names as KiCad shows them, `EN/PWRON` for `EN{slash}PWRON`; findings.json and constraints.yaml keep the stored form. A
+  group's net pattern typed from the screen gets a hint (D-269).
+- A change below 0.01 mm reads "under 0.01 mm" instead of "0.00 mm".
 
 ## 0.17.0 — 2026-12-25
 

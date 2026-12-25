@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-62/02-names-as-shown](steps/phase-62/02-names-as-shown.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-62/03-release-0180](steps/phase-62/03-release-0180.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-61-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61
 
@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-areas-without-fill](steps/phase-62/01-areas-without-fill.md) | done | 3d65a67 |
-| [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | pending | |
+| [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | done | HASH |
 | [03-release-0180](steps/phase-62/03-release-0180.md) | pending | |
 | [04-phase62-gate](steps/phase-62/04-phase62-gate.md) | pending | |
 
@@ -101,6 +101,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-names-as-shown — done (HASH)
+- What exists: board/net_names.py `shown`; report/names.py applies it on output; coverage.py hint; causes.py "under 0.01 mm"
+- Next step will use: phase-61/03 as the pattern; CHANGELOG "Unreleased"; code of 4c7d3fd (0.17.0) for the old report
+- Run: uv run pytest -q tests/test_shown_names.py
+- Decision: D-269; names stay stored inside, so constraints and triage files need no change
+
 ### 01-areas-without-fill — done (3d65a67)
 - What exists: checks/t1/open_net.py `_by_outline`; its nets in the note and `not_checked`
 - Next step will use: report/names.py `in_file_words` (display only: names inside skewgate stay raw, the .kicad_dru needs them)
@@ -113,9 +119,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 61
 - Decision: D-267 (phase 62)
 - Open/problem: none
-
-### 03-release-0170 — done (4c7d3fd)
-- What exists: version 0.17.0, CHANGELOG, tests/data/findings-0.16.0.json (code of 0.16.0, flyby-fixture)
-- Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`
-- Run: uv run pytest -q -m package
-- Decision: none; not published (D-093)

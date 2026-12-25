@@ -100,7 +100,10 @@ def _span(findings: tuple[Finding, ...] | list[Finding], action: str) -> str:
     if not values:
         return ""
     digits = 3 if action in ("width", "clearance") else 2
-    lo, hi = f"{min(values):.{digits}f}", f"{max(values):.{digits}f}"
+    least = 10**-digits
+    if max(values) < least:
+        return f"under {least} mm"
+    lo, hi = f"{max(min(values), least):.{digits}f}", f"{max(values):.{digits}f}"
     return f"{lo} mm" if lo == hi else f"{lo} to {hi} mm"
 
 

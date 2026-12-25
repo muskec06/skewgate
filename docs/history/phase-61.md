@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0170 — done (4c7d3fd)
+- What exists: version 0.17.0, CHANGELOG, tests/data/findings-0.16.0.json (code of 0.16.0, flyby-fixture)
+- Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-large-boards — done (3399d2c)
 - What exists: foreign.py `Places` as arrays, planes.py `_in_box`, graph.py `build_graph` with one box table; table in docs/triage/blind-runs.md
 - Next step will use: docs/steps/phase-59 03b as the pattern; CHANGELOG "Unreleased"; tests/data/findings-0.15.0.json
