@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-56/03-release-0130](steps/phase-56/03-release-0130.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-56/04-phase56-gate](steps/phase-56/04-phase56-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-55-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
 
@@ -76,7 +76,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
 | [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | 92cb453 |
-| [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
+| [03-release-0130](steps/phase-56/03-release-0130.md) | done | HASH |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
 
 ## Open items
@@ -95,6 +95,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0130 — done (HASH)
+- What exists: version 0.13.0 (pyproject, CHANGELOG, goldens, docs/review.md); tests/data/findings-0.12.0.json written by the code of e8ca422.
+- Next step will use: gate_phase54.release / old_report as the model (VERSION 0.13.0, OLD 0.12.0); causes.py `headline`, `worst`; gate_phase55's parts.
+- Run: `uv run pytest -q -m package tests/test_package.py`
+- Decision: none. Own findings of the nine boards here are the same with the code of 0.12.0 and 0.13.0.
+- Open/problem: not published (D-093, the owner's decision).
+
 ### 02-cited-before-guessed — done (92cb453)
 - What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
 - Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
@@ -110,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-248 (apart, "499 or more"; findings.json unchanged). Own error/warning here: artix 61/19, butterstick 60/0, tester 24/49,
   flyby 3/5, hdi 4/2, mpsoc 4/0, polarfire-som 0/0, zynq7020 24/1, zynq7035 101/135.
 - Open/problem: library warnings stay findings, so that older reports compare.
-
-### 04-phase55-gate — done (b533d8f)
-- What exists: scripts/gate_phase55.py -> evals/phase55_gate.json PASS; phase-56 step files; report docs/reports/2026-12-25-phase-55-phase-end.md
-- Next step will use: docs/steps/phase-56/01-own-first.md; skewgate/report/write.py `summary`
-- Run: python3 scripts/run_gates.py 55
-- Decision: D-247 (phase 56)
-- Open/problem: none

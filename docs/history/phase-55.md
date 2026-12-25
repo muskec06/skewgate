@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase55-gate — done (b533d8f)
+- What exists: scripts/gate_phase55.py -> evals/phase55_gate.json PASS; phase-56 step files; report docs/reports/2026-12-25-phase-55-phase-end.md
+- Next step will use: docs/steps/phase-56/01-own-first.md; skewgate/report/write.py `summary`
+- Run: python3 scripts/run_gates.py 55
+- Decision: D-247 (phase 56)
+- Open/problem: none
+
 ### 03-maker-boards — done (ba19080)
 - What exists: docs/triage/blind-runs.md, sixth round; init.py `_strobed`, `_is_dram`, `_die_hint`; no DDR pack for SDR SDRAM, HyperRAM, PSRAM.
 - Next step will use: gate parts packs (limits of the four packs), parts, no pack without strobes; findings of the own boards.

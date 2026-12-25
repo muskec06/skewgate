@@ -3,6 +3,31 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.13.0 — 2026-12-25
+
+Phases 55-56 (not published to a package index, D-093). DDR3 on Altera and Gowin and LPDDR4 on Efinix get their maker's limits, and the
+report starts with skewgate's own findings. Findings on a board with your own constraints do not change; the text around them does.
+
+### Added
+
+- Packs `altera-ddr3` (Arria 10, Cyclone 10 GX, Stratix V, Arria V GZ), `altera-ddr3-balanced` (Cyclone V, Arria V: no write leveling),
+  `efinix-lpddr4` (Titanium, Topaz) and `gowin-ddr3` (GW2A, GW3A, GW5A); `constraints init` takes them by part name. Altera and Efinix
+  call their numbers recommendations, and the packs say so (D-245).
+- `within` in a pack: groups whose nets are matched to each other, whatever the lane rules of the other pack refer to.
+- `unverified` in findings.json: the sources of findings that are marked `verified: false` in the constraints (D-249).
+
+### Changed
+
+- The summary and the page count KiCad's DRC apart from skewgate's findings and after them. A count at which KiCad stops listing reads
+  "499 or more" or "199 or more" (D-248).
+- Findings against a value that `constraints init` guessed read "limit not verified" and come after those against a cited limit. The five
+  worst show at most two of one cause (D-249).
+
+### Fixed
+
+- `constraints init` no longer writes DDR3 limits for SDR SDRAM, HyperRAM or PSRAM (D-246).
+- `constraints init` no longer asks for the package's speed when the pads store delays in ps.
+
 ## 0.12.0 — 2026-12-25
 
 Phases 51-54 (not published to a package index, D-093). LPDDR4 is checked, and DDR3, DDR4 and LPDDR4 on Microchip PolarFire get their
