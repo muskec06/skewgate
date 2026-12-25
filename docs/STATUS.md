@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-56/01-own-first](steps/phase-56/01-own-first.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-56/02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-55-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
 
@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-own-first](steps/phase-56/01-own-first.md) | pending | |
+| [01-own-first](steps/phase-56/01-own-first.md) | done | HASH |
 | [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | pending | |
 | [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
@@ -95,6 +95,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-own-first — done (HASH)
+- What exists: skewgate/report/causes.py `headline`, `capped`, `by_kicad`; summary and page count KiCad's DRC apart and after the own findings.
+- Next step will use: write.py `_worst_first`, causes.py `causes`; the source of a finding (init's end in "guess: check").
+- Run: `uv run pytest -q tests/test_report_order.py`
+- Decision: D-248 (apart, "499 or more"; findings.json unchanged). Own error/warning here: artix 61/19, butterstick 60/0, tester 24/49,
+  flyby 3/5, hdi 4/2, mpsoc 4/0, polarfire-som 0/0, zynq7020 24/1, zynq7035 101/135.
+- Open/problem: library warnings stay findings, so that older reports compare.
+
 ### 04-phase55-gate — done (b533d8f)
 - What exists: scripts/gate_phase55.py -> evals/phase55_gate.json PASS; phase-56 step files; report docs/reports/2026-12-25-phase-55-phase-end.md
 - Next step will use: docs/steps/phase-56/01-own-first.md; skewgate/report/write.py `summary`
@@ -108,10 +116,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_lpddr4_init.py tests/test_maker_packs.py`
 - Decision: D-246 (a DDR pack needs a strobe name on the board).
 - Open/problem: no public KiCad board with DDR3 beside an Altera or Gowin part was found; those packs are tested on built boards only.
-
-### 02-maker-packs — done (2b811df)
-- What exists: rules/altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3.yaml; init.py `MAKER_PACKS` and four families; `within` in PackFile.
-- Next step will use: `skewgate constraints init` on public boards with 5C, 5A, 10CX, GW2A, GW5A, Ti parts.
-- Run: `uv run pytest -q tests/test_maker_packs.py`
-- Decision: D-245 (recommendations are named as such; lengths only at the document's speed; `within`).
-- Open/problem: Gowin's clock length and its +/-50 mil between groups are notes, not checks; DDR4 on Arria 10 still gets AMD's limits with a note.

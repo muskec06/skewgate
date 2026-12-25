@@ -7,8 +7,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from skewgate.report.causes import causes
-from skewgate.report.model import DeviceRow, Finding, Report, Severity
+from skewgate.report.causes import by_kicad, causes, headline
+from skewgate.report.model import DeviceRow, Finding, Report
 
 MAX_LINES = 40
 NOT_CHECKED_LINES = 8
@@ -82,9 +82,13 @@ def device_lines(report: Report) -> list[str]:
     return lines
 
 
+def _worst_first(f: Finding) -> tuple[object, ...]:
+    """KiCad's findings after skewgate's, whatever their severity."""
+    return by_kicad(f.rule_id), f.severity.rank, -f.excess(), f.sort_key()
+
+
 def summary(report: Report) -> str:
     """Text summary of at most MAX_LINES lines; what was not checked is never the part that is cut."""
-    counts = report.counts()
     ok = sum(1 for r in report.checks if r.status == "ok")
     skipped = [r for r in report.checks if r.status != "ok"]
     lines = [
@@ -92,7 +96,7 @@ def summary(report: Report) -> str:
         f"board: {report.board}  tiers: {','.join(map(str, report.tiers))}"
         f"  constraints: {report.constraints or 'none'}",
         f"checks: {ok} run, {len(skipped)} not run",
-        "findings: " + ", ".join(f"{counts[s]} {s.value}" for s in Severity),
+        *(f"{who}: " + ", ".join(f"{n} {s.value}" for s, n in row.items()) for who, row in headline(report.findings)),
     ]
     lines.extend(report.notes)
     lines.extend(f"{r.note}" for r in report.checks if r.note)
@@ -106,7 +110,7 @@ def summary(report: Report) -> str:
     lines.extend(device_lines(report))
     if report.findings:
         lines.append("worst:")
-        worst = sorted(report.findings, key=lambda f: (f.severity.rank, -f.excess(), f.sort_key()))[:5]
+        worst = sorted(report.findings, key=_worst_first)[:5]
         lines.extend(f"  {describe(f)}" for f in worst)
     gaps = list(report.not_checked)
     tail: list[str] = []

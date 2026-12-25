@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-maker-packs — done (2b811df)
+- What exists: rules/altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3.yaml; init.py `MAKER_PACKS` and four families; `within` in PackFile.
+- Next step will use: `skewgate constraints init` on public boards with 5C, 5A, 10CX, GW2A, GW5A, Ti parts.
+- Run: `uv run pytest -q tests/test_maker_packs.py`
+- Decision: D-245 (recommendations are named as such; lengths only at the document's speed; `within`).
+- Open/problem: Gowin's clock length and its +/-50 mil between groups are notes, not checks; DDR4 on Arria 10 still gets AMD's limits with a note.
+
 ### 01-maker-sources — done (876c713)
 - What exists: docs/triage/pack-sources.md, section "Other FPGA makers": six rows with document, section and number.
 - Next step will use: that section; rules/polarfire-ddr3.yaml and init.py `FAMILIES`, `POLARFIRE` as the model.

@@ -20,7 +20,7 @@ from skewgate.pipeline import run_pipeline
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = ROOT / "docs" / "review.md"
-NEEDS_KICAD = ("findings: ", "19 same")  # excerpts that count KiCad's own DRC findings
+NEEDS_KICAD = ("KiCad's own DRC: ", "19 same")  # excerpts that count KiCad's own DRC findings
 
 
 def _blocks() -> list[tuple[str, str]]:

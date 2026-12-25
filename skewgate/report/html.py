@@ -13,7 +13,7 @@ from html import escape
 
 from skewgate.report.baseline import compare
 from skewgate.report.board_map import board_map
-from skewgate.report.causes import causes
+from skewgate.report.causes import by_kicad, capped, causes, headline
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
@@ -66,7 +66,7 @@ def _table(
 
 
 def _verdict(f: Finding, triage: Triage) -> str:
-    if f.rule_id.startswith("kicad."):
+    if by_kicad(f.rule_id):
         return "-"  # KiCad DRC findings are not triaged (D-086)
     v = triage.get((f.rule_id, f.subject), "untriaged")
     return f'<span class="{v}">{_e(v)}</span>'
@@ -75,7 +75,6 @@ def _verdict(f: Finding, triage: Triage) -> str:
 def render_html(report: Report, triage: Triage | None = None, previous: Report | None = None) -> str:
     """The report; with a triage file each finding shows its verdict, with an earlier run whether
     it is new or changed (D-099)."""
-    counts = report.counts()
     keys = [(f.rule_id, f.subject) for f in report.findings]
     review: list[str] = []
     if triage is not None:
@@ -111,9 +110,12 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         f"<li>constraints: <code>{_e(report.constraints or 'none')}</code>"
         + (f" (sha256 {_e(report.constraints_sha256[:12])})" if report.constraints_sha256 else "")
         + "</li>",
-        "<li>findings: "
-        + ", ".join(f'<span class="{s.value}">{counts[s]} {s.value}</span>' for s in Severity)
-        + "</li>",
+        *(
+            f"<li>{_e(who)}: "
+            + ", ".join(f'<span class="{s.value}">{n} {s.value}</span>' for s, n in row.items())
+            + "</li>"
+            for who, row in headline(report.findings)
+        ),
         *review,
         "</ul>",
     ]
@@ -138,10 +140,11 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
     out.append("<h2>Findings by rule</h2>")
     if not by_rule:
         out.append("<p>No findings.</p>")
-    for rule_id in sorted(by_rule):
+    for rule_id in sorted(by_rule, key=lambda r: (by_kicad(r), r)):
         items = by_rule[rule_id]
         sev = Counter(f.severity for f in items)
-        out.append(f"<h3>{_e(rule_id)} ({', '.join(f'{sev[s]} {s.value}' for s in Severity if sev[s])})</h3>")
+        counts = (f"{sev[s]}{' or more' if capped(rule_id, sev[s]) else ''} {s.value}" for s in Severity if sev[s])
+        out.append(f"<h3>{_e(rule_id)} ({', '.join(counts)})</h3>")
         rows = [
             [
                 *([_verdict(f, triage)] if triage is not None else []),

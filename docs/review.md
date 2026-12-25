@@ -14,9 +14,12 @@ uv run skewgate check boards/hdi-fixture/hdi-fixture.kicad_pcb --tier 3 \
 ```
 
 ```
-findings: 9 error, 10 warning, 0 info
+findings: 4 error, 2 warning, 0 info
+KiCad's own DRC: 5 error, 8 warning, 0 info
   error t1.skew DQ3 at (0, 2.4, F.Cu): measured 20.098 ps, limit 10 ps (routed-delay) [skewgate HDI fixture targets 1, ...]
 ```
+
+KiCad lists at most 499 or 199 violations of a kind; a count that reaches that reads "499 or more" (D-248).
 
 Exit code 1 means error findings, 2 that a check could not run. `--tier 1` is the fast loop
 of own checks; tier 2 adds KiCad's DRC (kicad-cli, D-148); `--tier 3` adds the field solves. A rerun
