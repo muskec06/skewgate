@@ -14,7 +14,7 @@ sheet, and a board without a stackup looked free of stubs. Version 0.14.0.
 | 57/02 init-to-do | a3938a2 | what to fill in comes before init's choices (D-252) |
 | 57/03 second-look | 8d0c543 | own count on 46 public boards; `addsublayer`, missing stackup (D-253) |
 | 57/03b release-0140 | e947af7 | version 0.14.0 with a release note |
-| 57/04 phase57-gate | HASH | gate PASS; phase 58 written |
+| 57/04 phase57-gate | 4101d20 | gate PASS; phase 58 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

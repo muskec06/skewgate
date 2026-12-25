@@ -17,4 +17,4 @@
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | a3938a2 |
 | [03-second-look](steps/phase-57/03-second-look.md) | done | 8d0c543 |
 | [03b-release-0140](steps/phase-57/03b-release-0140.md) | done | e947af7 |
-| [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | done | HASH |
+| [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | done | 4101d20 |
