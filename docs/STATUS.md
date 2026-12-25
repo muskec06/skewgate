@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
-| [02-large-boards](steps/phase-61/02-large-boards.md) | done | HASH |
+| [02-large-boards](steps/phase-61/02-large-boards.md) | done | 3399d2c |
 | [03-release-0170](steps/phase-61/03-release-0170.md) | pending | |
 | [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
 
@@ -100,7 +100,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-large-boards — done (HASH)
+### 02-large-boards — done (3399d2c)
 - What exists: foreign.py `Places` as arrays, planes.py `_in_box`, graph.py `build_graph` with one box table; table in docs/triage/blind-runs.md
 - Next step will use: docs/steps/phase-59 03b as the pattern; CHANGELOG "Unreleased"; tests/data/findings-0.15.0.json
 - Run: uv run skewgate check <board> --tier 1
