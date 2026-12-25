@@ -77,8 +77,8 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-altium](steps/phase-59/01-altium.md) | done | HASH |
-| [02-cadence](steps/phase-59/02-cadence.md) | done | HASH |
+| [01-altium](steps/phase-59/01-altium.md) | done | cfe91a7 |
+| [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | pending | |
 | [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | pending | |
 
@@ -98,14 +98,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-cadence — done (HASH)
+### 02-cadence — done (cfe91a7)
 - What exists: ipc2581.py `etched`, `_on_copper`; `Board.unknown_planes`; open_net.py `_beyond_doubt`; tests/test_ipc_negative.py; the table of files in docs/triage/blind-runs.md
 - Next step will use: BeagleBone Black (MT41K256M16 on DDR_* nets, 6 layers) from the IPC-2581 file; constraints/init.py `build`
 - Run: uv run pytest -q tests/test_ipc_negative.py tests/test_ipc_shapes.py
 - Decision: D-260 (negative planes; turned first, then mirrored)
 - Open/problem: findings on IPC-2581 files change, so a release 0.16.0 is due before the gate; same commit as 59/01
 
-### 01-altium — done (HASH)
+### 01-altium — done (cfe91a7)
 - What exists: ipc2581.py `_number`, `_function`, pads and holes under PadStack; coverage.py line "no pad has a net"; tests/test_ipc_altium.py
 - Next step will use: the same reader on Allegro files
 - Run: uv run pytest -q tests/test_ipc_altium.py
