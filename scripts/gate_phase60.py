@@ -111,6 +111,7 @@ def layer_names(boards: Loaded) -> dict[str, object]:
     return {"boards": rows, "pass": ok}
 
 
+@shared_runs.once("gate60-functions")
 def functions(boards: Loaded) -> dict[str, object]:
     path, board, constraints = boards[FPGA_BOARD]
     (entry,) = [f for f in constraints.spec.fpga if f.xdc]
