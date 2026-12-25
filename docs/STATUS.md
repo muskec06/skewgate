@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-own-first](steps/phase-56/01-own-first.md) | done | c316f8a |
-| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | HASH |
+| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | done | 92cb453 |
 | [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
 | [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
 
@@ -95,7 +95,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-cited-before-guessed — done (HASH)
+### 02-cited-before-guessed — done (92cb453)
 - What exists: causes.py `worst`, `causes(findings, unverified)`; packs.py `unverified_sources`; `Report.unverified` in findings.json.
 - Next step will use: docs/steps/phase-54/03-release-0120.md; tests/data/findings-0.11.0.json as the model for findings-0.12.0.json
   (it has to come from the code of tag-less 0.12.0, commit e8ca422, on flyby-fixture).
