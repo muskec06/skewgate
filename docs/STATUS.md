@@ -82,7 +82,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-areas-without-fill](steps/phase-62/01-areas-without-fill.md) | done | 3d65a67 |
 | [02-names-as-shown](steps/phase-62/02-names-as-shown.md) | done | 66b3446 |
-| [03-release-0180](steps/phase-62/03-release-0180.md) | done | HASH |
+| [03-release-0180](steps/phase-62/03-release-0180.md) | done | 8fb89b9 |
 | [04-phase62-gate](steps/phase-62/04-phase62-gate.md) | pending | |
 
 ## Open items
@@ -101,7 +101,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0180 — done (HASH)
+### 03-release-0180 — done (8fb89b9)
 - What exists: version 0.18.0, CHANGELOG, tests/data/findings-0.17.0.json (code of 0.17.0, flyby-fixture)
 - Next step will use: scripts/gate_phase61.py as the pattern; board/net_names.py `shown`; open_net.py `not_checked`
 - Run: uv run pytest -q -m package
