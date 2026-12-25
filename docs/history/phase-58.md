@@ -2,6 +2,20 @@
 
 ## Handoff notes
 
+### 03b-release-0150 — done (e1770d0)
+- What exists: version 0.15.0; CHANGELOG entry; tests/data/findings-0.14.0.json (flyby-fixture, written by the 0.14.0 code)
+- Next step will use: scripts/gate_phase57.py as the model of gate_phase58.py, with old_report on 0.14.0
+- Run: uv run pytest -q -m package
+- Open/problem: not published (D-093)
+
+### 03-two-readers — done (6441b2a)
+- What exists: ipc2581.py `_shapes`, `_rounded`, `_area`; coverage.py `_default_stack`; load.py `_track_layer`; tests/test_ipc_shapes.py
+- Next step will use: findings-0.14.0.json written by the 0.14.0 code (e947af7), CHANGELOG, docs/review.md
+- Run: uv run pytest -q tests/test_ipc_shapes.py; uv run pytest -q -m kicad tests/test_reader_equivalence.py
+- Decision: D-257 (what the IPC-2581 reader takes; a stackup nobody entered is named; an empty board is an error)
+- Checked: 88 public boards read twice; every difference in findings comes from the export
+- Open/problem: 0.15.0 release step added before the gate (03b), as findings changed in 58/01 and 58/02
+
 ### 02-read-them — done (7e7019d)
 - What exists: graphics.py `drawn_pad`, `pad_zones`; graph.py `pad_corners`, `zones_overlap` (common edge); `Zone.drawn`
 - Next step will use: tests/test_reader_equivalence.py; board/ipc2581.py; `kicad-cli pcb export ipc2581`

@@ -218,6 +218,7 @@ class Board(_Frozen):
     vias: tuple[Via, ...] = ()
     zones: tuple[Zone, ...] = ()
     unread: dict[str, list[str]] = {}  # copper the reader knows of but does not take as drawn -> its nets (D-255)
+    unknown_planes: tuple[str, ...] = ()  # negative planes: the file does not say of which net their copper is (D-260)
 
     @property
     def copper_layers(self) -> tuple[str, ...]:

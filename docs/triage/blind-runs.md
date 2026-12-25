@@ -362,3 +362,25 @@ Colons in net names become underscores there, and pads that lie on each other co
 
 The line about a made-up stackup also comes up on a board of this repository: artix-dc-scm has seven dielectrics of 0.1857 mm with er 4.5.
 Its findings on impedance and delay rest on that stack.
+
+Steps 59/01 and 59/02 read the public IPC-2581 files that never were KiCad files: Altium exports (revisions A and B) and those of Cadence
+Allegro (test cases of the IPC-2581 consortium and BeagleBone Black). The files stay outside the repository.
+
+| file | written by | pads | vias | open nets before | now | what is left |
+|---|---|---:|---:|---:|---:|---|
+| switch_board, PCB2, LDO-PCB, two bus boards | Altium | 17-68 | 0-14 | "0", without any pad | 0 | |
+| testcase 1 | Allegro | 8111 | 5516 | 9 | 0 | 7 nets not judged: four negative planes without a net |
+| testcase 5 | Allegro | 3835 | 2817 | 8 | 0 | 4 nets not judged, as above |
+| testcases 6, 9, 12 | Allegro | 238-4467 | 143-2250 | 0 | 0 | |
+| testcase 10 | Allegro | 1746 | 1759 | 16 | 4 | supply pads with no copper of their net near them in the file; 12 nets not judged |
+| testcase 3 | Allegro | 487 | 108 | 5 | 5 | supply pads with no track, via or area in the file |
+| testcase 11 | Allegro | 312 | 177 | 3 | 3 | two pads on one layer, their tracks on another; one more pad not joined |
+| BeagleBone Black | Allegro | 1710 | 854 | 1 | 1 | an area with a clearance hole around a via of its own net |
+
+39. **Pads and holes under `PadStack`** (Altium) were not read; a file whose pads have no net now has a line under "not checked".
+40. **Negative planes** (Allegro) hold what is etched away. Read as copper they joined nothing. Where the reliefs name one net, the plane is
+    built from the outer edge less the holes; where the file has no relief, it is named and what may be joined on it is not judged.
+41. **Turned and mirrored pads** were mirrored first. Allegro turns first: oblong pads at 45 degrees missed their own tracks.
+42. **C-shaped pads** have no copper in their middle, where the pad is said to be; it now stands at the nearest place on its copper.
+
+BeagleBone Black names 1716 pins and has 1710 pads: the six others are unused pins without a component.

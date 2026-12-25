@@ -23,6 +23,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from skewgate.board.foreign import foreign_copper, items_by_layer
+from skewgate.board.graph import in_polygon
 from skewgate.board.model import (
     Arc,
     Board,
@@ -47,6 +48,8 @@ _Hole = tuple[str, Point, float, str | None, str]  # drill layer, pos, diameter,
 _SUFFIX = re.compile(r"(.+)_(\d+)")
 _NO_NET = {"", "no net", "no_net", "$none$"}
 _KEY = 1e-4  # mm; positions are matched on this grid
+EDGE_MM = 0.01  # from the edge of a C-shaped pad to the place that stands for it
+BORDER_MM = 0.5  # of a negative plane around the outermost pads, vias and tracks
 CURVE_MM = 0.02  # steps along the curves of a copper contour
 DRAWN_SHARE = 0.05  # share of vias and pads inside foreign contours from which these are drawn outlines, no fills
 
@@ -77,6 +80,20 @@ def _f(el: ET.Element, attr: str, default: float = 0.0) -> float:
         return float(raw) if raw is not None else default
     except ValueError as exc:
         raise Ipc2581Error(f"<{_tag(el)}> {attr}={raw!r} is not a number") from exc
+
+
+def _number(el: ET.Element, attr: str) -> float | None:
+    """A value of the board's description: None when the file has a word there."""
+    try:
+        return float(el.get(attr, ""))
+    except ValueError:
+        return None
+
+
+def _function(layer: ET.Element) -> str:
+    """layerFunction; Altium's revision A calls a dielectric a conductor on no side (phase-59/01)."""
+    func = (layer.get("layerFunction") or "").upper()
+    return "DIELCORE" if func in _COPPER and (layer.get("side") or "").upper() == "NONE" else func
 
 
 def _units(el: ET.Element | None, default: float) -> float:
@@ -163,6 +180,24 @@ def _one_contour(rings: list[list[Point]]) -> tuple[float, ...]:
     return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in (p.x, p.y))
 
 
+def _on_copper(at: Point, rings: list[list[Point]]) -> Point:
+    """`at`, or beside a C-shaped pad, whose middle has no copper, the nearest place on it (phase-59/02)."""
+    if not rings or any(in_polygon((at.x, at.y), tuple((p.x, p.y) for p in ring)) for ring in rings):
+        return at
+    best, where = math.inf, at
+    for ring in rings:
+        for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
+            dx, dy = b.x - a.x, b.y - a.y
+            long = dx * dx + dy * dy
+            t = max(0.0, min(1.0, ((at.x - a.x) * dx + (at.y - a.y) * dy) / long)) if long else 0.0
+            x, y = a.x + t * dx, a.y + t * dy
+            far = math.dist((at.x, at.y), (x, y))
+            if 0 < far < best:
+                more = 1 + EDGE_MM / far
+                best, where = far, Point(x=at.x + (x - at.x) * more, y=at.y + (y - at.y) * more)
+    return where
+
+
 def _rounded(w: float, h: float, r: float) -> list[tuple[float, float]]:
     """Corners of a w x h rectangle around 0/0 with rounded corners, eight steps each."""
     r = min(r, w / 2, h / 2)
@@ -221,10 +256,11 @@ class _Reader:
                     self.widths[entry.get("id", "")] = _f(desc, "lineWidth") * scale
         self.copper: dict[str, str] = {}  # IPC layer name -> model name
         self.kinds: dict[str, str] = {}
+        self.negative: list[str] = []  # model names of planes that are drawn by what is etched away
         self.spans: dict[str, tuple[str, str]] = {}  # drill layer -> (from, to) IPC names
         conductors: list[ET.Element] = []
         for layer in _kids(cad, "Layer"):
-            func = (layer.get("layerFunction") or "").upper()
+            func = _function(layer)
             if func in _COPPER:
                 conductors.append(layer)
             elif func == "DRILL":
@@ -234,7 +270,9 @@ class _Reader:
         for i, layer in enumerate(conductors):
             name = "F.Cu" if i == 0 else "B.Cu" if i == len(conductors) - 1 else f"In{i}.Cu"
             self.copper[layer.get("name", "")] = name
-            self.kinds[name] = _COPPER[(layer.get("layerFunction") or "").upper()]
+            self.kinds[name] = _COPPER[_function(layer)]
+            if (layer.get("polarity") or "").upper() == "NEGATIVE":
+                self.negative.append(name)
         if not self.copper:
             raise Ipc2581Error("no copper layers")
         self.step = _kid(cad, "Step")
@@ -273,7 +311,10 @@ class _Reader:
         return "custom", 0.0, 0.0
 
     def _shapes(self, ref: str, at: Point, xform: ET.Element | None) -> Iterator[tuple[list[Point], bool, float]]:
-        """The shapes of a dictionary entry placed on the board: corners, whether filled, width of the pen (D-257)."""
+        """The shapes of a dictionary entry placed on the board: corners, whether filled, width of the pen (D-257).
+
+        Turned first, then mirrored: only so do Allegro's oblong pads at 45 degrees lie on their tracks (D-260).
+        """
         entry, scale = self.drawn.get(ref, (None, 1.0))
         turn = math.radians(_f(xform, "rotation")) if xform is not None else 0.0
         flip = -1.0 if xform is not None and (xform.get("mirror") or "").lower() == "true" else 1.0
@@ -291,7 +332,7 @@ class _Reader:
                 continue
             desc, fill = _kid(el, "LineDesc"), _kid(el, "FillDesc")
             hollow = fill is not None and (fill.get("fillProperty") or "").upper() in ("HOLLOW", "VOID")
-            placed = [Point(x=at.x + x * flip * cos + y * sin, y=at.y - x * flip * sin + y * cos) for x, y in ring]
+            placed = [Point(x=at.x + flip * (x * cos + y * sin), y=at.y - x * sin + y * cos) for x, y in ring]
             yield placed, not hollow, _f(desc, "lineWidth") * scale if desc is not None else 0.0
 
     def net(self, name: str | None) -> str | None:
@@ -334,11 +375,11 @@ class _Reader:
                         continue
                     kind = (d.get("type") or "").upper()
                     if kind == "DIELECTRIC_CONSTANT":
-                        er = _f(prop, "value")
+                        er = _number(prop, "value")
                     elif kind == "LOSS_TANGENT":
-                        loss = _f(prop, "value")
+                        loss = _number(prop, "value")
                 specs[s.get("name", "")] = (er, loss)
-        funcs = {la.get("name", ""): (la.get("layerFunction") or "").upper() for la in _kids(self.cad, "Layer")}
+        funcs = {la.get("name", ""): _function(la) for la in _kids(self.cad, "Layer")}
         rows: list[tuple[int, StackupLayer]] = []
         for n, item in enumerate(_walk(stack, "StackupLayer")):
             ref = item.get("layerOrGroupRef", "")
@@ -379,6 +420,45 @@ class _Reader:
             if net is not None and net not in net_order:
                 net_order.append(net)
 
+        voids: dict[str, list[tuple[str | None, list[Point]]]] = {la: [] for la in self.negative}
+        contacts: dict[str, set[str]] = {la: set() for la in self.negative}
+
+        def etched(el: ET.Element, layer: str, net: str | None) -> None:
+            """An item of a negative plane: a hole in the copper, or the contact of a pad of its net (phase-59/02)."""
+            if _tag(el) == "Pad":
+                loc = _kid(el, "Location")
+                at = self.pt(loc) if loc is not None else Point(x=0, y=0)
+                if _kid(el, "UserPrimitiveRef") is not None:  # thermal relief or full contact
+                    contacts[layer].update({net} if net else ())
+                    return
+                _, w, h = self.primitive(el)
+                corners = _rounded(max(w, h), max(w, h), max(w, h) / 2) if w > 0 else []
+                voids[layer].append((net, [Point(x=at.x + x, y=at.y + y) for x, y in corners]))
+            elif _tag(el) == "Contour" and _kid(el, "Cutout") is None and (poly := _kid(el, "Polygon")) is not None:
+                voids[layer].append((None, self._ring(poly)))
+
+        def pad(el: ET.Element, layer: str, net: str | None, is_via: bool) -> None:
+            loc = _kid(el, "Location")
+            pos = self.pt(loc) if loc is not None else Point(x=0, y=0)
+            xf = _kid(el, "Xform")
+            rot = _f(xf, "rotation") if xf is not None else 0.0
+            if xf is not None and (xf.get("mirror") or "").lower() == "true":
+                rot = -rot
+            prim = self.primitive(el)
+            std = _kid(el, "StandardPrimitiveRef")
+            std = std if std is not None else _kid(el, "UserPrimitiveRef")
+            if net and prim[0] == "custom" and std is not None and layer not in voids:
+                rings = [ring for ring, _, _ in self._shapes(std.get("id", ""), pos, xf)]
+                zones.extend(_area(net, layer, ring, pad=True) for ring in rings)
+                pos = _on_copper(pos, rings)
+            pin = _kid(el, "PinRef")
+            if pin is not None:
+                key = (pin.get("componentRef", ""), pin.get("pin", ""))
+                pad_feats.setdefault(key, []).append((layer, pos, prim, rot, net))
+            elif is_via and layer not in voids:
+                k = _key(pos.x, pos.y)
+                via_pads[k] = max(via_pads.get(k, 0.0), prim[1], prim[2])
+
         for ln in _walk(self.step, "LogicalNet"):
             seen(self.net(ln.get("name")))
         for feature in _kids(self.step, "LayerFeature"):
@@ -399,6 +479,10 @@ class _Reader:
                         holes.append((ref, self.pt(el), _f(el, "diameter") * self.mm, net, plating))
                     elif layer is None:
                         continue
+                    elif layer in voids:
+                        etched(el, layer, net)
+                        if tag == "Pad":
+                            pad(el, layer, net, is_via)
                     elif tag == "Line":
                         s, e = self.pt(el, "startX", "startY"), self.pt(el, "endX", "endY")
                         segments.append(Segment(start=s, end=e, width=self.width(el), layer=layer, net=net))
@@ -432,24 +516,29 @@ class _Reader:
                             for a, b in pairwise([*ring, ring[0]]) if pen > 0 else ():
                                 segments.append(Segment(start=a, end=b, width=pen, layer=layer, net=net))
                     elif tag == "Pad":
-                        loc = _kid(el, "Location")
-                        pos = self.pt(loc) if loc is not None else Point(x=0, y=0)
-                        xf = _kid(el, "Xform")
-                        rot = _f(xf, "rotation") if xf is not None else 0.0
-                        prim = self.primitive(el)
-                        std = _kid(el, "StandardPrimitiveRef")
-                        if net and prim[0] == "custom" and std is not None:
-                            for ring, _, _ in self._shapes(std.get("id", ""), pos, xf):
-                                zones.append(_area(net, layer, ring, pad=True))
-                        pin = _kid(el, "PinRef")
-                        if pin is not None:
-                            key = (pin.get("componentRef", ""), pin.get("pin", ""))
-                            pad_feats.setdefault(key, []).append((layer, pos, prim, rot, net))
-                        elif is_via:
-                            k = _key(pos.x, pos.y)
-                            via_pads[k] = max(via_pads.get(k, 0.0), prim[1], prim[2])
+                        pad(el, layer, net, is_via)
+        stacked: list[_Hole] = []
+        for st in _kids(self.step, "PadStack"):  # Altium: a pad or via with its hole, all layers together
+            net = self.net(st.get("net"))
+            seen(net)
+            hole = _kid(st, "LayerHole")
+            plating = (hole.get("platingStatus") or "PLATED").upper() if hole is not None else ""
+            if hole is not None:
+                span = _kid(hole, "Span")
+                ends = (span.get("fromLayer", ""), span.get("toLayer", "")) if span is not None else ("", "")
+                ends = ends if {*ends} <= {*self.copper} else (next(iter(self.copper)), next(reversed(self.copper)))
+                drill_layer = f"{ends[0]} - {ends[1]}"
+                self.spans[drill_layer] = ends
+                at = self.pt(hole)
+                stacked.append((drill_layer, at, _f(hole, "diameter") * self.mm, net, plating))
+            for el in _kids(st, "LayerPad"):
+                layer = self.copper.get(el.get("layerRef", ""))
+                if layer is not None:
+                    pad(el, layer, net, plating == "VIA")
+        told = {_key(h[1].x, h[1].y) for h in stacked}  # the drill layer names them again, without a net
+        holes = [*stacked, *(h for h in holes if _key(h[1].x, h[1].y) not in told)]
         stackup, thickness = self.stackup()
-        return Board(
+        board = Board(
             version=0,
             generator=f"IPC-2581 rev {self.root.get('revision', '?')}",
             thickness=thickness,
@@ -463,6 +552,17 @@ class _Reader:
             vias=self._vias(holes, via_pads),
             zones=tuple(zones),
         )
+        known = [la for la in self.negative if len(contacts[la]) == 1]
+        frame = board.extent()
+        if frame is not None:
+            x0, y0, x1, y1 = frame[0] - BORDER_MM, frame[1] - BORDER_MM, frame[2] + BORDER_MM, frame[3] + BORDER_MM
+            edge = [Point(x=x, y=y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            for la in known:
+                (net,) = contacts[la]
+                fill = Fill(layer=la, xy=_one_contour([edge, *(ring for _, ring in voids[la])]))
+                zones.append(Zone(net=net, layers=(la,), outline=tuple(edge), fills=(fill,)))
+        unknown = tuple(la for la in self.negative if la not in known)
+        return board.model_copy(update={"zones": tuple(zones), "unknown_planes": unknown})
 
     def _outline(self, poly: ET.Element) -> tuple[Point, ...]:
         pts: list[Point] = []
@@ -524,6 +624,7 @@ class _Reader:
         net_hint: str | None,
     ) -> None:
         layers = tuple(sorted({f[0] for f in feats}, key=order.index))
+        feats = [f for f in feats if f[0] not in self.negative] or feats  # there the shape is that of the hole
         _, pos, (shape, w, h), rot, net = feats[0]
         square = abs(rot / 90 - round(rot / 90)) < 1e-3
         if square and round(rot / 90) % 2:

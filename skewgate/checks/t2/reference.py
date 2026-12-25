@@ -84,6 +84,9 @@ def _off_plane(board: Board, planes: Planes, nets: tuple[str, ...], tracks: list
     out: dict[int, Bools] = {}
     for layer in sorted({t.layer for t in tracks}):
         here = [t for t in tracks if t.layer == layer]
+        if {*board.unknown_planes} & {*_neighbours(board, layer)}:  # copper beside it, of a net nobody knows
+            out |= {id(t): np.zeros(len(t.points), dtype=np.bool_) for t in here}
+            continue
         bad = ~planes.over(np.concatenate([t.points for t in here]), nets, _neighbours(board, layer))
         at = 0
         for t in here:

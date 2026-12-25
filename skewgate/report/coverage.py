@@ -69,6 +69,16 @@ def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], ru
                 out.append(f"group {g.name}: net pattern {pattern} matches no net on the board")
     if (line := _default_stack(board)) is not None:
         out.append(line)
+    if board.unknown_planes:
+        planes = ", ".join(f"{la} ({board.layer_aliases.get(la, la)})" for la in board.unknown_planes)
+        out.append(
+            f"board file: negative planes without a net: {planes}; no gap in them and no net open there is judged"
+        )
+    tracks = sum(s.net is not None for s in board.segments)
+    if tracks and not any(p.net for p in board.pads):
+        out.append(
+            f"board file: {tracks} tracks have a net but no pad has a net: open nets, lengths and skew say nothing"
+        )
     patterns = [p for g in constraints.spec.groups for p in g.nets]
     for what, nets in board.unread.items():
         mine = [n for n in nets if any(fnmatch.fnmatchcase(n, p) for p in patterns)]

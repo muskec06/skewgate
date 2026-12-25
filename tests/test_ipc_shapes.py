@@ -72,7 +72,12 @@ def test_primitives_by_their_corners(tmp_path: Path, shape: str, corners: int, s
 
 @pytest.mark.parametrize(
     ("xform", "tip"),
-    [("", (32, 5)), ('<Xform rotation="90"/>', (30, 3)), ('<Xform mirror="true"/>', (28, 5))],
+    [
+        ("", (32, 5)),
+        ('<Xform rotation="90"/>', (30, 3)),
+        ('<Xform mirror="true"/>', (28, 5)),
+        ('<Xform rotation="90" mirror="true"/>', (30, 3)),  # turned first, then mirrored (D-260)
+    ],
 )
 def test_pad_of_a_drawn_shape(tmp_path: Path, xform: str, tip: tuple[float, float]) -> None:
     pad = f'<Set net="X"><Pad>{xform}<Location x="30" y="-5"/><StandardPrimitiveRef id="C"/>'
@@ -91,6 +96,17 @@ def test_pads_keep_their_angle(tmp_path: Path) -> None:
     )
     pads = [p for p in _board(tmp_path, turned).pads if p.net == "X"]
     assert [(p.angle, p.size) for p in pads] == [(45.0, (2, 1)), (0.0, (1, 2)), (315.0, (2, 1))]
+
+
+def test_a_pad_without_copper_in_its_middle_stands_on_its_copper(tmp_path: Path) -> None:
+    corners = ((-1, -2), (-1, 2), (2, 2), (2, 1), (0.5, 1), (0.5, -1), (2, -1), (2, -2), (-1, -2))
+    shape = "".join(f'<PolyStepSegment x="{x - 0.8}" y="{y}"/>' for x, y in corners[1:])
+    entry = '<EntryStandard id="C"><Contour><Polygon><PolyBegin x="-1.8" y="-2"/>' + shape
+    entry += "</Polygon></Contour></EntryStandard>"
+    pad = '<Set net="X"><Pad><Location x="30" y="-5"/><StandardPrimitiveRef id="C"/>'
+    pad += '<PinRef componentRef="U1" pin="Z9"/></Pad></Set>'
+    (at,) = [p.position for p in _board(tmp_path, pad, standard=entry).pads if p.net == "X"]
+    assert (at.x, at.y) == pytest.approx((29.69, 5))  # its edge is at 29.70
 
 
 def test_teardrops_are_no_supply(tmp_path: Path) -> None:
