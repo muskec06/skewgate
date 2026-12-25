@@ -23,6 +23,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shared_runs
 from gate_phase13 import gates
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -89,6 +90,7 @@ def explain() -> dict[str, object]:
     return {"checks": len(registered), "entries": len(EXPLAIN), "missing": missing, "failed": failed, "pass": ok}
 
 
+@shared_runs.once("gate21-quickstart")  # later gates run it too, in the same folder
 def quickstart() -> dict[str, object]:
     out = OUT / "quickstart"
     shutil.rmtree(out, ignore_errors=True)
