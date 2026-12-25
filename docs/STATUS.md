@@ -85,7 +85,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
 | [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | 9cba863 |
-| [03-release-0210](steps/phase-65/03-release-0210.md) | done | HASH |
+| [03-release-0210](steps/phase-65/03-release-0210.md) | done | a940873 |
 | [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
 
 ## Open items
@@ -104,7 +104,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0210 — done (HASH)
+### 03-release-0210 — done (a940873)
 - What exists: version 0.21.0, CHANGELOG, tests/data/findings-0.20.0.json (code of 0.20.0, flyby-fixture)
 - Next step will use: scripts/gate_phase64.py as the pattern; run_gates.py; eval/seed.py for seeded copper; keep out/shared-runs (D-275)
 - Run: uv run pytest -q -m package
