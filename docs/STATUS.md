@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-61/01-places-of-the-file](steps/phase-61/01-places-of-the-file.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-61/02-large-boards](steps/phase-61/02-large-boards.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-60-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60
 
@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | pending | |
+| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | HASH |
 | [02-large-boards](steps/phase-61/02-large-boards.md) | pending | |
 | [03-release-0170](steps/phase-61/03-release-0170.md) | pending | |
 | [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
@@ -100,6 +100,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-places-of-the-file — done (HASH)
+- What exists: board/model.py `FileAxes`, `Board.file_axes`, `Report.file_axes`; report/names.py `place`, `area`, `axes_line`
+- Next step will use: checks/registry.py seconds per check; docs/triage/blind-runs.md (times of 60/01); public boards over 5000 pads
+- Run: uv run pytest -q tests/test_file_places.py
+- Decision: D-266
+
 ### 04-phase60-gate — done (598ea0a)
 - What exists: scripts/gate_phase60.py -> evals/phase60_gate.json PASS; phase-61 step files; report docs/reports/2026-12-25-phase-60-phase-end.md
 - Next step will use: docs/steps/phase-61/01-places-of-the-file.md; report/names.py `in_file_words`; report/write.py `describe`, html.py `_loc`
@@ -112,9 +118,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py
 - Run: uv run pytest -q tests/test_pin_functions_from_file.py
 - Decision: D-264; `init` has no such file yet at hand, so its Zynq-7000 balls stay (D-261)
-
-### 02-names-of-the-file — done (b13d91b)
-- What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
-- Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
-- Run: uv run pytest -q tests/test_layer_names.py
-- Decision: D-263

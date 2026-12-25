@@ -202,6 +202,18 @@ def _is_pair(a: str, b: str) -> bool:
     return len(a) == len(b) and len(diff) == 1 and {*diff[0]} in ({"P", "N"}, {"+", "-"}, {"T", "C"}, {"p", "n"})
 
 
+class FileAxes(_Frozen):
+    """Coordinates of a source file that differ from the model's, which has mm and y pointing down (D-266)."""
+
+    unit: str  # as written behind a number: mm, in
+    mm_per_unit: float
+    y_up: bool = True
+
+    def place(self, x: float, y: float) -> tuple[float, float]:
+        """A place of the model as the file has it; adding zero turns -0.0 into 0.0."""
+        return x / self.mm_per_unit + 0.0, (-y if self.y_up else y) / self.mm_per_unit + 0.0
+
+
 class Board(_Frozen):
     version: int
     source: str | None = None  # path the board was read from; external tools need it
@@ -209,6 +221,7 @@ class Board(_Frozen):
     thickness: float | None = None
     layers: tuple[Layer, ...]
     layer_aliases: dict[str, str] = {}  # model copper name -> name in the source file (IPC-2581)
+    file_axes: FileAxes | None = None  # None: the file has the model's own (KiCad)
     stackup: Stackup | None = None
     nets: tuple[Net, ...]
     net_classes: tuple[NetClass, ...] = ()

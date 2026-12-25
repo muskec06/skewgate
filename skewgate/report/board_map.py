@@ -13,6 +13,7 @@ import re
 from html import escape
 
 from skewgate.report.model import Finding, Report, Severity
+from skewgate.report.names import area
 
 type Box = tuple[float, float, float, float]  # x0, y0, x1, y1
 
@@ -77,7 +78,7 @@ def board_map(report: Report, rows: dict[int, str]) -> list[str]:
         text += f" {left} finding{'' if left == 1 else 's'} without a place."
     if len(own) < len(report.findings):
         text += f" Not drawn: {len(report.findings) - len(own)} of KiCad's DRC."
-    where = f"x {view[0]:.1f} to {view[2]:.1f}, y {view[1]:.1f} to {view[3]:.1f} mm"
+    where = area(report, view)
     out = ["<h2>Where the findings lie</h2>", f"<p>{text}</p>", '<div class="maps">']
     out += _figure("the part of the board shown", where, board, [_rect("board", board), _rect("part", view)])
     for layer in sorted(by_layer, key=_layer_key):

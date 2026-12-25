@@ -71,5 +71,6 @@ def run_board(
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
         devices=tuple(d for run in runs for d in run.devices),
         layer_names=other,
+        file_axes=board.file_axes,
         unverified=tuple(s for s in unverified_sources(constraints) if any(f.source == s for f in findings)),
     )

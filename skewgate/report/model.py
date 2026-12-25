@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from skewgate.board.model import FileAxes
+
 
 class Severity(StrEnum):
     ERROR = "error"
@@ -119,6 +121,7 @@ class Report(BaseModel):
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
     devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)
     layer_names: dict[str, str] = Field(default={}, exclude_if=lambda v: not v)  # the file's own, where they differ
+    file_axes: FileAxes | None = Field(default=None, exclude_if=lambda v: v is None)  # x, y here are the model's
     unverified: tuple[str, ...] = ()  # sources of findings that are marked verified: false in the constraints (D-249)
 
     def counts(self) -> dict[Severity, int]:

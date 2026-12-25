@@ -9,7 +9,7 @@ from pathlib import Path
 
 from skewgate.report.causes import UNVERIFIED, causes, headline, worst
 from skewgate.report.model import DeviceRow, Finding, Report
-from skewgate.report.names import in_file_words
+from skewgate.report.names import axes_line, in_file_words, place
 
 MAX_LINES = 40
 NOT_CHECKED_LINES = 8
@@ -42,10 +42,10 @@ def _num(value: float | None, unit: str | None) -> str:
     return f"{value:g}{' ' + unit if unit else ''}"
 
 
-def describe(f: Finding) -> str:
+def describe(f: Finding, report: Report) -> str:
     loc = ""
     if f.x is not None and f.y is not None:
-        loc = f" at ({f.x:g}, {f.y:g}{', ' + f.layer if f.layer else ''})"
+        loc = f" at ({place(report, f.x, f.y)}{', ' + f.layer if f.layer else ''})"
     elif f.layer:
         loc = f" on {f.layer}"
     measured = ""
@@ -94,7 +94,7 @@ def summary(report: Report) -> str:
         f"checks: {ok} run, {len(skipped)} not run",
         *(f"{who}: " + ", ".join(f"{n} {s.value}" for s, n in row.items()) for who, row in headline(report.findings)),
     ]
-    lines.extend(report.notes)
+    lines.extend([*report.notes, *axes_line(report)])
     lines.extend(f"{r.note}" for r in report.checks if r.note)
     found = causes(report.findings, report.unverified)
     if found:
@@ -107,7 +107,7 @@ def summary(report: Report) -> str:
     if report.findings:
         lines.append("worst:")
         for f in worst(report.findings, report.unverified):
-            lines.append(f"  {describe(f)}{f' {UNVERIFIED}' if f.source in report.unverified else ''}")
+            lines.append(f"  {describe(f, report)}{f' {UNVERIFIED}' if f.source in report.unverified else ''}")
     gaps = list(report.not_checked)
     tail: list[str] = []
     if gaps:

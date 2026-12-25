@@ -17,7 +17,7 @@ from skewgate.report.causes import UNVERIFIED, by_kicad, capped, causes, headlin
 from skewgate.report.diff import diff_reports
 from skewgate.report.methods import METHODS
 from skewgate.report.model import Finding, Report, Severity
-from skewgate.report.names import in_file_words
+from skewgate.report.names import axes_line, in_file_words, place
 from skewgate.report.write import device_parts, sort_findings
 
 type Triage = dict[tuple[str, str], str]
@@ -48,10 +48,10 @@ def _num(value: float | None) -> str:
     return "-" if value is None else f"{value:g}"
 
 
-def _loc(f: Finding) -> str:
+def _loc(f: Finding, report: Report) -> str:
     if f.x is None or f.y is None:
         return _e(f.layer or "-")
-    return _e(f"({f.x:g}, {f.y:g})" + (f" {f.layer}" if f.layer else ""))
+    return _e(f"({place(report, f.x, f.y)})" + (f" {f.layer}" if f.layer else ""))
 
 
 def _table(
@@ -120,7 +120,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
         *review,
         "</ul>",
     ]
-    notes = [*report.notes, *(r.note for r in report.checks if r.note)]
+    notes = [*report.notes, *axes_line(report), *(r.note for r in report.checks if r.note)]
     if notes:
         out += ["<h2>Notes</h2>", "<ul>", *(f"<li>{_e(n)}</li>" for n in notes), "</ul>"]
     if report.devices:
@@ -152,7 +152,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
                 *([f'<span class="new">{mark[id(f)]}</span>' if id(f) in mark else ""] if previous is not None else []),
                 f'<span class="{f.severity.value}">{_e(f.severity.value)}</span>',
                 _e(f.subject),
-                _loc(f),
+                _loc(f, report),
                 _e(_num(f.measured)),
                 _e(_num(f.limit)),
                 _e(f.unit or ""),

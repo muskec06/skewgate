@@ -12,7 +12,7 @@ as the file does, and t2.fpga_pins takes missing pin functions from the maker's 
 | 60/01 ipc-speed | 4061cad | boards load two to five times faster, the models are the same |
 | 60/02 names-of-the-file | b13d91b | text, page and `diff` in the layer names of the file; constraints.yaml takes either (D-263) |
 | 60/03 functions-from-the-package-file | 7333cfc | t2.fpga_pins on boards that name balls alone; no false clock errors there (D-264) |
-| 60/04 phase60-gate | HASH | gate PASS; phase 61 written |
+| 60/04 phase60-gate | 598ea0a | gate PASS; phase 61 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

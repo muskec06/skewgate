@@ -27,6 +27,7 @@ from skewgate.board.graph import XY, in_polygon
 from skewgate.board.model import (
     Arc,
     Board,
+    FileAxes,
     Fill,
     Footprint,
     Layer,
@@ -103,6 +104,11 @@ def _units(el: ET.Element | None, default: float) -> float:
     if raw.upper() not in _UNITS:
         raise Ipc2581Error(f"unknown units {raw!r}")
     return _UNITS[raw.upper()]
+
+
+def _axes(mm: float) -> FileAxes:
+    unit = {25.4: "in", 0.0254: "mil"}.get(mm)
+    return FileAxes(unit=unit, mm_per_unit=mm) if unit else FileAxes(unit="mm", mm_per_unit=1.0)
 
 
 def _key(x: float, y: float) -> tuple[int, int]:
@@ -568,6 +574,7 @@ class _Reader:
             thickness=thickness,
             layers=self.layers(),
             layer_aliases=self.aliases(),
+            file_axes=_axes(self.mm),
             stackup=stackup,
             nets=tuple(Net(name=n) for n in net_order),
             footprints=self._footprints(pad_feats, holes),

@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-names-of-the-file — done (b13d91b)
+- What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
+- Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
+- Run: uv run pytest -q tests/test_layer_names.py
+- Decision: D-263
+
 ### 01-ipc-speed — done (4061cad)
 - What exists: load.py `load_board` rests the garbage collector; ipc2581.py corners as pairs (`xy`, `_arc_mid`, `_curve`), pads and holes by index; foreign.py `Places`
 - Next step will use: `Board.layer_aliases`; report/text, page and pull request writers; pipeline.py note "layers here and in the file"
@@ -15,4 +21,4 @@
 | [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
 | [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | b13d91b |
 | [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | done | 7333cfc |
-| [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | done | HASH |
+| [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | done | 598ea0a |

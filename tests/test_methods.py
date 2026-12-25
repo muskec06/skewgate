@@ -57,7 +57,7 @@ def test_findings_carry_methods(monkeypatch: pytest.MonkeyPatch) -> None:
     assert by_rule["t1.skew"] == methods.ROUTED_DELAY
     assert by_rule["t2.via_stub"] == methods.VIA_STUB
     worst = next(f for f in report.findings if f.rule_id == "t1.skew")
-    assert f"({methods.ROUTED_DELAY})" in describe(worst)
+    assert f"({methods.ROUTED_DELAY})" in describe(worst, report)
     html = render_html(report)
     assert "<th>method</th>" in html and "<h2>Measurement methods</h2>" in html
 
