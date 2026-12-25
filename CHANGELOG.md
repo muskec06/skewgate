@@ -3,6 +3,28 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.14.0 — 2026-12-25
+
+Phase 57 (not published to a package index, D-093). **Findings change on boards whose stackup has a dielectric of several sheets**: only the
+first sheet was read. On other boards with your own constraints they stay the same.
+
+### Added
+
+- t2.via_stub and t2.return_via without their limit are still not run, but their note lists the longest via stubs, with the quarter-wave
+  resonance, and the farthest return vias (D-251).
+
+### Changed
+
+- `constraints init` prints `fill:` lines (what it may not invent and a check waits for) before `check:` lines (what it chose itself).
+  A script that reads the `check:` lines misses what is now under `fill:` (D-252).
+
+### Fixed
+
+- KiCad's `addsublayer`: every sheet of a dielectric counts. Before, plane distances, via lengths, inner-layer impedance and delay came from
+  the first sheet alone, which gave false impedance findings and could hide real ones (D-253).
+- A dielectric with a sheet of unknown eps_r is unknown as a whole; the sheet was left out of the height before.
+- A board file without layer thicknesses: t2.via_stub is not run instead of finding nothing (D-253).
+
 ## 0.13.0 — 2026-12-25
 
 Phases 55-56 (not published to a package index, D-093). DDR3 on Altera and Gowin and LPDDR4 on Efinix get their maker's limits, and the

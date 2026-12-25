@@ -4,7 +4,7 @@ Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
 **Next step:** [phase-57/04-phase57-gate](steps/phase-57/04-phase57-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
+**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-56-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56
 
@@ -69,7 +69,7 @@ Rules: CLAUDE.md → "Session routine".
 | 54 | PolarFire DDR and 0.12.0 | 4 | done (gate PASS) |
 | 55 | Other FPGA makers | 4 | done (gate PASS) |
 | 56 | What the report says first | 4 | done (gate PASS) |
-| 57 | Measured without a limit | 4 | active |
+| 57 | Measured without a limit | 5 | active |
 
 ## Phase 57 — Measured without a limit
 
@@ -78,6 +78,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | done | a3938a2 |
 | [03-second-look](steps/phase-57/03-second-look.md) | done | 8d0c543 |
+| [03b-release-0140](steps/phase-57/03b-release-0140.md) | done | HASH |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
 
 ## Open items
@@ -96,6 +97,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-release-0140 — done (HASH)
+- What exists: version 0.14.0, CHANGELOG entry, tests/data/findings-0.13.0.json (written by the code of ad94443 on flyby-fixture)
+- Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
+- Run: uv run pytest -q -m package
+- Decision: none
+
 ### 03-second-look — done (8d0c543)
 - What exists: board/load.py `_plies` (addsublayer), delay.py `_weighted` (unknown if one sheet is), via_stub.py `unmeasured`, `NO_THICKNESS`
 - Next step will use: docs/triage/blind-runs.md problems 27-29; scripts/gate_phase56.py as the model of the gate
@@ -110,11 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_constraints_init.py
 - Decision: D-252 (two kinds of notes, not the three planned)
 - Checked: 105 public boards: written files the same, every line kept (docs/triage/blind-runs.md)
-
-### 01-stubs-without-limit — done (d972844)
-- What exists: `SkipCheck(reason, note)`; via_stub.py `longest_stubs`, `stub_span`; return_via.py `farthest`, `_changes`; `LISTED` in registry.py
-- Next step will use: skewgate/constraints/init.py, the notes that `build` collects and the CLI prints as "check: ..."
-- Run: uv run pytest -q tests/test_via_stub.py tests/test_return_via.py
-- Decision: D-251 (a skipped check may carry a note of what it measured)
-- Checked: own findings of the nine boards unchanged; 673 return-via findings at a trial limit of 0.3 mm equal to the old code's
-- Open/problem: a skipped check still shows 0 s run time; on a dense 12-layer board the return-via note costs about 3 s

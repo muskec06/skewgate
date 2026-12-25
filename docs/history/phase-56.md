@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 01-stubs-without-limit — done (d972844)
+- What exists: `SkipCheck(reason, note)`; via_stub.py `longest_stubs`, `stub_span`; return_via.py `farthest`, `_changes`; `LISTED` in registry.py
+- Next step will use: skewgate/constraints/init.py, the notes that `build` collects and the CLI prints as "check: ..."
+- Run: uv run pytest -q tests/test_via_stub.py tests/test_return_via.py
+- Decision: D-251 (a skipped check may carry a note of what it measured)
+- Checked: own findings of the nine boards unchanged; 673 return-via findings at a trial limit of 0.3 mm equal to the old code's
+- Open/problem: a skipped check still shows 0 s run time; on a dense 12-layer board the return-via note costs about 3 s
+
 ### 04-phase56-gate — done (ad94443)
 - What exists: scripts/gate_phase56.py -> evals/phase56_gate.json PASS; phase-57 step files; report docs/reports/2026-12-25-phase-56-phase-end.md
 - Next step will use: docs/steps/phase-57/01-stubs-without-limit.md; checks/t2/crosstalk.py (the note of D-197) as the model

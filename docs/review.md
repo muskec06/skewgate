@@ -2,7 +2,7 @@
 
 skewgate is screening, not sign-off: every finding names what was measured, the limit and the
 source of the limit. This page walks the review loop on the committed HDI fixture
-(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.13.0;
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.14.0;
 tests/test_review_page.py runs the commands and compares.
 
 ## 1. Run the checks
