@@ -17,6 +17,7 @@ import gate_phase16
 import gate_phase29
 import gate_phase30
 import gate_phase32
+import gate_phase35
 import gate_phase37
 import gate_phase38
 import gate_phase41
@@ -26,6 +27,7 @@ PARTS: tuple[Callable[[], dict[str, object]], ...] = (
     gate_phase29.t1_wall,
     gate_phase30.t1_stored,
     gate_phase32.times,
+    gate_phase35.reader,
     gate_phase37.fast_solves,
     gate_phase38.solved_crosstalk,
     gate_phase41.ranking,

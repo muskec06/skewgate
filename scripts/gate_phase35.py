@@ -21,12 +21,11 @@ from __future__ import annotations
 import json
 import re
 import shutil
-import subprocess
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import shared_runs
 import yaml
 from gate_phase13 import gates
 from gate_phase21 import _sk  # pyright: ignore[reportPrivateUsage]
@@ -117,13 +116,9 @@ def lengths() -> dict[str, object]:
 
 
 def reader() -> dict[str, object]:
-    start = time.perf_counter()
-    cmd = [sys.executable, "-m", "pytest", "-q", "tests/test_reader_equivalence.py"]  # timed: no stored result
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
-    code, last = proc.returncode, (proc.stdout.strip().splitlines() or [""])[-1]
-    seconds = round(time.perf_counter() - start, 1)
-    ok = code == 0 and "skipped" not in last and seconds < READER_LIMIT_S
-    return {"pytest": last, "seconds": seconds, "limit_s": READER_LIMIT_S, "pass": ok}
+    row = shared_runs.reader_equivalence()  # measured by gate_alone.py in a run of the gates
+    ok = bool(row["pass"]) and float(str(row["seconds"])) < READER_LIMIT_S
+    return row | {"limit_s": READER_LIMIT_S, "pass": ok}
 
 
 def phase_tests() -> dict[str, object]:

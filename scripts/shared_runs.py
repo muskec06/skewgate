@@ -220,6 +220,19 @@ def once(name: str) -> Callable[[Callable[[], dict[str, object]]], Callable[[], 
     return wrap
 
 
+@once("reader-equivalence")
+def reader_equivalence() -> dict[str, object]:
+    """tests/test_reader_equivalence.py: seconds and the outcome by board. Gate 35 judges the time, gate 12 the boards."""
+    start = time.perf_counter()
+    cmd = [sys.executable, "-m", "pytest", "-v", "--color=no", "tests/test_reader_equivalence.py"]
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    seconds = round(time.perf_counter() - start, 1)
+    boards = dict(re.findall(r"::test_readers_agree\[(\S+?)\] (\w+)", proc.stdout))
+    last = (proc.stdout.strip().splitlines() or [""])[-1].strip("= ")
+    ok = proc.returncode == 0 and bool(boards) and set(boards.values()) == {"PASSED"}
+    return {"pytest": last, "seconds": seconds, "boards": boards, "pass": ok}
+
+
 def side_by_side(**parts: Callable[[], dict[str, object]]) -> dict[str, object]:
     """Results by name of gate parts that measure no time, each in a thread."""
     with ThreadPoolExecutor(max(len(parts), 1)) as pool:
