@@ -12,7 +12,7 @@ uses or on the pad of another net, with their length, on files of every tool. Ve
 | 63/01 track-stubs | 1f514bf | the check; a warning for branches longer than the track is wide (D-271) |
 | 63/02 stubs-on-public-boards | ff536a5 | compared with KiCad's own rule on 104 boards; turned pads, planes without a net and wrong pads |
 | 63/03 release-0190 | 2ef256b | version 0.19.0 with a release note |
-| 63/04 phase63-gate | HASH | gate PASS; phase 64 written |
+| 63/04 phase63-gate | 3554603 | gate PASS; phase 64 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

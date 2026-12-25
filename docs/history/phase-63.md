@@ -15,4 +15,4 @@
 | [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
 | [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | ff536a5 |
 | [03-release-0190](steps/phase-63/03-release-0190.md) | done | 2ef256b |
-| [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | done | HASH |
+| [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | done | 3554603 |

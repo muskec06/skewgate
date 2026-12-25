@@ -103,7 +103,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase63-gate — done (HASH)
+### 04-phase63-gate — done (3554603)
 - What exists: scripts/gate_phase63.py -> evals/phase63_gate.json PASS; phase-64 step files; report docs/reports/2026-12-25-phase-63-phase-end.md
 - Next step will use: docs/steps/phase-64/01-margins-of-skew.md; checks/registry.py `CheckResult`; checks/t1/skew.py; report/model.py `CheckRun`
 - Run: python3 scripts/run_gates.py 63
