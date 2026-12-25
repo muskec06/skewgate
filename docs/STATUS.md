@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | HASH |
+| [01-stubs-without-limit](steps/phase-57/01-stubs-without-limit.md) | done | d972844 |
 | [02-init-to-do](steps/phase-57/02-init-to-do.md) | pending | |
 | [03-second-look](steps/phase-57/03-second-look.md) | pending | |
 | [04-phase57-gate](steps/phase-57/04-phase57-gate.md) | pending | |
@@ -96,7 +96,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-stubs-without-limit — done (HASH)
+### 01-stubs-without-limit — done (d972844)
 - What exists: `SkipCheck(reason, note)`; via_stub.py `longest_stubs`, `stub_span`; return_via.py `farthest`, `_changes`; `LISTED` in registry.py
 - Next step will use: skewgate/constraints/init.py, the notes that `build` collects and the CLI prints as "check: ..."
 - Run: uv run pytest -q tests/test_via_stub.py tests/test_return_via.py
