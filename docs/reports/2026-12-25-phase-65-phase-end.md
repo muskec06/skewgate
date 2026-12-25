@@ -12,7 +12,7 @@ files and on IPC-2581 files, which no DRC here can read. Version 0.21.0.
 | 65/01 shorts | 632b860 | t1.short; the nine boards give what KiCad's shorting_items gives (D-277) |
 | 65/02 shorts-on-public-boards | 9cba863 | 102 public boards against KiCad; pad offsets and rings per layer are read (D-278) |
 | 65/03 release-0210 | a940873 | version 0.21.0 with a release note |
-| 65/04 phase65-gate | HASH | gate PASS; phase 66 written |
+| 65/04 phase65-gate | 7332eac | gate PASS; phase 66 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

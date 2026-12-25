@@ -105,7 +105,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase65-gate — done (HASH)
+### 04-phase65-gate — done (7332eac)
 - What exists: scripts/gate_phase65.py (`shorts_found`) -> evals/phase65_gate.json PASS; phase-66 step files; phase report
 - Next step will use: docs/steps/phase-66/01-shifted-pads-and-rings.md; board/graph.py `_net_items`, `touches`; board/foreign.py; board/rings.py; Pad.offset, Pad.rings, Via.rings
 - Run: python3 scripts/run_gates.py 65

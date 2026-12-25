@@ -16,4 +16,4 @@
 | [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
 | [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | 9cba863 |
 | [03-release-0210](steps/phase-65/03-release-0210.md) | done | a940873 |
-| [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | done | HASH |
+| [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | done | 7332eac |
