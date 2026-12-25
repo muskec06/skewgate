@@ -90,6 +90,21 @@ class DeviceRow(BaseModel):
     findings: int = 0
 
 
+class Margin(BaseModel):
+    """The worst value of a group against one of its limits, over the limit or not (phase-64/01, D-273)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    rule_id: str
+    group: str
+    net: str  # where it is
+    measured: float
+    limit: float  # the nearer one of two
+    unit: str
+    room: float  # left up to the limit, below 0 when over it
+    share: float | None = None  # of the limit that is used, where it counts from zero
+
+
 class CheckRun(BaseModel):
     """What happened to one check: ok, skipped (with reason) or failed (crashed)."""
 
@@ -104,6 +119,7 @@ class CheckRun(BaseModel):
     note: str | None = None
     not_checked: tuple[str, ...] = ()
     devices: tuple[DeviceRow, ...] = Field(default=(), exclude=True)  # moved to Report.devices
+    margins: tuple[Margin, ...] = Field(default=(), exclude=True)  # moved to Report.margins
 
 
 class Report(BaseModel):
@@ -120,6 +136,7 @@ class Report(BaseModel):
     notes: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
     devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)
+    margins: tuple[Margin, ...] = Field(default=(), exclude_if=lambda v: not v)  # every group against its limits
     layer_names: dict[str, str] = Field(default={}, exclude_if=lambda v: not v)  # the file's own, where they differ
     file_axes: FileAxes | None = Field(default=None, exclude_if=lambda v: v is None)  # x, y here are the model's
     unverified: tuple[str, ...] = ()  # sources of findings that are marked verified: false in the constraints (D-249)

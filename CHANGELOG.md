@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Added
+
+- `margins` in findings.json and a line in the text: the worst value of every group against each of its delay limits, over the limit or not,
+  so that a lane at 8.2 of 8.3 ps no longer reads like one at 0.5 ps (D-273).
+
 ## 0.19.0 — 2026-12-25
 
 Phase 63 (not published to a package index, D-093). One new check at tier 2; findings of the others stay.

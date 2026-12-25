@@ -8,12 +8,14 @@ import json
 from pathlib import Path
 
 from skewgate.report.causes import UNVERIFIED, causes, headline, worst
-from skewgate.report.model import DeviceRow, Finding, Report
+from skewgate.report.model import DeviceRow, Finding, Margin, Report
 from skewgate.report.names import axes_line, in_file_words, place
 
 MAX_LINES = 40
 NOT_CHECKED_LINES = 8
 DEVICE_LINES = 8
+MARGINS_SHOWN = 3
+NEAR = 0.5  # share of a limit from which a group is named
 CAUSE_LINES = 12
 
 
@@ -83,6 +85,36 @@ def device_lines(report: Report) -> list[str]:
     return lines
 
 
+def margin_line(report: Report) -> list[str]:
+    """How many limits the groups keep, and which are nearly used up (phase-64/01): by share where a limit counts from
+    zero, by the room left where a value lies in a window."""
+    if not report.margins:
+        return []
+    kept = [m for m in report.margins if m.room >= 0]
+    parts = [f"limits kept: {len(kept)} of {len(report.margins)} (one per group and check)"]
+    shares = sorted(
+        ((m.share, m) for m in kept if m.share is not None), key=lambda s: (-s[0], s[1].rule_id, s[1].group)
+    )
+    near = [m for share, m in shares if share >= NEAR]
+    if near:
+        more = f", +{len(near) - MARGINS_SHOWN} more" if len(near) > MARGINS_SHOWN else ""
+        parts.append(f"half used or more: {', '.join(f'{m.group} {used(m)}' for m in near[:MARGINS_SHOWN])}{more}")
+    elif shares:
+        parts.append(f"none uses more than {100 * shares[0][0]:.0f} % of its limit")
+    if windows := [m for m in kept if m.share is None]:
+        least = min(windows, key=lambda m: (m.room, m.rule_id, m.group))
+        parts.append(f"least room in a window: {least.group} {least.room:.4g} {least.unit} ({used(least)})")
+    return ["; ".join(parts)]
+
+
+def used(m: Margin) -> str:
+    """E.g. "7.9 of 8.3 ps, 95 %"; near a lower limit "-140 ps, at least -149"."""
+    lower = (m.limit > m.measured) != (m.room > 0)
+    value, limit = f"{m.measured:.4g}", f"{m.limit:.4g}"
+    text = f"{value} {m.unit}, at least {limit}" if lower else f"{value} of {limit} {m.unit}"
+    return text + (f", {100 * m.share:.0f} %" if m.share is not None else "")
+
+
 def summary(report: Report) -> str:
     """Text summary of at most MAX_LINES lines; what was not checked is never the part that is cut."""
     ok = sum(1 for r in report.checks if r.status == "ok")
@@ -96,6 +128,7 @@ def summary(report: Report) -> str:
     ]
     lines.extend([*report.notes, *axes_line(report)])
     lines.extend(f"{r.note}" for r in report.checks if r.note)
+    lines.extend(margin_line(report))
     found = causes(report.findings, report.unverified)
     if found:
         lines.append("per cause:")

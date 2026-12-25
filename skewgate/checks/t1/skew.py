@@ -18,7 +18,7 @@ from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.pairs import complement, find_pair, pair_base
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
-from skewgate.report.model import Change, DeviceRow, Finding, Severity
+from skewgate.report.model import Change, DeviceRow, Finding, Margin, Severity
 from skewgate.sim.outer_speed import SolvedDelays
 
 NOTE = "package (pad-to-die) delay not included"
@@ -341,10 +341,58 @@ class _Verdicts:
     empty: list[Finding]  # groups without a routed net
     lags: list[str]
     results: dict[str, _GroupResult]
+    margins: list[Margin]
+
+
+def _up_to(rule: str, group: str, rows: list[tuple[float, str]], limit: Limit) -> Margin:
+    """The worst of (value, net) against a limit that counts from zero."""
+    worst, net = max(rows, key=lambda r: r[0])
+    return Margin(
+        rule_id=rule,
+        group=group,
+        net=net,
+        measured=round(worst, 3),
+        limit=round(limit.value, 3),
+        unit="ps",
+        room=round(limit.value - worst, 3),
+        share=round(worst / limit.value, 4) if limit.value > 0 else None,
+    )
+
+
+def _between(rule: str, group: str, rows: list[tuple[float, str]], lo: Limit | None, hi: Limit | None) -> Margin:
+    """The one of (value, net) with the least room to a lower or an upper limit; a window has no share."""
+
+    def room(value: float) -> tuple[float, float]:
+        """(room left, the nearer limit)."""
+        ends = [(value - lo.value, lo.value)] if lo is not None else []
+        ends += [(hi.value - value, hi.value)] if hi is not None else []
+        return min(ends)
+
+    left, limit, value, net = min((*room(v), v, n) for v, n in rows)
+    return Margin(
+        rule_id=rule,
+        group=group,
+        net=net,
+        measured=round(value, 3),
+        limit=round(limit, 3),
+        unit="ps",
+        room=round(left, 3),
+    )
+
+
+def _skew_margin(g: Group, ms: list[Member], refs: dict[str, float], limit: Limit) -> Margin:
+    """Against the group's reference, or longest minus shortest at the one farther from the middle net."""
+    if g.relative_to is not None:
+        ref = _ref_delay(g, refs)
+        return _up_to("t1.skew", g.name, [(abs(m.delay - ref), m.net) for m in ms], limit)
+    row = sorted(ms, key=lambda m: m.delay)
+    lo, mid, hi = row[0], row[len(row) // 2], row[-1]
+    end = hi if hi.delay - mid.delay >= mid.delay - lo.delay else lo
+    return _up_to("t1.skew", g.name, [(hi.delay - lo.delay, end.net)], limit)
 
 
 def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dict[str, float]) -> _Verdicts:
-    out = _Verdicts([], [], [], {})
+    out = _Verdicts([], [], [], {}, [])
     for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
@@ -375,10 +423,19 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
                     text = f"delay {m.delay:.1f} ps outside window [{lo:.1f}, {hi:.1f}] ps (limit {lim.given})"
                     found = _finding("t1.skew", g, m, spread, lim, offset, text)
                 mine.append(_Judged(("t1.skew", g.name, m.net), spread, found))
+        if lim is not None and len(ms) > (g.relative_to is None):  # one net alone has no skew
+            out.margins.append(_skew_margin(g, ms, refs, lim))
         if g.pairs:
-            mine.extend(_pair_findings(g, ms))
+            pairs = _pair_findings(g, ms)
+            mine.extend(pairs)
+            if pairs and g.max_pair_skew is not None:
+                rows = [(j.measured, j.key[2]) for j in pairs]
+                out.margins.append(_up_to("t1.pair_skew", g.name, rows, g.max_pair_skew))
         lag_found, lag_text, res.lags = _clock_lag(g, ms, refs)
         mine.extend(lag_found)
+        if lag_found:
+            rows = [(j.measured, j.key[2]) for j in lag_found]
+            out.margins.append(_between("t1.clock_lag", g.name, rows, g.min_clock_lag, g.max_clock_lag))
         if lag_text:
             out.lags.append(lag_text)
         res.findings = sum(j.finding is not None for j in mine)
@@ -465,7 +522,7 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         note += "; " + "; ".join(branches)
     unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
     devices = device_rows(constraints, verdicts.results)
-    return CheckResult(findings, note=note, not_checked=unlimited, devices=devices)
+    return CheckResult(findings, note=note, not_checked=unlimited, devices=devices, margins=tuple(verdicts.margins))
 
 
 RANK_SUFFIX = "_R1"  # second-rank groups as init writes them (D-130)
@@ -535,10 +592,14 @@ def delay_range(board: Board, constraints: Constraints) -> CheckResult:
         raise SkipCheck("no group has min_delay or max_delay")
     delays = SolvedDelays(board, constraints.spec.solder_mask)
     lengths = _measure(board, constraints, delays)
-    findings, tolerance = _with_tolerance(
-        _judge_range(board, constraints, lengths), lengths, delays, lambda at: _judge_range(board, constraints, at)
-    )
-    return CheckResult(findings, note=tolerance)
+    nominal = _judge_range(board, constraints, lengths)
+    findings, tolerance = _with_tolerance(nominal, lengths, delays, lambda at: _judge_range(board, constraints, at))
+    margins: list[Margin] = []
+    for g in constraints.spec.groups:
+        rows = [(j.measured, j.key[2]) for j in nominal if j.key[1] == g.name]
+        if rows:
+            margins.append(_between("t1.delay_range", g.name, rows, g.min_delay, g.max_delay))
+    return CheckResult(findings, note=tolerance, margins=tuple(margins))
 
 
 def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> list[_Judged]:

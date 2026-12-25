@@ -70,6 +70,7 @@ def run_board(
         notes=tuple(notes),
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
         devices=tuple(d for run in runs for d in run.devices),
+        margins=tuple(m for run in runs for m in run.margins),
         layer_names=other,
         file_axes=board.file_axes,
         unverified=tuple(s for s in unverified_sources(constraints) if any(f.source == s for f in findings)),

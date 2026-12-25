@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-64/01-margins-of-skew](steps/phase-64/01-margins-of-skew.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-64/02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-63-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
 
@@ -82,7 +82,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | pending | |
+| [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | HASH |
 | [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | pending | |
 | [03-release-0200](steps/phase-64/03-release-0200.md) | pending | |
 | [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
@@ -103,6 +103,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-margins-of-skew — done (HASH)
+- What exists: report/model.py `Margin`, `CheckResult.margins`, `Report.margins`; checks/t1/skew.py; report/write.py `margin_line`, `used`
+- Next step will use: the same for t2 checks; report/html.py; report/diff.py `FindingsDiff`
+- Run: uv run pytest -q tests/test_margins.py
+- Decision: D-273
+
 ### 04-phase63-gate — done (3554603)
 - What exists: scripts/gate_phase63.py -> evals/phase63_gate.json PASS; phase-64 step files; report docs/reports/2026-12-25-phase-63-phase-end.md
 - Next step will use: docs/steps/phase-64/01-margins-of-skew.md; checks/registry.py `CheckResult`; checks/t1/skew.py; report/model.py `CheckRun`
@@ -115,9 +121,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase62.py as the pattern; checks/t2/track_stub.py `track_stub`
 - Run: uv run pytest -q -m package
 - Decision: none; not published (D-093)
-
-### 02-stubs-on-public-boards — done (ff536a5)
-- What exists: track_stub.py `_wrong_pad`, turned pads, planes without a net; table in docs/triage/blind-runs.md
-- Next step will use: phase-62/03 as the pattern; CHANGELOG "Unreleased"; code of 8fb89b9 (0.18.0) for the old report
-- Run: uv run pytest -q tests/test_track_stub.py
-- Decision: none
