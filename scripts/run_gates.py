@@ -32,10 +32,12 @@ RUNS = ROOT / "evals" / "gate_runs.json"
 CODE = ("skewgate", "rules", "boards")
 IN_FLIGHT = ROOT / "out" / "gates-in-flight.json"
 WAITING = "SKEWGATE_GATE_WAITING"  # names the file that exists while a gate waits for earlier ones
-# The gates with most work of their own start first; at the end each waits for the earlier ones.
-EARLY = (19, 5, 12, 46, 45, 58, 59, 60, 61, 62, 63, 64, 65)
 JOBS = 4
 MOST = 12
+# The gates with most work of their own start first; at the end each waits for the earlier ones. The newest takes the
+# parts of those before it too. Fewer than MOST: when only waiting gates are open, none of the earlier ones can start.
+EARLY = (19, 5, 12, 46, 45, 62, 63, 64, 65)
+assert len(EARLY) <= MOST - JOBS + 1
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not
 
