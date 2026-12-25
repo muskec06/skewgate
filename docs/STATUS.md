@@ -4,7 +4,7 @@ Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
 **Next step:** [phase-59/04-phase59-gate](steps/phase-59/04-phase59-gate.md)
-**Report counter:** 4/5 finished steps (interim report at 4; phase report at phase end)
+**Report counter:** 5/6 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-58-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58
 
@@ -71,7 +71,7 @@ Rules: CLAUDE.md → "Session routine".
 | 56 | What the report says first | 4 | done (gate PASS) |
 | 57 | Measured without a limit | 5 | done (gate PASS) |
 | 58 | What the reader leaves out | 5 | done (gate PASS) |
-| 59 | Files from other tools | 5 | active |
+| 59 | Files from other tools | 6 | active |
 
 ## Phase 59 — Files from other tools
 
@@ -81,6 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
 | [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | 3ed8e90 |
+| [03c-pins-without-functions](steps/phase-59/03c-pins-without-functions.md) | done | HASH |
 | [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | pending | |
 
 ## Open items
@@ -99,6 +100,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03c-pins-without-functions — done (HASH)
+- What exists: constraints/zynqps.py `on_processor`; init.py notes on lanes without a strobe and on Zynq packages without a table; tests/test_pins_without_functions.py
+- Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)
+- Run: uv run pytest -q tests/test_pins_without_functions.py
+- Decision: D-261
+
 ### 03b-release-0160 — done (3ed8e90)
 - What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0
@@ -110,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: version 0.16.0, CHANGELOG, tests/data/findings-0.15.0.json written by the 0.15.0 code (commit b7d8690)
 - Run: uv run pytest -q tests/test_ipc_altium.py
 - Decision: a release step 03b before the gate, as findings on IPC-2581 files changed
-
-### 02-cadence — done (cfe91a7)
-- What exists: ipc2581.py `etched`, `_on_copper`; `Board.unknown_planes`; open_net.py `_beyond_doubt`; tests/test_ipc_negative.py; the table of files in docs/triage/blind-runs.md
-- Next step will use: BeagleBone Black (MT41K256M16 on DDR_* nets, 6 layers) from the IPC-2581 file; constraints/init.py `build`
-- Run: uv run pytest -q tests/test_ipc_negative.py tests/test_ipc_shapes.py
-- Decision: D-260 (negative planes; turned first, then mirrored)
-- Open/problem: findings on IPC-2581 files change, so a release 0.16.0 is due before the gate; same commit as 59/01

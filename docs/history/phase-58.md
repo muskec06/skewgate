@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-cadence — done (cfe91a7)
+- What exists: ipc2581.py `etched`, `_on_copper`; `Board.unknown_planes`; open_net.py `_beyond_doubt`; tests/test_ipc_negative.py; the table of files in docs/triage/blind-runs.md
+- Next step will use: BeagleBone Black (MT41K256M16 on DDR_* nets, 6 layers) from the IPC-2581 file; constraints/init.py `build`
+- Run: uv run pytest -q tests/test_ipc_negative.py tests/test_ipc_shapes.py
+- Decision: D-260 (negative planes; turned first, then mirrored)
+- Open/problem: findings on IPC-2581 files change, so a release 0.16.0 is due before the gate; same commit as 59/01
+
 ### 01-altium — done (cfe91a7)
 - What exists: ipc2581.py `_number`, `_function`, pads and holes under PadStack; coverage.py line "no pad has a net"; tests/test_ipc_altium.py
 - Next step will use: the same reader on Allegro files

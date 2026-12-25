@@ -56,6 +56,7 @@ from skewgate.constraints.packs import (
 )
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
+from skewgate.constraints.zynqps import on_processor
 
 MIN_DQ = 8
 MIN_ADDR = 10  # a DDR3 or DDR4 device has at least A0 to A13; a few may be named after their second function
@@ -473,12 +474,15 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
     for (_, prefix), p, label in zip(packs, files, labels, strict=True):
         templates = {t.name: t for t in p.templates}
         found: list[str] = []
+        missed: list[str] = []
         pairs: dict[str, tuple[Group, str | None, set[str], tuple[str, str]]] = {}
         for d in (d for d in p.derive if d.relative_to and "{lane}" in d.name and any(m.per for m in d.members)):
             for g in derive_groups(p, d, nets, prefix, label)[0]:
                 data = {n for n in nets if any(fnmatch.fnmatchcase(n, x) for x in g.nets)}
                 strobe = strobe_of(board, data, first) if g.relative_to is None else None
                 if strobe is None:
+                    if g.relative_to is None:
+                        missed.append(g.name)
                     continue
                 lane = next(k for k in range(len(nets)) if d.name.format(lane=k) + label == g.name)
                 more = {*strobe.pair, *([strobe.mask] if strobe.mask else [])}
@@ -498,6 +502,11 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
         for name, (template, clock, both, ends) in pairs.items():
             out.endpoints[name] = ends
             out.lines += _group_lines(template, name, sorted(both), None, clock)
+        if missed:
+            what = "lane " + missed[0] if len(missed) == 1 else "lanes " + ", ".join(missed)
+            out.notes.append(
+                ToFill(f"{what}: neither net names nor the memory's pins give a strobe; write this group by hand")
+            )
         if found:
             out.notes.append(f"strobes and masks taken from the memory's pins, not from net names: {', '.join(found)}")
     return out
@@ -603,16 +612,14 @@ def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: d
 
 
 def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, ddr3: str, ps_pack: str | None) -> str:
-    """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the FPGA's pads on the bus's DQ nets are PS_DDR pins, lpddr4 for
+    """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the bus's DQ nets are on the FPGA's PS_DDR pins, lpddr4 for
     an LPDDR4 memory or its command nets, else ddr4 when the bus has BG<n>/ACT nets, else `ddr3` (the vendor's
     DDR3 pack)."""
     if _command_bus(prefix, nets) == LP_BITS or _on_lpddr4(board, prefix, nets):
         return LP_PACK
     rx = re.compile(re.escape(prefix) + r"DQ\d+")
-    if ps_pack and any(
-        p.refdes == fpga_ref and p.net and rx.fullmatch(p.net) and (p.pin_function or "").startswith("PS_DDR")
-        for p in board.pads
-    ):
+    fpga = next((f for f in board.footprints if f.refdes == fpga_ref), None) if ps_pack else None
+    if ps_pack and fpga and on_processor(fpga, {n for n in nets if rx.fullmatch(n)}):
         return ps_pack
     ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N|#)?)\}?.*")
     return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ddr3
@@ -813,6 +820,15 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         ]
         if family:
             packs_of = [(family.memory.get(pk, pk), x) for pk, x in packs_of]
+        for pk, x in packs_of:
+            data = {n for n in nets if re.fullmatch(re.escape(x) + r"DQ\d+", n)}
+            if ps_pack and pk == ddr3 and fpga and data and on_processor(fpga[1], data) is None:
+                notes.append(
+                    ToFill(
+                        f"bus {x or 'DQ'}: {ref} has no pin functions and a package not known here: its processor and "
+                        f"logic sides look alike, {pk} is used. Give --pack {ps_pack} if the memory is the processor's"
+                    )
+                )
         if tied or len(packs_of) > 1 or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
             bus_packs = packs_of
     includes: list[str] = []

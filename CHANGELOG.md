@@ -6,7 +6,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 ## 0.16.0 — 2026-12-25
 
 Phase 59 (not published to a package index, D-093). **Findings change on IPC-2581 files that Altium or Cadence Allegro wrote.** Findings of
-KiCad files stay the same.
+KiCad files stay the same; `init` can write other limits for a Zynq-7000 whose footprint has no pin functions.
 
 ### Added
 
@@ -15,6 +15,8 @@ KiCad files stay the same.
   be joined on it are counted as not judged, and t2.reference_plane reports no gap over it (D-260).
 - "Not checked" says when tracks have nets and no pad has one (D-259).
 - The report lists the layer names of the file beside those used here.
+- `init` names byte lanes without a strobe, which it left out without a word, under `fill:`, and asks for `--pack` where a Zynq-7000's
+  processor and logic sides cannot be told apart (D-261).
 
 ### Changed
 
@@ -22,6 +24,8 @@ KiCad files stay the same.
 
 ### Fixed
 
+- `init` takes the processor's memory limits for a Zynq-7000 (400, 484 or 676 balls) also when its pads carry no pin functions, as in every
+  IPC-2581 file; it took those of the logic side (D-261).
 - IPC-2581 files: a pad both turned and mirrored lies as drawn; a C-shaped pad connects by its copper; Allegro's teardrops are no areas; a
   word in place of a number is read as "not given" (D-259, D-260).
 

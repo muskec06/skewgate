@@ -398,3 +398,9 @@ to tier 2 without an edit.
 
 43. **Allegro's teardrops** (attribute `FILLET`) counted as areas, 4125 in these files.
 44. **KiCad's DRC** was tried on the .xml and reported as failed; it is skipped now, and the report lists the file's own layer names.
+
+Then `init` read three boards of this repository twice, from the KiCad file and from its IPC-2581 export (59/03c).
+
+45. **Zynq-7000 without pin functions** got the limits of the logic side for the processor's memory: which side it is was read from the
+    functions alone, which the format lacks. The balls tell it now; also for two public KiCad boards whose footprints have no functions.
+46. **A lane without a strobe** was left out without a word (mpsoc-fixture, whose strobes only the pin functions name).
