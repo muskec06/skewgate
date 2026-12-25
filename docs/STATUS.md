@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-58/03b-release-0150](steps/phase-58/03b-release-0150.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-58/04-phase58-gate](steps/phase-58/04-phase58-gate.md)
+**Report counter:** 4/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-57-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57
 
@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
 | [02-read-them](steps/phase-58/02-read-them.md) | done | 7e7019d |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | done | 6441b2a |
-| [03b-release-0150](steps/phase-58/03b-release-0150.md) | pending | |
+| [03b-release-0150](steps/phase-58/03b-release-0150.md) | done | HASH |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
 ## Open items
@@ -98,6 +98,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-release-0150 — done (HASH)
+- What exists: version 0.15.0; CHANGELOG entry; tests/data/findings-0.14.0.json (flyby-fixture, written by the 0.14.0 code)
+- Next step will use: scripts/gate_phase57.py as the model of gate_phase58.py, with old_report on 0.14.0
+- Run: uv run pytest -q -m package
+- Open/problem: not published (D-093)
+
 ### 03-two-readers — done (6441b2a)
 - What exists: ipc2581.py `_shapes`, `_rounded`, `_area`; coverage.py `_default_stack`; load.py `_track_layer`; tests/test_ipc_shapes.py
 - Next step will use: findings-0.14.0.json written by the 0.14.0 code (e947af7), CHANGELOG, docs/review.md
@@ -113,11 +119,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-256 (custom pads by their shape; joints of pads and fills)
 - Checked: open nets of 104 public boards against KiCad: only explained differences left; nine boards here unchanged
 - Open/problem: back-drilled vias are named, not subtracted (no board seen has one); findings change: release note needed (0.15.0)
-
-### 01-what-is-not-read — done (0af9ba5)
-- What exists: board/graphics.py `copper_graphics`, `unread`; `Board.unread`; the line in report/coverage.py; tests/test_board_graphics.py
-- Next step will use: `unread` (kinds to read next: custom pads, drill offset, backdrill); docs/triage/blind-runs.md problem 30
-- Run: uv run pytest -q tests/test_board_graphics.py
-- Decision: D-255 (drawn copper with a net is copper)
-- Checked: findings of the nine boards here unchanged; open nets on 104 public boards against KiCad's unconnected items: 2757 the same
-- Open/problem: about 24 nets open for skewgate alone, about 30 for KiCad alone (some on DDR nets): step 02

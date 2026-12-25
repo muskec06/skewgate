@@ -3,6 +3,29 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.15.0 — 2026-12-25
+
+Phase 58 (not published to a package index, D-093). **Findings change on boards with drawn copper, pads of a drawn shape or fills that touch
+along an edge**: false open nets are gone. Findings from IPC-2581 files change more, as listed below.
+
+### Added
+
+- "Not checked" names the copper of a KiCad file that is not taken as drawn, with the group nets concerned: curves, back-drilled vias, pads
+  off their hole, vias and pads with a size per layer, pads of a drawn shape (D-255).
+- "Not checked" names a stackup nobody entered: three or more dielectrics, all the same, with er 4.5, as KiCad fills them in. Figures for
+  impedance, delay and via stubs rest on it (D-257).
+
+### Changed
+
+- A board file without copper layers is an error; it gave "0 findings" before (D-257).
+
+### Fixed
+
+- KiCad files: lines, arcs, rectangles, circles and polygons with a net on a copper layer are copper of that net (D-255); a pad of a drawn
+  shape connects by its shape, a long pad by its ends, two fills by a common edge (D-256); a track free of solder mask has its layer.
+- IPC-2581 files: shapes from the file's dictionary are copper, pads keep their angle, and teardrops are no supply. Before, a net with
+  teardrops did not go on through its series resistor, and its group was "not routed" (D-257).
+
 ## 0.14.0 — 2026-12-25
 
 Phase 57 (not published to a package index, D-093). **Findings change on boards whose stackup has a dielectric of several sheets**: only the

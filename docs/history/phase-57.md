@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 01-what-is-not-read — done (0af9ba5)
+- What exists: board/graphics.py `copper_graphics`, `unread`; `Board.unread`; the line in report/coverage.py; tests/test_board_graphics.py
+- Next step will use: `unread` (kinds to read next: custom pads, drill offset, backdrill); docs/triage/blind-runs.md problem 30
+- Run: uv run pytest -q tests/test_board_graphics.py
+- Decision: D-255 (drawn copper with a net is copper)
+- Checked: findings of the nine boards here unchanged; open nets on 104 public boards against KiCad's unconnected items: 2757 the same
+- Open/problem: about 24 nets open for skewgate alone, about 30 for KiCad alone (some on DDR nets): step 02
+
 ### 04-phase57-gate — done (4101d20)
 - What exists: scripts/gate_phase57.py -> evals/phase57_gate.json PASS; phase-58 step files; report docs/reports/2026-12-25-phase-57-phase-end.md
 - Next step will use: docs/steps/phase-58/01-what-is-not-read.md; skewgate/board/load.py `_Reader`; report/coverage.py for the not-checked line
