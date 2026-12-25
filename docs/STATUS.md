@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
 | [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
-| [03-release-0120](steps/phase-54/03-release-0120.md) | done | HASH |
+| [03-release-0120](steps/phase-54/03-release-0120.md) | done | e8ca422 |
 | [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
 
 ## Open items
@@ -93,7 +93,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0120 — done (HASH)
+### 03-release-0120 — done (e8ca422)
 - What exists: version 0.12.0 (CHANGELOG, README, goldens); tests/data/findings-0.11.0.json, written by the code of the 0.11.0 release;
   tests/test_package.py checks that every pack is in the wheel and loads from it.
 - Next step will use: scripts/gate_phase50.py as the model for the release part, gate_phase53.py `lpddr4`, gate_alone.py `PARTS`.
