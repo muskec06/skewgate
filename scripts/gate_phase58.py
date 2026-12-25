@@ -78,18 +78,18 @@ SAME_MM = 0.01
 type Routed = dict[tuple[str, str], float]
 
 
-def release() -> dict[str, object]:
+def release(version: str = VERSION) -> dict[str, object]:
     row = gate_phase34.release()
-    later = tuple(int(x) for x in str(row["pyproject"]).split(".")) >= tuple(int(x) for x in VERSION.split("."))
-    entry = f"## {VERSION}" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    return row | {"entry_0_15_0": entry, "pass": bool(row["pass"]) and later and entry}
+    later = tuple(int(x) for x in str(row["pyproject"]).split(".")) >= tuple(int(x) for x in version.split("."))
+    entry = f"## {version}" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    return row | {f"entry_{version.replace('.', '_')}": entry, "pass": bool(row["pass"]) and later and entry}
 
 
-def old_report(run: dict[str, Any]) -> dict[str, object]:
-    text = (ROOT / "tests" / "data" / f"findings-{OLD}.json").read_text(encoding="utf-8")
+def old_report(run: dict[str, Any], version: str = OLD) -> dict[str, object]:
+    text = (ROOT / "tests" / "data" / f"findings-{version}.json").read_text(encoding="utf-8")
     old = Report.model_validate_json(text)
     got = diff_reports(old, Report.model_validate(run)).counts()
-    ok = got["new"] == got["gone"] == got["changed"] == 0 and got["same"] > 0 and old.tool_version == OLD
+    ok = got["new"] == got["gone"] == got["changed"] == 0 and got["same"] > 0 and old.tool_version == version
     return {**got, "written_by": old.tool_version, "pass": ok}
 
 
@@ -120,6 +120,7 @@ def _load(text: str) -> Board:
         return load_board(path)
 
 
+@shared_runs.once("gate58-drawn")
 def drawn(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True
@@ -193,6 +194,7 @@ def _angles(board: Board) -> dict[tuple[str, str, float, float], tuple[float, fl
     return out
 
 
+@shared_runs.once("gate58-two_readers")
 def two_readers(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
     exe = find_kicad_cli()
     assert exe is not None
@@ -262,7 +264,7 @@ def main() -> int:
     for name, part in result.items():
         if isinstance(part, dict):
             print(f"{name}: {part}")
-    print(f"gate phase57: {'PASS' if ok else 'FAIL'}")
+    print(f"gate phase58: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 

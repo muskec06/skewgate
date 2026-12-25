@@ -173,7 +173,7 @@ def _tests_hash() -> str:
     """Hash of every file under tests/ and scripts/: what a test result depends on besides `state`."""
     h = hashlib.sha256()
     for path in sorted(p for d in ("tests", "scripts") for p in (ROOT / d).rglob("*") if p.is_file()):
-        if "__pycache__" not in path.parts:
+        if "__pycache__" not in path.parts and not path.name.startswith("~"):  # KiCad's lock files come and go
             h.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
     return h.hexdigest()
 
@@ -198,13 +198,14 @@ def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
         return row
 
 
-def once(name: str) -> Callable[[Callable[[], dict[str, object]]], Callable[[], dict[str, object]]]:
+def once[**P](name: str) -> Callable[[Callable[P, dict[str, object]]], Callable[P, dict[str, object]]]:
     """A gate part that later gates repeat runs once per code, tests and scripts, as a test file does. Only passes are
-    kept; gates that run side by side wait for one another here."""
+    kept; gates that run side by side wait for one another here. Arguments (the boards, already loaded) must be the same
+    in every gate: they are not part of the key."""
 
-    def wrap(work: Callable[[], dict[str, object]]) -> Callable[[], dict[str, object]]:
+    def wrap(work: Callable[P, dict[str, object]]) -> Callable[P, dict[str, object]]:
         @functools.wraps(work)
-        def part() -> dict[str, object]:
+        def part(*args: P.args, **kwargs: P.kwargs) -> dict[str, object]:
             OUT.mkdir(parents=True, exist_ok=True)
             path = OUT / f"part-{name}.json"
             with path.with_suffix(".lock").open("w") as lock:
@@ -212,7 +213,7 @@ def once(name: str) -> Callable[[Callable[[], dict[str, object]]], Callable[[], 
                 now = state() | {"tests": _tests_hash()}
                 if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
                     return row["result"]
-                result = work()
+                result = work(*args, **kwargs)
                 if result["pass"] and state() | {"tests": _tests_hash()} == now:
                     path.write_text(json.dumps({"state": now, "result": result}) + "\n", encoding="utf-8")
                 return result

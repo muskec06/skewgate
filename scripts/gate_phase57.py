@@ -213,6 +213,7 @@ def _note(board: Board, constraints: Constraints, rule: str) -> tuple[str, str]:
     return run.status, run.note or ""
 
 
+@shared_runs.once("gate57-stubs")
 def stubs(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok, with_stub = True, 0
@@ -241,6 +242,7 @@ def _says(text: str, distance: float) -> bool:
     return text.endswith(" mm") and abs(float(text[:-3]) - distance) <= 0.0055 + 1e-9  # two decimals of three
 
 
+@shared_runs.once("gate57-returns")
 def returns(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok, named = True, 0

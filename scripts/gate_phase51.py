@@ -43,6 +43,7 @@ MEMORIES = {
 TESTS = tuple(f"tests/test_{n}.py" for n in ("ball_packages", "balls", "third_round", "resistor_arrays"))
 
 
+@shared_runs.once("memories")
 def memories() -> dict[str, object]:
     rows = {n: [d.refdes for d in drams(load_board(_path(n)))] for n in BOARDS}
     return {"boards": rows, "pass": all(tuple(r) == MEMORIES.get(n, ()) for n, r in rows.items())}
