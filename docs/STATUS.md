@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
 | [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | 3ed8e90 |
-| [03c-pins-without-functions](steps/phase-59/03c-pins-without-functions.md) | done | HASH |
+| [03c-pins-without-functions](steps/phase-59/03c-pins-without-functions.md) | done | 23766dd |
 | [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | pending | |
 
 ## Open items
@@ -100,7 +100,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03c-pins-without-functions — done (HASH)
+### 03c-pins-without-functions — done (23766dd)
 - What exists: constraints/zynqps.py `on_processor`; init.py notes on lanes without a strobe and on Zynq packages without a table; tests/test_pins_without_functions.py
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)
 - Run: uv run pytest -q tests/test_pins_without_functions.py
