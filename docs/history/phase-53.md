@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase53-gate — done (0e343ee)
+- What exists: scripts/gate_phase53.py -> evals/phase53_gate.json PASS; phase-54 step files; report docs/reports/2026-12-24-phase-53-phase-end.md
+- Next step will use: rules/polarfire-lpddr4.yaml as the model; the same guide, 7.1.1.2 and 7.3.2.1 (docs/triage/pack-sources.md)
+- Run: python3 scripts/run_gates.py 53
+- Decision: D-242 (phase 54)
+- Open/problem: none
+
 ### 03-triage — done (101391e)
 - What exists: `Pad.angle` (model.py, load.py, ipc2581.py), graph.py `pad_gap`, `CORNER`, `OVERLAP_MM`; docs/triage/polarfire-som.md and .yaml
   (no own finding).

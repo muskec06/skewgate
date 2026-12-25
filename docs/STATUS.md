@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-54/03-release-0120](steps/phase-54/03-release-0120.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-54/04-phase54-gate](steps/phase-54/04-phase54-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-24-phase-53-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53
 
@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-polarfire-ddr](steps/phase-54/01-polarfire-ddr.md) | done | 95d8e10 |
 | [02-gate-time](steps/phase-54/02-gate-time.md) | done | 7065b6c |
-| [03-release-0120](steps/phase-54/03-release-0120.md) | pending | |
+| [03-release-0120](steps/phase-54/03-release-0120.md) | done | HASH |
 | [04-phase54-gate](steps/phase-54/04-phase54-gate.md) | pending | |
 
 ## Open items
@@ -93,6 +93,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0120 — done (HASH)
+- What exists: version 0.12.0 (CHANGELOG, README, goldens); tests/data/findings-0.11.0.json, written by the code of the 0.11.0 release;
+  tests/test_package.py checks that every pack is in the wheel and loads from it.
+- Next step will use: scripts/gate_phase50.py as the model for the release part, gate_phase53.py `lpddr4`, gate_alone.py `PARTS`.
+- Run: `uv run pytest -q -m package tests/test_package.py`
+- Decision: none. Not published to a package index (D-093).
+- Open/problem: none; own findings of the eight older boards are those of 0.11.0.
+
 ### 02-gate-time — done (7065b6c)
 - What exists: scripts/gate_alone.py (`PARTS`), run_gates.py (`wait`, `wall`, one batch, `JOBS`, `MOST`), shared_runs.py (`cold`,
   `reader_equivalence`). Chain of gates 5, 8-52: 1370.2 s of 1800 s (1718.2 s before); all gates pass, no part lost.
@@ -107,10 +115,3 @@ States: pending · partial · done · skipped · deferred
   chain of gates 5, 8-52 took 1704.6 s of 1800 s.
 - Run: `uv run pytest -q tests/test_polarfire_pack.py`
 - Open/problem: no public PolarFire board with DDR3 or DDR4 was run; the packs are tested on built boards only.
-
-### 04-phase53-gate — done (0e343ee)
-- What exists: scripts/gate_phase53.py -> evals/phase53_gate.json PASS; phase-54 step files; report docs/reports/2026-12-24-phase-53-phase-end.md
-- Next step will use: rules/polarfire-lpddr4.yaml as the model; the same guide, 7.1.1.2 and 7.3.2.1 (docs/triage/pack-sources.md)
-- Run: python3 scripts/run_gates.py 53
-- Decision: D-242 (phase 54)
-- Open/problem: none

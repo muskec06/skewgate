@@ -3,20 +3,33 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.12.0 — 2026-12-25
 
-- `t1.open_net` no longer reports a net open where a via sits on the end of a long pad (D-241).
-- New packs `polarfire-ddr3`, `polarfire-ddr4` and `polarfire-lpddr4`: Microchip's limits for PolarFire and PolarFire SoC;
-  `constraints init` takes them for an `MPF` or `MPFS` part. A pack can use another pack's lane rules with `derive_from` (D-240).
-- New pack `lpddr4`: AMD's skew limits, clock window and impedance for LPDDR4 at the Zynq UltraScale+ PS (UG583), with groups per
+Phases 51-54 (not published to a package index, D-093). LPDDR4 is checked, and DDR3, DDR4 and LPDDR4 on Microchip PolarFire get their
+maker's limits instead of AMD's. More memories are found from their balls. Findings on a board with your own constraints change only
+where a via sits on the end of a long pad, or where a pair is named in one of the new ways.
+
+### Added
+
+- Pack `lpddr4`: AMD's skew limits, clock window and impedance for LPDDR4 at the Zynq UltraScale+ PS (UG583), with groups per
   channel. `DQS0_T_A`/`DQS0_C_A` and `CK_T_A`/`CK_C_A` are read as pairs (D-236).
+- Packs `polarfire-ddr3`, `polarfire-ddr4` and `polarfire-lpddr4`: Microchip's limits for PolarFire and PolarFire SoC;
+  `constraints init` takes them for an `MPF` or `MPFS` part. A pack can use another pack's lane rules with `derive_from` (D-240).
 - `constraints init` finds LPDDR4 buses by net names or by the balls of the 200-ball package, whatever the nets are called (D-237).
-- `constraints init` gives a HyperRAM or flash with eight DQ nets no DDR limits, and names LPDDR4 strobes that reach no other part
-  (D-238). `DQS0P_A`/`DQS0N_A` and `DQS0_t_a`/`DQS0_c_a` are pairs.
 - `constraints init` reads DDR3 x8, DDR4 x16 and DDR4 x8 memories by their balls too; a command ball that is tied off with a
   resistor or goes to a test point only is no part of the bus (D-232).
-- `constraints init` no longer writes DDR3 limits for an LPDDR4 bus with usual DQ names. A
-  soldered memory whose footprint name has DIMM in it is no socket (D-233).
+- Pair names `DQS0P_A`/`DQS0N_A` and `DQS0_t_a`/`DQS0_c_a`.
+
+### Changed
+
+- `constraints init` gives a HyperRAM or flash with eight DQ nets no DDR limits, and names LPDDR4 strobes that reach no other part
+  (D-238).
+
+### Fixed
+
+- `t1.open_net` no longer reports a net open where a via sits on the end of a long pad (D-241).
+- `constraints init` no longer writes DDR3 limits for an LPDDR4 bus with usual DQ names. A soldered memory whose footprint name has
+  DIMM in it is no socket (D-233).
 
 ## 0.11.0 — 2026-12-24
 

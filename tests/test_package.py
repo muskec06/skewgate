@@ -25,7 +25,10 @@ def test_wheel_installs_and_runs(tmp_path: Path) -> None:
     subprocess.run([uv, "build", "--wheel", "--out-dir", str(dist)], cwd=ROOT, check=True, capture_output=True)
     (wheel,) = dist.glob("skewgate-*.whl")
     names = zipfile.ZipFile(wheel).namelist()
-    assert "skewgate/rules/ddr3.yaml" in names and "skewgate/rules/ddr4.yaml" in names
+    packs = sorted(p.stem for p in (ROOT / "rules").glob("*.yaml"))
+    assert {n for n in names if n.startswith("skewgate/rules/") and n.endswith(".yaml")} == {
+        f"skewgate/rules/{p}.yaml" for p in packs
+    }
     assert "skewgate/sim/crosstalk_table.py" in names  # calibrated screen (D-078)
     assert not any(n.startswith(("tests/", "boards/")) for n in names)
     venv = tmp_path / "venv"
@@ -45,14 +48,19 @@ def test_wheel_installs_and_runs(tmp_path: Path) -> None:
     )
     assert res.returncode in (0, 1), res.stderr
     assert (out / "findings.json").is_file()
-    packs = subprocess.run(
-        [str(py), "-c", "from skewgate.constraints.packs import RULES_DIR; print(RULES_DIR)"],
+    code = (
+        "import sys; from skewgate.constraints.packs import RULES_DIR, find_pack, load_pack; print(RULES_DIR); "
+        "print(*(load_pack(find_pack(p)).pack.name for p in sys.argv[1:]))"
+    )
+    loaded = subprocess.run(
+        [str(py), "-c", code, *packs],
         check=True,
         capture_output=True,
         text=True,
         cwd=tmp_path,
     )
-    assert str(venv) in packs.stdout  # packs come from the installed package
+    folder, found = loaded.stdout.splitlines()
+    assert str(venv) in folder and found.split() == packs  # every pack loads from the installed package
     # the committed HDI fixture, copied outside the repo, through all three tiers (no openEMS needed)
     board = tmp_path / "hdi"
     shutil.copytree(ROOT / "boards" / "hdi-fixture", board)
