@@ -56,7 +56,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 951.2
+    "wall_s": 1655.1
   },
   "init": {
     "boards": {
@@ -146,7 +146,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 54.4
+    "t2_checks_s": 49.7
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -248,17 +248,17 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "54 passed in 5 files"
+    "pytest": "55 passed in 5 files"
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.15.0",
+    "cli": "skewgate 0.16.0",
     "entry_0_14_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.15.0",
+    "pyproject": "0.16.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 5.50s"
+    "wheel": "1 passed in 3.73s"
   },
   "report_first": {
     "boards": 9,
@@ -410,14 +410,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 8.1,
-      "reference_mask_range": 7.8,
-      "zynq7035-som_mask_range": 9.7
+      "reference": 7.3,
+      "reference_mask_range": 8.2,
+      "zynq7035-som_mask_range": 8.7
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.1,
+    "t2_wall_s": 12.9,
     "t2_walls_s": [
-      12.1
+      12.9
     ]
   },
   "to_fill": {

@@ -26,12 +26,12 @@
   "pass": true,
   "version": {
     "changelog": true,
-    "cli": "skewgate 0.15.0",
+    "cli": "skewgate 0.16.0",
     "pass": true,
-    "pyproject": "0.15.0"
+    "pyproject": "0.16.0"
   },
   "wheel": {
     "pass": true,
-    "pytest": "1 passed in 4.68s"
+    "pytest": "1 passed in 5.68s"
   }
 }

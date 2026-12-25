@@ -1,0 +1,20 @@
+# Phase 59 — Files from other tools
+
+## Handoff notes
+
+### 03-ddr-from-ipc — done (fe827f3)
+- What exists: ipc2581.py `_fillet`; pipeline.py note "layers here and in the file"; kicad_drc.py skips other files; BeagleBone Black table in docs/triage/blind-runs.md
+- Next step will use: version 0.16.0, CHANGELOG, tests/data/findings-0.15.0.json written by the 0.15.0 code (commit b7d8690)
+- Run: uv run pytest -q tests/test_ipc_altium.py
+- Decision: a release step 03b before the gate, as findings on IPC-2581 files changed
+
+## Phase 59 — Files from other tools
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-altium](steps/phase-59/01-altium.md) | done | cfe91a7 |
+| [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
+| [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
+| [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | 3ed8e90 |
+| [03c-pins-without-functions](steps/phase-59/03c-pins-without-functions.md) | done | 23766dd |
+| [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | done | HASH |

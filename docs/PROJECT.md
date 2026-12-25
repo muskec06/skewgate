@@ -129,6 +129,7 @@ step files of the next phase from this list.
 | 57 | Measured without a limit | via stubs and return vias listed; init's to-do; second look; gate |
 | 58 | What the reader leaves out | unread copper named, then read; two readers on public boards; gate |
 | 59 | Files from other tools | IPC-2581 from Altium and Cadence; a DDR3 board from such a file; gate |
+| 60 | Everyday use with other tools | faster IPC-2581 files; layer names of the file; pin functions from the package file; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.
