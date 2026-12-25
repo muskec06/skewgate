@@ -89,7 +89,8 @@ uv run skewgate watch export/board.xml --tier 1 --constraints constraints.yaml
 
 Copper layers are renamed by stack order to F.Cu, In1.Cu, ..., B.Cu, so constraints.yaml
 uses those names; the original names are kept as aliases (D-047). Not in IPC-2581: die
-lengths (give `fpga.package_delays`), pin functions and net classes.
+lengths (give `fpga.package_delays`), pin functions and net classes. Pour the copper areas and enter the
+stackup before the export: KiCad leaves out areas that are not filled and makes up a stackup that is missing (D-257).
 
 For Altium's online DRC, generate rules and import them (PCB Rules and Constraints Editor, right-click, Import Rules):
 

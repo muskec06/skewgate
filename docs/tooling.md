@@ -19,4 +19,6 @@ Known KiCad IPC-2581 export quirks (D-056; 9.0.9 and 10.0.9):
 - net names that clash with a layer or spec name get `_<n>` appended (the reader undoes it);
 - the dielectric stack is written shifted by one (silkscreen counted as the first dielectric,
   the last dielectric dropped), so via lengths from an exported file can be short;
+- zones without fills are not exported, and a board without a stackup gets equal dielectrics of er 4.5 (phase-58/03);
+- pads without a net are not exported, and a colon in a net name becomes an underscore;
 - a large board exports slowly (artix-dc-scm and butterstick about 4 minutes each).

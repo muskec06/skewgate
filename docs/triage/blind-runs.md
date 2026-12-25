@@ -359,3 +359,6 @@ Step 58/03 read 88 public boards twice: the KiCad file with one reader, `kicad-c
 What stays different comes from the export: boards without a stackup get one made up (10: every dielectric the same, er 4.5, now named in "not
 checked", also in the 8 KiCad files that carry it), unfilled zones are gone (6), pads without a net are gone, so that stale fills show less (2).
 Colons in net names become underscores there, and pads that lie on each other count as one.
+
+The line about a made-up stackup also comes up on a board of this repository: artix-dc-scm has seven dielectrics of 0.1857 mm with er 4.5.
+Its findings on impedance and delay rest on that stack.
