@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-55/03-maker-boards](steps/phase-55/03-maker-boards.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-55/04-phase55-gate](steps/phase-55/04-phase55-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-54-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
 
@@ -75,7 +75,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
 | [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | 2b811df |
-| [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
+| [03-maker-boards](steps/phase-55/03-maker-boards.md) | done | HASH |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
 
 ## Open items
@@ -94,6 +94,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-maker-boards — done (HASH)
+- What exists: docs/triage/blind-runs.md, sixth round; init.py `_strobed`, `_is_dram`, `_die_hint`; no DDR pack for SDR SDRAM, HyperRAM, PSRAM.
+- Next step will use: gate parts packs (limits of the four packs), parts, no pack without strobes; findings of the own boards.
+- Run: `uv run pytest -q tests/test_lpddr4_init.py tests/test_maker_packs.py`
+- Decision: D-246 (a DDR pack needs a strobe name on the board).
+- Open/problem: no public KiCad board with DDR3 beside an Altera or Gowin part was found; those packs are tested on built boards only.
+
 ### 02-maker-packs — done (2b811df)
 - What exists: rules/altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3.yaml; init.py `MAKER_PACKS` and four families; `within` in PackFile.
 - Next step will use: `skewgate constraints init` on public boards with 5C, 5A, 10CX, GW2A, GW5A, Ti parts.
@@ -107,10 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `grep -n "Other FPGA makers" -A 30 docs/triage/pack-sources.md`
 - Decision: four packs of three makers: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3.
 - Open/problem: Lattice Nexus and Efinix Trion have no usable numbers; Altera and Efinix call theirs recommendations, the packs must say so.
-
-### 04-phase54-gate — done (2cece27)
-- What exists: scripts/gate_phase54.py -> evals/phase54_gate.json PASS; phase-55 step files; report docs/reports/2026-12-25-phase-54-phase-end.md
-- Next step will use: docs/triage/pack-sources.md (format of its tables)
-- Run: python3 scripts/run_gates.py 54
-- Decision: D-244 (phase 55)
-- Open/problem: none

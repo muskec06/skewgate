@@ -529,9 +529,16 @@ def _has_addresses(prefix: str, nets: list[str]) -> bool:
     return len({m[1] for n in nets if (m := rx.match(n))}) >= MIN_ADDR
 
 
+def _strobed(nets: list[str]) -> bool:
+    """Some net is called DQS (or DQ_S): every DDR memory has strobes, SDR SDRAM has none (sixth blind round)."""
+    return any(re.search(r"DQ_?S", n, re.IGNORECASE) for n in nets)
+
+
 def _is_dram(prefix: str, nets: list[str]) -> bool:
-    """A strobe or addresses beside the data nets: a HyperRAM or parallel flash has neither (fifth blind round)."""
-    return _has_addresses(prefix, nets) or any(re.match(re.escape(prefix) + r"\w*DQS", n) for n in nets)
+    """A strobe pair or addresses beside the data nets: a HyperRAM or parallel flash has neither (fifth blind round), a
+    PSRAM has one strobe net (sixth)."""
+    strobes = {n for n in nets if re.match(re.escape(prefix) + r"\w*DQS", n)}
+    return _has_addresses(prefix, nets) or len(strobes) > 1
 
 
 def _command_bus(prefix: str, nets: list[str]) -> frozenset[int]:
@@ -690,7 +697,10 @@ def _tied_buses(
 
 
 def _die_hint(board: Board, ref: str | None, family: str, lane: set[str]) -> list[str]:
-    """A commented fpga value when the FPGA's pads on lane nets store die lengths (D-173)."""
+    """A commented fpga value when the FPGA's pads on lane nets store die lengths (D-173) and no delays, which count
+    as they are (D-140)."""
+    if any(p.die_delay is not None for fp in board.footprints if fp.refdes == ref for p in fp.pads):
+        return []
     pads = [p for fp in board.footprints if ref and fp.refdes == ref for p in fp.pads if p.net in lane]
     stored = sum(bool(p.die_length) for p in pads)
     if not stored:
@@ -763,6 +773,9 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     pads_on = Counter(p.net for p in board.pads)
     wired = [n for n in nets if pads_on[n] > 1]  # a controller's unused DQ16 is no bus
     mem = memory_pack(wired, forced)
+    sdr = mem is not None and not forced and mem[0] != LP_PACK and not _strobed(wired) and not memories(board)
+    if sdr:
+        mem = None
     if mem and not forced and _on_lpddr4(board, mem[1], wired):
         mem = (LP_PACK, mem[1])
     fpga = next(
@@ -806,10 +819,15 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 f"no memory pack: {shown} are the command nets of an LPDDR or DDR5 memory for which no pack has "
                 "limits; write groups by hand"
             )
+        elif sdr:
+            notes.append(
+                "no memory pack: DQ<n> nets but no net called DQS on the board: SDR SDRAM, HyperRAM or flash, for "
+                "which no pack has limits; for a DDR memory whose strobes have other names give --pack"
+            )
         else:
             notes.append(
-                f"no memory pack: no {MIN_DQ} nets that fit the DQ<n> lane pattern have strobes or addresses beside "
-                "them; write groups by hand"
+                f"no memory pack: no {MIN_DQ} nets that fit the DQ<n> lane pattern have a strobe pair or addresses "
+                "beside them; write groups by hand"
             )
     if fpga and family and family.pack:
         includes.append(family.pack)

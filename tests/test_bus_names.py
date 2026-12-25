@@ -80,7 +80,7 @@ def test_other_buses_are_no_memory() -> None:
     assert memory_pack([*nand, *lcd]) is None and buses([*nand, *lcd]) == []
     ddr = [f"/S0SDQ{i}" for i in range(16)] + [f"/S0SA{i}" for i in range(13)]
     assert memory_pack([*nand, *lcd, *ddr]) == ("ddr3", "/S0S") and buses([*nand, *lcd, *ddr]) == ["/S0S"]
-    names = [f"/D/DQ{i}" for i in range(16)] + [f"/D/S{n}" for n in COMMAND]
+    names = [f"/D/DQ{i}" for i in range(16)] + [f"/D/S{n}" for n in COMMAND] + ["/D/DQS0_P", "/D/DQS0_N"]
     result = init_build(_board(names, "SoC", tuple(f"/D/SDQ{i}" for i in range(16, 32))), "x.kicad_pcb")
     assert yaml.safe_load(result.text)["prefixes"] == {"ddr3": "/D/"}
 

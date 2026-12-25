@@ -200,14 +200,28 @@ def test_strobes_that_end_at_the_memory() -> None:
     assert want in [nets for nets, _ in groups.values()]
 
 
-@pytest.mark.parametrize(("extra", "packs"), [([], []), (["H_DQS"], ["ddr3"])])
-def test_eight_data_nets_alone_are_no_dram(extra: list[str], packs: list[str]) -> None:
-    """A HyperRAM has eight data nets and no strobe pair or address (fifth blind round)."""
+ADDRESSES = [f"H_A{i}" for i in range(13)]
+
+
+@pytest.mark.parametrize(
+    ("extra", "packs", "note"),
+    [
+        ([], [], "strobe pair or addresses"),
+        (["H_DQS"], [], "strobe pair or addresses"),  # a PSRAM, sixth blind round
+        (["H_DQS_P", "H_DQS_N"], ["ddr3"], None),
+        (ADDRESSES, [], "SDR SDRAM"),
+        (["H_DQS", *ADDRESSES], ["ddr3"], None),
+        (["H_DQ_S0", *ADDRESSES], ["ddr3"], None),
+    ],
+)
+def test_eight_data_nets_alone_are_no_dram(extra: list[str], packs: list[str], note: str | None) -> None:
+    """HyperRAM and PSRAM have no strobe pair and no addresses, SDR SDRAM has no strobe (D-238, D-246)."""
     b = BoardBuilder()
     for i, n in enumerate([*(f"H_DQ{i}" for i in range(8)), "H_CKP", "H_CKN", "H_RWDS", *extra]):
         b.pad("U1", str(i), n, (0, i)).pad("U2", str(i), n, (9, i))
     result = build(b.build(), "b.kicad_pcb")
-    assert result.packs == packs and any("no memory pack" in n for n in result.notes) != bool(packs)
+    said = [n for n in result.notes if "no memory pack" in n]
+    assert result.packs == packs and [note in n for n in said if note] == ([True] if note else [])
 
 
 @pytest.mark.parametrize(("value", "told"), [("XCZU3EG-SBVA484", False), ("XC7A100T", True), ("SoC", True)])

@@ -21,6 +21,9 @@ of the same name.
 | ultrascale.yaml | VCCO per I/O standard of HP, HR and HD banks (UG571 Table 1-77), GC and HDGC clock pins | bank VCCO |
 | polarfire-ddr3.yaml, polarfire-ddr4.yaml | DDR3 and DDR4 on Microchip PolarFire (same guide, 7.1 and 7.3); derive rules of ddr3.yaml and ddr4.yaml | skew, impedance |
 | polarfire-lpddr4.yaml | LPDDR4 on Microchip PolarFire (memory controller guide rev. H, 7.4.2); derive rules of lpddr4.yaml | skew, CK to DQS, length, impedance |
+| altera-ddr3.yaml, altera-ddr3-balanced.yaml | DDR3 on Altera FPGAs with and without write leveling (EMIF handbook vol. 2, 683385); derive rules of ddr3.yaml | skew, pairs; CK to DQS with leveling; no impedance |
+| efinix-lpddr4.yaml | LPDDR4 on Efinix Titanium and Topaz (UG-PCB-DDR-TI, UG-PCB-DDR-TZ); derive rules of lpddr4.yaml | skew, pairs, CK to DQS, length, impedance |
+| gowin-ddr3.yaml | DDR3 on Gowin GW2A, GW3A, GW5A (TN662); derive rules of ddr3.yaml, addresses matched to each other | skew, pairs, impedance |
 | ultrascale-ddr3.yaml | DDR3 on UltraScale and UltraScale+, PL and PS (UG583 Tables 29-34, 40, 41) | skew, CK to DQS, impedance |
 
 A value is set to `verified: true` only after the owner has checked it

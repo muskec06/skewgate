@@ -101,8 +101,8 @@ What to keep in mind for the packs:
 - Gowin gives lengths and the speed with them: 1000 mil are about 165 ps. +/-20 mil are 3.3 ps, 10 mil 1.65 ps.
 - Efinix Table 3 has tighter lengths (address +/-30 mil) and names Table 4 as "actual delay requirement"; Table 4 counts.
 
-Chosen for packs: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3. Public KiCad boards with DDR name Cyclone V, Arria V,
-Cyclone 10 GX, GW2A and GW5A parts (GitHub code search); one Efinix board with LPDDR4 is in the fifth blind round. LPDDR2 is not read by init.
+Chosen for packs: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3. Public KiCad boards: two with
+Efinix and LPDDR4, none found with DDR3 beside an Altera or Gowin part (phase-55/03; the hits of a first code search were false). LPDDR2 is not read by init.
 
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 

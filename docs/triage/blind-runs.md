@@ -250,3 +250,30 @@ Limits and notes: all fourteen got the lpddr4 pack and the note that its limits 
 24. `DQ_S0_TA`/`DQ_S0_CA` is no pair by name: `relative_to` names one net, and init says so. One board only; left as it is.
 
 The boards of the earlier rounds have the same counts as before.
+
+## Sixth round, Altera, Efinix and Gowin (2026-12-25, code of b89033f, not changed for these boards)
+
+Looked for KiCad boards with these FPGAs and DDR memory by part number and repository name. The code search leaves out large files, so
+schematics and repositories were searched. Found: two boards with Efinix and LPDDR4; no board with DDR3 beside an Altera or Gowin part.
+Four boards with these FPGAs and other memories were run to see what init makes of them. The two Efinix boards were in the fourth and
+fifth round, with AMD's limits; new for them is the maker's pack alone, so their counts are no blind result.
+
+| Board | Commit, license | FPGA, memory | Blind | Now |
+| --- | --- | --- | --- | --- |
+| aqsnyder/fusion_nods main-board | 09fc159, none | Ti180, IS43LQ32256B (LPDDR4) | efinix-lpddr4; all right | same |
+| johonkanen/efinix_soc_board | e69d9a7, none | Ti135, H9HCNNN8KUMLHR (LPDDR4) | efinix-lpddr4; all right | same |
+| DanimanX/Replicant-Analog-Card | 1fa12d4, GPL-3.0 | Cyclone V, IS42S16320F (SDR SDRAM) | altera-ddr3-balanced: wrong | no pack |
+| MiSTle-Dev/Boards mistle_gw3a_20 | 79257ef, none | GW3A, MT48LC16M16A2 (SDR SDRAM) | gowin-ddr3: wrong | no pack |
+| jemkox/kut-1 | 6af9239, MIT | GW5A, 8-bit PSRAM | gowin-ddr3: wrong | no pack |
+| marqs85/ossc_pro_hw | de843c1, CERN-OHL-P-2.0 | Cyclone V, MT42L32M32D1 (LPDDR2), no tracks | no pack: right | same |
+
+"All right" is against the ball map: 64 of 64 data nets, 8 of 8 strobes, 8 of 8 masks, 18 of 18 commands, 4 of 4 clocks on the two boards.
+Tier 2 ran on both in 8 s and 3 s. So the Altera and Gowin DDR3 packs are tested on built boards only.
+
+### Problems
+
+25. SDR SDRAM and PSRAM got the DDR3 pack and its limits. Fixed: without a net called DQS and without a
+    memory known by its balls there is no DDR pack; fewer than 16 data nets need addresses or a strobe pair, not one strobe net (D-246); init says what it saw. A HyperRAM board of the fourth round is right now as well.
+26. A board whose pads store both die lengths and die delays was told that the package does not count; the delays did count. Fixed.
+
+init's file for 105 boards of all rounds: two differ from the blind code's, the HyperRAM board and the note of problem 26.

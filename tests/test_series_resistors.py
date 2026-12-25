@@ -83,3 +83,16 @@ def test_init_names_the_die_lengths_on_the_pads() -> None:
     result = build(_zynq(die=7.0).build(), "z.kicad_pcb")
     assert "# 11 of 14 U1 pads on lane nets store a die length." in result.text
     assert any("die_length_ps_per_mm" in n for n in result.notes)
+
+
+def test_die_delays_on_the_pads_need_no_speed() -> None:
+    """Sixth blind round: with delays in ps on the pads the die lengths beside them are not used."""
+    board = _zynq(die=7.0).build()
+    fps = [
+        f.model_copy(update={"pads": tuple(p.model_copy(update={"die_delay": 40.0}) for p in f.pads)})
+        if f.refdes == "U1"
+        else f
+        for f in board.footprints
+    ]
+    result = build(board.model_copy(update={"footprints": tuple(fps)}), "z.kicad_pcb")
+    assert "die_length_ps_per_mm" not in result.text + "".join(result.notes)
