@@ -77,7 +77,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
-| [02-read-them](steps/phase-58/02-read-them.md) | done | HASH |
+| [02-read-them](steps/phase-58/02-read-them.md) | done | 7e7019d |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | pending | |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
@@ -97,7 +97,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-read-them — done (HASH)
+### 02-read-them — done (7e7019d)
 - What exists: graphics.py `drawn_pad`, `pad_zones`; graph.py `pad_corners`, `zones_overlap` (common edge); `Zone.drawn`
 - Next step will use: tests/test_reader_equivalence.py; board/ipc2581.py; `kicad-cli pcb export ipc2581`
 - Run: uv run pytest -q tests/test_board_graphics.py tests/test_zone_arrays.py
