@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase60-gate — done (598ea0a)
+- What exists: scripts/gate_phase60.py -> evals/phase60_gate.json PASS; phase-61 step files; report docs/reports/2026-12-25-phase-60-phase-end.md
+- Next step will use: docs/steps/phase-61/01-places-of-the-file.md; report/names.py `in_file_words`; report/write.py `describe`, html.py `_loc`
+- Run: python3 scripts/run_gates.py 60
+- Decision: D-265 (phase 61)
+- Open/problem: gates 21 and 22 shared a folder and one deleted the file of the other; fixed (shared_runs.once), chain run again
+
 ### 03-functions-from-the-package-file — done (7333cfc)
 - What exists: package_delay.py `parse_pin_functions(text)`, pinout.py `Pinout.functions(package)`, fpga_pins.py `with_functions(board, fpga, fam, base)`
 - Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py

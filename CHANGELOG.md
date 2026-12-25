@@ -3,7 +3,11 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.17.0 — 2026-12-25
+
+Phases 60 and 61 (not published to a package index, D-093). Findings of KiCad files stay the same. On IPC-2581 files reports read
+differently, findings.json keeps its values; t2.fpga_pins changes on boards whose pads carry no pin functions. Reports of 0.16.0 and before
+are still read; 0.16.0 does not read those of 0.17.0 on IPC-2581 files, which have two fields more.
 
 ### Added
 

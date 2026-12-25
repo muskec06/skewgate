@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-61/03-release-0170](steps/phase-61/03-release-0170.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-61/04-phase61-gate](steps/phase-61/04-phase61-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-60-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60
 
@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
 | [02-large-boards](steps/phase-61/02-large-boards.md) | done | 3399d2c |
-| [03-release-0170](steps/phase-61/03-release-0170.md) | pending | |
+| [03-release-0170](steps/phase-61/03-release-0170.md) | done | HASH |
 | [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
 
 ## Open items
@@ -100,6 +100,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0170 — done (HASH)
+- What exists: version 0.17.0, CHANGELOG, tests/data/findings-0.16.0.json (code of 0.16.0, flyby-fixture)
+- Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-large-boards — done (3399d2c)
 - What exists: foreign.py `Places` as arrays, planes.py `_in_box`, graph.py `build_graph` with one box table; table in docs/triage/blind-runs.md
 - Next step will use: docs/steps/phase-59 03b as the pattern; CHANGELOG "Unreleased"; tests/data/findings-0.15.0.json
@@ -111,10 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/registry.py seconds per check; docs/triage/blind-runs.md (times of 60/01); public boards over 5000 pads
 - Run: uv run pytest -q tests/test_file_places.py
 - Decision: D-266
-
-### 04-phase60-gate — done (598ea0a)
-- What exists: scripts/gate_phase60.py -> evals/phase60_gate.json PASS; phase-61 step files; report docs/reports/2026-12-25-phase-60-phase-end.md
-- Next step will use: docs/steps/phase-61/01-places-of-the-file.md; report/names.py `in_file_words`; report/write.py `describe`, html.py `_loc`
-- Run: python3 scripts/run_gates.py 60
-- Decision: D-265 (phase 61)
-- Open/problem: gates 21 and 22 shared a folder and one deleted the file of the other; fixed (shared_runs.once), chain run again
