@@ -92,14 +92,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.7,
-      "reference_mask_range": 5.7,
-      "zynq7035-som_mask_range": 6.8
+      "reference": 4.2,
+      "reference_mask_range": 5.5,
+      "zynq7035-som_mask_range": 9.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.0,
+    "t2_wall_s": 11.6,
     "t2_walls_s": [
-      12.0
+      11.6
     ]
   },
   "verdicts": {

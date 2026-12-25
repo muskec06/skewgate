@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-63/04-phase63-gate](steps/phase-63/04-phase63-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-62-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62
+**Next step:** [phase-64/01-margins-of-skew](steps/phase-64/01-margins-of-skew.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-63-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63
 
 ## Phases
 
@@ -75,16 +75,17 @@ Rules: CLAUDE.md → "Session routine".
 | 60 | Everyday use with other tools | 4 | done (gate PASS) |
 | 61 | Places, sizes, release | 4 | done (gate PASS) |
 | 62 | Honest connections | 4 | done (gate PASS) |
-| 63 | Copper that leads nowhere | 4 | active |
+| 63 | Copper that leads nowhere | 4 | done (gate PASS) |
+| 64 | How close to the limit | 4 | active |
 
-## Phase 63 — Copper that leads nowhere
+## Phase 64 — How close to the limit
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
-| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | ff536a5 |
-| [03-release-0190](steps/phase-63/03-release-0190.md) | done | 2ef256b |
-| [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | pending | |
+| [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | pending | |
+| [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | pending | |
+| [03-release-0200](steps/phase-64/03-release-0200.md) | pending | |
+| [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
 
 ## Open items
 
@@ -102,6 +103,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase63-gate — done (HASH)
+- What exists: scripts/gate_phase63.py -> evals/phase63_gate.json PASS; phase-64 step files; report docs/reports/2026-12-25-phase-63-phase-end.md
+- Next step will use: docs/steps/phase-64/01-margins-of-skew.md; checks/registry.py `CheckResult`; checks/t1/skew.py; report/model.py `CheckRun`
+- Run: python3 scripts/run_gates.py 63
+- Decision: D-272 (phase 64)
+- Open/problem: none
+
 ### 03-release-0190 — done (2ef256b)
 - What exists: version 0.19.0, CHANGELOG, tests/data/findings-0.18.0.json (code of 0.18.0, flyby-fixture)
 - Next step will use: scripts/gate_phase62.py as the pattern; checks/t2/track_stub.py `track_stub`
@@ -113,9 +121,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: phase-62/03 as the pattern; CHANGELOG "Unreleased"; code of 8fb89b9 (0.18.0) for the old report
 - Run: uv run pytest -q tests/test_track_stub.py
 - Decision: none
-
-### 01-track-stubs — done (1f514bf)
-- What exists: checks/t2/track_stub.py (`track_stubs`, `Stub`), method track-stub-length; none on the nine boards, under 1 s each
-- Next step will use: run all public boards against KiCad's track_dangling; docs/triage/blind-runs.md for the table
-- Run: uv run pytest -q tests/test_track_stub.py
-- Decision: D-271

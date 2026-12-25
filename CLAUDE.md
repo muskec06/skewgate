@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 63 — Copper that leads nowhere.
+Phase 64 — How close to the limit.

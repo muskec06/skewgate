@@ -1,0 +1,18 @@
+# Phase 63 — Copper that leads nowhere
+
+## Handoff notes
+
+### 01-track-stubs — done (1f514bf)
+- What exists: checks/t2/track_stub.py (`track_stubs`, `Stub`), method track-stub-length; none on the nine boards, under 1 s each
+- Next step will use: run all public boards against KiCad's track_dangling; docs/triage/blind-runs.md for the table
+- Run: uv run pytest -q tests/test_track_stub.py
+- Decision: D-271
+
+## Phase 63 — Copper that leads nowhere
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | 1f514bf |
+| [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | done | ff536a5 |
+| [03-release-0190](steps/phase-63/03-release-0190.md) | done | 2ef256b |
+| [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | done | HASH |
