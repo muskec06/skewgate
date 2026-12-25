@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
 | [02-large-boards](steps/phase-61/02-large-boards.md) | done | 3399d2c |
-| [03-release-0170](steps/phase-61/03-release-0170.md) | done | HASH |
+| [03-release-0170](steps/phase-61/03-release-0170.md) | done | 4c7d3fd |
 | [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
 
 ## Open items
@@ -100,7 +100,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0170 — done (HASH)
+### 03-release-0170 — done (4c7d3fd)
 - What exists: version 0.17.0, CHANGELOG, tests/data/findings-0.16.0.json (code of 0.16.0, flyby-fixture)
 - Next step will use: scripts/gate_phase60.py as the pattern; gate_phase58.py `release`, `old_report`
 - Run: uv run pytest -q -m package
