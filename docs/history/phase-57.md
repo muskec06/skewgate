@@ -2,6 +2,14 @@
 
 ## Handoff notes
 
+### 03-second-look — done (8d0c543)
+- What exists: board/load.py `_plies` (addsublayer), delay.py `_weighted` (unknown if one sheet is), via_stub.py `unmeasured`, `NO_THICKNESS`
+- Next step will use: docs/triage/blind-runs.md problems 27-29; scripts/gate_phase56.py as the model of the gate
+- Run: uv run pytest -q tests/test_board_load.py tests/test_via_stub.py
+- Decision: D-253 (sheets of a dielectric; no thickness is no result)
+- Checked: longest stub of 2701 nets on 46 public boards equal to an own count; findings of the nine boards here unchanged
+- Open/problem: findings change on boards with dielectrics of several sheets: needs a release note (0.14.0)
+
 ### 02-init-to-do — done (a3938a2)
 - What exists: constraints/init.py `ToFill(str)`, `InitResult.lines(more)`; the CLI prints `fill:` lines before `check:` lines
 - Next step will use: `longest_stubs` (via_stub.py) and `farthest` (return_via.py); docs/triage/blind-runs.md for the numbers

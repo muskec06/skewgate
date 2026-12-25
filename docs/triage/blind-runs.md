@@ -309,3 +309,23 @@ nets of these. 44 boards agreed on every net, two on none. Problems found:
     found nothing and called itself done. It now counts as not run when it measured nothing and lists vias it could not measure.
 29. **Stubs over the whole board thickness** on 14 boards: vias used on one layer alone (an unfinished route or a test point). Measured
     right; the note now says so.
+
+## Copper the reader left out (58/01)
+
+What KiCad writes on copper and skewgate/board/load.py did not take, on the 105 public boards that init reads (items with a net; of these on
+nets of a group; boards):
+
+| Item | With a net | On group nets | Boards | Now |
+| --- | --- | --- | --- | --- |
+| Lines, arcs, rectangles, circles, polygons drawn on copper | 202 | 7 | 13 | read as tracks and zones (D-255) |
+| Pads of a drawn shape (custom) | 622 | 0 | 48 | read as their anchor; named when on a group net |
+| Pads whose copper is off the hole | 60 | 0 | 6 | named when on a group net |
+| Vias without their unused pads | 7855 | 752 | 12 | no effect on what is measured |
+| Back-drilled vias, pad stacks per layer, curves | 0 | 0 | 0 | named when on a group net |
+| Graphics of footprints on copper | 0 | 0 | 29 | they carry no net |
+
+30. **Drawn copper was no connection.** Supply areas drawn as polygons left their nets open for skewgate: 52 false `t1.open_net` errors on
+    five boards are gone, and one clock pair with drawn pieces has its spacing measured. Two new ones are the rest of nets with more gaps.
+
+KiCad's own list of unconnected items on the same boards names the same nets as `t1.open_net` in 2757 cases; about 24 nets are open for
+skewgate alone and about 30 for KiCad alone. Step 58/02 looks at these.

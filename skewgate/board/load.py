@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
+from skewgate.board.graphics import copper_graphics, unread
 from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
@@ -328,6 +329,10 @@ class _Reader:
                 footprints.append(self._footprint(node))
             elif key == "zone":
                 zones.append(self._zone(node))
+        drawn = copper_graphics(self.root, self.net_of, self.copper, self.filled)
+        segments += drawn[0]
+        arcs += drawn[1]
+        zones += drawn[2]
         general = child(self.root, "general")
         return Board(
             version=self.version,
@@ -342,6 +347,7 @@ class _Reader:
             arcs=tuple(arcs),
             vias=tuple(vias),
             zones=tuple(zones),
+            unread=unread(self.root, self.net_of, self.copper),
         )
 
 

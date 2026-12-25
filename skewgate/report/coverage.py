@@ -2,7 +2,8 @@
 # Copyright (C) 2026 Mustafa Keceli
 """What a run did not look at (phase-20/01): skipped or failed checks, tiers not run, items a
 check left out (e.g. T3 sections over the budget), group limits that a check that ran had no
-value for, and group net patterns that match no net on the board.
+value for, group net patterns that match no net on the board, and copper of group nets that the
+reader does not take as drawn (D-255).
 
 Built from the run alone, so a clean report states its own gaps; it is screening, not sign-off.
 """
@@ -27,6 +28,8 @@ GROUP_LIMITS: dict[str, tuple[str, ...]] = {
     "t2.crosstalk": ("max_crosstalk",),
 }
 
+NAMED = 5  # nets of a line about unread copper
+
 
 def _missing_limits(group: Group, ran: set[str]) -> list[str]:
     return [rule for rule, fields in GROUP_LIMITS.items() if rule in ran and not any(getattr(group, f) for f in fields)]
@@ -50,4 +53,10 @@ def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], ru
         for pattern in g.nets:
             if not any(fnmatch.fnmatchcase(n, pattern) for n in names):
                 out.append(f"group {g.name}: net pattern {pattern} matches no net on the board")
+    patterns = [p for g in constraints.spec.groups for p in g.nets]
+    for what, nets in board.unread.items():
+        mine = [n for n in nets if any(fnmatch.fnmatchcase(n, p) for p in patterns)]
+        if mine:
+            shown = ", ".join(mine[:NAMED]) + (f", +{len(mine) - NAMED} more" if len(mine) > NAMED else "")
+            out.append(f"board file: {what} on {len(mine)} group net(s): {shown}")
     return out

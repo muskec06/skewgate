@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-58/01-what-is-not-read](steps/phase-58/01-what-is-not-read.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-58/02-read-them](steps/phase-58/02-read-them.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-57-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57
 
@@ -76,7 +76,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | pending | |
+| [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | HASH |
 | [02-read-them](steps/phase-58/02-read-them.md) | pending | |
 | [03-two-readers](steps/phase-58/03-two-readers.md) | pending | |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
@@ -97,6 +97,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-what-is-not-read — done (HASH)
+- What exists: board/graphics.py `copper_graphics`, `unread`; `Board.unread`; the line in report/coverage.py; tests/test_board_graphics.py
+- Next step will use: `unread` (kinds to read next: custom pads, drill offset, backdrill); docs/triage/blind-runs.md problem 30
+- Run: uv run pytest -q tests/test_board_graphics.py
+- Decision: D-255 (drawn copper with a net is copper)
+- Checked: findings of the nine boards here unchanged; open nets on 104 public boards against KiCad's unconnected items: 2757 the same
+- Open/problem: about 24 nets open for skewgate alone, about 30 for KiCad alone (some on DDR nets): step 02
+
 ### 04-phase57-gate — done (4101d20)
 - What exists: scripts/gate_phase57.py -> evals/phase57_gate.json PASS; phase-58 step files; report docs/reports/2026-12-25-phase-57-phase-end.md
 - Next step will use: docs/steps/phase-58/01-what-is-not-read.md; skewgate/board/load.py `_Reader`; report/coverage.py for the not-checked line
@@ -109,11 +117,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase56.py (`release`, `old_report`, `report_first`) as the model of scripts/gate_phase57.py
 - Run: uv run pytest -q -m package
 - Decision: none
-
-### 03-second-look — done (8d0c543)
-- What exists: board/load.py `_plies` (addsublayer), delay.py `_weighted` (unknown if one sheet is), via_stub.py `unmeasured`, `NO_THICKNESS`
-- Next step will use: docs/triage/blind-runs.md problems 27-29; scripts/gate_phase56.py as the model of the gate
-- Run: uv run pytest -q tests/test_board_load.py tests/test_via_stub.py
-- Decision: D-253 (sheets of a dielectric; no thickness is no result)
-- Checked: longest stub of 2701 nets on 46 public boards equal to an own count; findings of the nine boards here unchanged
-- Open/problem: findings change on boards with dielectrics of several sheets: needs a release note (0.14.0)

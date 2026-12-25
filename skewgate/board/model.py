@@ -215,6 +215,7 @@ class Board(_Frozen):
     arcs: tuple[Arc, ...] = ()
     vias: tuple[Via, ...] = ()
     zones: tuple[Zone, ...] = ()
+    unread: dict[str, list[str]] = {}  # copper the reader knows of but does not take as drawn -> its nets (D-255)
 
     @property
     def copper_layers(self) -> tuple[str, ...]:
