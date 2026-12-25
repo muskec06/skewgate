@@ -73,7 +73,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | HASH |
+| [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
 | [02-maker-packs](steps/phase-55/02-maker-packs.md) | pending | |
 | [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
@@ -94,7 +94,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-maker-sources — done (HASH)
+### 01-maker-sources — done (876c713)
 - What exists: docs/triage/pack-sources.md, section "Other FPGA makers": six rows with document, section and number.
 - Next step will use: that section; rules/polarfire-ddr3.yaml and init.py `FAMILIES`, `POLARFIRE` as the model.
 - Run: `grep -n "Other FPGA makers" -A 30 docs/triage/pack-sources.md`
