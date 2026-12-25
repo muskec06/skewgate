@@ -3,7 +3,10 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.21.0 — 2026-12-25
+
+Phase 65 (not published to a package index, D-093). One new check at tier 1, for files that KiCad's DRC cannot read above all; it can name
+places on boards that had none. Findings of the other checks stay.
 
 ### Added
 

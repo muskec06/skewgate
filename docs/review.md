@@ -2,7 +2,7 @@
 
 skewgate is screening, not sign-off: every finding names what was measured, the limit and the
 source of the limit. This page walks the review loop on the committed HDI fixture
-(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.20.0;
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.21.0;
 tests/test_review_page.py runs the commands and compares.
 
 ## 1. Run the checks
@@ -27,7 +27,7 @@ with the same `--out` takes unchanged sections from `out/a/cache/t3` ("N from ca
 field-solve line, D-104); `--no-cache` solves them all again.
 
 The block "per cause" puts findings of one rule and group in one line, with what would bring them within the limit
-(D-201); the 71 own findings of artix-dc-scm are eight lines. Here:
+(D-201); the 82 own findings of artix-dc-scm are nine lines. Here:
 
 ```
   error t2.via_stub LANE0: 2 findings, measured 0.675 mm

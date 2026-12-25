@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase64-gate — done (fbb72b7)
+- What exists: scripts/gate_phase64.py -> evals/phase64_gate.json PASS; shared_runs.py `source_state`; phase-65 step files; phase report
+- Next step will use: docs/steps/phase-65/01-shorts.md; board/graph.py `touches`, `net_items`, `_near_pairs`; checks/t1/stale_fill.py; Board.joins
+- Run: python3 scripts/run_gates.py 64
+- Decision: D-275 (openEMS result kept), D-276 (phase 65)
+- Open/problem: do not delete out/shared-runs before a gate run, stale results are not used and the openEMS one saves 5 min
+
 ### 03-release-0200 — done (df92989)
 - What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
 - Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
