@@ -43,6 +43,16 @@ class Pinout:
                 out.setdefault(ball, bank)
         return out
 
+    def functions(self, package: str) -> dict[str, str]:
+        """Ball name -> function, its second one behind a slash as footprints write it (PL44A/PCLKT7_1)."""
+        second = next((k for k in (self.rows[0] if self.rows else ()) if k.lower() == "dual function"), "")
+        out: dict[str, str] = {}
+        for row in self.rows:
+            parts = [v for k in (self.function_col, second) if (v := row.get(k, "").strip()) not in ("", "-")]
+            if (ball := row.get(package, "").strip()) and parts:
+                out.setdefault(ball, "/".join(parts))
+        return out
+
     def best_package(self, balls: set[str]) -> tuple[str, float]:
         """The package column whose balls cover most of `balls`, and that share (0..1)."""
         scored = [(len(balls & set(self.banks(p))) / max(1, len(balls)), p) for p in self.packages]

@@ -13,13 +13,15 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from skewgate.board.lpf import load_lpf
 from skewgate.board.model import Board, Footprint, Pad
 from skewgate.board.open_pins import open_pin_nets
-from skewgate.board.pinout import PinoutError, load_pinout
+from skewgate.board.package_delay import parse_pin_functions
+from skewgate.board.pinout import PinoutError, load_pinout, parse_pinout
 from skewgate.board.xdc import XdcError, XdcPort, load_xdc
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
@@ -66,6 +68,7 @@ class _Ctx:
     xdc: str  # the pin file (XDC or LPF) as named in the constraints
     kind: str = "XDC"
     pin_banks: dict[str, str] = field(default_factory=dict[str, str])  # ball -> bank from the pinout
+    functions: bool = True  # whether the pins have functions; without them only ports and nets are compared
 
     def bank(self, pad: Pad) -> str | None:
         func = pad.pin_function or ""
@@ -190,7 +193,7 @@ def _check_fpga(ctx: _Ctx) -> list[Finding]:
                         unit="V",
                     )
                 )
-        if port.clock and not re.search(fam.clock_pin, func):
+        if ctx.functions and port.clock and not re.search(fam.clock_pin, func):
             out.append(
                 ctx.finding(
                     port.name,
@@ -244,6 +247,48 @@ def _pin_banks(fpga: FpgaSpec, fp: Footprint, base: Path) -> tuple[dict[str, str
     return table.banks(package), f"{fpga.refdes}: banks from {fpga.pinout} column {package} ({share:.0%} of pins)"
 
 
+def _has_functions(fam: IoStandards, functions: Iterable[str]) -> bool:
+    return any(re.search(fam.io_bank, f) or (fam.io_pin and re.search(fam.io_pin, f)) for f in functions)
+
+
+def _read_functions(path: Path, fpga: FpgaSpec, balls: set[str]) -> dict[str, str]:
+    text = path.read_text(encoding="utf-8-sig")
+    if found := parse_pin_functions(text):
+        return found
+    table = parse_pinout(text)
+    return table.functions(fpga.pinout_package or table.best_package(balls)[0])
+
+
+def with_functions(board: Board, fpga: FpgaSpec, fam: IoStandards, base: Path) -> tuple[Board, str | None, bool]:
+    """The board with the pin functions of the FPGA, taken from the maker's file where the board has none; a note, and
+    whether there are functions now (phase-60/03)."""
+    fp = next(f for f in board.footprints if f.refdes == fpga.refdes)
+    if _has_functions(fam, (p.pin_function or "" for p in fp.pads)):
+        return board, None, True
+    balls = {p.pin for p in fp.pads if p.pin}
+    why: list[str] = []
+    for name in (n for n in (fpga.package_delays, fpga.pinout) if n):
+        try:
+            found = _read_functions(base / name, fpga, balls)
+        except (OSError, UnicodeDecodeError, PinoutError):
+            why.append(f"{name} cannot be read for them")
+            continue
+        share = len(balls & found.keys()) / max(1, len(balls))
+        if not _has_functions(fam, found.values()):
+            why.append(f"{name} names none")
+        elif share < MIN_PINOUT_COVER:
+            why.append(f"{name} covers {share:.0%} of its pins")
+        else:
+            pads = tuple(p.model_copy(update={"pin_function": found.get(p.pin)}) for p in fp.pads)
+            full = fp.model_copy(update={"pads": pads})
+            footprints = tuple(full if f is fp else f for f in board.footprints)
+            note = f"{fpga.refdes}: the board names no pin functions, read from {name} ({share:.0%} of pins)"
+            return board.model_copy(update={"footprints": footprints}), note, True
+    reason = "; ".join(why) or "give the maker's package file as fpga package_delays or pinout"
+    note = f"{fpga.refdes}: ports compared with nets only, no bank voltage, clock pin or net without a port: "
+    return board, f"{note}the board names no pin functions ({reason})", False
+
+
 @check("t2.fpga_pins", 2)
 def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
     spec = constraints.spec
@@ -277,8 +322,12 @@ def fpga_pins(board: Board, constraints: Constraints) -> CheckResult:
                     notes.append(f"{fpga.refdes}: {len(read.unknown)} LPF statement(s) not read (lines {lines})")
         except (OSError, UnicodeDecodeError, XdcError) as exc:
             raise SkipCheck(f"fpga {fpga.name}: cannot read {path}: {exc}") from exc
-        ctx = _Ctx(board, fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF")
-        if fam.io_pin:
+        named, source, functions = with_functions(board, fpga, fam, base)
+        if source:
+            notes.append(source)
+        fp = next(f for f in named.footprints if f.refdes == fpga.refdes)
+        ctx = _Ctx(named, fpga, fam, fp, ports, pin_file, "XDC" if fpga.xdc else "LPF", functions=functions)
+        if fam.io_pin and functions:
             ctx.pin_banks, note = _pin_banks(fpga, fp, base)
             notes.append(note)
         findings += _check_fpga(ctx)

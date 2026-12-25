@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-60/03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-60/04-phase60-gate](steps/phase-60/04-phase60-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-59-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59
 
@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
 | [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | b13d91b |
-| [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | pending | |
+| [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | done | HASH |
 | [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
 
 ## Open items
@@ -99,6 +99,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-functions-from-the-package-file — done (HASH)
+- What exists: package_delay.py `parse_pin_functions(text)`, pinout.py `Pinout.functions(package)`, fpga_pins.py `with_functions(board, fpga, fam, base)`
+- Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py
+- Run: uv run pytest -q tests/test_pin_functions_from_file.py
+- Decision: D-264; `init` has no such file yet at hand, so its Zynq-7000 balls stay (D-261)
+
 ### 02-names-of-the-file — done (b13d91b)
 - What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
 - Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
@@ -110,10 +116,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: `Board.layer_aliases`; report/text, page and pull request writers; pipeline.py note "layers here and in the file"
 - Run: uv run pytest -q tests/test_ipc_shapes.py
 - Decision: none; models equal on 36 public files, times in docs/triage/blind-runs.md
-
-### 04-phase59-gate — done (7905705)
-- What exists: scripts/gate_phase59.py -> evals/phase59_gate.json PASS; phase-60 step files; report docs/reports/2026-12-25-phase-59-phase-end.md
-- Next step will use: docs/steps/phase-60/01-ipc-speed.md; skewgate/board/ipc2581.py `_Reader`
-- Run: python3 scripts/run_gates.py 59
-- Decision: D-262 (phase 60)
-- Open/problem: none

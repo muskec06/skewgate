@@ -286,6 +286,11 @@ From an LPF, skewgate reads `LOCATE COMP "port" SITE "pin"`, `IOBUF PORT|GROUP .
 `DEFINE PORT GROUP` and `FREQUENCY PORT` (clock ports); statements it does not know are listed
 in the check's note by line, not fatal (D-125).
 
+t2.fpga_pins needs the function of each pin (`IO_L12P_T1_MRCC_15`, `VCCO_15`). IPC-2581 files and some footprints name
+only the balls; then the functions come from the file in `package_delays:` (Vivado's CSV has them) or in `pinout:` (AMD's
+package file, .txt or .csv, or a Lattice pinout CSV), if it covers at least 90 % of the pins. Without functions the check
+compares ports with nets and says what it left out.
+
 ECP5 pin functions (`PL35C/VREF1_7/LDQ41`) carry no bank number. For bank VCCIO checks give the
 device pinout CSV from the device's product page in `pinout:` (user data, not committed; D-096).
 skewgate finds its header row by the `Bank` and `Pin/Ball Function` columns and takes the package

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase59-gate — done (7905705)
+- What exists: scripts/gate_phase59.py -> evals/phase59_gate.json PASS; phase-60 step files; report docs/reports/2026-12-25-phase-59-phase-end.md
+- Next step will use: docs/steps/phase-60/01-ipc-speed.md; skewgate/board/ipc2581.py `_Reader`
+- Run: python3 scripts/run_gates.py 59
+- Decision: D-262 (phase 60)
+- Open/problem: none
+
 ### 03c-pins-without-functions — done (23766dd)
 - What exists: constraints/zynqps.py `on_processor`; init.py notes on lanes without a strobe and on Zynq packages without a table; tests/test_pins_without_functions.py
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, old_report on 0.15.0; `init` on a KiCad file against its export (packs)

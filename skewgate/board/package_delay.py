@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import csv
 import io
+import re
 from pathlib import Path
+
+_PIN = ("pinnumber", "packagepin", "pin")
 
 
 class PackageDelayError(ValueError):
@@ -27,7 +30,7 @@ def _norm(name: str) -> str:
 
 def _columns(header: list[str]) -> tuple[int, int, int] | None:
     names = [_norm(h) for h in header]
-    pin = next((i for i, n in enumerate(names) if n in ("pinnumber", "packagepin", "pin")), None)
+    pin = next((i for i, n in enumerate(names) if n in _PIN), None)
 
     def find(word: str) -> int | None:
         return next((i for i, n in enumerate(names) if word in n and ("delay" in n or "dly" in n)), None)
@@ -64,6 +67,26 @@ def parse_package_delays(text: str) -> dict[str, tuple[float, float]]:
             raise PackageDelayError("no pin rows with numeric min/max delays")
         return out
     raise PackageDelayError("no header with pin, min delay and max delay columns")
+
+
+_BALL = re.compile(r"[A-Z]{0,2}\d{1,4}")
+_FUNCTION = ("sitetype", "pinname", "pinfunction")
+
+
+def parse_pin_functions(text: str) -> dict[str, str]:
+    """Pin name -> function (IO_L1P_T0_34, VCCO_34) from Vivado's CSV or the package file of AMD (.csv, .txt); empty
+    when the file names none (phase-60/03)."""
+    rows = [[c.strip() for c in r] for r in csv.reader(io.StringIO(text)) if r and not r[0].lstrip().startswith("#")]
+    # AMD's .txt sets its columns with blanks: "Pin   Pin Name   Memory Byte Group ..."
+    rows = [r if len(r) > 1 else re.split(r"\s{2,}", r[0]) for r in rows]
+    for at, row in enumerate(rows):
+        names = [_norm(c) for c in row]
+        pin = next((i for i, n in enumerate(names) if n in _PIN), None)
+        function = next((i for i, n in enumerate(names) if n in _FUNCTION), None)
+        if pin is not None and function is not None:
+            body = [r for r in rows[at + 1 :] if len(r) > max(pin, function)]
+            return {r[pin]: r[function] for r in body if _BALL.fullmatch(r[pin]) and r[function]}
+    return {}
 
 
 def load_package_delays(path: Path) -> dict[str, tuple[float, float]]:

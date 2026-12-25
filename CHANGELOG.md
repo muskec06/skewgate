@@ -9,6 +9,11 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - IPC-2581 files: the text report, the page and `diff` name copper layers as the file does; constraints.yaml accepts those
   names beside KiCad's. findings.json keeps its names and gains `layer_names`.
+- t2.fpga_pins takes the pin functions from the maker's package file (`package_delays` or `pinout`) when the board has none.
+
+### Fixed
+
+- t2.fpga_pins no longer reports "not clock-capable" on a board whose pads carry no pin functions.
 
 ### Changed
 
