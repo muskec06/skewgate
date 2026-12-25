@@ -79,7 +79,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | HASH |
+| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | done | dded0ba |
 | [02-large-boards](steps/phase-61/02-large-boards.md) | pending | |
 | [03-release-0170](steps/phase-61/03-release-0170.md) | pending | |
 | [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
@@ -100,7 +100,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-places-of-the-file — done (HASH)
+### 01-places-of-the-file — done (dded0ba)
 - What exists: board/model.py `FileAxes`, `Board.file_axes`, `Report.file_axes`; report/names.py `place`, `area`, `axes_line`
 - Next step will use: checks/registry.py seconds per check; docs/triage/blind-runs.md (times of 60/01); public boards over 5000 pads
 - Run: uv run pytest -q tests/test_file_places.py
