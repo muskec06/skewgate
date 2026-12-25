@@ -130,26 +130,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.14.0",
+    "cli": "skewgate 0.15.0",
     "entry_0_5_0": true,
     "entry_0_7_0": true,
     "pass": true,
-    "pyproject": "0.14.0",
+    "pyproject": "0.15.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.46s"
+    "wheel": "1 passed in 4.88s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.4,
-      "reference_mask_range": 8.8,
-      "zynq7035-som_mask_range": 8.2
+      "reference": 6.8,
+      "reference_mask_range": 8.4,
+      "zynq7035-som_mask_range": 8.6
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.4,
+    "t2_wall_s": 13.1,
     "t2_walls_s": [
-      12.4
+      13.1
     ]
   },
   "verdicts": {
