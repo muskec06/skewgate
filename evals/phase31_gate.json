@@ -16,7 +16,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "46 passed in 12.28s"
+    "pytest": "46 passed in 19.44s"
   },
   "gate": "phase31",
   "gates": {
@@ -52,18 +52,18 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.20.0",
+    "cli": "skewgate 0.21.0",
     "entry_0_4_0": true,
     "pass": true,
-    "pyproject": "0.20.0",
+    "pyproject": "0.21.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.20s"
+    "wheel": "1 passed in 6.98s"
   },
   "verdicts": {
     "boards": {
       "artix-dc-scm": {
-        "findings": 80,
-        "true": 79,
+        "findings": 82,
+        "true": 81,
         "undecided": 1
       },
       "butterstick": {

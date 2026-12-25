@@ -1,7 +1,7 @@
 {
   "explain": {
-    "checks": 16,
-    "entries": 18,
+    "checks": 17,
+    "entries": 19,
     "failed": [],
     "missing": [],
     "pass": true

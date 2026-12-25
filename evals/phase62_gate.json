@@ -182,7 +182,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1133.6
+    "wall_s": 1171.6
   },
   "init": {
     "boards": {
@@ -267,7 +267,7 @@
     "pads_enough": true,
     "pass": true,
     "ran": true,
-    "seconds": 1.5
+    "seconds": 2.0
   },
   "layer_names": {
     "boards": {
@@ -299,7 +299,7 @@
     "pads": 1766,
     "pads_there": true,
     "pass": true,
-    "seconds": 1.1
+    "seconds": 1.8
   },
   "lpddr4": {
     "groups": 11,
@@ -314,7 +314,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 35.8
+    "t2_checks_s": 48.1
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -428,7 +428,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "69 passed in 6 files"
+    "pytest": "70 passed in 6 files"
   },
   "places": {
     "kicad_has_none": true,
@@ -451,13 +451,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.20.0",
+    "cli": "skewgate 0.21.0",
     "entry_0_18_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.20.0",
+    "pyproject": "0.21.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 2.91s"
+    "wheel": "1 passed in 4.57s"
   },
   "report_first": {
     "boards": 9,
@@ -653,14 +653,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.5,
-      "reference_mask_range": 5.2,
-      "zynq7035-som_mask_range": 8.4
+      "reference": 6.2,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 8.5
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.3,
+    "t2_wall_s": 9.6,
     "t2_walls_s": [
-      9.3
+      9.6
     ]
   },
   "to_fill": {
@@ -710,7 +710,7 @@
         "pass": true,
         "problems": [],
         "retired": 0,
-        "true": 79,
+        "true": 81,
         "undecided": 1
       },
       "butterstick": {

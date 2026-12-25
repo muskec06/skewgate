@@ -135,6 +135,7 @@ step files of the next phase from this list.
 | 63 | Copper that leads nowhere | track stubs; public boards; version 0.19.0; gate |
 | 64 | How close to the limit | margins of tier 1; of tier 2, in the page; version 0.20.0; gate |
 | 65 | Files without a DRC | shorts; public boards; version 0.21.0; gate |
+| 66 | Copper where the file has it | shifted pads and rings for every check; drawn pads in t1.short; version 0.22.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

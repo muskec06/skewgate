@@ -23,10 +23,11 @@
     "boards": {
       "artix-dc-scm": {
         "exit": 1,
-        "findings": 291,
+        "findings": 293,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
+          "copper-overlap",
           "kicad-cli-drc",
           "layer-role",
           "routed-delay",

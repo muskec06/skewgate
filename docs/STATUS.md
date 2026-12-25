@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-65/04-phase65-gate](steps/phase-65/04-phase65-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-64-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64
+**Next step:** [phase-66/01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-65-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
 
 ## Phases
 
@@ -77,16 +77,17 @@ Rules: CLAUDE.md → "Session routine".
 | 62 | Honest connections | 4 | done (gate PASS) |
 | 63 | Copper that leads nowhere | 4 | done (gate PASS) |
 | 64 | How close to the limit | 4 | done (gate PASS) |
-| 65 | Files without a DRC | 4 | active |
+| 65 | Files without a DRC | 4 | done (gate PASS) |
+| 66 | Copper where the file has it | 4 | active |
 
-## Phase 65 — Files without a DRC
+## Phase 66 — Copper where the file has it
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
-| [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | done | 9cba863 |
-| [03-release-0210](steps/phase-65/03-release-0210.md) | done | a940873 |
-| [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
+| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | pending | |
+| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | pending | |
+| [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
+| [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
 
 ## Open items
 
@@ -104,6 +105,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase65-gate — done (HASH)
+- What exists: scripts/gate_phase65.py (`shorts_found`) -> evals/phase65_gate.json PASS; phase-66 step files; phase report
+- Next step will use: docs/steps/phase-66/01-shifted-pads-and-rings.md; board/graph.py `_net_items`, `touches`; board/foreign.py; board/rings.py; Pad.offset, Pad.rings, Via.rings
+- Run: python3 scripts/run_gates.py 65
+- Decision: D-279 (phase 66)
+- Open/problem: when KiCad opens a file it gives a track that joins no pad of its net the net of the copper it lies on, so its DRC and its export do not show such a short; t1.short on the .kicad_pcb does
+
 ### 03-release-0210 — done (a940873)
 - What exists: version 0.21.0, CHANGELOG, tests/data/findings-0.20.0.json (code of 0.20.0, flyby-fixture)
 - Next step will use: scripts/gate_phase64.py as the pattern; run_gates.py; eval/seed.py for seeded copper; keep out/shared-runs (D-275)
@@ -117,10 +125,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-278 (edge on edge counts; free pads on which two nets meet; pads of one part on each other are a tie where the file has no word for it)
 - Open/problem: pads of a drawn shape are not looked at (6517 of 8111 on testcase 1, the note counts them); the other checks still take a shifted pad at its hole
 - Open/problem: kicad-cli did not finish the IPC-2581 export of artix-dc-scm and data-center-dram-tester in 20 min
-
-### 01-shorts — done (632b860)
-- What exists: board/shorts.py `shorts(board) -> (list[Short], pads of unknown shape)`; checks/t1/short.py; Pad.free (KiCad pin type free)
-- Next step will use: scratchpad list of public boards or a new crawl; kicad-cli pcb drc `shorting_items` and `tracks_crossing` (the latter also counts tracks of zero length, false on zynq7020-som)
-- Run: uv run pytest -q tests/test_short.py
-- Decision: D-277 (0.01 mm, warning where a net has one pad, net ties and free pins left out)
-- Open/problem: copper without a net is not looked at (KiCad names two solder-jumper bridges on butterstick); IPC-2581 marks no net ties
