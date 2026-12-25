@@ -136,20 +136,20 @@
     "pass": true,
     "pyproject": "0.12.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.71s"
+    "wheel": "1 passed in 5.35s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 6.0,
-      "reference_mask_range": 9.0,
-      "zynq7035-som_mask_range": 7.0
+      "reference": 5.0,
+      "reference_mask_range": 5.8,
+      "zynq7035-som_mask_range": 5.9
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.9,
+    "t2_wall_s": 8.5,
     "t2_walls_s": [
-      9.9
+      8.5
     ]
   },
   "verdicts": {

@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-55/04-phase55-gate](steps/phase-55/04-phase55-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-54-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
+**Next step:** [phase-56/01-own-first](steps/phase-56/01-own-first.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-55-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
 
 ## Phases
 
@@ -67,16 +67,17 @@ Rules: CLAUDE.md → "Session routine".
 | 52 | LPDDR4 | 4 | done (gate PASS) |
 | 53 | PolarFire and an LPDDR4 board | 4 | done (gate PASS) |
 | 54 | PolarFire DDR and 0.12.0 | 4 | done (gate PASS) |
-| 55 | Other FPGA makers | 4 | active |
+| 55 | Other FPGA makers | 4 | done (gate PASS) |
+| 56 | What the report says first | 4 | active |
 
-## Phase 55 — Other FPGA makers
+## Phase 56 — What the report says first
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
-| [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | 2b811df |
-| [03-maker-boards](steps/phase-55/03-maker-boards.md) | done | ba19080 |
-| [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
+| [01-own-first](steps/phase-56/01-own-first.md) | pending | |
+| [02-cited-before-guessed](steps/phase-56/02-cited-before-guessed.md) | pending | |
+| [03-release-0130](steps/phase-56/03-release-0130.md) | pending | |
+| [04-phase56-gate](steps/phase-56/04-phase56-gate.md) | pending | |
 
 ## Open items
 
@@ -94,6 +95,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase55-gate — done (HASH)
+- What exists: scripts/gate_phase55.py -> evals/phase55_gate.json PASS; phase-56 step files; report docs/reports/2026-12-25-phase-55-phase-end.md
+- Next step will use: docs/steps/phase-56/01-own-first.md; skewgate/report/write.py `summary`
+- Run: python3 scripts/run_gates.py 55
+- Decision: D-247 (phase 56)
+- Open/problem: none
+
 ### 03-maker-boards — done (ba19080)
 - What exists: docs/triage/blind-runs.md, sixth round; init.py `_strobed`, `_is_dram`, `_die_hint`; no DDR pack for SDR SDRAM, HyperRAM, PSRAM.
 - Next step will use: gate parts packs (limits of the four packs), parts, no pack without strobes; findings of the own boards.
@@ -107,10 +115,3 @@ States: pending · partial · done · skipped · deferred
 - Run: `uv run pytest -q tests/test_maker_packs.py`
 - Decision: D-245 (recommendations are named as such; lengths only at the document's speed; `within`).
 - Open/problem: Gowin's clock length and its +/-50 mil between groups are notes, not checks; DDR4 on Arria 10 still gets AMD's limits with a note.
-
-### 01-maker-sources — done (876c713)
-- What exists: docs/triage/pack-sources.md, section "Other FPGA makers": six rows with document, section and number.
-- Next step will use: that section; rules/polarfire-ddr3.yaml and init.py `FAMILIES`, `POLARFIRE` as the model.
-- Run: `grep -n "Other FPGA makers" -A 30 docs/triage/pack-sources.md`
-- Decision: four packs of three makers: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3.
-- Open/problem: Lattice Nexus and Efinix Trion have no usable numbers; Altera and Efinix call theirs recommendations, the packs must say so.

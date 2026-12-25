@@ -125,6 +125,7 @@ step files of the next phase from this list.
 | 53 | PolarFire and an LPDDR4 board | pack from Microchip's guide; polarfire-som here; triage; gate |
 | 54 | PolarFire DDR and 0.12.0 | DDR3 and DDR4 packs; room in the gate chain; release 0.12.0; gate |
 | 55 | Other FPGA makers | sources; packs; sixth blind round; gate |
+| 56 | What the report says first | own findings apart from KiCad's; cited before guessed; release 0.13.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

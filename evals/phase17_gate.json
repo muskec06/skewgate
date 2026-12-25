@@ -27,7 +27,7 @@
     "pass": true,
     "pyproject": "0.12.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.64s"
+    "wheel": "1 passed in 4.37s"
   },
   "review_guide": {
     "commands": [
@@ -70,6 +70,6 @@
     "pass": true,
     "phase16_seconds": 26.1,
     "same_stubs": true,
-    "seconds": 0.26
+    "seconds": 0.38
   }
 }
