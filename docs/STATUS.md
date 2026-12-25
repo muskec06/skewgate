@@ -78,7 +78,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-what-is-not-read](steps/phase-58/01-what-is-not-read.md) | done | 0af9ba5 |
 | [02-read-them](steps/phase-58/02-read-them.md) | done | 7e7019d |
-| [03-two-readers](steps/phase-58/03-two-readers.md) | done | HASH |
+| [03-two-readers](steps/phase-58/03-two-readers.md) | done | 6441b2a |
 | [03b-release-0150](steps/phase-58/03b-release-0150.md) | pending | |
 | [04-phase58-gate](steps/phase-58/04-phase58-gate.md) | pending | |
 
@@ -98,7 +98,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-two-readers — done (HASH)
+### 03-two-readers — done (6441b2a)
 - What exists: ipc2581.py `_shapes`, `_rounded`, `_area`; coverage.py `_default_stack`; load.py `_track_layer`; tests/test_ipc_shapes.py
 - Next step will use: findings-0.14.0.json written by the 0.14.0 code (e947af7), CHANGELOG, docs/review.md
 - Run: uv run pytest -q tests/test_ipc_shapes.py; uv run pytest -q -m kicad tests/test_reader_equivalence.py
