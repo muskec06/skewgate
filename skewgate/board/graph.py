@@ -411,17 +411,15 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
 
 
 def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
-    """The items that join the zone (`touches`), in one table: a plane can have 50,000 corners and 2,000 vias."""
+    """Those of `others`, whose boxes meet the zone's, that join it (`touches`), in one table: a plane can have 50,000
+    corners and 2,000 vias."""
     z = items[zone]
-    x0, y0, x1, y1 = z.bbox
     owner: list[int] = []
     points: list[XY] = []
     reach: list[float] = []
     for i in others:
         item = items[i]
-        if not (item.layers & z.layers) or item.bbox[0] > x1 or item.bbox[2] < x0:
-            continue
-        if item.bbox[1] > y1 or item.bbox[3] < y0:
+        if not (item.layers & z.layers):
             continue
         pts = _along(item.path) if z.fill and item.kind == "track" else _points(item)
         owner += [i] * len(pts)
@@ -482,8 +480,11 @@ def build_graph(net: str, items: list[Item]) -> NetGraph:
 
     solid = [i for i, item in enumerate(items) if item.kind != "zone"]
     zones = [i for i, item in enumerate(items) if item.kind == "zone"]
+    boxes = np.array([items[i].bbox for i in solid] if zones else [], dtype=np.float64).reshape(-1, 4)
     for i in zones:
-        for j in _on_zone(items, i, solid):
+        x0, y0, x1, y1 = items[i].bbox
+        meet = (boxes[:, 0] <= x1) & (boxes[:, 2] >= x0) & (boxes[:, 1] <= y1) & (boxes[:, 3] >= y0)
+        for j in _on_zone(items, i, [solid[k] for k in np.flatnonzero(meet).tolist()]):
             parent[find(i)] = find(j)
     for i, j in _near_pairs(items, solid):
         ri, rj = find(i), find(j)

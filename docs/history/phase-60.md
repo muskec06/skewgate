@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-functions-from-the-package-file — done (7333cfc)
+- What exists: package_delay.py `parse_pin_functions(text)`, pinout.py `Pinout.functions(package)`, fpga_pins.py `with_functions(board, fpga, fam, base)`
+- Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py
+- Run: uv run pytest -q tests/test_pin_functions_from_file.py
+- Decision: D-264; `init` has no such file yet at hand, so its Zynq-7000 balls stay (D-261)
+
 ### 02-names-of-the-file — done (b13d91b)
 - What exists: report/names.py `in_file_words(report, text)`; `Report.layer_names`; packs.py `_known_layers`; diff.py `old_names`/`new_names`
 - Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`

@@ -253,7 +253,7 @@ def _area(net: str, layer: str, ring: list[XY], pad: bool = False) -> Zone:
 def _drawn_outlines(board: Board) -> bool:
     """Whether the contours are outlines as drawn: many vias and pads of other nets lie inside them."""
     places = items_by_layer(board, tracks=False)
-    holes = {i for _, items in places.values() for i in items}
+    holes = {i for there in places.values() for i in there.items}
     inside = {i for f in foreign_copper(board, places) for i in f.items}
     return len(inside) > DRAWN_SHARE * len(holes)
 

@@ -417,3 +417,19 @@ Step 60/01 shortened the reading of files; the board models are the same, value 
 
 Half of it was Python's search for reference cycles among a million small objects; the rest corners kept as models, lists searched once per
 pad, and track points tested against every area only to be left out of the count. Tier 1 on BeagleBone Black takes 6 s.
+
+## Large boards (phase-61/02)
+
+Tier 1 and tier 2 (constraints as `init` writes them) on the largest public files at hand, on 4 cores; KiCad's DRC is most of tier 2.
+
+| file | pads | tier 1 before | tier 1 | tier 2 | of it KiCad's DRC | memory |
+|---|---:|---:|---:|---:|---:|---:|
+| barebones (.kicad_pcb) | 6020 | 3.2 s | 2.3 s | 10 s | 9 s | 0.4 GB |
+| k410t-devboard (.kicad_pcb, 88 MB) | 4823 | 7.0 s | 6.7 s | 43 s | 43 s | 1.1 GB |
+| rdimm (.kicad_pcb) | 3705 | 4.6 s | 4.7 s | 74 s | 73 s | 0.7 GB |
+| data-center-dram-tester (.kicad_pcb, 66 MB) | 3419 | 8.1 s | 7.6 s | 23 s | 11 s | 0.9 GB |
+| testcase 1 (.xml) | 8111 | 9.0 s | 6.9 s | 12 s | - | 0.9 GB |
+| testcase 6 (.xml) | 4467 | 8.9 s | 7.6 s | 9 s | - | 0.5 GB |
+
+All lie within 10 s and 5 min. t1.open_net and t1.stale_fill now look at boxes in one table instead of item by item; their findings (7497)
+are the same on all 112 public boards that load.

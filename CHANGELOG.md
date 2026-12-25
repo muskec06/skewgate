@@ -20,6 +20,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 ### Changed
 
 - Boards load in half the time or less, KiCad and IPC-2581 files alike; findings are the same.
+- t1.open_net and t1.stale_fill take about half the time on boards with many areas; findings are the same.
 
 ## 0.16.0 — 2026-12-25
 

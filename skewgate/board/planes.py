@@ -36,6 +36,11 @@ def contours(zone: Zone) -> list[tuple[str, Floats]]:
     return [(layer, corners) for layer, corners in fills if len(corners) >= 3]
 
 
+def _in_box(points: Floats, low: Floats, high: Floats) -> Bools:
+    x, y = points[:, 0], points[:, 1]
+    return (x >= low[0]) & (x <= high[0]) & (y >= low[1]) & (y <= high[1])
+
+
 class Planes:
     """Zone copper of a board by net and layer."""
 
@@ -60,7 +65,7 @@ class Planes:
         for net in nets:
             for layer in on:
                 for low, high, corners in self._by_place.get((net, layer), []):
-                    open_ = np.flatnonzero(~out & (points >= low).all(axis=1) & (points <= high).all(axis=1))
+                    open_ = np.flatnonzero(~out & _in_box(points, low, high))
                     if len(open_):
                         out[open_] = inside(points[open_], corners)
         return out
@@ -70,7 +75,7 @@ class Planes:
         out = np.full(len(points), np.inf)
         for net in nets:
             for low, high, corners in self._by_place.get((net, layer), []):
-                near = np.flatnonzero((points >= low - VOID_MM).all(axis=1) & (points <= high + VOID_MM).all(axis=1))
+                near = np.flatnonzero(_in_box(points, low - VOID_MM, high + VOID_MM))
                 if len(near):
                     out[near] = np.minimum(out[near], nearest_edge(points[near], corners, VOID_MM))
         return out
