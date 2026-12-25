@@ -109,6 +109,7 @@ def seeded(board: Board) -> dict[str, bool]:
     return {"longer_net_found": skew == {net}, "open_net_found": opened == {end}}
 
 
+@shared_runs.once("lpddr4")
 def lpddr4() -> dict[str, object]:
     board = load_board(PCB)
     chips = lpddr4s(board)
