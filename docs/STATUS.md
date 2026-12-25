@@ -83,7 +83,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-shorts](steps/phase-65/01-shorts.md) | done | HASH |
+| [01-shorts](steps/phase-65/01-shorts.md) | done | 632b860 |
 | [02-shorts-on-public-boards](steps/phase-65/02-shorts-on-public-boards.md) | pending | |
 | [03-release-0210](steps/phase-65/03-release-0210.md) | pending | |
 | [04-phase65-gate](steps/phase-65/04-phase65-gate.md) | pending | |
@@ -104,7 +104,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-shorts — done (HASH)
+### 01-shorts — done (632b860)
 - What exists: board/shorts.py `shorts(board) -> (list[Short], pads of unknown shape)`; checks/t1/short.py; Pad.free (KiCad pin type free)
 - Next step will use: scratchpad list of public boards or a new crawl; kicad-cli pcb drc `shorting_items` and `tracks_crossing` (the latter also counts tracks of zero length, false on zynq7020-som)
 - Run: uv run pytest -q tests/test_short.py
