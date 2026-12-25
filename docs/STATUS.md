@@ -80,7 +80,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-altium](steps/phase-59/01-altium.md) | done | cfe91a7 |
 | [02-cadence](steps/phase-59/02-cadence.md) | done | cfe91a7 |
 | [03-ddr-from-ipc](steps/phase-59/03-ddr-from-ipc.md) | done | fe827f3 |
-| [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | HASH |
+| [03b-release-0160](steps/phase-59/03b-release-0160.md) | done | 3ed8e90 |
 | [04-phase59-gate](steps/phase-59/04-phase59-gate.md) | pending | |
 
 ## Open items
@@ -99,7 +99,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-release-0160 — done (HASH)
+### 03b-release-0160 — done (3ed8e90)
 - What exists: version 0.16.0; CHANGELOG entry; tests/data/findings-0.15.0.json (flyby-fixture, written by the 0.15.0 code)
 - Next step will use: scripts/gate_phase58.py as the model of gate_phase59.py, with old_report on 0.15.0
 - Run: uv run pytest -q -m package
