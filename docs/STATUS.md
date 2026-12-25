@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-60/04-phase60-gate](steps/phase-60/04-phase60-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-59-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59
+**Next step:** [phase-61/01-places-of-the-file](steps/phase-61/01-places-of-the-file.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-25-phase-60-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60
 
 ## Phases
 
@@ -72,16 +72,17 @@ Rules: CLAUDE.md → "Session routine".
 | 57 | Measured without a limit | 5 | done (gate PASS) |
 | 58 | What the reader leaves out | 5 | done (gate PASS) |
 | 59 | Files from other tools | 6 | done (gate PASS) |
-| 60 | Everyday use with other tools | 4 | active |
+| 60 | Everyday use with other tools | 4 | done (gate PASS) |
+| 61 | Places, sizes, release | 4 | active |
 
-## Phase 60 — Everyday use with other tools
+## Phase 61 — Places, sizes, release
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ipc-speed](steps/phase-60/01-ipc-speed.md) | done | 4061cad |
-| [02-names-of-the-file](steps/phase-60/02-names-of-the-file.md) | done | b13d91b |
-| [03-functions-from-the-package-file](steps/phase-60/03-functions-from-the-package-file.md) | done | 7333cfc |
-| [04-phase60-gate](steps/phase-60/04-phase60-gate.md) | pending | |
+| [01-places-of-the-file](steps/phase-61/01-places-of-the-file.md) | pending | |
+| [02-large-boards](steps/phase-61/02-large-boards.md) | pending | |
+| [03-release-0170](steps/phase-61/03-release-0170.md) | pending | |
+| [04-phase61-gate](steps/phase-61/04-phase61-gate.md) | pending | |
 
 ## Open items
 
@@ -99,6 +100,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase60-gate — done (HASH)
+- What exists: scripts/gate_phase60.py -> evals/phase60_gate.json PASS; phase-61 step files; report docs/reports/2026-12-25-phase-60-phase-end.md
+- Next step will use: docs/steps/phase-61/01-places-of-the-file.md; report/names.py `in_file_words`; report/write.py `describe`, html.py `_loc`
+- Run: python3 scripts/run_gates.py 60
+- Decision: D-265 (phase 61)
+- Open/problem: gates 21 and 22 shared a folder and one deleted the file of the other; fixed (shared_runs.once), chain run again
+
 ### 03-functions-from-the-package-file — done (7333cfc)
 - What exists: package_delay.py `parse_pin_functions(text)`, pinout.py `Pinout.functions(package)`, fpga_pins.py `with_functions(board, fpga, fam, base)`
 - Next step will use: scripts/gate_phase59.py as the pattern, tests/test_layer_names.py, tests/test_pin_functions_from_file.py
@@ -110,9 +118,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: checks/t2/fpga_pins.py, constraints/zynqps.py `on_processor`, the readers of `fpga.package_delays`
 - Run: uv run pytest -q tests/test_layer_names.py
 - Decision: D-263
-
-### 01-ipc-speed — done (4061cad)
-- What exists: load.py `load_board` rests the garbage collector; ipc2581.py corners as pairs (`xy`, `_arc_mid`, `_curve`), pads and holes by index; foreign.py `Places`
-- Next step will use: `Board.layer_aliases`; report/text, page and pull request writers; pipeline.py note "layers here and in the file"
-- Run: uv run pytest -q tests/test_ipc_shapes.py
-- Decision: none; models equal on 36 public files, times in docs/triage/blind-runs.md

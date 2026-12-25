@@ -135,7 +135,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1685.6
+    "wall_s": 1554.6
   },
   "init": {
     "boards": {
@@ -225,7 +225,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 49.7
+    "t2_checks_s": 47.3
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -339,7 +339,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "61 passed in 7 files"
+    "pytest": "63 passed in 7 files"
   },
   "release": {
     "changelog": true,
@@ -349,7 +349,7 @@
     "pass": true,
     "pyproject": "0.16.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.87s"
+    "wheel": "1 passed in 4.58s"
   },
   "report_first": {
     "boards": 9,
@@ -538,14 +538,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 7.3,
-      "reference_mask_range": 8.2,
-      "zynq7035-som_mask_range": 8.7
+      "reference": 4.4,
+      "reference_mask_range": 5.2,
+      "zynq7035-som_mask_range": 8.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.9,
+    "t2_wall_s": 12.1,
     "t2_walls_s": [
-      12.9
+      12.1
     ]
   },
   "to_fill": {
