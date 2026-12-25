@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-names-as-shown — done (66b3446)
+- What exists: board/net_names.py `shown`; report/names.py applies it on output; coverage.py hint; causes.py "under 0.01 mm"
+- Next step will use: phase-61/03 as the pattern; CHANGELOG "Unreleased"; code of 4c7d3fd (0.17.0) for the old report
+- Run: uv run pytest -q tests/test_shown_names.py
+- Decision: D-269; names stay stored inside, so constraints and triage files need no change
+
 ### 01-areas-without-fill — done (3d65a67)
 - What exists: checks/t1/open_net.py `by_outline`; its nets in the note and `not_checked`
 - Next step will use: report/names.py `in_file_words` (display only: names inside skewgate stay raw, the .kicad_dru needs them)

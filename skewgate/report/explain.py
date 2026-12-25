@@ -125,6 +125,14 @@ EXPLAIN: dict[str, Explanation] = {
         ("no group has max_stub",),
         "docs/rules.md",
     ),
+    "t2.track_stub": Explanation(
+        2,
+        "tracks of group nets that lead nowhere",
+        (m.TRACK_STUB,),
+        ("groups[].nets",),
+        ("no groups in constraints",),
+        "docs/rules.md",
+    ),
     "t2.crosstalk": Explanation(
         2,
         "coupled-noise screen of group nets against their neighbours",

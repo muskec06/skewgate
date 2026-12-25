@@ -15,6 +15,7 @@ SEGMENT_GAP = "segment-gap"
 LAYER_ROLE = "layer-role"
 ZONE_UNDER_TRACK = "zone-under-track"
 VIA_STUB = "via-stub-length"
+TRACK_STUB = "track-stub-length"
 CROSSTALK_SCREEN = "crosstalk-screen"
 DECOUPLING_COUNT = "decoupling-count"
 DECOUPLING_DISTANCE = "decoupling-distance"
@@ -35,6 +36,7 @@ METHODS: dict[str, str] = {
     ZONE_UNDER_TRACK: "track points at most 0.1 mm apart tested against the reference nets' copper on adjacent layers: "
     "the fills in the board file, else zone outlines; longest gap",
     VIA_STUB: "via barrel length below the deepest copper layer the net uses at that via",
+    TRACK_STUB: "track length from a free end back to the last pad, area, junction or via that leads on",
     CROSSTALK_SCREEN: "closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range",
     DECOUPLING_COUNT: "capacitors (C*, power and ground pad) per device, each given to the nearest power pin",
     DECOUPLING_DISTANCE: "centre distance from a capacitor to the nearest rail pin of the device",

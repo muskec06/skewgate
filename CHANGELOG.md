@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Added
+
+- t2.track_stub: tracks of group nets that lead nowhere, by length from the last junction to the free end or to a via that nothing else uses;
+  a warning, on files of every tool (D-271).
+
 ## 0.18.0 — 2026-12-25
 
 Phase 62 (not published to a package index, D-093). No finding changes; the report says more about what "0 open" rests on.

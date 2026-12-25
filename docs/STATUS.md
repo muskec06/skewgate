@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-63/01-track-stubs](steps/phase-63/01-track-stubs.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-63/02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-62-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62
 
@@ -81,7 +81,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-track-stubs](steps/phase-63/01-track-stubs.md) | pending | |
+| [01-track-stubs](steps/phase-63/01-track-stubs.md) | done | HASH |
 | [02-stubs-on-public-boards](steps/phase-63/02-stubs-on-public-boards.md) | pending | |
 | [03-release-0190](steps/phase-63/03-release-0190.md) | pending | |
 | [04-phase63-gate](steps/phase-63/04-phase63-gate.md) | pending | |
@@ -102,6 +102,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-track-stubs — done (HASH)
+- What exists: checks/t2/track_stub.py (`track_stubs`, `Stub`), method track-stub-length; none on the nine boards, under 1 s each
+- Next step will use: run all public boards against KiCad's track_dangling; docs/triage/blind-runs.md for the table
+- Run: uv run pytest -q tests/test_track_stub.py
+- Decision: D-271
+
 ### 04-phase62-gate — done (8c84378)
 - What exists: scripts/gate_phase62.py -> evals/phase62_gate.json PASS; phase-63 step files; report docs/reports/2026-12-25-phase-62-phase-end.md
 - Next step will use: docs/steps/phase-63/01-track-stubs.md; board/graph.py `NetGraph`, `touching_pairs`; checks/t2/via_stub.py
@@ -114,9 +120,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase61.py as the pattern; board/net_names.py `shown`; open_net.py `not_checked`
 - Run: uv run pytest -q -m package
 - Decision: none; not published (D-093)
-
-### 02-names-as-shown — done (66b3446)
-- What exists: board/net_names.py `shown`; report/names.py applies it on output; coverage.py hint; causes.py "under 0.01 mm"
-- Next step will use: phase-61/03 as the pattern; CHANGELOG "Unreleased"; code of 4c7d3fd (0.17.0) for the old report
-- Run: uv run pytest -q tests/test_shown_names.py
-- Decision: D-269; names stay stored inside, so constraints and triage files need no change
