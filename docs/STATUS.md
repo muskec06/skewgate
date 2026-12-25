@@ -84,7 +84,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-margins-of-skew](steps/phase-64/01-margins-of-skew.md) | done | f313e3e |
 | [02-margins-tier-2-and-page](steps/phase-64/02-margins-tier-2-and-page.md) | done | 85f9efe |
-| [03-release-0200](steps/phase-64/03-release-0200.md) | done | HASH |
+| [03-release-0200](steps/phase-64/03-release-0200.md) | done | df92989 |
 | [04-phase64-gate](steps/phase-64/04-phase64-gate.md) | pending | |
 
 ## Open items
@@ -103,7 +103,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0200 — done (HASH)
+### 03-release-0200 — done (df92989)
 - What exists: version 0.20.0, CHANGELOG, tests/data/findings-0.19.0.json (code of 0.19.0, flyby-fixture)
 - Next step will use: scripts/gate_phase63.py as the pattern; report/margins.py; gates took 27.4 of 30 min at phase 63: share more runs
 - Run: uv run pytest -q -m package
