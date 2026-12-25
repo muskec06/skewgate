@@ -5,8 +5,8 @@
 
 Parts (all must pass):
 1. Margins (D-273) in the tier 2 runs of the nine boards: the groups over a limit are those with findings that have a
-   value, check by check; a finding of each has the value of the margin; room and share follow from value and limit; page
-   and text have them. At least 150 on all boards, of all seven checks that have limits on one of them.
+   value, check by check; a finding of each has the value of the margin; room and share follow from value and limit;
+   page and text have them. At least 150 on all boards, of all seven checks that have limits on one of them.
 2. Diff: with every kept margin moved by a fifth of its limit towards it, `diff` names just those still kept; the other
    way round none; a report against itself none.
 3. Release 0.20.0 and the report of 0.19.0 (gate 58's release and old_report).
