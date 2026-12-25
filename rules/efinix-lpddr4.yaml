@@ -1,0 +1,58 @@
+# LPDDR4 rule pack for Efinix Titanium and Topaz (phase-55/01).
+# Net names and lanes are those of rules/lpddr4.yaml.
+version: 1
+pack:
+  name: efinix-lpddr4
+  title: LPDDR4/LPDDR4X SDRAM on Efinix Titanium and Topaz
+  notes:
+    - "The maker calls its skew table (Table 4) 'for reference only'. It is given for 3700 Mbps on Titanium and 2400 Mbps on Topaz."
+    - "The FPGA's package net length belongs into every length (p. 8); without package delays the skews here are those of the board alone."
+    - "Table 3 has lengths tighter than Table 4 (address +/-30 mil to CK); it names Table 4 as the actual delay requirement, which the pack takes."
+    - "Data 'minus DQS 0 - 375 mil' in Table 3 means data not shorter than DQS; the pack checks 75 ps both ways."
+    - "Total length 2.5 inch at the guide's 5 mil per ps (stripline) = 500 ps."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 75 ps         # DQ, DM to DQS
+    max_delay: {value: 500 ps, source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 3, p. 6: total length up to 2.5 inch, 1 ps = about 5 mil (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}}
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 4, p. 12: DQ to DQS max skew 75 ps (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 100 ps        # to CK
+    max_delay: {value: 500 ps, source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 3, p. 6: total length up to 2.5 inch, 1 ps = about 5 mil (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}}
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 4, p. 12: A, CKE, CE to CK max skew 100 ps (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1 ps
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Differential Pair Skew, p. 13: less than 1 ps (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1 ps
+    clock: "<template>"     # set by derive
+    min_clock_lag: 0 ps
+    max_clock_lag: 350 ps
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 4, p. 12: CK to DQS max skew 350 ps; Table 3, p. 6: CK minus DQS > 0; p. 13: pair less than 1 ps (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}
+
+derive_from: lpddr4
+
+impedance:
+  - name: efinix-lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 3, p. 6: 40 ohm +/-10 % (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}
+  - name: efinix-lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "Efinix Titanium DDR DRAM PCB Design User Guide, UG-PCB-DDR-TI", revision: "v1.2 (12/2022)", section: "Table 3, p. 6: 80 ohm +/-10 % (Topaz: UG-PCB-DDR-TZ v1.0, the same)"}

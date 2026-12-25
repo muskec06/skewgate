@@ -1,0 +1,40 @@
+# DDR3 rule pack for Altera FPGAs with write leveling: Arria 10, Cyclone 10 GX, Stratix V, Arria V GZ.
+# The user guides 683106 (Arria 10, 11.4.4) and 683663 (Cyclone 10 GX, 6.4.4) give the same numbers (phase-55/01).
+# Net names and lanes are those of rules/ddr3.yaml.
+version: 1
+pack:
+  name: altera-ddr3
+  title: DDR3/DDR3L SDRAM on Altera (Intel) FPGAs with write leveling
+  notes:
+    - "The maker calls these guidelines recommendations, 'not ... hard requirements', and asks for a simulation of all traces."
+    - "The lengths are from ball to ball; the FPGA's package delays count above 800 MHz (2.6.2)."
+    - "Largest trace lengths are given in inches without a speed (DQ 5, address and clock 7 to the first component) and are not checked."
+    - "The handbook gives no impedance target (2.2.3 asks for a simulation); add your own impedance entries."
+    - "The +/-2 ps inside a pair stand in the clock row; the table has no number for the DQS pair, so it has no limit."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 10 ps         # DQ, DM to DQS, +/-
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.6.2 Table 33, DQ, DM, and DQS Routing Rules: within a byte-lane group +/-10 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 20 ps         # to CK at each component, +/-
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.6.2 Table 33 and 2.6.3: addresses and commands to the clock within +/-20 ps to each component"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 2 ps
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.6.2 Table 33, Clock Routing: positive and negative signals within +/-2 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"     # set by derive
+    min_clock_lag: 0 ps     # CKi - DQSi > 0
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.6.3 Length Matching Rules: CK not shorter than DQS at every device (no number inside the DQS pair)"}
+
+derive_from: ddr3

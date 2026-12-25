@@ -1,0 +1,53 @@
+# DDR3 rule pack for Gowin's Arora families GW2A, GW3A and GW5A (phase-55/01).
+# Net names and lanes are those of rules/ddr3.yaml.
+version: 1
+pack:
+  name: gowin-ddr3
+  title: DDR3/DDR3L SDRAM on Gowin GW2A, GW3A and GW5A
+  notes:
+    - "The manual gives lengths and their speed (4.4.6: 1000 mil is about 165 ps); the limits are those lengths at that speed."
+    - "'Controlled at +/-20 mil' is a band 40 mil wide (the manual's own words): data nets up to 40 mil from DQS, address and command nets within 40 mil of each other."
+    - "The manual wants DQS to be the longest of its group; that is not checked."
+    - "The clock 'recommended' 250 mil (42 ps) longer than the average of the other buses and the +/-50 mil between groups are not checked."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 6.6 ps        # 40 mil, DQ and DM to DQS
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.6, p. 27: data intra-group +/-20 mil, at 165 ps per 1000 mil"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 6.6 ps        # 40 mil, between the nets of the group
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.6, p. 27: address/control intra-group +/-20 mil, at 165 ps per 1000 mil"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # 10 mil
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.6, p. 27: differential intra-pair 10 mil, at 165 ps per 1000 mil"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 1.65 ps  # 10 mil
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.6, p. 27: differential intra-pair 10 mil, at 165 ps per 1000 mil"}
+
+derive_from: ddr3
+within: [addr_cmd]         # matched to each other, not to CK
+
+impedance:
+  - name: gowin-ddr3-single-ended
+    layers: ["*.Cu"]
+    target: 50 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.7, p. 27: 50 ohm +/-10 %"}
+  - name: gowin-ddr3-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 100 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "Gowin FPGA-based DDR2&DDR3 Hardware Design Reference Manual, TN662", revision: "1.3.2E (05/28/2026)", section: "4.4.7, p. 27: 100 ohm +/-10 %"}

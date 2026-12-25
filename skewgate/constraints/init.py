@@ -71,7 +71,8 @@ PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zyn
 LP_PACK = "lpddr4"
 LP_BITS = frozenset(range(6))  # CA0 to CA5
 POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polarfire-lpddr4"}
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *POLARFIRE.values())
+MAKER_PACKS = ("altera-ddr3", "altera-ddr3-balanced", "efinix-lpddr4", "gowin-ddr3", *POLARFIRE.values())
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *MAKER_PACKS)
 AMD_PACKS = ("ddr3", "ddr4", LP_PACK)  # taken for a controller of any maker that has no pack of its own
 
 
@@ -112,6 +113,33 @@ FAMILIES = {
         re.compile(r"(?<![A-Z0-9])MPFS?\d{3}", re.IGNORECASE),
         None,
         POLARFIRE,
+    ),
+    "altera": Family(
+        "Altera Stratix V, Arria V GZ, Arria 10 or Cyclone 10 GX",
+        re.compile(
+            r"(?<![A-Z0-9])(?:5S(?:G[STX]|E)[A-Z]{1,2}\d|5AGZ[A-Z]{1,2}\d|10A[STX]\d{3}|10CX\d{3})", re.IGNORECASE
+        ),
+        None,
+        {"ddr3": "altera-ddr3"},
+    ),
+    # no write leveling: the maker sends them to its table for balanced trees
+    "altera-balanced": Family(
+        "Altera Cyclone V or Arria V",
+        re.compile(r"(?<![A-Z0-9])(?:5C(?:E|G[TX]|S[ETX])|5A(?:G|S)[TX])[A-Z]{2}\d", re.IGNORECASE),
+        None,
+        {"ddr3": "altera-ddr3-balanced"},
+    ),
+    "efinix": Family(
+        "Efinix Titanium or Topaz",
+        re.compile(r"(?<![A-Z0-9])T[IJZ]\d{2,3}[A-Z]\d{2,4}", re.IGNORECASE),
+        None,
+        {LP_PACK: "efinix-lpddr4"},
+    ),
+    "gowin": Family(
+        "Gowin GW2A, GW3A or GW5A",
+        re.compile(r"(?<![A-Z0-9])GW[235]A[A-Z]{0,2}-", re.IGNORECASE),
+        None,
+        {"ddr3": "gowin-ddr3"},
     ),
 }
 IGNORED_NETS = {"", "NC"}

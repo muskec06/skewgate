@@ -511,12 +511,15 @@ class PackFile(ConstraintSet):
     templates: tuple[Group, ...] = ()
     derive: tuple[Derive, ...] = ()
     derive_from: str | None = None  # a pack whose derive rules this one uses with its own templates (D-240)
+    within: tuple[str, ...] = ()  # templates whose max_skew is between the nets of the group, whatever derive refers to
     topologies: dict[Topology, tuple[Group, ...]] = {}  # templates that replace the same-named ones (D-146)
 
     @model_validator(mode="after")
     def _templates(self) -> PackFile:
         if self.derive and self.derive_from:
             raise ValueError("give derive or derive_from, not both")
+        if self.within and not self.derive_from:
+            raise ValueError("within needs derive_from")
         self.check_derive(self.derive)
         names = {t.name for t in self.templates}
         for topology, templates in self.topologies.items():
@@ -530,6 +533,8 @@ class PackFile(ConstraintSet):
         missing = sorted({d.template for d in derive} - {t.name for t in self.templates})
         if missing:
             raise ValueError(f"derive uses unknown template(s): {', '.join(missing)}")
+        if unknown := sorted(set(self.within) - {d.template for d in derive}) if derive else []:
+            raise ValueError(f"within names template(s) derive does not use: {', '.join(unknown)}")
 
     def for_topology(self, topology: Topology) -> PackFile:
         """The pack with the templates of `topology`; ValueError when it has none for it."""

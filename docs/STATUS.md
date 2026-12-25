@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-55/02-maker-packs](steps/phase-55/02-maker-packs.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-55/03-maker-boards](steps/phase-55/03-maker-boards.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-54-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54
 
@@ -74,7 +74,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-maker-sources](steps/phase-55/01-maker-sources.md) | done | 876c713 |
-| [02-maker-packs](steps/phase-55/02-maker-packs.md) | pending | |
+| [02-maker-packs](steps/phase-55/02-maker-packs.md) | done | HASH |
 | [03-maker-boards](steps/phase-55/03-maker-boards.md) | pending | |
 | [04-phase55-gate](steps/phase-55/04-phase55-gate.md) | pending | |
 
@@ -94,6 +94,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-maker-packs — done (HASH)
+- What exists: rules/altera-ddr3, altera-ddr3-balanced, efinix-lpddr4, gowin-ddr3.yaml; init.py `MAKER_PACKS` and four families; `within` in PackFile.
+- Next step will use: `skewgate constraints init` on public boards with 5C, 5A, 10CX, GW2A, GW5A, Ti parts.
+- Run: `uv run pytest -q tests/test_maker_packs.py`
+- Decision: D-245 (recommendations are named as such; lengths only at the document's speed; `within`).
+- Open/problem: Gowin's clock length and its +/-50 mil between groups are notes, not checks; DDR4 on Arria 10 still gets AMD's limits with a note.
+
 ### 01-maker-sources — done (876c713)
 - What exists: docs/triage/pack-sources.md, section "Other FPGA makers": six rows with document, section and number.
 - Next step will use: that section; rules/polarfire-ddr3.yaml and init.py `FAMILIES`, `POLARFIRE` as the model.
@@ -107,11 +114,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 54
 - Decision: D-244 (phase 55)
 - Open/problem: none
-
-### 03-release-0120 — done (e8ca422)
-- What exists: version 0.12.0 (CHANGELOG, README, goldens); tests/data/findings-0.11.0.json, written by the code of the 0.11.0 release;
-  tests/test_package.py checks that every pack is in the wheel and loads from it.
-- Next step will use: scripts/gate_phase50.py as the model for the release part, gate_phase53.py `lpddr4`, gate_alone.py `PARTS`.
-- Run: `uv run pytest -q -m package tests/test_package.py`
-- Decision: none. Not published to a package index (D-093).
-- Open/problem: none; own findings of the eight older boards are those of 0.11.0.

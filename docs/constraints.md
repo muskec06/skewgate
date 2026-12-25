@@ -38,6 +38,10 @@ Which packs init picks (D-121):
 | UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |
 | any | LPDDR4 | lpddr4 | UG583's limits for the Zynq UltraScale+ PS; a note for every other controller (D-237) |
 | PolarFire, PolarFire SoC (`MPF...`, `MPFS...`) | DDR3 / DDR4 / LPDDR4 | polarfire-ddr3, polarfire-ddr4, polarfire-lpddr4 | Microchip's limits (D-240); no family pack |
+| Altera Arria 10, Cyclone 10 GX, Stratix V, Arria V GZ (`10A...`, `10CX`, `5SG`, `5SE`, `5AGZ`) | DDR3 | altera-ddr3 | the maker's recommendations for write leveling (D-245); no impedance target, no family pack |
+| Altera Cyclone V, Arria V (`5CE`, `5CG`, `5CS`, `5AG`, `5AS`) | DDR3 | altera-ddr3-balanced | no write leveling: the maker's table for balanced trees (D-245) |
+| Efinix Titanium, Topaz (`Ti...`, `TJ...`, `Tz...`) | LPDDR4 | efinix-lpddr4 | Efinix's limits (D-245); no family pack |
+| Gowin GW2A, GW3A, GW5A | DDR3 | gowin-ddr3 | Gowin's lengths at the speed it gives (D-245); no family pack |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one

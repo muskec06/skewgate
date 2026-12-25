@@ -46,12 +46,13 @@ check measures, which constraint fields it reads and when it is skipped (`skewga
 lists all rule ids).
 
 `constraints init` knows these FPGAs by part name: AMD 7 series and Zynq-7000, UltraScale and UltraScale+ with Zynq
-UltraScale+, Lattice ECP5, and Microchip PolarFire and PolarFire SoC (memory limits). For other parts the memory limits
+UltraScale+, Lattice ECP5, and with memory limits only: Microchip PolarFire, Altera Cyclone V, Arria V, Stratix V, Arria 10 and
+Cyclone 10 GX (DDR3), Efinix Titanium and Topaz (LPDDR4), Gowin GW2A, GW3A and GW5A (DDR3). For other parts the memory limits
 still apply; the FPGA entry is written by hand.
 
 A DDR3 or DDR4 bus with x8 or x16 memories on the board is found from the balls of the memory, whatever its nets are called;
 one with a DIMM socket or x4 memories by its net names (docs/constraints.md). The same goes for LPDDR4 in the 200-ball
-package; its limits are AMD's for the Zynq UltraScale+ PS, or Microchip's on PolarFire.
+package; its limits are AMD's for the Zynq UltraScale+ PS, or the maker's own on PolarFire, Titanium and Topaz.
 
 ## Documentation
 

@@ -33,6 +33,23 @@ UG471 v1.10 (2018-05-08). `verified: true` = the number is on the cited page.
 | polarfire-ddr4 | impedance | 50 / 100 ohm +/-10 % | same, 7.3: "typically" 50 and 100 ohm; tolerance added | verified, tolerance is ours |
 | ddr4 | impedance (main PCB, L1) | 39 / 76 ohm +/-10 % (was 40 / 80) | UG583 Table 24, p. 53 (data L1); address L1 36 ohm and breakouts 50 / 86 ohm not modelled | verified, corrected |
 | artix7 | VCCO per IOSTANDARD | 28 standards | UG471 Table 1-55, Output column, pp. 98-100 (compared by script, all match; all HR or Both) | verified |
+| altera-ddr3 | data to DQS | +/-10 ps | Altera EMIF handbook vol. 2 (683385, 17.0), 2.6.2 Table 33 | verified (phase-55/02) |
+| altera-ddr3 | address, command to CK | +/-20 ps | same, and 2.6.3 | verified (phase-55/02) |
+| altera-ddr3 | CK_P/CK_N | 2 ps | same, 2.6.2 Clock Routing | verified (phase-55/02) |
+| altera-ddr3 | CK minus DQS | at least 0 ps | same, 2.6.3 | verified (phase-55/02) |
+| altera-ddr3-balanced | data to DQS | +/-10 ps | Altera EMIF handbook vol. 2 (683385, 17.0), 2.2.4 | verified (phase-55/02) |
+| altera-ddr3-balanced | address, command to CK | +/-50 ps | same, General Routing | verified (phase-55/02) |
+| altera-ddr3-balanced | CK_P/CK_N | 2 ps | same, Clock Routing | verified (phase-55/02) |
+| efinix-lpddr4 | data to DQS | 75 ps | Efinix UG-PCB-DDR-TI v1.2 and UG-PCB-DDR-TZ v1.0, Table 4, p. 12 | verified (phase-55/02) |
+| efinix-lpddr4 | address, command to CK | 100 ps | same | verified (phase-55/02) |
+| efinix-lpddr4 | CK minus DQS | 0 to 350 ps | same, and Table 3, p. 6 (> 0) | verified (phase-55/02) |
+| efinix-lpddr4 | CK and DQS pairs | 1 ps | same, p. 13 | verified (phase-55/02) |
+| efinix-lpddr4 | total length | 500 ps | same, Table 3: 2.5 inch, 1 ps = about 5 mil | verified, converted |
+| efinix-lpddr4 | impedance | 40 / 80 ohm +/-10 % | same, Table 3 | verified (phase-55/02) |
+| gowin-ddr3 | data to DQS | 6.6 ps | Gowin TN662-1.3.2E, 4.4.6, p. 27: +/-20 mil, 40 mil wide | verified, converted at 165 ps per 1000 mil |
+| gowin-ddr3 | address, command among themselves | 6.6 ps | same | verified, converted at 165 ps per 1000 mil |
+| gowin-ddr3 | CK and DQS pairs | 1.65 ps | same: 10 mil | verified, converted at 165 ps per 1000 mil |
+| gowin-ddr3 | impedance | 50 / 100 ohm +/-10 % | same, 4.4.7 | verified (phase-55/02) |
 
 Notes:
 - UG583 covers UltraScale-class devices; the DDR4 board uses a Kintex-7, for which MIG has no

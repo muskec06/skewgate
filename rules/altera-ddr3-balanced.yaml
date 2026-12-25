@@ -1,0 +1,40 @@
+# DDR3 rule pack for Altera FPGAs without write leveling: Cyclone V, Arria V (not Arria V GZ).
+# 2.6.2 of the handbook sends these families to its DDR2 table, 2.2.4; volume 3 (683841) 1.17 says the leveling chains
+# do not apply to Arria V and Cyclone V (phase-55/01).
+# Net names and lanes are those of rules/ddr3.yaml.
+version: 1
+pack:
+  name: altera-ddr3-balanced
+  title: DDR3/DDR3L SDRAM on Altera (Intel) Cyclone V and Arria V
+  notes:
+    - "The maker calls these guidelines recommendations, 'not ... hard requirements', and asks for a simulation of all traces."
+    - "CK and DQS 'should closely match for each memory component', without a number: not checked. The handbook asks for a balanced tree, not fly-by, for clock and address."
+    - "+/-50 ps is the handbook's figure for all data, address and command signals together; the pack checks address and command to CK with it."
+    - "The handbook gives no impedance target (2.2.3 asks for a simulation); add your own impedance entries."
+    - "The total length (6 inches) has no speed and is not checked."
+    - "The +/-2 ps inside a pair stand in the clock row; the table has no number for the DQS pair, so it has no limit."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 10 ps         # DQ, DM to DQS, +/-
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.2.4 (DDR2 table, for families without write leveling): within a byte lane group +/-10 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 50 ps         # to CK, +/-
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.2.4 (DDR2 table), General Routing: all data, address, and command signals +/-50 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 2 ps
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.2.4 (DDR2 table), Clock Routing: P and N signals within +/-2 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: "Altera External Memory Interface Handbook Volume 2: Design Guidelines, 683385", revision: "17.0 (2023-03-06), web edition (docs.altera.com, read 2026-12-25)", section: "2.2.4 (DDR2 table): CLK and DQS should closely match (no number, none inside the DQS pair)"}
+
+derive_from: ddr3

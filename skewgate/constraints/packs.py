@@ -50,7 +50,8 @@ def load_pack(path: Path) -> PackFile:
         pack.check_derive(base.derive)
     except ValueError as exc:
         raise ConstraintsError(f"{path}: {exc}") from exc
-    return pack.model_copy(update={"derive": base.derive})
+    derive = (d.model_copy(update={"relative_to": None}) if d.template in pack.within else d for d in base.derive)
+    return pack.model_copy(update={"derive": tuple(derive)})
 
 
 def data_is_d(nets: Iterable[str], prefix: str) -> bool:
