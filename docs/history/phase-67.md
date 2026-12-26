@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-copper-without-a-net — done (73950ce)
+- What exists: model.py `Drawing`, `Board.drawings`; graphics.py `part_graphics`; shorts.py `_loose_board`, `_through`, `Short.through`, `Short.jumper`; tests/test_loose_copper.py
+- Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.22.0.json (code of 0.22.0 is commit 5fa863f)
+- Run: uv run pytest -q tests/test_loose_copper.py
+- Decision: D-285 (copper without a net in t1.short)
+- Open/problem: text and curves on copper are not read. The old/new tier 2 comparisons of 66/01, 67/01 and 67/02 ran new code twice (`python -c` in the repository takes its own package first); done again against 0afb32c: the nine boards are the same but for four via_stub messages and butterstick's four new warnings
+
 ### 02-back-drills — done (23ff4d2)
 - What exists: model.py `Via.cut`, `Pad.cut`; rings.py `bored`; graphics.py `back_drills`; ipc2581.py `_back_specs`, `_back_drills`; graph.py `Item.cut`; checks/t1/back_drill.py; tests/test_back_drill.py
 - Next step will use: graph.py `net_items`, `touches`; shorts.py `_parts`; graphics.py `copper_graphics`, `unread`

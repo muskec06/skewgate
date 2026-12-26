@@ -207,10 +207,8 @@ def _length_graph(board: Board, net: str, delays: StackupDelays, items: list[Ite
         else:
             late.append((off, t, other, p, node))
 
-    for i, j in touching_pairs(items):
+    for i, j in touching_pairs(items, zones=False):
         a, b = items[i], items[j]
-        if a.kind == "zone" or b.kind == "zone":
-            continue
         if b.kind == "track" and a.kind != "track":
             i, j, a, b = j, i, b, a
         shared = sorted(a.layers & b.layers, key=copper.index)

@@ -38,7 +38,7 @@ def via_stubs(
     copper = list(board.copper_layers)
     delays = delays if delays is not None else StackupDelays(board)
     used: dict[int, set[str]] = {i: set() for i, it in enumerate(items) if it.kind == "via"}
-    for i, j in touching_pairs(items):
+    for i, j in touching_pairs(items, zones=False):
         for v, other in ((i, j), (j, i)):
             if v in used and items[other].kind in ("track", "pad"):
                 used[v] |= items[v].layers & items[other].layers

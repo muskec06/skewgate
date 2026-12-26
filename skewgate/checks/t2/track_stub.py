@@ -14,7 +14,20 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from itertools import pairwise
 
-from skewgate.board.graph import EPS, Item, build_graph, in_pad, net_items, pad_gap, path_dist, touches, touching_pairs
+import numpy as np
+
+from skewgate.board.graph import (
+    EPS,
+    Floats,
+    Item,
+    build_graph,
+    in_pad,
+    net_items,
+    on_area,
+    pad_gap,
+    path_dist,
+    touching_pairs,
+)
 from skewgate.board.model import Board
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints
@@ -22,6 +35,7 @@ from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
 STEP_MM = 0.01  # of the walk along a track
+BESIDE_MM = 0.01  # more than any tolerance in _holds
 SOURCE = "netlist: a track joins two places of its net; the limit is the width of the track (rules: docs/rules.md)"
 
 
@@ -44,7 +58,18 @@ def _holds(item: Item, p: tuple[float, float], grow: float = 0.0) -> bool:
         return math.dist(p, item.center) <= item.width / 2 + grow
     if item.kind == "pad":
         return in_pad(p, item, grow) if item.angle is None else pad_gap(p, item) <= grow + EPS
-    return touches(item, Item("via", -1, item.layers, (0, 0, 0, 0), center=p, width=2 * grow))
+    return bool(on_area(item, np.asarray([p], dtype=np.float64), grow)[0])
+
+
+def _held(item: Item, points: Floats, grow: float = 0.0) -> list[int]:
+    """Positions of the points that the item holds (`_holds`)."""
+    if item.kind == "zone":
+        return np.flatnonzero(on_area(item, points, grow)).tolist()
+    x0, y0, x1, y1 = item.bbox
+    x, y, far = points[:, 0], points[:, 1], grow + BESIDE_MM
+    far += (x1 - x0 + y1 - y0) / 2 if item.kind == "pad" else 0.0  # the box of a turned pad leaves out its corners
+    near = np.flatnonzero((x >= x0 - far) & (x <= x1 + far) & (y >= y0 - far) & (y <= y1 + far)).tolist()
+    return [k for k in near if _holds(item, (float(x[k]), float(y[k])), grow)]
 
 
 def _there(track: Item, others: Iterable[Item]) -> list[Item]:
@@ -68,11 +93,13 @@ def _meets(track: Item, start: int, others: Iterable[Item]) -> float | None:
     """Distance from the end `start` (0 or 1) of the track to the first other item on its way: to the middle of a track
     or via, to the edge of a pad or area."""
     steps = _walk(track.path if start == 0 else track.path[::-1])
+    points = np.asarray([p for _, p in steps], dtype=np.float64)
     first: float | None = None
     for item in others:
-        on = [s for s in steps if _holds(item, s[1])] or [s for s in steps if _holds(item, s[1], track.width / 2)]
-        if not on:
+        held = _held(item, points) or _held(item, points, track.width / 2)
+        if not held:
             continue
+        on = [steps[k] for k in held]
         at = on[0][0]
         if item.kind == "track":
             at = min(on, key=lambda s: (round(path_dist(s[1], item.path), 4), s[0]))[0]

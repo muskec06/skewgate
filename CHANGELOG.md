@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Changed
+
+- Finding which copper touches takes about a quarter of the time (t2.track_stub a third, t2.via_stub a tenth), t1.open_net two thirds; on
+  one board with a plane of 290,000 corners t1.open_net went from 25 s to 3 s. No finding changes (D-287).
+
 ## 0.23.0 — 2026-12-26
 
 Phase 67 (not published to a package index, D-093). Copper that the readers named as unread is read. A run has one check more and can name

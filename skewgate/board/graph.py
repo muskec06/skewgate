@@ -34,6 +34,7 @@ EPS = 1e-4  # mm
 MAX_TABLE = 2_000_000  # cells of one point-by-edge table
 BANDED = 200_000  # from this many cells on `inside` sorts points into bands
 BAND_POINTS = 64
+BLOCK = 128  # edges of an outline that share a box
 CORNER = {
     "rect": 0.0,
     "roundrect": 0.25,
@@ -71,8 +72,9 @@ class Item:
     fill: bool = False  # the outline is one filled area of a zone, on one layer
 
     @cached_property
-    def corners(self) -> Floats:
-        return np.asarray(self.outline, dtype=np.float64)
+    def edges(self) -> Edges:
+        """Of a zone's outline."""
+        return Edges.of(np.asarray(self.outline, dtype=np.float64))
 
     @property
     def middle(self) -> XY:
@@ -202,54 +204,116 @@ def in_polygon(p: XY, poly: tuple[XY, ...]) -> bool:
     return inside
 
 
+class Edges:
+    """The edges of a closed outline with their boxes, for many questions about the same outline (D-287). Edges that
+    follow each other lie together, so a question first leaves out whole blocks of them: a plane has up to 300,000."""
+
+    __slots__ = ("a", "b", "blocks", "high", "low")
+
+    def __init__(self, a: Floats, b: Floats, low: Floats, high: Floats) -> None:
+        self.a, self.b, self.low, self.high = a, b, low, high
+        self.blocks: tuple[Floats, Floats] | None = None  # boxes of BLOCK edges each
+
+    @classmethod
+    def of(cls, poly: Floats) -> Edges:
+        nxt = np.concatenate((poly[1:], poly[:1]))
+        return cls(poly, nxt, np.minimum(poly, nxt), np.maximum(poly, nxt))
+
+    def _in_blocks(self) -> tuple[Floats, Floats]:
+        if self.blocks is None:
+            starts = np.arange(0, len(self.a), BLOCK)
+            self.blocks = np.minimum.reduceat(self.low, starts), np.maximum.reduceat(self.high, starts)
+        return self.blocks
+
+    def meeting(self, x0: float, y0: float, x1: float, y1: float) -> Edges:
+        """Those whose box meets the box, in their order."""
+
+        def meet(low: Floats, high: Floats) -> Bools:
+            return (low[:, 0] <= x1) & (high[:, 0] >= x0) & (low[:, 1] <= y1) & (high[:, 1] >= y0)
+
+        rows = None
+        low, high = self.low, self.high
+        if len(self.a) > 4 * BLOCK:
+            blocks = np.flatnonzero(meet(*self._in_blocks()))
+            rows = (blocks[:, None] * BLOCK + np.arange(BLOCK)).ravel()
+            rows = rows[rows < len(self.a)]
+            low, high = low[rows], high[rows]
+        near = np.flatnonzero(meet(low, high))
+        if len(near) == len(self.a):
+            return self
+        at = near if rows is None else rows[near]
+        return Edges(self.a[at], self.b[at], low[near], high[near])
+
+    def near(self, lo: Floats, hi: Floats) -> Edges:
+        return self.meeting(lo[0], lo[1], hi[0], hi[1])
+
+    def beside(self, lo: Floats, hi: Floats) -> Edges:
+        """Those that decide whether a point of the box lo..hi is inside: in its rows, and not left of it."""
+        return self.meeting(lo[0] - EPS, lo[1], math.inf, hi[1])
+
+    def box(self) -> tuple[Floats, Floats]:
+        low, high = self._in_blocks()
+        return low.min(axis=0), high.max(axis=0)
+
+
 def inside(points: Floats, poly: Floats) -> Bools:
     """`in_polygon` for many points (IPC-2581 fills have thousands of vertices, D-175)."""
-    if len(points) * len(poly) > BANDED:
-        return _inside_banded(points, poly)
-    nxt = np.roll(poly, -1, axis=0)
+    return _inside(points, Edges.of(poly))
+
+
+def _inside(points: Floats, edges: Edges) -> Bools:
+    if not len(points):
+        return np.zeros(0, dtype=np.bool_)
+    edges = edges.beside(points.min(axis=0), points.max(axis=0))
+    if len(points) * len(edges.a) > BANDED:
+        return _inside_banded(points, edges)
+    a, b = edges.a, edges.b
     out = [np.zeros(0, dtype=np.bool_)]
-    for part in _chunks(points, len(poly)):
+    for part in _chunks(points, len(a)):
         x, y = part[:, 0:1], part[:, 1:2]
-        crossed = (poly[:, 1] > y) != (nxt[:, 1] > y)
+        crossed = (a[:, 1] > y) != (b[:, 1] > y)
         with np.errstate(divide="ignore", invalid="ignore"):
-            at = poly[:, 0] + (y - poly[:, 1]) * (nxt[:, 0] - poly[:, 0]) / (nxt[:, 1] - poly[:, 1])
+            at = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
         out.append((crossed & (x < at)).sum(axis=1) % 2 == 1)
     return np.concatenate(out)
 
 
-def _inside_banded(points: Floats, poly: Floats) -> Bools:
+def _inside_banded(points: Floats, edges: Edges) -> Bools:
     """`inside` for large tables: points in bands of y, each tested against the edges that reach into its band."""
-    nxt = np.roll(poly, -1, axis=0)
-    low, high = np.minimum(poly[:, 1], nxt[:, 1]), np.maximum(poly[:, 1], nxt[:, 1])
     out = np.zeros(len(points), dtype=np.bool_)
     rows: Rows = np.argsort(points[:, 1], kind="stable")
     for k in range(0, len(rows), BAND_POINTS):
         part = rows[k : k + BAND_POINTS]
         ys = points[part, 1]
-        near = (high >= ys[0]) & (low <= ys[-1]) & (low < high)
-        a, b = poly[near], nxt[near]
+        near = edges.meeting(-math.inf, ys[0], math.inf, ys[-1])
+        a, b = near.a, near.b
         x, y = points[part, 0:1], points[part, 1:2]
         crossed = (a[:, 1] > y) != (b[:, 1] > y)
-        at = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            at = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / (b[:, 1] - a[:, 1])
         out[part] = (crossed & (x < at)).sum(axis=1) % 2 == 1
     return out
 
 
 def nearest_edge(points: Floats, poly: Floats, reach: float) -> Floats:
-    """`_ring_dist` for many points, infinite where the outline is more than `reach` away."""
-    nxt = np.roll(poly, -1, axis=0)
-    low, high = np.minimum(poly, nxt) - reach, np.maximum(poly, nxt) + reach
+    """Distance of each point to the closed outline, infinite where it is more than `reach` away."""
+    return _nearest(points, Edges.of(poly), reach)
+
+
+def _nearest(points: Floats, edges: Edges, reach: float) -> Floats:
+    if not len(points):
+        return np.zeros(0)
+    edges = edges.near(points.min(axis=0) - reach - EPS, points.max(axis=0) + reach + EPS)
     out = np.full(len(points), np.inf)
     rows: Rows = np.argsort(points[:, 1], kind="stable")
     for k in range(0, len(rows), BAND_POINTS):
         part = rows[k : k + BAND_POINTS]
         p = points[part]
-        near = (high[:, 1] >= p[0, 1]) & (low[:, 1] <= p[-1, 1])
-        near &= (high[:, 0] >= p[:, 0].min()) & (low[:, 0] <= p[:, 0].max())
-        a = poly[near]
+        near = edges.near(p.min(axis=0) - reach - EPS, p.max(axis=0) + reach + EPS)
+        a = near.a
         if not len(a):
             continue
-        d = nxt[near] - a
+        d = near.b - a
         length2 = (d * d).sum(axis=1)
         rel = p[:, None, :] - a[None, :, :]
         t = np.clip((rel * d).sum(axis=2) / np.where(length2 == 0, 1.0, length2), 0.0, 1.0)
@@ -259,16 +323,6 @@ def nearest_edge(points: Floats, poly: Floats, reach: float) -> Floats:
     return out
 
 
-def _ring_dist(p: XY, poly: Floats) -> float:
-    """`path_dist` to the closed outline."""
-    d = np.roll(poly, -1, axis=0) - poly
-    rel = np.asarray(p) - poly
-    length2 = (d * d).sum(axis=1)
-    t = np.clip((rel * d).sum(axis=1) / np.where(length2 == 0, 1.0, length2), 0.0, 1.0)
-    off = rel - t[:, None] * d
-    return float(np.sqrt((off * off).sum(axis=1).min()))
-
-
 def _chunks(rows: Floats, width: int) -> Iterator[Floats]:
     """`rows` in parts that keep a rows x width table under MAX_TABLE cells."""
     step = max(1, MAX_TABLE // max(width, 1))
@@ -276,35 +330,48 @@ def _chunks(rows: Floats, width: int) -> Iterator[Floats]:
         yield rows[k : k + step]
 
 
-def _within(rows: Floats, lo: Floats, hi: Floats) -> Floats:
-    """The points (x, y) or segments (x1, y1, x2, y2) whose box meets the box lo..hi."""
-    a, b = np.minimum(rows[:, :2], rows[:, -2:]), np.maximum(rows[:, :2], rows[:, -2:])
-    return rows[np.all((a <= hi) & (b >= lo), axis=1)]
+def _within(points: Floats, lo: Floats, hi: Floats) -> Floats:
+    return points[np.all((points >= lo) & (points <= hi), axis=1)]
 
 
 def zones_overlap(pa: Floats, pb: Floats) -> bool:
     """Outlines share area or a piece of edge: a vertex inside the other, crossing edges, or a common stretch."""
-    lo, hi = np.maximum(pa.min(axis=0), pb.min(axis=0)), np.minimum(pa.max(axis=0), pb.max(axis=0))
+    return _overlap(Edges.of(pa), Edges.of(pb))
+
+
+def _overlap(a: Edges, b: Edges) -> bool:
+    (low_a, high_a), (low_b, high_b) = a.box(), b.box()
+    lo, hi = np.maximum(low_a, low_b), np.minimum(high_a, high_b)
     if bool((lo > hi + EPS).any()):
         return False
-    if bool(inside(_within(pa, lo, hi), pb).any()) or bool(inside(_within(pb, lo, hi), pa).any()):
-        return True
+    whole_a, whole_b = a, b
+    a, b = (e.near(lo - EPS, hi + EPS) for e in (a, b))  # what is left of a and b
+    for one, other in ((a, whole_b), (b, whole_a)):
+        if bool(_inside(_within(one.a, lo, hi), other).any()):
+            return True
     met: list[Floats] = []  # corners of one on the edge of the other
-    for a, b in ((pa, pb), (pb, pa)):
-        near = _within(a, lo - EPS, hi + EPS)
+    for one, other in ((a, whole_b), (b, whole_a)):
+        near = _within(one.a, lo - EPS, hi + EPS)
         if len(near):
-            met.append(near[nearest_edge(near, b, EPS) <= EPS])
+            met.append(near[_nearest(near, other, EPS) <= EPS])
     if met and len(on := np.concatenate(met)) > 1 and float(np.ptp(on, axis=0).max()) >= OVERLAP_MM:
         return True  # edge on edge, without a corner inside or a proper crossing (58/02); one point is no joint
-    ea = _within(np.hstack((pa, np.roll(pa, -1, axis=0))), lo, hi)
-    eb = _within(np.hstack((pb, np.roll(pb, -1, axis=0))), lo, hi)
-    return any(_any_cross(part, eb) for part in _chunks(ea, len(eb)))
+    return _any_cross(a.near(lo, hi), b.near(lo, hi))
 
 
-def _any_cross(ea: Floats, eb: Floats) -> bool:
-    """`_cross` for any segment of `ea` with any of `eb`."""
-    ax, ay, bx, by = (ea[:, k : k + 1] for k in range(4))
-    cx, cy, dx, dy = (eb[:, k] for k in range(4))
+def _any_cross(a: Edges, b: Edges) -> bool:
+    """`_cross` for any edge of `a` with any of `b`."""
+    for k in range(0, len(a.a), BLOCK):
+        part = slice(k, k + BLOCK)
+        near = b.near(a.low[part].min(axis=0), a.high[part].max(axis=0))
+        if len(near.a) and _table_cross(a.a[part], a.b[part], near.a, near.b):
+            return True
+    return False
+
+
+def _table_cross(a: Floats, b: Floats, c: Floats, d: Floats) -> bool:
+    ax, ay, bx, by = a[:, 0:1], a[:, 1:2], b[:, 0:1], b[:, 1:2]
+    cx, cy, dx, dy = c[:, 0], c[:, 1], d[:, 0], d[:, 1]
     d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx)
     d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx)
     d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
@@ -340,14 +407,13 @@ def pad_corners(pad: Item) -> Floats | None:
     return np.stack((cx + x * cos + y * sin, cy - x * sin + y * cos), axis=1)
 
 
-def _in_zone(corners: Floats, pts: tuple[XY, ...], reach: float) -> bool:
-    """A point inside the outline, or copper within `reach` of its edge (a via centred on the
-    boundary overlaps the fill)."""
-    if not pts:
-        return False
-    if bool(inside(np.asarray(pts, dtype=np.float64), corners).any()):
-        return True
-    return reach > 0 and any(_ring_dist(p, corners) <= reach + EPS for p in pts)
+def on_area(zone: Item, points: Floats, reach: float) -> Bools:
+    """Points inside the outline of a zone, or copper within `reach` of its edge (a via centred on the boundary overlaps
+    the fill)."""
+    out = _inside(points, zone.edges)
+    if reach > 0 and not out.all():
+        out[~out] = _nearest(points[~out], zone.edges, reach + EPS) <= reach + EPS
+    return out
 
 
 def touches(a: Item, b: Item) -> bool:
@@ -366,11 +432,11 @@ def _touch(a: Item, b: Item) -> bool:
     if a.kind == "zone" or b.kind == "zone":
         zone, other = (a, b) if a.kind == "zone" else (b, a)
         if other.kind == "zone":  # same-net zones that overlap fill as one area
-            return zones_overlap(zone.corners, other.corners)
-        if _in_zone(zone.corners, _points(other), _reach(other)):
+            return _overlap(zone.edges, other.edges)
+        if (at := _points(other)) and bool(on_area(zone, np.asarray(at, dtype=np.float64), _reach(other)).any()):
             return True
         shape = pad_corners(other) if other.kind == "pad" and zone.fill else None
-        return shape is not None and zones_overlap(shape, zone.corners)
+        return shape is not None and _overlap(Edges.of(shape), zone.edges)
     if b.kind == "track" and a.kind != "track":
         a, b = b, a
     if a.kind == "track":
@@ -486,9 +552,9 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
     return dict(out)
 
 
-def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
+def _on_zone(items: list[Item], zone: int, others: list[int], along: bool) -> list[int]:
     """Those of `others`, whose boxes meet the zone's, that join it (`touches`), in one table: a plane can have 50,000
-    corners and 2,000 vias."""
+    corners and 2,000 vias. `along`: a track joins a fill anywhere on its way, else at its ends alone."""
     z = items[zone]
     owner: list[int] = []
     points: list[XY] = []
@@ -499,22 +565,32 @@ def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
             continue
         own = [item.on(la) for la in sorted(item.layers & z.layers)] if item.rings or item.stack else [item]
         for there in own:
-            pts = _along(there.path) if z.fill and there.kind == "track" else _points(there)
+            pts = _along(there.path) if along and z.fill and there.kind == "track" else _points(there)
             owner += [i] * len(pts)
             points += pts
             reach += [_reach(there)] * len(pts)
     if not points:
         return []
     at, near = np.asarray(points, dtype=np.float64), np.asarray(reach, dtype=np.float64)
-    joined = inside(at, z.corners)
-    rest = np.flatnonzero(~joined)
+    joined = _inside(at, z.edges)
+    rest = np.flatnonzero(~joined if along else ~joined & (near > 0))
     if len(rest):
-        joined[rest] = nearest_edge(at[rest], z.corners, float(near.max()) + EPS) <= near[rest] + EPS
+        joined[rest] = _nearest(at[rest], z.edges, float(near.max()) + EPS) <= near[rest] + EPS
     out = {owner[k] for k in np.flatnonzero(joined).tolist()}
-    for i in set(owner) - out if z.fill else ():  # a long pad can reach the fill with its end alone (58/02)
-        shape = pad_corners(items[i].on(next(iter(z.layers)))) if items[i].kind == "pad" else None
-        if shape is not None and zones_overlap(shape, z.corners):
-            out.add(i)
+    if z.fill:  # a long pad can reach the fill with its end alone (58/02)
+        (layer,) = z.layers
+        left = [(i, items[i].on(layer)) for i in sorted(set(owner) - out) if items[i].kind == "pad"]
+        shapes = [(i, pad.middle, shape) for i, pad in left if (shape := pad_corners(pad)) is not None]
+        if shapes:
+            # no edge of the fill in the circle around a pad whose middle is outside: they are apart
+            middles = np.asarray([middle for _, middle, _ in shapes], dtype=np.float64)
+            far = [float(np.hypot(*(shape - middle).T).max()) + 2 * EPS for _, middle, shape in shapes]
+            gaps = _nearest(middles, z.edges, max(far)).tolist()
+            out |= {
+                i
+                for (i, _, shape), gap, d in zip(shapes, gaps, far, strict=True)
+                if gap <= d and _overlap(Edges.of(shape), z.edges)
+            }
     return sorted(out)
 
 
@@ -541,9 +617,33 @@ def _near_pairs(items: list[Item], among: list[int] | None = None) -> Iterator[t
             yield i, j
 
 
-def touching_pairs(items: list[Item]) -> Iterator[tuple[int, int]]:
-    """Index pairs of touching items."""
-    return ((i, j) for i, j in _near_pairs(items) if touches(items[i], items[j]))
+def _zone_joints(items: list[Item], solid: list[int], zones: list[int], along: bool) -> Iterator[tuple[int, int]]:
+    """(zone, other item that is no zone) of each joint."""
+    boxes = np.array([items[i].bbox for i in solid] if zones else [], dtype=np.float64).reshape(-1, 4)
+    for i in zones:
+        x0, y0, x1, y1 = items[i].bbox
+        meet = (boxes[:, 0] <= x1) & (boxes[:, 2] >= x0) & (boxes[:, 1] <= y1) & (boxes[:, 3] >= y0)
+        for j in _on_zone(items, i, [solid[k] for k in np.flatnonzero(meet).tolist()], along):
+            yield i, j
+
+
+def _apart(items: list[Item]) -> tuple[list[int], list[int]]:
+    """Positions of the items that are no zones, and of the zones."""
+    solid = [i for i, item in enumerate(items) if item.kind != "zone"]
+    return solid, [i for i, item in enumerate(items) if item.kind == "zone"]
+
+
+def touching_pairs(items: list[Item], zones: bool = True) -> Iterator[tuple[int, int]]:
+    """Index pairs of touching items, in the order of _near_pairs; without `zones` those of the other items alone."""
+    solid, areas = _apart(items)
+    if not zones or not areas:
+        yield from ((i, j) for i, j in _near_pairs(items, solid) if touches(items[i], items[j]))
+        return
+    joints = set(_zone_joints(items, solid, areas, along=False))
+    for i, j in _near_pairs(items):
+        one, other = items[i].kind == "zone", items[j].kind == "zone"
+        if ((i, j) in joints or (j, i) in joints) if one != other else touches(items[i], items[j]):
+            yield i, j
 
 
 def build_graph(net: str, items: list[Item]) -> NetGraph:
@@ -556,14 +656,9 @@ def build_graph(net: str, items: list[Item]) -> NetGraph:
             i = parent[i]
         return i
 
-    solid = [i for i, item in enumerate(items) if item.kind != "zone"]
-    zones = [i for i, item in enumerate(items) if item.kind == "zone"]
-    boxes = np.array([items[i].bbox for i in solid] if zones else [], dtype=np.float64).reshape(-1, 4)
-    for i in zones:
-        x0, y0, x1, y1 = items[i].bbox
-        meet = (boxes[:, 0] <= x1) & (boxes[:, 2] >= x0) & (boxes[:, 1] <= y1) & (boxes[:, 3] >= y0)
-        for j in _on_zone(items, i, [solid[k] for k in np.flatnonzero(meet).tolist()]):
-            parent[find(i)] = find(j)
+    solid, zones = _apart(items)
+    for i, j in _zone_joints(items, solid, zones, along=True):
+        parent[find(i)] = find(j)
     for i, j in _near_pairs(items, solid):
         ri, rj = find(i), find(j)
         if ri != rj and touches(items[i], items[j]):  # joined already: the answer changes nothing

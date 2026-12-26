@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-68/01-joins-faster](steps/phase-68/01-joins-faster.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-68/02-slowest-checks](steps/phase-68/02-slowest-checks.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-26-phase-67-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
 
@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-joins-faster](steps/phase-68/01-joins-faster.md) | pending | |
+| [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | HASH |
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | pending | |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
@@ -108,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-joins-faster — done (HASH)
+- What exists: graph.py `Edges` (`near`, `beside`, blocks), `_overlap`, `on_area`, `_zone_joints`, `touching_pairs(items, zones=True)`; track_stub.py `_held`; tests/test_joints.py
+- Next step will use: own time per check without kicad.drc: t1.short, t1.stale_fill, t2.reference_plane, t2.impedance take 1-6 s each on the largest; `board/shorts.py` `_parts`, `_overlaps`; `board/foreign.py`; `board/planes.py`
+- Run: uv run pytest -q tests/test_joints.py
+- Decision: D-287 (edges in blocks, one table per zone)
+- Open/problem: CPU time on 224 files, all answers the same: pairs 396 -> 106 s, islands 119 -> 77 s (not halved: thousands of small fills), track stubs 556 -> 189 s, via stubs 393 -> 30 s
+
 ### 05-phase67-gate — done (b5bfe11)
 - What exists: scripts/gate_phase67.py (`padstacks`, `back_drills`, `loose_copper`) -> evals/phase67_gate.json PASS; phase-68 step files; phase report
 - Next step will use: docs/steps/phase-68/01-joins-faster.md; board/graph.py `touches`, `_touch`, `zones_overlap`, `inside`, `_ring_dist`
@@ -120,10 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
 - Run: uv run pytest -q tests/test_findings_diff.py
 - Open/problem: the gate chain took 26.0 of 30 min in phase 66; the old/new comparison of 66/01 was repeated with separate code (b45b357 to 0afb32c): all 2253 findings the same
-
-### 03-copper-without-a-net — done (73950ce)
-- What exists: model.py `Drawing`, `Board.drawings`; graphics.py `part_graphics`; shorts.py `_loose_board`, `_through`, `Short.through`, `Short.jumper`; tests/test_loose_copper.py
-- Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.22.0.json (code of 0.22.0 is commit 5fa863f)
-- Run: uv run pytest -q tests/test_loose_copper.py
-- Decision: D-285 (copper without a net in t1.short)
-- Open/problem: text and curves on copper are not read. The old/new tier 2 comparisons of 66/01, 67/01 and 67/02 ran new code twice (`python -c` in the repository takes its own package first); done again against 0afb32c: the nine boards are the same but for four via_stub messages and butterstick's four new warnings
