@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | HASH |
+| [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | pending | |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-joins-faster — done (HASH)
+### 01-joins-faster — done (799785d)
 - What exists: graph.py `Edges` (`near`, `beside`, blocks), `_overlap`, `on_area`, `_zone_joints`, `touching_pairs(items, zones=True)`; track_stub.py `_held`; tests/test_joints.py
 - Next step will use: own time per check without kicad.drc: t1.short, t1.stale_fill, t2.reference_plane, t2.impedance take 1-6 s each on the largest; `board/shorts.py` `_parts`, `_overlaps`; `board/foreign.py`; `board/planes.py`
 - Run: uv run pytest -q tests/test_joints.py
