@@ -12,7 +12,7 @@ them occur in no public file at hand, so what they mean was read off kicad-cli 1
 | 67/01 padstacks | 8530092 | vias and pads have their own copper on each layer |
 | 67/02 back-drills | 23ff4d2 | a drill ends the barrel; new check t1.back_drill |
 | 67/03 copper-without-a-net | 73950ce | t1.short names two nets on one piece of it |
-| 67/04 release-0230 | HASH | version 0.23.0, not published (D-093) |
+| 67/04 release-0230 | 341cd78 | version 0.23.0, not published (D-093) |
 
 ## Measurements
 | Metric | Value | Previous | Target |

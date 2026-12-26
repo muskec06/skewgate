@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
 | [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | 73950ce |
-| [04-release-0230](steps/phase-67/04-release-0230.md) | done | HASH |
+| [04-release-0230](steps/phase-67/04-release-0230.md) | done | 341cd78 |
 | [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
 
 ## Open items
@@ -107,7 +107,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-release-0230 — done (HASH)
+### 04-release-0230 — done (341cd78)
 - What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
 - Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
 - Run: uv run pytest -q tests/test_findings_diff.py
