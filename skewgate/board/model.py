@@ -100,6 +100,17 @@ class Via(_Frozen):
         return dict(self.rings).get(layer, self.drill) if self.rings else self.size
 
 
+class PadShape(_Frozen):
+    """The copper of a pad on one layer; the fields as those of Pad."""
+
+    shape: str
+    size: tuple[float, float]
+    angle: float | None = None
+    offset: tuple[float, float] = (0.0, 0.0)
+    corner_ratio: float | None = None
+    chamfers: tuple[float, float, float, float] | None = None
+
+
 class Pad(_Frozen):
     """A footprint pad at its absolute board position."""
 
@@ -123,6 +134,20 @@ class Pad(_Frozen):
     # mm cut off the corners at (-x, -y), (x, -y), (x, y), (-x, y) of the pad before it is turned
     chamfers: tuple[float, float, float, float] | None = None
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where the copper is not `shape` and `size` but round
+    stack: tuple[tuple[str, PadShape], ...] = ()  # layers with another shape, which `rings` does not name (D-283)
+
+    def on(self, layer: str) -> Pad:
+        """The pad with the copper it has on `layer`."""
+        for la, d in self.rings:
+            if la == layer:
+                there = PadShape(shape="circle", size=(d, d), angle=0.0)
+                break
+        else:
+            found = next((s for la, s in self.stack if la == layer), None)
+            if found is None:
+                return self
+            there = found
+        return self.model_copy(update={**dict(there), "rings": (), "stack": ()})
 
     @property
     def middle(self) -> tuple[float, float]:

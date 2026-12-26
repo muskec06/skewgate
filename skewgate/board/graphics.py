@@ -150,12 +150,9 @@ def unread(
     for via in children(root, "via"):
         if any(child(via, k) is not None for k in ("backdrill", "tertiary_drill")):
             add("a back-drilled via (read as not drilled)", via)
-        if child(via, "padstack") is not None:
-            add("a via with its own size per layer (read with one size)", via)
     for foot in children(root, "footprint"):
         for pad in children(foot, "pad"):
-            if "custom" in atoms(pad)[1:3]:
+            stack = children(child(pad, "padstack") or [], "layer")
+            if "custom" in (*atoms(pad)[1:3], *(value(la, "shape") for la in stack)):
                 add("a pad of a drawn shape (measured from its anchor)", pad)
-            if child(pad, "padstack") is not None:
-                add("a pad with its own shape per layer (read with one shape)", pad)
     return {k: sorted(v) for k, v in sorted(found.items())}

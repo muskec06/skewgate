@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 02-drawn-pads-in-shorts — done (5d342dd)
+- What exists: board/shorts.py `_pad_shapes`, `_shape_parts`, `_inside`; model.py `Zone.part`, `Pad.chamfers`, `Pad.corner_ratio` of a custom pad's anchor; load.py `_chamfers`; ipc2581.py `_chamfered`
+- Next step will use: skewgate/__init__.py version, CHANGELOG "Unreleased", tests/data/findings-0.21.0.json (written by the code of b45b357)
+- Run: uv run pytest -q tests/test_short.py
+- Decision: D-281 (drawn pads by their outline)
+- Open/problem: 56 pads of testcase 5 stay left out (negative plane); copper without a net is not looked at
+
 ### 01-shifted-pads-and-rings — done (1e7810d)
 - What exists: board/graph.py `Item.on(layer)`, `Item.middle`, `Item.rings`; model.py `Pad.middle`, `Via.diameter(layer)`; used by foreign.py, slots.py, return_via.py, length.py, track_stub.py, shorts.py; tests/test_copper_place.py
 - Next step will use: board/shorts.py `_pad_part`, `_parts`; zones with `drawn` (graphics.py `drawn_pad`, ipc2581.py); scratchpad list of public files

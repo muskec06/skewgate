@@ -23,6 +23,7 @@ from skewgate.board.model import (
     Net,
     NetClass,
     Pad,
+    PadShape,
     Point,
     Segment,
     Stackup,
@@ -107,6 +108,33 @@ def _offset(drill: list[Node] | None, turn: float) -> tuple[float, float]:
     x, y = ([float(v) for v in atoms(child(drill or [], "offset") or [])] + [0.0, 0.0])[:2]
     cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
     return (x * cos + y * sin, y * cos - x * sin) if x or y else (0.0, 0.0)
+
+
+def _per_layer(node: list[Node], copper: tuple[str, ...]) -> dict[str, list[Node]]:
+    """Layer -> what the padstack of a via or pad says about its copper there; no word about a layer: as on the front
+    (seen in the Gerber files that kicad-cli 10 writes, D-283)."""
+    stack = child(node, "padstack")
+    if stack is None:
+        return {}
+    named = {atoms(la)[0]: la for la in children(stack, "layer")}
+    if value(stack, "mode") == "custom":
+        return {la: named[la] for la in copper if la in named}
+    inner = named.get("Inner")
+    out = dict.fromkeys(copper[1:-1], inner) | {copper[-1]: named.get("B.Cu", inner)}
+    return {la: found for la, found in out.items() if found is not None}
+
+
+def _pad_shape(node: list[Node], turn: float) -> PadShape:
+    size = [float(v) for v in atoms(child(node, "size") or ["size", "0"])]
+    shape = value(node, "shape") or "circle"
+    return PadShape(
+        shape=shape,
+        size=(size[0], size[-1]),
+        angle=turn,
+        offset=_offset(node, turn),
+        corner_ratio=_corner_ratio(node, shape),
+        chamfers=_chamfers(node, min(size)),
+    )
 
 
 def _sure_layers(node: list[Node], ends: tuple[str, str]) -> frozenset[str] | None:
@@ -278,6 +306,10 @@ class _Reader:
             sure = _sure_layers(pad, (self.copper[0], self.copper[-1])) if drill_args else None
             if sure is not None:
                 self.trimmed_pads[(number_of_part, len(pads))] = sure
+            layers = self.expand(atoms(child(pad, "layers") or ["layers"]))
+            own = {la: n for la, n in _per_layer(pad, self.copper).items() if la in layers}
+            shapes = {la: _pad_shape(n, turn) for la, n in own.items()}
+            plain = {la for la, s in shapes.items() if s.shape == "circle" and not any(s.offset)}
             pads.append(
                 Pad(
                     refdes=refdes,
@@ -285,7 +317,7 @@ class _Reader:
                     net=self.net_of(pad),
                     # KiCad: y points down, rotation is counter-clockwise on screen.
                     position=Point(x=ox + lx * cos + ly * sin, y=oy - lx * sin + ly * cos),
-                    layers=self.expand(atoms(child(pad, "layers") or ["layers"])),
+                    layers=layers,
                     kind=pa[1] if len(pa) > 1 else "",
                     shape=pa[2] if len(pa) > 2 else "",
                     size=(float(size[0]), float(size[1] if len(size) > 1 else size[0])),
@@ -298,13 +330,15 @@ class _Reader:
                     die_length=number(pad, "die_length"),
                     die_delay=number(pad, "die_delay"),
                     angle=turn,
+                    rings=tuple((la, s.size[0]) for la, s in shapes.items() if la in plain),
+                    stack=tuple((la, s) for la, s in shapes.items() if la not in plain),
                 )
             )
-            if pads[-1].shape == "custom" and pads[-1].net:
-                on = [la for la in pads[-1].layers if la in self.copper]
-                at_xy = (pads[-1].position.x, pads[-1].position.y)
-                shapes = drawn_pad(pad, at_xy, turn)
-                self.pad_copper += pad_zones(pads[-1].net, on, shapes, self.filled, refdes)
+            rest = [la for la in layers if la in self.copper and la not in own]
+            for node_there, on in ((pad, rest), *((n, [la]) for la, n in own.items())):
+                if pads[-1].net and pads[-1].on(on[0] if on else "").shape == "custom":
+                    drawn = drawn_pad(node_there, (pads[-1].position.x, pads[-1].position.y), turn)
+                    self.pad_copper += pad_zones(pads[-1].net, on, drawn, self.filled, refdes)
         return Footprint(
             refdes=refdes,
             lib_id=args[0] if args else "",
@@ -320,9 +354,16 @@ class _Reader:
         kinds = [a for a in atoms(node) if a in ("blind", "micro", "buried", "through")]
         span = atoms(child(node, "layers") or ["layers", "F.Cu", "B.Cu"])
         span_t = self.expand(span)
+        size = number(node, "size") or 0.0
+        own = _per_layer(node, self.copper)
+        lo, hi = sorted(self.copper.index(la) if la in self.copper else 0 for la in (span_t[0], span_t[-1]))
+        rings = tuple(
+            (la, (number(own[la], "size") or 0.0) if la in own else size) for la in self.copper[lo : hi + 1] if own
+        )
         return Via(
             position=_pt(child(node, "at")),
-            size=number(node, "size") or 0.0,
+            size=size,
+            rings=rings if any(d != size for _, d in rings) else (),
             drill=number(node, "drill") or 0.0,
             layers=(span_t[0], span_t[-1]),
             via_type=_via_kind(kinds[0] if kinds else "through", (span_t[0], span_t[-1])),

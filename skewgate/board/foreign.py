@@ -56,11 +56,11 @@ def items_by_layer(board: Board, tracks: bool = True) -> dict[str, Places]:
         for layer in copper[lo : hi + 1]:
             add(layer, at, ("via", i, v.net or ""))
     for i, p in enumerate(board.pads):
-        spots = {(p.position.x, p.position.y), p.middle} if p.drill else {p.middle}
-        at = np.array(sorted(spots))
         for layer in p.layers:
             if layer in order:
-                add(layer, at, ("pad", i, p.net or ""))
+                middle = p.on(layer).middle
+                spots = {(p.position.x, p.position.y), middle} if p.drill else {middle}
+                add(layer, np.array(sorted(spots)), ("pad", i, p.net or ""))
     n = 0
     for net, lines in track_points(board).items() if tracks else ():
         for t in lines:

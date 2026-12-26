@@ -3,6 +3,13 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Changed
+
+- Vias and pads with their own copper per layer (KiCad padstacks) are read as they are and no longer named as "not checked"; pads of IPC-2581
+  files keep a shape of their own per layer (D-283).
+
 ## 0.22.0 — 2026-12-26
 
 Phase 66 (not published to a package index, D-093). The checks take copper where the file has it. A run can lose false dead branches
@@ -13,7 +20,7 @@ Phase 66 (not published to a package index, D-093). The checks take copper where
 - All checks take a pad's copper where the file has it: shifted from its hole, with its own corner radius, and vias and pads with the ring of
   each layer. Before, t1.short alone did (D-280). On 132 public files two false dead branches (t2.track_stub) go; nothing else changes.
 - t1.short compares pads of a drawn shape, chamfered pads and areas drawn on copper by their outline; on 218 public files and exports the
-  pads left out go from 8134 to 56 (D-281).
+  pads left out go from 8134 to none (D-281).
 
 ## 0.21.0 — 2026-12-25
 

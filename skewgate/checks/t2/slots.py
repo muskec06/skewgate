@@ -37,9 +37,9 @@ def signal_holes(board: Board, nets: set[str]) -> list[Hole]:
     for p in board.pads:
         on = [la for la in p.layers if la in order]
         if p.net in nets and len(on) > 1:
-            round_on = {la: d for la, d in p.rings if la in on}
-            add(p.net or "", (p.position.x, p.position.y), round_on)
-            add(p.net or "", p.middle, {la: min(p.size) for la in on if la not in round_on})
+            there = {la: p.on(la) for la in on}
+            for middle in dict.fromkeys(q.middle for q in there.values()):
+                add(p.net or "", middle, {la: min(q.size) for la, q in there.items() if q.middle == middle})
     return out
 
 

@@ -52,10 +52,12 @@ def with_rings(
     for i, sure in vias.items():
         v = new_vias[i]
         lo, hi = sorted(copper.index(la) if la in copper else 0 for la in v.layers)
-        keep = [la for la in copper[lo : hi + 1] if la in sure or tracks.reach(v.net, la, v.position, v.size / 2)]
+        keep = [
+            la for la in copper[lo : hi + 1] if la in sure or tracks.reach(v.net, la, v.position, v.diameter(la) / 2)
+        ]
         if len(keep) <= hi - lo:
             # a via without any ring still has to say so
-            rings = tuple((la, v.size) for la in keep) or ((copper[lo], v.drill),)
+            rings = tuple((la, v.diameter(la)) for la in keep) or ((copper[lo], v.drill),)
             new_vias[i] = v.model_copy(update={"rings": rings})
     by_part: dict[int, dict[int, frozenset[str]]] = defaultdict(dict)
     for (f, p), sure in pads.items():
@@ -65,12 +67,14 @@ def with_rings(
         new_pads = list(parts[f].pads)
         for p, sure in sures.items():
             pad = new_pads[p]
-            reach = max(pad.size) / 2
             bare = tuple(
                 (la, pad.drill or 0.0)
                 for la in pad.layers
-                if la in copper and la not in sure and not tracks.reach(pad.net, la, pad.position, reach)
+                if la in copper
+                and la not in sure
+                and not tracks.reach(pad.net, la, pad.position, max(pad.on(la).size) / 2)
             )
-            new_pads[p] = pad.model_copy(update={"rings": bare})
+            kept = tuple(r for r in pad.rings if r[0] not in dict(bare))
+            new_pads[p] = pad.model_copy(update={"rings": (*kept, *bare)})
         parts[f] = parts[f].model_copy(update={"pads": tuple(new_pads)})
     return board.model_copy(update={"vias": tuple(new_vias), "footprints": tuple(parts)})

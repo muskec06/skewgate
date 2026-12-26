@@ -176,7 +176,7 @@ def _pad_shapes(board: Board) -> tuple[dict[int, list[_Drawn]], list[_Drawn]]:
     """Drawn shapes by the number of the pad they belong to (the nearest of that part and net), and the others."""
     pads: dict[tuple[str, str | None], list[int]] = defaultdict(list)
     for i, p in enumerate(board.pads):
-        if p.shape not in KNOWN:
+        if p.shape not in KNOWN or any(s.shape not in KNOWN for _, s in p.stack):
             pads[(p.refdes, p.net)].append(i)
     of: dict[int, list[_Drawn]] = defaultdict(list)
     rest: list[_Drawn] = []
@@ -229,8 +229,11 @@ def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
                 part = _pad_part(pad, item, owner)
                 parts = [part] if part else []
                 left += part is None and item.index not in shapes
+                for layer, there in item.stack:
+                    part = _pad_part(pad.on(layer), there, owner)
+                    out[layer] += [part] if part else []
             bare = {la: d / 2 for la, d in item.rings}  # layers with another radius around the hole
-            for layer in item.layers:
+            for layer in item.layers - {la for la, _ in item.stack}:
                 if layer in bare and c is not None:
                     if parts or item.index in shapes:
                         out[layer].append(_capsule(net, what, owner, (c, c), bare[layer], refdes))

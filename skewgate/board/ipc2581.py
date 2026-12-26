@@ -33,6 +33,7 @@ from skewgate.board.model import (
     Layer,
     Net,
     Pad,
+    PadShape,
     Point,
     Segment,
     Stackup,
@@ -251,6 +252,13 @@ def _chamfered(el: ET.Element, scale: float) -> list[tuple[float, float]]:
             ends = [(sx * x, sy * (y - cut)), (sx * (x - cut), sy * y)]
             out += ends if sx * sy > 0 else ends[::-1]
     return out
+
+
+def _turned(w: float, h: float, rot: float) -> tuple[float, tuple[float, float]]:
+    """Angle and size of a pad: a turn by 90 degrees is put into the size."""
+    if abs(rot / 90 - round(rot / 90)) >= 1e-3:
+        return rot % 360, (w, h)
+    return 0.0, (h, w) if round(rot / 90) % 2 else (w, h)
 
 
 def _points(ring: list[XY]) -> tuple[Point, ...]:
@@ -671,18 +679,25 @@ class _Reader:
         _, pos, (shape, w, h), rot, net = feats[0]
         hole = holes.get(_key(pos.x, pos.y))
         by_layer: dict[str, list[tuple[str, float, float]]] = {}
+        turns: dict[str, set[float]] = {}
         for f in feats:
             by_layer.setdefault(f[0], []).append(f[2])
+            turns.setdefault(f[0], set()).add(f[3])
         rings: list[tuple[str, float]] = []
         drill: float = hole[2] if hole is not None else 0.0
-        for la in layers if drill > 0 else ():
+        stack: list[tuple[str, PadShape]] = []
+        for la in layers:
             prims = by_layer.get(la, [])
-            if prims and (shape, w, h) not in prims:  # another pad here: round, or taken as its hole
-                rounds = all(p[0] == "circle" for p in prims)
-                rings.append((la, max(p[1] for p in prims) if rounds else drill))
-        square = abs(rot / 90 - round(rot / 90)) < 1e-3
-        if square and round(rot / 90) % 2:
-            w, h = h, w
+            if not prims or (shape, w, h) in prims:
+                continue
+            if all(p[0] == "circle" for p in prims):  # another pad here
+                rings.append((la, max(p[1] for p in prims)))
+            elif len(set(prims)) == 1 and len(turns[la]) == 1:
+                angle, size = _turned(*prims[0][1:], next(iter(turns[la])))
+                stack.append((la, PadShape(shape=prims[0][0], size=size, angle=angle)))
+            elif drill > 0:  # several shapes: taken as its hole
+                rings.append((la, drill))
+        angle, size = _turned(w, h, rot)
         pads.append(
             Pad(
                 refdes=ref,
@@ -692,10 +707,11 @@ class _Reader:
                 layers=layers,
                 kind="thru_hole" if hole is not None and hole[4] == "PLATED" else "smd",
                 shape=shape,
-                size=(w, h),
+                size=size,
                 drill=hole[2] if hole is not None else None,
-                angle=0.0 if square else rot % 360,  # w and h are turned already
+                angle=angle,
                 rings=tuple(rings),
+                stack=tuple(stack),
             )
         )
 

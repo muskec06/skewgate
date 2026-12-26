@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-67/01-padstacks](steps/phase-67/01-padstacks.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-67/02-back-drills](steps/phase-67/02-back-drills.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-26-phase-66-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66
 
@@ -85,7 +85,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-padstacks](steps/phase-67/01-padstacks.md) | pending | |
+| [01-padstacks](steps/phase-67/01-padstacks.md) | done | HASH |
 | [02-back-drills](steps/phase-67/02-back-drills.md) | pending | |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | pending | |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
@@ -107,6 +107,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-padstacks — done (HASH)
+- What exists: model.py `PadShape`, `Pad.stack`, `Pad.on(layer)`; graph.py `_pad_item`, `Item.stack`; load.py `_per_layer`, `_pad_shape`; ipc2581.py `_pad` (stack per layer); tests/test_padstacks.py
+- Next step will use: load.py `_via`; graphics.py `unread` (backdrill note); checks/t2/via_stub.py; `Via.rings`, `Via.diameter`. kicad-cli 10 keeps `(backdrill (size d) (layers "B.Cu" "In2.Cu"))` and `(tertiary_drill ...)` in a via
+- Run: uv run pytest -q tests/test_padstacks.py
+- Decision: D-283 (copper per layer)
+- Open/problem: trapezoid pads are of unknown shape (counted in the note of t1.short); the plots show a back-drilled via with its full ring
+
 ### 04-phase66-gate — done (b9d8648)
 - What exists: scripts/gate_phase66.py (`copper_place`, `drawn_pads`) -> evals/phase66_gate.json PASS; phase-67 step files; phase report
 - Next step will use: docs/steps/phase-67/01-padstacks.md; board/graphics.py `unread`; board/load.py `_via`, `_footprint`; `Item.on`, `rings`
@@ -119,10 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)
 - Run: uv run pytest -q -m package
 - Decision: none; not published (D-093)
-
-### 02-drawn-pads-in-shorts — done (5d342dd)
-- What exists: board/shorts.py `_pad_shapes`, `_shape_parts`, `_inside`; model.py `Zone.part`, `Pad.chamfers`, `Pad.corner_ratio` of a custom pad's anchor; load.py `_chamfers`; ipc2581.py `_chamfered`
-- Next step will use: skewgate/__init__.py version, CHANGELOG "Unreleased", tests/data/findings-0.21.0.json (written by the code of b45b357)
-- Run: uv run pytest -q tests/test_short.py
-- Decision: D-281 (drawn pads by their outline)
-- Open/problem: 56 pads of testcase 5 stay left out (negative plane); copper without a net is not looked at

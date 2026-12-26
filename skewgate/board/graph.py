@@ -62,6 +62,7 @@ class Item:
     shifted: XY | None = None  # middle of the pad's copper where that is not `center`
     hole: float = 0.0  # radius of the hole of a shifted pad
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where a via or pad is round with another size
+    stack: tuple[tuple[str, Item], ...] = ()  # layers where a pad has another shape
     half: XY = (0.0, 0.0)  # pad half size
     angle: float | None = None  # pad angle, None for a round pad or when it is not known
     corner: float = 0.0  # radius of the pad's corners
@@ -83,10 +84,10 @@ class Item:
         """The item with the copper it has on `layer`."""
         d = dict(self.rings).get(layer) if self.rings else None
         if d is None:
-            return self
+            return next((item for la, item in self.stack if la == layer), self)
         if self.kind == "via":
             return replace(self, width=d, rings=())
-        return replace(self, half=(d / 2, d / 2), angle=0.0, corner=d / 2, shifted=None, hole=0.0, rings=())
+        return replace(self, half=(d / 2, d / 2), angle=0.0, corner=d / 2, shifted=None, hole=0.0, rings=(), stack=())
 
 
 @dataclass
@@ -352,9 +353,9 @@ def touches(a: Item, b: Item) -> bool:
     shared = a.layers & b.layers
     if not shared:
         return False
-    if not (a.rings or b.rings):
+    if not (a.rings or b.rings or a.stack or b.stack):
         return _touch(a, b)
-    ra, rb = dict(a.rings), dict(b.rings)
+    ra, rb = (dict(i.rings) | {la: -k for k, (la, _) in enumerate(i.stack, 1)} for i in (a, b))
     kinds = {(ra.get(la), rb.get(la)): la for la in sorted(shared)}  # one layer of each combination
     return any(_touch(a.on(la), b.on(la)) for la in kinds.values())
 
@@ -407,35 +408,44 @@ def net_items(board: Board) -> dict[str, list[Item]]:
     return once(board, "net_items", lambda: _net_items(board))
 
 
+def _pad_item(i: int, pad: Pad, layers: frozenset[str]) -> Item:
+    c = _xy(pad.position)
+    half = (pad.size[0] / 2, pad.size[1] / 2)
+    corner = CORNER.get(pad.shape)
+    angle = None if corner is None else pad.angle
+    if pad.shape == "roundrect" and pad.corner_ratio is not None:
+        corner = pad.corner_ratio
+    shifted = pad.middle if any(pad.offset) else None
+    hole = (pad.drill or 0.0) / 2 if shifted else 0.0
+    box = _bbox([c, shifted or c], max(*half, hole, *(d / 2 for _, d in pad.rings)) + EPS)
+    stack = tuple((la, _pad_item(i, pad.on(la), frozenset({la}))) for la, _ in pad.stack if la in layers)
+    if stack:
+        low, high = (np.asarray([box, *(s.bbox for _, s in stack)])[:, k : k + 2] for k in (0, 2))
+        (x0, y0), (x1, y1) = low.min(axis=0).tolist(), high.max(axis=0).tolist()
+        box = (x0, y0, x1, y1)
+    return Item(
+        kind="pad",
+        index=i,
+        layers=layers,
+        bbox=box,
+        center=c,
+        shifted=shifted,
+        hole=hole,
+        half=half,
+        angle=angle,
+        corner=(corner or 0.0) * min(pad.size),
+        rings=pad.rings,
+        stack=stack,
+    )
+
+
 def _net_items(board: Board) -> dict[str, list[Item]]:
     copper = board.copper_layers
     order = {name: i for i, name in enumerate(copper)}
     out: dict[str, list[Item]] = defaultdict(list)
     for i, pad in enumerate(board.pads):
         if pad.net:
-            c = _xy(pad.position)
-            half = (pad.size[0] / 2, pad.size[1] / 2)
-            layers = frozenset(la for la in pad.layers if la in order)
-            corner = CORNER.get(pad.shape)
-            angle = None if corner is None else pad.angle
-            if pad.shape == "roundrect" and pad.corner_ratio is not None:
-                corner = pad.corner_ratio
-            shifted = pad.middle if any(pad.offset) else None
-            hole = (pad.drill or 0.0) / 2 if shifted else 0.0
-            wide = max(*half, hole, *(d / 2 for _, d in pad.rings))
-            item = Item(
-                kind="pad",
-                index=i,
-                layers=layers,
-                bbox=_bbox([c, shifted or c], wide + EPS),
-                center=c,
-                shifted=shifted,
-                hole=hole,
-                half=half,
-                angle=angle,
-                corner=(corner or 0.0) * min(pad.size),
-                rings=pad.rings,
-            )
+            item = _pad_item(i, pad, frozenset(la for la in pad.layers if la in order))
             out[pad.net].append(item)
     for i, seg in enumerate(board.segments):
         if seg.net:
@@ -482,11 +492,12 @@ def _on_zone(items: list[Item], zone: int, others: list[int]) -> list[int]:
         item = items[i]
         if not (item.layers & z.layers):
             continue
-        pts = _along(item.path) if z.fill and item.kind == "track" else _points(item)
-        owner += [i] * len(pts)
-        points += pts
-        near_by = max(_reach(item.on(la)) for la in item.layers & z.layers) if item.rings else _reach(item)
-        reach += [near_by] * len(pts)
+        own = [item.on(la) for la in sorted(item.layers & z.layers)] if item.rings or item.stack else [item]
+        for there in own:
+            pts = _along(there.path) if z.fill and there.kind == "track" else _points(there)
+            owner += [i] * len(pts)
+            points += pts
+            reach += [_reach(there)] * len(pts)
     if not points:
         return []
     at, near = np.asarray(points, dtype=np.float64), np.asarray(reach, dtype=np.float64)

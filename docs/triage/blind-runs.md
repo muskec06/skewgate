@@ -492,7 +492,7 @@ The 218 files of phase-65/02 that load (KiCad boards, their exports, IPC-2581 fi
 
 | | |
 |---|---|
-| pads left out | 8134 before, 56 now: all on testcase 5, fiducials on a negative plane, where the file draws no copper |
+| pads left out | 8134 before, 56 then, none since phase-66/04: these were pads in pairs at one place on testcase 5, whose two shapes both went to the first |
 | findings | the same; against KiCad's DRC 86 pairs by both, 10 by skewgate alone and 16 by KiCad alone, as in the table of phase-65/02 |
 | a speck of copper of another net inside each drawn shape of 16 files | all found, 11,000 places |
 | a speck 0.004 to 0.03 mm outside each | named only where it lies on other copper of that net, looked up apart from the check |
@@ -500,3 +500,14 @@ The 218 files of phase-65/02 that load (KiCad boards, their exports, IPC-2581 fi
 
 56. **A pin drawn as three pads**: KiCad calls the nets of an unconnected pin NC, NC_1 and NC_2, which gave three errors on one board. Pads of
     one pin of one part no longer count.
+
+## Copper per layer (phase-67/01)
+
+No public file at hand holds a KiCad padstack, so three files were written by hand. kicad-cli 10 takes them and writes them back unchanged;
+what a layer without a word of its own gets was read off its Gerber files. 72,000 points on its plots of all layers against the reader: the
+same but for trapezoids (a pad of unknown shape, counted in the note of t1.short) and the hole on layers without a ring, which is copper here.
+
+The public files: t1.open_net, t2.track_stub and t1.stale_fill as before on 132; t1.short as before on 218 but for four exports.
+
+57. **A pad with another size on the back** (4.2 mm in front, 3.65 mm behind) had the larger size on both sides in an IPC-2581 file: two false
+    errors on four revisions of one board.
