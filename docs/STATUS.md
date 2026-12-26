@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
 | [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | 5d342dd |
-| [03-release-0220](steps/phase-66/03-release-0220.md) | done | HASH |
+| [03-release-0220](steps/phase-66/03-release-0220.md) | done | 5fa863f |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
 
 ## Open items
@@ -105,7 +105,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0220 — done (HASH)
+### 03-release-0220 — done (5fa863f)
 - What exists: version 0.22.0, CHANGELOG, tests/data/findings-0.21.0.json (code of 0.21.0, flyby-fixture, tier 2)
 - Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)
 - Run: uv run pytest -q -m package
