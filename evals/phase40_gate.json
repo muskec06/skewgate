@@ -47,60 +47,60 @@
         "artix-dc-scm": {
           "bound_over": 18,
           "pass": true,
-          "seconds": 12.4,
+          "seconds": 10.0,
           "solved_above_bound": [],
           "solved_over": 7,
           "victims": 18,
           "walls_s": [
-            12.4
+            10.0
           ],
           "wrong": []
         },
         "butterstick": {
           "bound_over": 18,
           "pass": true,
-          "seconds": 39.3,
+          "seconds": 45.9,
           "solved_above_bound": [],
           "solved_over": 17,
           "victims": 18,
           "walls_s": [
-            39.3
+            45.9
           ],
           "wrong": []
         },
         "data-center-dram-tester": {
           "bound_over": 54,
           "pass": true,
-          "seconds": 18.2,
+          "seconds": 8.7,
           "solved_above_bound": [],
           "solved_over": 6,
           "victims": 64,
           "walls_s": [
-            18.2
+            8.7
           ],
           "wrong": []
         },
         "zynq7020-som": {
           "bound_over": 16,
           "pass": true,
-          "seconds": 4.4,
+          "seconds": 3.5,
           "solved_above_bound": [],
           "solved_over": 0,
           "victims": 24,
           "walls_s": [
-            4.4
+            3.5
           ],
           "wrong": []
         },
         "zynq7035-som": {
           "bound_over": 106,
           "pass": true,
-          "seconds": 44.4,
+          "seconds": 46.5,
           "solved_above_bound": [],
           "solved_over": 46,
           "victims": 120,
           "walls_s": [
-            44.4
+            46.5
           ],
           "wrong": []
         }
@@ -119,7 +119,7 @@
       "artix-dc-scm": {
         "findings": 8,
         "pass": true,
-        "seconds": 2.1,
+        "seconds": 3.2,
         "status": "ok"
       },
       "butterstick": {
@@ -131,13 +131,13 @@
       "data-center-dram-tester": {
         "findings": 26,
         "pass": true,
-        "seconds": 3.4,
+        "seconds": 3.3,
         "status": "ok"
       },
       "flyby-fixture": {
         "findings": 5,
         "pass": true,
-        "seconds": 5.7,
+        "seconds": 5.9,
         "status": "ok"
       },
       "hdi-fixture": {
@@ -155,7 +155,7 @@
       "zynq7035-som": {
         "findings": 3,
         "pass": true,
-        "seconds": 2.9,
+        "seconds": 2.2,
         "status": "ok"
       }
     },
@@ -166,14 +166,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 5.1,
-      "reference_mask_range": 6.3,
-      "zynq7035-som_mask_range": 7.8
+      "reference": 7.5,
+      "reference_mask_range": 6.6,
+      "zynq7035-som_mask_range": 6.7
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.7,
+    "t2_wall_s": 10.8,
     "t2_walls_s": [
-      10.7
+      10.8
     ]
   },
   "triage": {

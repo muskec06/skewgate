@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 05-phase67-gate — done (b5bfe11)
+- What exists: scripts/gate_phase67.py (`padstacks`, `back_drills`, `loose_copper`) -> evals/phase67_gate.json PASS; phase-68 step files; phase report
+- Next step will use: docs/steps/phase-68/01-joins-faster.md; board/graph.py `touches`, `_touch`, `zones_overlap`, `inside`, `_ring_dist`
+- Run: python3 scripts/run_gates.py 67
+- Decision: D-286 (phase 68)
+- Open/problem: the gate chain took 29.6 of 30 min; no further gate fits before 68/03
+
 ### 04-release-0230 — done (341cd78)
 - What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
 - Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md

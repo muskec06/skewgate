@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-68/03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-68/04-release-0240](steps/phase-68/04-release-0240.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-26-phase-67-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
 
@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
-| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
+| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | HASH |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
 | [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
 
@@ -108,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-shorter-gate-chain — done (HASH)
+- What exists: scripts/shared_runs.py (`sources`, `source_state`, `project_state`, `_alone`), scripts/run_gates.py `waiting`, gate_phase57.py `Loaded` (reads a board when a part first asks for it), gate_alone.py `reader_and_tier2`
+- Next step will use: phase-67/04 as the pattern; tests/data/findings-0.23.0.json by the code of 0.23.0
+- Run: python3 scripts/run_gates.py 5 $(seq 8 67)
+- Decision: D-289
+- Open/problem: wall time of gates 5 and 8-67: 27.1 min before, 24.8 with nothing stored, 21.8 when the files of the openEMS solver did not change (its 208 s are taken again only then). No part, case or limit changed; 10,548 gate values are the same. Never import numpy before skewgate in scripts/: one solve took 13 min instead of 30 s
+
 ### 02-slowest-checks — done (6ee5ea8)
 - What exists: shorts.py `_Depths`, `_boxes`; planes.py `Planes.over` with sorted points from `MANY` areas on; graph.py `inside`, `nearest_edge` take `Floats | Edges`; tests in tests/test_joints.py
 - Next step will use: scripts/run_gates.py, scripts/gate_alone.py, scripts/shared_runs.py; evals/gate_runs.json (alone 700 s, gates 45, 46, 64-67, 19)
@@ -121,10 +128,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_joints.py
 - Decision: D-287 (edges in blocks, one table per zone)
 - Open/problem: CPU time on 224 files, all answers the same: pairs 396 -> 106 s, islands 119 -> 77 s (not halved: thousands of small fills), track stubs 556 -> 189 s, via stubs 393 -> 30 s
-
-### 05-phase67-gate — done (b5bfe11)
-- What exists: scripts/gate_phase67.py (`padstacks`, `back_drills`, `loose_copper`) -> evals/phase67_gate.json PASS; phase-68 step files; phase report
-- Next step will use: docs/steps/phase-68/01-joins-faster.md; board/graph.py `touches`, `_touch`, `zones_overlap`, `inside`, `_ring_dist`
-- Run: python3 scripts/run_gates.py 67
-- Decision: D-286 (phase 68)
-- Open/problem: the gate chain took 29.6 of 30 min; no further gate fits before 68/03
