@@ -5,8 +5,8 @@
 
 Parts (all must pass):
 1. Shorts (D-277, D-278). In the tier 2 runs of the nine boards every t1.short finding is a pair of nets that kicad-cli
-   calls shorted, and there is no other pair of KiCad's between two nets. Up to
-   SEEDS pieces of copper per board, each inside a track of another net: just these pairs are new, each an error. Pads
+   calls shorted, and there is no other pair of KiCad's between two nets. Up to SEEDS
+   pieces of copper per board, each inside a track of another net: just these pairs are new, each an error. Pads
    in the same way in the files of FILES: kicad-cli names them, and so does t1.short on the .kicad_pcb and on the
    IPC-2581 file that kicad-cli exports from it, and nothing else that the clean file has not.
 2. Release 0.21.0 and the report of 0.20.0 (gate 58's release and old_report).

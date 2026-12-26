@@ -275,3 +275,14 @@ def test_chamfered_corner(turn: float, corner: tuple[float, float], tmp_path: Pa
     found = {nets[1] for nets, *_ in _found(board)}
     every = {f"B{x}{y}" for x in (0.45, -0.45) for y in (0.45, -0.45)}
     assert found == every - {f"B{corner[0]}{corner[1]}"}
+
+
+def test_pads_that_lie_in_each_other_have_a_shape_each() -> None:
+    def square(a: float) -> tuple[tuple[float, float], ...]:
+        return ((-a, -a), (a, -a), (a, a), (-a, a))
+
+    b = BoardBuilder().pad("U1", "1", "A", (0, 0)).pad("U1", "2", "A", (0, 0)).pad("U1", "3", "A", (0.3, 0))
+    board = _pad(b.build(), "U1", shape="custom", size=(0.0, 0.0))
+    third = tuple((x + 0.3, y) for x, y in square(0.1))
+    for zones in ((square(1.0), square(0.5), third), (third, square(0.5), square(1.0))):
+        assert shorts(board.model_copy(update={"zones": tuple(_shape(z) for z in zones)})) == ([], 0)

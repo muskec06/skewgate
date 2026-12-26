@@ -36,7 +36,7 @@ JOBS = 4
 MOST = 12
 # The gates with most work of their own start first; at the end each waits for the earlier ones. The newest takes the
 # parts of those before it too. Fewer than MOST: when only waiting gates are open, none of the earlier ones can start.
-EARLY = (19, 5, 12, 46, 45, 62, 63, 64, 65)
+EARLY = (19, 5, 12, 46, 45, 63, 64, 65, 66)
 assert len(EARLY) <= MOST - JOBS + 1
 VENV = ROOT / ".venv" / "bin" / "python"
 PYTHON = VENV if VENV.is_file() else Path(sys.executable)  # gates import skewgate, also when this script does not

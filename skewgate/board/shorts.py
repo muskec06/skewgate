@@ -193,7 +193,12 @@ def _pad_shapes(board: Board) -> tuple[dict[int, list[_Drawn]], list[_Drawn]]:
             ring = shape.rings[0][1]
             at = np.asarray([board.pads[i].middle for i in among], dtype=np.float64)
             away = np.where(inside(at, ring), 0.0, nearest_edge(at, ring, FAR_MM))
-            of[among[int(np.argmin(away))]].append(shape)
+            off = np.hypot(*(at - (ring.min(axis=0) + ring.max(axis=0)) / 2).T)
+            # pads can lie in each other: then the one in the middle of the shape, or one that has none yet
+            rank = [
+                (round(float(away[k]), 4), round(float(off[k]), 4), len(of.get(i, ())), i) for k, i in enumerate(among)
+            ]
+            of[min(rank)[-1]].append(shape)
     return of, rest
 
 
