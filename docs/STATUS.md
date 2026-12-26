@@ -87,7 +87,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
-| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | HASH |
+| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
 | [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-slowest-checks — done (HASH)
+### 02-slowest-checks — done (6ee5ea8)
 - What exists: shorts.py `_Depths`, `_boxes`; planes.py `Planes.over` with sorted points from `MANY` areas on; graph.py `inside`, `nearest_edge` take `Floats | Edges`; tests in tests/test_joints.py
 - Next step will use: scripts/run_gates.py, scripts/gate_alone.py, scripts/shared_runs.py; evals/gate_runs.json (alone 700 s, gates 45, 46, 64-67, 19)
 - Run: uv run pytest -q tests/test_joints.py
