@@ -5,7 +5,10 @@
 
 Everything is cut into short capsules (a line with a radius; a via is one without length), which are compared where they
 share a cell of a grid. A rectangular pad counts there with the circle around it and is then taken with its corners.
-A drawn shape is as good as its edges, and what lies inside it without meeting one is looked up (D-281)."""
+A drawn shape is as good as its edges, and what lies inside it without meeting one is looked up (D-281).
+
+Copper without a net takes part under a name of its own per item. The items that touch each other are one piece, and two
+nets on one piece are joined (D-285)."""
 
 from __future__ import annotations
 
@@ -19,12 +22,13 @@ import numpy as np
 from numpy.typing import NDArray
 
 from skewgate.board.graph import XY, Floats, Item, inside, nearest_edge, net_items
-from skewgate.board.model import Arc, Board, Pad, Zone
+from skewgate.board.model import Arc, Board, Pad, Segment, Via, Zone
 from skewgate.board.samples import arc_points
 
 CELL_MM = 1.0
 ARC_MM = 0.02  # an arc is looked up as chords that leave it by no more, and measured as
 FINE = 8  # times as many, which leave it by 1 / 64 of that
+LOOSE = "\0"  # starts the names that copper without a net gets here
 TOUCH_MM = 1e-4  # copper this near touches: files round by as much
 SMALL_MM = 1.5  # a convex shape no farther from its middle is compared as a whole, others edge by edge
 FAR_MM = 1e6
@@ -44,6 +48,8 @@ class Short:
     at: XY
     count: int
     lone: str | None = None  # the net of the two that has one pad and nothing else to go to
+    through: str | None = None  # the copper without a net that joins them, e.g. "track"; None: they touch themselves
+    jumper: str | None = None  # refdes of the part whose own drawing joins two of its pads
 
 
 @dataclass(frozen=True)
@@ -251,6 +257,90 @@ def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
     return {la: parts for la, parts in out.items() if parts}, left
 
 
+def _loose_board(board: Board) -> tuple[Board, dict[str, str]]:
+    """The copper without a net alone, each item with a name of its own, and name -> refdes of the part it is of."""
+    part_of: dict[str, str] = {}
+
+    def name(part: str = "") -> str:
+        net = f"{LOOSE}{len(part_of)}"
+        part_of[net] = part
+        return net
+
+    def named[T: (Segment, Arc, Via, Zone, Pad)](item: T, part: str = "") -> T:
+        return item.model_copy(update={"net": name(part)})
+
+    drawn = [(d.copper, d.part) for d in board.drawings]
+    segments = [(s, "") for s in board.segments if not s.net] + [(c, p) for c, p in drawn if isinstance(c, Segment)]
+    arcs = [(a, "") for a in board.arcs if not a.net] + [(c, p) for c, p in drawn if isinstance(c, Arc)]
+    areas = [(z, "") for z in board.zones if not z.net and z.fills] + [(c, p) for c, p in drawn if isinstance(c, Zone)]
+    parts = [
+        f.model_copy(update={"pads": tuple(named(p, f.refdes) for p in f.pads if not p.net and _copper_of(p))})
+        for f in board.footprints
+    ]
+    loose = board.model_copy(
+        update={
+            "segments": tuple(named(*s) for s in segments),
+            "arcs": tuple(named(*a) for a in arcs),
+            "vias": tuple(named(v) for v in board.vias if not v.net),
+            "zones": tuple(named(*z).model_copy(update={"drawn": True}) for z in areas),
+            "footprints": tuple(p for p in parts if p.pads),
+        }
+    )
+    return loose, part_of
+
+
+def _copper_of(pad: Pad) -> bool:
+    """Whether a pad has copper: a hole without plating is written as a pad of the hole's size."""
+    return pad.drill is None or pad.kind == "thru_hole" or min(pad.size) > pad.drill + TOUCH_MM
+
+
+def _through(rows: list[_Overlap], board: Board, part_of: dict[str, str], pads: Counter[str]) -> list[Short]:
+    """Pieces of copper without a net that touch two nets or more: the net with the most pads against each other one."""
+    parent = {n: n for r in rows for n in (r.a.net, r.b.net) if n.startswith(LOOSE)}
+
+    def find(n: str) -> str:
+        while parent[n] != n:
+            parent[n] = parent[parent[n]]
+            n = parent[n]
+        return n
+
+    for r in rows:
+        if r.b.net.startswith(LOOSE):  # sorted by net: then `a` is loose too, or b is not
+            parent[find(r.a.net)] = find(r.b.net)
+    touching: dict[str, dict[str, list[tuple[_Part, _Overlap]]]] = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        if not r.b.net.startswith(LOOSE):
+            touching[find(r.a.net)][r.b.net].append((r.b, r))
+    of_piece: dict[str, set[str]] = defaultdict(set)
+    for n in parent:
+        of_piece[find(n)].add(part_of[n])
+    order = {la: i for i, la in enumerate(board.copper_layers)}
+
+    def best(found: list[tuple[_Part, _Overlap]]) -> tuple[_Part, _Overlap]:
+        return min(found, key=lambda f: (round(-f[1].depth, 6), order[f[1].layer], f[0].owner, f[1].a.owner))
+
+    out: list[Short] = []
+    for piece, nets in touching.items():
+        if len(nets) < 2:
+            continue
+        main, *others = sorted(nets, key=lambda n: (-pads[n], n))
+        drawn_by = next(iter(of_piece[piece])) if len(of_piece[piece]) == 1 else ""
+        for pair in ((min(main, n), max(main, n)) for n in others):
+            sides = [best(nets[n]) for n in pair]
+            row = min(sides, key=lambda s: (round(s[1].depth, 6), s[0].owner))[1]
+            # both nets by a pad of one part, and nothing else in the piece; some files do not say who draws it
+            on = [{p.refdes for p, _ in nets[n] if p.refdes} for n in pair]
+            of = of_piece[piece] - (set() if board.marks_net_ties else {""})
+            jumper = min((p for p in on[0] & on[1] if of <= {p}), default=None)
+            (x0, y0), (x1, y1) = min((row.a, row.b), key=lambda p: math.dist(*p.line) + p.radius).line
+            lone = next((n for n in pair if pads[n] == 1 and len(nets) == 2), None)
+            what = (sides[0][0].what, sides[1][0].what)
+            at, count = ((x0 + x1) / 2, (y0 + y1) / 2), sum(len(nets[n]) for n in pair)
+            through = row.a.what + (f" of {drawn_by}" if drawn_by and not row.a.refdes else "")
+            out.append(Short(pair, row.layer, what, max(row.depth, 0.0), at, count, lone, through, jumper))
+    return out
+
+
 def _near(lines: Floats, radius: Floats, net: Ints) -> Iterator[tuple[Ints, Ints]]:
     """Index pairs of parts of two nets that share a cell; a pair may come more than once."""
     lo = np.floor((np.minimum(lines[:, :2], lines[:, 2:]) - radius[:, None]) / CELL_MM).astype(np.int64)
@@ -378,6 +468,8 @@ def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]]) -> Ite
     number = {n: i for i, n in enumerate(sorted({p.net for p in parts}))}
     curved = np.asarray([p.arc is not None for p in parts], dtype=np.bool_)
     reach = radius + TOUCH_MM + np.where(curved, ARC_MM, 0.0)
+    # of two loose lines only whether they touch counts, which the table below tells
+    plain = [p.net.startswith(LOOSE) and p.corners is None and p.arc is None for p in parts]
     found: dict[tuple[int, int], _Overlap] = {}
     for i, j in _near(lines, reach, np.asarray([number[p.net] for p in parts], dtype=np.int64)):
         over = reach[i] + reach[j] - _apart(lines[i], lines[j])
@@ -385,7 +477,7 @@ def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]]) -> Ite
             a, b = sorted((parts[int(i[k])], parts[int(j[k])]), key=lambda p: p.net)
             if (a.net, b.net) in tied:
                 continue
-            depth = _overlap(a, b)
+            depth = float(over[k]) - 2 * TOUCH_MM if plain[i[k]] and plain[j[k]] else _overlap(a, b)
             key = (a.owner, b.owner)
             if depth >= -TOUCH_MM and (key not in found or (-depth, a.line, b.line) < found[key].rank):
                 found[key] = _Overlap(layer, a, b, depth)
@@ -438,11 +530,18 @@ def shorts(board: Board) -> tuple[list[Short], int]:
     joins, and a pad of a pin that is free by the file, unless two other nets meet on it."""
     tied = _tied(board)
     by_layer, left = _parts(board)
+    loose, part_of = _loose_board(board)
+    base = 1 + max((p.owner for parts in by_layer.values() for p in parts), default=0)
+    for layer, parts in _parts(loose)[0].items() if part_of else ():
+        by_layer.setdefault(layer, []).extend(replace(p, owner=base + p.owner) for p in parts)
+    touched: list[_Overlap] = []
     pairs: dict[tuple[str, str], list[_Overlap]] = defaultdict(list)
     on: dict[str, set[str]] = defaultdict(set)  # net -> nets that it overlaps
     for layer in (la for la in board.copper_layers if la in by_layer):
         for o in _overlaps(by_layer[layer], layer, tied):
-            if not (o.a.refdes and o.a.what == o.b.what):  # pads of one pin, whatever their nets are called
+            if o.a.net.startswith(LOOSE):
+                touched.append(o)
+            elif not (o.a.refdes and o.a.what == o.b.what):  # pads of one pin, whatever their nets are called
                 pairs[(o.a.net, o.b.net)].append(o)
     if not board.marks_net_ties:  # pads that a part has on each other are meant to join their nets
         ties = [n for n, rows in pairs.items() if any(o.a.refdes and o.a.refdes == o.b.refdes for o in rows)]
@@ -466,4 +565,10 @@ def shorts(board: Board) -> tuple[list[Short], int]:
             lone = next((n for n in nets if n in alone), None)
             what = (worst.a.what, worst.b.what)
             out.append(Short(nets, worst.layer, what, max(worst.depth, 0.0), at, items, lone))
+    seen: set[tuple[str, tuple[str, str]]] = set()
+    for s in sorted(_through(touched, board, part_of, pads), key=lambda s: (s.nets, -round(s.depth, 6), s.at)):
+        if s.nets in pairs or s.nets in tied or (s.jumper and (s.jumper, s.nets) in seen):
+            continue
+        out.append(s)
+        seen |= {(s.jumper, s.nets)} if s.jumper else set()  # a jumper with several bars is one
     return sorted(out, key=lambda s: (s.nets, s.at)), left

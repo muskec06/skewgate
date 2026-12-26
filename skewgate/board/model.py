@@ -197,6 +197,13 @@ class Zone(_Frozen):
     part: str | None = None  # refdes of the pad whose shape it is
 
 
+class Drawing(_Frozen):
+    """Copper that the file draws without a net (`copper.net` is None); only t1.short looks at it (D-285)."""
+
+    copper: Segment | Arc | Zone
+    part: str = ""  # refdes of the footprint that draws it
+
+
 # Larger values between signals are terminations, straps and dividers; 50 Ohm lines are matched in series too (D-230).
 SERIES_OHM = 51.0
 SIGNAL_PADS = 8  # a net with more pads is no point-to-point signal
@@ -280,6 +287,7 @@ class Board(_Frozen):
     arcs: tuple[Arc, ...] = ()
     vias: tuple[Via, ...] = ()
     zones: tuple[Zone, ...] = ()
+    drawings: tuple[Drawing, ...] = ()
     unread: dict[str, list[str]] = {}  # copper the reader knows of but does not take as drawn -> its nets (D-255)
     unknown_planes: tuple[str, ...] = ()  # negative planes: the file does not say of which net their copper is (D-260)
 

@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase66-gate — done (b9d8648)
+- What exists: scripts/gate_phase66.py (`copper_place`, `drawn_pads`) -> evals/phase66_gate.json PASS; phase-67 step files; phase report
+- Next step will use: docs/steps/phase-67/01-padstacks.md; board/graphics.py `unread`; board/load.py `_via`, `_footprint`; `Item.on`, `rings`
+- Run: python3 scripts/run_gates.py 66
+- Decision: D-282 (phase 67)
+- Open/problem: KiCad padstacks and back drills are named as unread in the report
+
 ### 03-release-0220 — done (5fa863f)
 - What exists: version 0.22.0, CHANGELOG, tests/data/findings-0.21.0.json (code of 0.21.0, flyby-fixture, tier 2)
 - Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)

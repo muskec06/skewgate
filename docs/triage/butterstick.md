@@ -8,6 +8,7 @@ Paths: FPGA U4 to the first DRAM U11; rank-1 groups (`*_R1`) FPGA U4 to the seco
 
 | Finding | Count | Verdict | Reason |
 | --- | --- | --- | --- |
+| t1.short NT1, JP1-JP3 | 4 | true | warnings: a net tie and three solder jumpers drawn closed by their footprints, not marked as net ties in the file; meant (phase-67/03) |
 | t1.skew DQ0-7, LDM vs LDQS | 9 | true | 17-26 ps: DQ run partly on F.Cu/B.Cu microstrip, LDQS only on In2/In5 stripline; lengths are within +/-50 mil except DQ6 (-59) and LDM (-65), so the written length rule is mostly met while delay is not |
 | t1.skew DQ9-15, UDM vs UDQS | 8 | true | 9.5-16.7 ps; DQ partly on F.Cu, UDQS inner only; lengths -44 to -77 mil |
 | t1.skew A0-15, BA0-2, RAS, CAS, WE vs CK0 | 22 | true | -300 to -470 mil vs CK0 (34 mm on B.Cu); address is T-routed to both ranks; uniform offset looks intended, owner checks against the ECP5 DDR3 IP timing |

@@ -12,11 +12,12 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
-from skewgate.board.graphics import back_drills, copper_graphics, drawn_pad, pad_zones, unread
+from skewgate.board.graphics import back_drills, copper_graphics, drawn_pad, pad_zones, part_graphics, unread
 from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
     Board,
+    Drawing,
     Fill,
     Footprint,
     Layer,
@@ -196,6 +197,7 @@ class _Reader:
                 self.codes[args[0]] = args[1]
         # one filled zone: the file was saved with fills, a zone without any holds no copper (D-203)
         self.pad_copper: list[Zone] = []  # shapes of custom pads, collected with the footprints
+        self.drawings: list[Drawing] = []  # copper without a net
         self.trimmed_vias: dict[int, frozenset[str]] = {}  # copper only where something joins them -> sure layers
         self.trimmed_pads: dict[tuple[int, int], frozenset[str]] = {}
         self.bored_vias: dict[int, dict[str, float]] = {}  # layers that a back drill cuts -> its diameter
@@ -340,9 +342,14 @@ class _Reader:
             )
             rest = [la for la in layers if la in self.copper and la not in own]
             for node_there, on in ((pad, rest), *((n, [la]) for la, n in own.items())):
-                if pads[-1].net and pads[-1].on(on[0] if on else "").shape == "custom":
+                if pads[-1].on(on[0] if on else "").shape == "custom":
                     drawn = drawn_pad(node_there, (pads[-1].position.x, pads[-1].position.y), turn)
-                    self.pad_copper += pad_zones(pads[-1].net, on, drawn, self.filled, refdes)
+                    areas = pad_zones(pads[-1].net, on, drawn, self.filled, refdes)
+                    if pads[-1].net:
+                        self.pad_copper += areas
+                    else:
+                        self.drawings += [Drawing(copper=z, part=refdes) for z in areas]
+        self.drawings += part_graphics(node, (ox, oy), rot, refdes, self.copper, self.filled)
         return Footprint(
             refdes=refdes,
             lib_id=args[0] if args else "",
@@ -454,6 +461,7 @@ class _Reader:
             arcs=tuple(arcs),
             vias=tuple(vias),
             zones=tuple(zones),
+            drawings=tuple(drawn[3] + self.drawings),
             unread=unread(self.root, self.net_of, self.copper),
         )
         return bored(with_rings(board, self.trimmed_vias, self.trimmed_pads), self.bored_vias, self.bored_pads)

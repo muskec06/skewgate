@@ -85,9 +85,9 @@ def _pair(a: str, b: str) -> Pair:
 
 
 def _found(path_or_board: Path | Board) -> dict[Pair, bool]:
-    """Pairs of nets of the shorts, and whether each is one of two nets with more than one pad."""
+    """Pairs of nets whose own copper meets, and whether each is one of two nets with more than one pad."""
     board = path_or_board if isinstance(path_or_board, Board) else load_board(path_or_board)
-    return {_pair(*s.nets): s.lone is None for s in shorts(board)[0]}
+    return {_pair(*s.nets): s.lone is None for s in shorts(board)[0] if s.through is None}
 
 
 def _drc(path: Path) -> set[Pair]:

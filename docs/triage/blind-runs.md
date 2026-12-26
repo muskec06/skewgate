@@ -460,7 +460,7 @@ nets; then on the exports of 88 of them and on 20 public IPC-2581 files.
 | | |
 |---|---|
 | pairs of nets named by both | 86 |
-| only KiCad names it, with copper of no net | 49: solder jumpers and drawings without a net, not looked at |
+| only KiCad names it, with copper of no net | 49: solder jumpers and drawings without a net, looked at in phase-67/03 |
 | only KiCad names it, else | 16, all with a track of length zero that it takes for a crossing; the copper is apart |
 | only skewgate names it | 10: a pad on which two nets meet, where KiCad names one of them or none; a track over several items, where KiCad names one; two crossings that KiCad reports as a clearance |
 | the same board read from its export | the same pairs on 82 of 88; the others are revisions of one board, with free pads (a warning there) and with the KiCad fault below |
@@ -517,3 +517,17 @@ The public files: t1.open_net, t2.track_stub and t1.stale_fill as before on 132;
 None of the public KiCad files and none of 115 IPC-2581 files holds one; reading them for it changed nothing (open nets and shorts the
 same on all 115). What a drill cuts was read off kicad-cli 10 with files written by hand, and KiCad files and their exports give the same cut
 layers. An IPC-2581 back drill as a wider unplated hole on a drill layer of its own is read too, but no file of that kind was at hand.
+
+## Copper without a net (phase-67/03)
+
+t1.short on the 104 public KiCad boards and 114 IPC-2581 files that load; what it found before is the same on all of them. KiCad's DRC names copper
+without a net against one net at a time: 80 pieces of it lie on one net, which is harmless, and 8 on two; all 8 are found.
+
+| New on KiCad boards | 29 on 9 boards |
+|---|---|
+| pads of one part joined by its own drawing (warning) | 13: resistors and jumpers drawn closed, a net tie without its mark, three antennas |
+| one of the nets has a single pad (warning) | 13: tracks without a net, up to several in a row, from a connector to free pins of a module; a shield pad over free pins |
+| neither (error) | 3: a thermal hole without a net under two parts of other nets (2, an unfinished revision); a rectangle drawn by hand over pads of GND and GNDPWR |
+
+IPC-2581 has 65 on 19 files; 52 join the pads of one part (net ties and jumpers), which these files do not mark, so the note counts them. Of the
+boards here only butterstick changes: warnings for NT1 and JP1 to JP3 (docs/triage/butterstick.md).

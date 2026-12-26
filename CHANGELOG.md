@@ -8,6 +8,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 ### Added
 
 - Check t1.back_drill: back drills that cut a layer where a track or pad of the net joins the via or pad (D-284).
+- t1.short names two nets that a piece of copper without a net joins: tracks, vias, pads, and what footprints and the board draw on copper;
+  a warning for closed solder jumpers and antennas (D-285).
 
 ### Changed
 

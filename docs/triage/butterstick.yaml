@@ -2,6 +2,22 @@
 # verdict: true (real finding by the rule) | false (false alarm) | undecided
 board: butterstick
 findings:
+- rule: t1.short
+  subject: /FPGA-MISC/ULIP_VDDIO
+  verdict: 'true'
+  reason: 'warning: net tie NT1 drawn as an area between its pads, without a net tie mark in the file; meant (phase-67/03, D-285)'
+- rule: t1.short
+  subject: /SYZYGY-0-STD/VOUT
+  verdict: 'true'
+  reason: 'warning: solder jumper JP1 is drawn closed; meant (phase-67/03, D-285)'
+- rule: t1.short
+  subject: /SYZYGY-1-STD/VOUT
+  verdict: 'true'
+  reason: 'warning: solder jumper JP2 is drawn closed; meant (phase-67/03, D-285)'
+- rule: t1.short
+  subject: /SYZYGY-2-TXR4/VOUT
+  verdict: 'true'
+  reason: 'warning: solder jumper JP3 is drawn closed; meant (phase-67/03, D-285)'
 - rule: t1.skew
   subject: /FPGA-DDR3L/A0
   verdict: 'true'

@@ -27,6 +27,7 @@ from skewgate.board.graph import XY, in_polygon
 from skewgate.board.model import (
     Arc,
     Board,
+    Drawing,
     FileAxes,
     Fill,
     Footprint,
@@ -255,6 +256,14 @@ def _chamfered(el: ET.Element, scale: float) -> list[tuple[float, float]]:
     return out
 
 
+def _loose_shape(layer: str, ring: list[XY], filled: bool, pen: float) -> list[Drawing]:
+    out = [Drawing(copper=_area(None, layer, ring))] if filled else []
+    for a, b in pairwise([*ring, ring[0]]) if pen > 0 else ():
+        s, e = _points([a, b])
+        out.append(Drawing(copper=Segment(start=s, end=e, width=pen, layer=layer, net=None)))
+    return out
+
+
 def _turned(w: float, h: float, rot: float) -> tuple[float, tuple[float, float]]:
     """Angle and size of a pad: a turn by 90 degrees is put into the size."""
     if abs(rot / 90 - round(rot / 90)) >= 1e-3:
@@ -266,7 +275,7 @@ def _points(ring: list[XY]) -> tuple[Point, ...]:
     return tuple(Point(x=x, y=y) for x, y in ring)
 
 
-def _area(net: str, layer: str, ring: list[XY], pad: bool = False, part: str | None = None) -> Zone:
+def _area(net: str | None, layer: str, ring: list[XY], pad: bool = False, part: str | None = None) -> Zone:
     """A drawn area; the shape of a pad does not count as a plane or supply (D-256)."""
     fill = Fill(layer=layer, xy=tuple(v for p in ring for v in p))
     return Zone(net=net, layers=(layer,), outline=_points(ring), fills=(fill,), teardrop=pad, drawn=True, part=part)
@@ -464,6 +473,7 @@ class _Reader:
         segments: list[Segment] = []
         arcs: list[Arc] = []
         zones: list[Zone] = []
+        drawings: list[Drawing] = []
         holes: list[_Hole] = []  # drill layer, pos, diameter, net, plating
         pad_feats: dict[tuple[str, str], list[_Feat]] = {}
         via_pads: dict[tuple[int, int], dict[str, float]] = {}
@@ -569,10 +579,13 @@ class _Reader:
                                     teardrop=teardrop,
                                 )
                             )
-                    elif tag == "Features" and net and (user := _kid(el, "UserPrimitiveRef")) is not None:
+                    elif tag == "Features" and (user := _kid(el, "UserPrimitiveRef")) is not None:
                         loc = _kid(el, "Location")
                         at = self.pt(loc) if loc is not None else Point(x=0, y=0)
                         for ring, filled, pen in self._shapes(user.get("id", ""), at, _kid(el, "Xform")):
+                            if not net:  # a logo, an antenna, a closed solder jumper (D-285)
+                                drawings += _loose_shape(layer, ring, filled, pen)
+                                continue
                             if filled:
                                 zones.append(_area(net, layer, ring))
                             for a, b in pairwise([*ring, ring[0]]) if pen > 0 else ():
@@ -617,6 +630,7 @@ class _Reader:
             arcs=tuple(arcs),
             vias=self._vias(holes, via_pads),
             zones=tuple(zones),
+            drawings=tuple(drawings),
         )
         known = [la for la in self.negative if len(contacts[la]) == 1]
         frame = board.extent()
