@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
-| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | HASH |
+| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | a0270ba |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
 | [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
 
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-shorter-gate-chain — done (HASH)
+### 03-shorter-gate-chain — done (a0270ba)
 - What exists: scripts/shared_runs.py (`sources`, `source_state`, `project_state`, `_alone`), scripts/run_gates.py `waiting`, gate_phase57.py `Loaded` (reads a board when a part first asks for it), gate_alone.py `reader_and_tier2`
 - Next step will use: phase-67/04 as the pattern; tests/data/findings-0.23.0.json by the code of 0.23.0
 - Run: python3 scripts/run_gates.py 5 $(seq 8 67)
