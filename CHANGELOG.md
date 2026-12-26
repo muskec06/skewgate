@@ -3,13 +3,17 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.24.0 — 2026-12-26
+
+Phase 68 (not published to a package index, D-093). Checks on large files take less time; no finding changes. The tier 1 and 2 reports of
+247 board files, 20 of them not readable, are those of the code of 0.23.0 (KiCad's own DRC left out).
 
 ### Changed
 
 - Finding which copper touches takes about a quarter of the time (t2.track_stub a third, t2.via_stub a tenth), t1.open_net two thirds; on
   one board with a plane of 290,000 corners t1.open_net went from 25 s to 3 s. No finding changes (D-287).
-- t1.short takes about half the time on the largest files, t1.stale_fill and t2.reference_plane less too. No finding changes (D-288).
+- t1.short takes about half the time on the largest files; t2.reference_plane takes less too, t1.stale_fill only where a net has many areas
+  on a layer. No finding changes (D-288).
 
 ## 0.23.0 — 2026-12-26
 
