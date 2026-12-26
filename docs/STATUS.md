@@ -87,7 +87,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
 | [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
-| [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | HASH |
+| [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | 73950ce |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
 | [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
 
@@ -107,7 +107,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-copper-without-a-net — done (HASH)
+### 03-copper-without-a-net — done (73950ce)
 - What exists: model.py `Drawing`, `Board.drawings`; graphics.py `part_graphics`; shorts.py `_loose_board`, `_through`, `Short.through`, `Short.jumper`; tests/test_loose_copper.py
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.22.0.json (code of 0.22.0 is commit 5fa863f)
 - Run: uv run pytest -q tests/test_loose_copper.py
