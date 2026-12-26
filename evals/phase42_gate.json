@@ -122,8 +122,8 @@
       },
       "butterstick": {
         "each_once": true,
-        "own_causes": 4,
-        "own_findings": 60,
+        "own_causes": 5,
+        "own_findings": 64,
         "pass": true
       },
       "data-center-dram-tester": {
@@ -163,14 +163,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.3,
-      "reference_mask_range": 4.9,
-      "zynq7035-som_mask_range": 7.1
+      "reference": 5.1,
+      "reference_mask_range": 6.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.9,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      10.9
+      10.7
     ]
   },
   "triage": {
@@ -186,7 +186,7 @@
         "pass": true,
         "problems": [],
         "retired": 0,
-        "true": 60
+        "true": 64
       },
       "data-center-dram-tester": {
         "pass": true,

@@ -16,7 +16,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "46 passed in 15.94s"
+    "pytest": "46 passed in 15.36s"
   },
   "gate": "phase31",
   "gates": {
@@ -52,12 +52,12 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.22.0",
+    "cli": "skewgate 0.23.0",
     "entry_0_4_0": true,
     "pass": true,
-    "pyproject": "0.22.0",
+    "pyproject": "0.23.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 7.47s"
+    "wheel": "1 passed in 5.67s"
   },
   "verdicts": {
     "boards": {
@@ -67,8 +67,8 @@
         "undecided": 1
       },
       "butterstick": {
-        "findings": 60,
-        "true": 60,
+        "findings": 64,
+        "true": 64,
         "undecided": 0
       },
       "data-center-dram-tester": {

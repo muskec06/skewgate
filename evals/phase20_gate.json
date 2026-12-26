@@ -37,8 +37,9 @@
       },
       "butterstick": {
         "exit": 1,
-        "findings": 382,
+        "findings": 386,
         "methods": [
+          "copper-overlap",
           "kicad-cli-drc",
           "routed-delay"
         ],

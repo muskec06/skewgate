@@ -54,7 +54,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1500.2
+    "wall_s": 1693.0
   },
   "init": {
     "boards": {
@@ -144,7 +144,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 43.7
+    "t2_checks_s": 44.0
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -250,13 +250,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.22.0",
+    "cli": "skewgate 0.23.0",
     "entry_0_12_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.22.0",
+    "pyproject": "0.23.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.32s"
+    "wheel": "1 passed in 4.14s"
   },
   "series": {
     "boards": {
@@ -295,14 +295,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.3,
-      "reference_mask_range": 4.9,
-      "zynq7035-som_mask_range": 7.1
+      "reference": 5.1,
+      "reference_mask_range": 6.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.9,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      10.9
+      10.7
     ]
   },
   "triage": {
@@ -318,7 +318,7 @@
         "pass": true,
         "problems": [],
         "retired": 0,
-        "true": 60
+        "true": 64
       },
       "data-center-dram-tester": {
         "pass": true,

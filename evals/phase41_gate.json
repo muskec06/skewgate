@@ -60,9 +60,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 9.4,
+        "seconds": 9.1,
         "walls_s": [
-          9.4
+          9.1
         ]
       },
       "butterstick": {
@@ -78,9 +78,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 21.5,
+        "seconds": 20.7,
         "walls_s": [
-          21.5
+          20.7
         ]
       },
       "data-center-dram-tester": {
@@ -96,9 +96,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 11.6,
+        "seconds": 16.7,
         "walls_s": [
-          11.6
+          16.7
         ]
       },
       "zynq7020-som": {
@@ -114,9 +114,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 4.7,
+        "seconds": 3.9,
         "walls_s": [
-          4.7
+          3.9
         ]
       },
       "zynq7035-som": {
@@ -132,9 +132,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 27.9,
+        "seconds": 28.4,
         "walls_s": [
-          27.9
+          28.4
         ]
       }
     },
@@ -142,26 +142,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.22.0",
+    "cli": "skewgate 0.23.0",
     "entry_0_5_0": true,
     "entry_0_8_0": true,
     "pass": true,
-    "pyproject": "0.22.0",
+    "pyproject": "0.23.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 14.62s"
+    "wheel": "1 passed in 15.36s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.3,
-      "reference_mask_range": 4.9,
-      "zynq7035-som_mask_range": 7.1
+      "reference": 5.1,
+      "reference_mask_range": 6.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.9,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      10.9
+      10.7
     ]
   },
   "tolerance": {
@@ -192,7 +192,7 @@
         "pass": true,
         "problems": [],
         "retired": 0,
-        "true": 60
+        "true": 64
       },
       "data-center-dram-tester": {
         "pass": true,

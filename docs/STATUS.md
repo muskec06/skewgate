@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-67/05-phase67-gate](steps/phase-67/05-phase67-gate.md)
+**Next step:** [phase-68/01-joins-faster](steps/phase-68/01-joins-faster.md)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-26-phase-67-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66
+**Last report:** docs/reports/2026-12-26-phase-67-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
 
 ## Phases
 
@@ -79,17 +79,18 @@ Rules: CLAUDE.md → "Session routine".
 | 64 | How close to the limit | 4 | done (gate PASS) |
 | 65 | Files without a DRC | 4 | done (gate PASS) |
 | 66 | Copper where the file has it | 4 | done (gate PASS) |
-| 67 | Nothing left unread | 5 | active |
+| 67 | Nothing left unread | 5 | done (gate PASS) |
+| 68 | Faster on large boards | 5 | active |
 
-## Phase 67 — Nothing left unread
+## Phase 68 — Faster on large boards
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
-| [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
-| [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | 73950ce |
-| [04-release-0230](steps/phase-67/04-release-0230.md) | done | 341cd78 |
-| [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
+| [01-joins-faster](steps/phase-68/01-joins-faster.md) | pending | |
+| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | pending | |
+| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
+| [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
+| [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
 
 ## Open items
 
@@ -107,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase67-gate — done (HASH)
+- What exists: scripts/gate_phase67.py (`padstacks`, `back_drills`, `loose_copper`) -> evals/phase67_gate.json PASS; phase-68 step files; phase report
+- Next step will use: docs/steps/phase-68/01-joins-faster.md; board/graph.py `touches`, `_touch`, `zones_overlap`, `inside`, `_ring_dist`
+- Run: python3 scripts/run_gates.py 67
+- Decision: D-286 (phase 68)
+- Open/problem: the gate chain took 29.6 of 30 min; no further gate fits before 68/03
+
 ### 04-release-0230 — done (341cd78)
 - What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
 - Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
@@ -119,10 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_loose_copper.py
 - Decision: D-285 (copper without a net in t1.short)
 - Open/problem: text and curves on copper are not read. The old/new tier 2 comparisons of 66/01, 67/01 and 67/02 ran new code twice (`python -c` in the repository takes its own package first); done again against 0afb32c: the nine boards are the same but for four via_stub messages and butterstick's four new warnings
-
-### 02-back-drills — done (23ff4d2)
-- What exists: model.py `Via.cut`, `Pad.cut`; rings.py `bored`; graphics.py `back_drills`; ipc2581.py `_back_specs`, `_back_drills`; graph.py `Item.cut`; checks/t1/back_drill.py; tests/test_back_drill.py
-- Next step will use: graph.py `net_items`, `touches`; shorts.py `_parts`; graphics.py `copper_graphics`, `unread`
-- Run: uv run pytest -q tests/test_back_drill.py
-- Decision: D-284 (what a back drill cuts; new check t1.back_drill)
-- Open/problem: an IPC-2581 back drill on a drill layer of its own is read by its span, not seen in a real file; no depth tolerance

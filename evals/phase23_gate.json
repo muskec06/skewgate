@@ -7,10 +7,10 @@
     "pass": true
   },
   "findings": {
-    "findings": 361,
+    "findings": 365,
     "identical": true,
     "kicad_drc": 322,
-    "own_checks": 39,
+    "own_checks": 43,
     "pass": true
   },
   "gate": "phase23",

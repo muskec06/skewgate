@@ -1,7 +1,7 @@
 {
   "documents": {
     "pass": true,
-    "pytest": "46 passed in 14.14s"
+    "pytest": "46 passed in 18.06s"
   },
   "fast_solves": {
     "as_recorded": true,
@@ -17,9 +17,9 @@
       ]
     },
     "pass": true,
-    "seconds": 35.3,
+    "seconds": 40.9,
     "walls_s": [
-      35.3
+      40.9
     ]
   },
   "gate": "phase37",
@@ -66,26 +66,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.22.0",
+    "cli": "skewgate 0.23.0",
     "entry_0_5_0": true,
     "entry_0_6_0": true,
     "pass": true,
-    "pyproject": "0.22.0",
+    "pyproject": "0.23.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.87s"
+    "wheel": "1 passed in 8.26s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.3,
-      "reference_mask_range": 4.9,
-      "zynq7035-som_mask_range": 7.1
+      "reference": 5.1,
+      "reference_mask_range": 6.3,
+      "zynq7035-som_mask_range": 7.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.9,
+    "t2_wall_s": 10.7,
     "t2_walls_s": [
-      10.9
+      10.7
     ]
   },
   "verdicts": {
@@ -96,8 +96,8 @@
         "undecided": 1
       },
       "butterstick": {
-        "findings": 60,
-        "true": 60,
+        "findings": 64,
+        "true": 64,
         "undecided": 0
       },
       "data-center-dram-tester": {

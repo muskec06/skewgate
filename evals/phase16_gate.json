@@ -40,7 +40,7 @@
     "kicad_cli": true,
     "kicad_drc_in_t1_report": false,
     "pass": true,
-    "process_wall_s": 4.0,
+    "process_wall_s": 6.1,
     "runtimes_t1_wall_s": 6.0
   }
 }

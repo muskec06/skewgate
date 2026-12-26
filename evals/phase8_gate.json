@@ -17,13 +17,13 @@
   "third_board": {
     "findings": {
       "false": 0,
-      "true": 60,
+      "true": 64,
       "undecided": 0,
       "untriaged": 0
     },
     "pass": true,
     "problems": [],
-    "seconds": 51.5,
+    "seconds": 54.9,
     "status": "ran"
   }
 }
