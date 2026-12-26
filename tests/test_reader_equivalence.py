@@ -23,6 +23,7 @@ from skewgate.board import load_board
 from skewgate.board.kicad_drc import find_kicad_cli
 from skewgate.board.length import net_lengths
 from skewgate.board.model import Board
+from skewgate.board.shorts import shorts
 from skewgate.pipeline import run_board
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -103,13 +104,14 @@ def test_readers_agree(board: Path, constraints: Path | None) -> None:
     # IPC zones are fill contours with via anti-pads cut out, inside the KiCad outlines, so the
     # reference-plane check can only find more gaps there (D-056)
     plane = "t2.reference_plane"
-    ka = sorted(
-        (f.rule_id, f.subject) for f in fa.findings if not f.rule_id.startswith("kicad.") and f.rule_id != plane
+    # IPC-2581 marks no net ties: jumpers drawn closed are a warning on the KiCad file alone (D-285)
+    assert [(s.nets, s.jumper) for s in shorts(b)[0]] == [(s.nets, s.jumper) for s in shorts(a)[0]]
+    jumpers = {("t1.short", s.nets[0]) for s in shorts(a)[0] if s.jumper}
+    ka, kb = (
+        sorted((f.rule_id, f.subject) for f in found if not f.rule_id.startswith("kicad.") and f.rule_id != plane)
+        for found in (fa.findings, fb.findings)
     )
-    kb = sorted(
-        (f.rule_id, f.subject) for f in fb.findings if not f.rule_id.startswith("kicad.") and f.rule_id != plane
-    )
-    assert kb == ka
+    assert kb == [k for k in ka if k not in jumpers]
     assert {f.subject for f in fa.findings if f.rule_id == plane} <= {
         f.subject for f in fb.findings if f.rule_id == plane
     }
