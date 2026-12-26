@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-67/04-release-0230](steps/phase-67/04-release-0230.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-26-phase-66-phase-end.md
+**Next step:** [phase-67/05-phase67-gate](steps/phase-67/05-phase67-gate.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-26-phase-67-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66
 
 ## Phases
@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
 | [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | 73950ce |
-| [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
+| [04-release-0230](steps/phase-67/04-release-0230.md) | done | HASH |
 | [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
 
 ## Open items
@@ -107,6 +107,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-release-0230 — done (HASH)
+- What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
+- Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: the gate chain took 26.0 of 30 min in phase 66; the old/new comparison of 66/01 was repeated with separate code (b45b357 to 0afb32c): all 2253 findings the same
+
 ### 03-copper-without-a-net — done (73950ce)
 - What exists: model.py `Drawing`, `Board.drawings`; graphics.py `part_graphics`; shorts.py `_loose_board`, `_through`, `Short.through`, `Short.jumper`; tests/test_loose_copper.py
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.22.0.json (code of 0.22.0 is commit 5fa863f)
@@ -120,10 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_back_drill.py
 - Decision: D-284 (what a back drill cuts; new check t1.back_drill)
 - Open/problem: an IPC-2581 back drill on a drill layer of its own is read by its span, not seen in a real file; no depth tolerance
-
-### 01-padstacks — done (8530092)
-- What exists: model.py `PadShape`, `Pad.stack`, `Pad.on(layer)`; graph.py `_pad_item`, `Item.stack`; load.py `_per_layer`, `_pad_shape`; ipc2581.py `_pad` (stack per layer); tests/test_padstacks.py
-- Next step will use: load.py `_via`; graphics.py `unread` (backdrill note); checks/t2/via_stub.py; `Via.rings`, `Via.diameter`. kicad-cli 10 keeps `(backdrill (size d) (layers "B.Cu" "In2.Cu"))` and `(tertiary_drill ...)` in a via
-- Run: uv run pytest -q tests/test_padstacks.py
-- Decision: D-283 (copper per layer)
-- Open/problem: trapezoid pads are of unknown shape (counted in the note of t1.short); the plots show a back-drilled via with its full ring

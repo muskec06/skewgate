@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 01-padstacks — done (8530092)
+- What exists: model.py `PadShape`, `Pad.stack`, `Pad.on(layer)`; graph.py `_pad_item`, `Item.stack`; load.py `_per_layer`, `_pad_shape`; ipc2581.py `_pad` (stack per layer); tests/test_padstacks.py
+- Next step will use: load.py `_via`; graphics.py `unread` (backdrill note); checks/t2/via_stub.py; `Via.rings`, `Via.diameter`. kicad-cli 10 keeps `(backdrill (size d) (layers "B.Cu" "In2.Cu"))` and `(tertiary_drill ...)` in a via
+- Run: uv run pytest -q tests/test_padstacks.py
+- Decision: D-283 (copper per layer)
+- Open/problem: trapezoid pads are of unknown shape (counted in the note of t1.short); the plots show a back-drilled via with its full ring
+
 ### 04-phase66-gate — done (b9d8648)
 - What exists: scripts/gate_phase66.py (`copper_place`, `drawn_pads`) -> evals/phase66_gate.json PASS; phase-67 step files; phase report
 - Next step will use: docs/steps/phase-67/01-padstacks.md; board/graphics.py `unread`; board/load.py `_via`, `_footprint`; `Item.on`, `rings`

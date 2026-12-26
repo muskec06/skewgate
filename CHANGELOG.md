@@ -3,7 +3,11 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.23.0 — 2026-12-26
+
+Phase 67 (not published to a package index, D-093). Copper that the readers named as unread is read. A run has one check more and can name
+new places in t1.short; on the nine boards of this repository that is four warnings on butterstick, for a net tie and three closed jumpers.
+The message of t2.via_stub no longer says "backdrill not modelled".
 
 ### Added
 
@@ -15,7 +19,6 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - Back drills of vias and pads are read (KiCad 10 and IPC-2581): t2.via_stub counts the barrel up to the end of the drill, a layer that is
   drilled no longer connects, and the planes have the drill's hole (D-284).
-
 - Vias and pads with their own copper per layer (KiCad padstacks) are read as they are and no longer named as "not checked"; pads of IPC-2581
   files keep a shape of their own per layer (D-283).
 
