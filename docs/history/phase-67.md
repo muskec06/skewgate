@@ -17,4 +17,4 @@
 | [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | done | 73950ce |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | done | 341cd78 |
-| [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | done | HASH |
+| [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | done | b5bfe11 |

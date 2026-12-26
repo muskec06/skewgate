@@ -10,7 +10,7 @@ IPC-2581. Version 0.23.0. The gate chain has no room left, so the next phase is 
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 67/01 to 67/04 | 8530092, 23ff4d2, cd8aaf7, 341cd78 | see 2026-12-26-phase-67-interim.md |
-| 67/05 phase67-gate | HASH | gate PASS; phase 68 written |
+| 67/05 phase67-gate | b5bfe11 | gate PASS; phase 68 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
