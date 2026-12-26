@@ -47,12 +47,13 @@ import shared_runs
 from gate_phase29 import BOARDS, _path, tier2_runs  # pyright: ignore[reportPrivateUsage]
 from gate_phase32 import _pytest, times  # pyright: ignore[reportPrivateUsage]
 from gate_phase40 import triage
+from gate_phase57 import Loaded
 from gate_phase58 import _open, _placed_vias, _routed, _same  # pyright: ignore[reportPrivateUsage]
 
 from skewgate.board import load_board
 from skewgate.board.kicad_drc import find_kicad_cli
 from skewgate.board.model import Board
-from skewgate.constraints import Constraints, constraints_from_data
+from skewgate.constraints import constraints_from_data
 from skewgate.constraints.init import build
 from skewgate.report.coverage import not_checked
 
@@ -69,8 +70,6 @@ SOM = "zynq7020-som"
 ALTIUM = ("flyby-fixture", SOM)
 SAME_PACKS = ("flyby-fixture", "mpsoc-fixture", SOM)
 GROUND = "GND"
-
-type Loaded = dict[str, tuple[Path, Board, Constraints]]
 
 
 def _export(path: Path, out: Path) -> ET.Element:

@@ -17,25 +17,44 @@ Times against a limit (`timed`): one measurement for all gates.
 
 from __future__ import annotations
 
+import ast
 import fcntl
 import functools
 import hashlib
 import json
+import multiprocessing
 import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
-from run_gates import code_hash
+from run_gates import code_hash, waiting
 
 ROOT = Path(__file__).resolve().parent.parent
 BOARD = ROOT / "boards" / "artix-dc-scm"
 OUT = ROOT / "out" / "shared-runs"
+
+
+@contextmanager
+def _alone(path: Path) -> Iterator[None]:
+    """Holds the lock `path`. While another gate has it, this one gives its place to the next
+    (run_gates.waiting), unless it asks from another thread or is a worker process of a gate."""
+    with path.open("w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            own = threading.current_thread() is threading.main_thread() and multiprocessing.parent_process() is None
+            with waiting() if own else nullcontext():
+                fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def state() -> dict[str, Any]:
@@ -78,8 +97,7 @@ def stored(name: str) -> dict[str, Any] | None:
 def cold(name: str, *extra: str) -> dict[str, Any]:
     """Run `name` from an earlier gate on this code, or made now; gates that run side by side wait for one another."""
     OUT.mkdir(parents=True, exist_ok=True)
-    with (OUT / f"{name}.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with _alone(OUT / f"{name}.lock"):
         return stored(name) or run(name, *extra)
 
 
@@ -90,8 +108,7 @@ def board_tier2(name: str) -> tuple[int, dict[str, Any]]:
     folder, stamp = ROOT / "boards" / name, OUT / f"t2-{name}.json"
     out = OUT / f"t2-{name}"
     path = out / "findings.json"
-    with (OUT / f"t2-{name}.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with _alone(OUT / f"t2-{name}.lock"):
         now = state()
         row: dict[str, Any] = json.loads(stamp.read_text(encoding="utf-8")) if stamp.is_file() else {}
         if row.get("state") != now or not path.is_file():
@@ -183,8 +200,7 @@ def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
     now. Only passes are kept; gates that run side by side wait for one another here."""
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"pytest-{Path(name).stem}{'-'.join(('', *options)).replace('--', '-')}.json"
-    with path.with_suffix(".lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with _alone(path.with_suffix(".lock")):
         now = state() | {"tests": _tests_hash()}
         if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
             return row
@@ -198,17 +214,63 @@ def _test_file(name: str, options: tuple[str, ...]) -> dict[str, Any]:
         return row
 
 
+def _imported(path: Path) -> set[str]:
+    """Modules of skewgate that a file names in its imports. Names taken from a package count as the package."""
+    out: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            out |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            assert node.level == 0 and node.module, f"{path}: relative import"
+            subs = {f"{node.module}.{a.name}" for a in node.names}
+            found = {s for s in subs if s.startswith("skewgate.") and _file(s)}
+            out |= found | ({node.module} if found != subs else set())
+    return {m for m in out if m.split(".")[0] == "skewgate"}
+
+
+def _file(module: str) -> Path | None:
+    base = ROOT.joinpath(*module.split("."))
+    return next((p for p in (base.with_suffix(".py"), base / "__init__.py") if p.is_file()), None)
+
+
+def sources(modules: Iterable[str]) -> list[Path]:
+    """Files of skewgate that the modules use: theirs, those that they import, also indirectly, and the __init__.py of
+    each package above them. What such an __init__.py imports only for others does not count (D-289)."""
+    files: set[Path] = set()
+    todo, seen = list(modules), set[str]()
+    while todo:
+        if (name := todo.pop()) in seen:
+            continue
+        seen.add(name)
+        path = _file(name)
+        assert path, name
+        above = name.split(".")[:-1]
+        files |= {path, *(ROOT.joinpath(*above[: k + 1], "__init__.py") for k in range(len(above)))}
+        todo += _imported(path)
+    return sorted(files)
+
+
 def source_state(modules: tuple[str, ...], *more: Path) -> dict[str, Any]:
-    """What a result depends on that needs nothing but these modules: the source of every file of skewgate that they
-    import, also indirectly, the files `more`, the versions of Python and numpy, and openEMS (D-275)."""
-    code = f"import sys, {', '.join(modules)}; import numpy; print(sys.version, numpy.__version__, sep='|');"
-    code += "print(*sorted(m.__file__ for n, m in sys.modules.items() if n.split('.')[0] == 'skewgate'), sep='\\n')"
-    done = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
-    versions, *files = done.stdout.strip().splitlines()
+    """What a result depends on that needs nothing but these modules: their `sources`, the files `more`, the versions of
+    Python and numpy, and openEMS (D-275)."""
     h = hashlib.sha256()
-    for path in [*map(Path, files), *more]:
+    for path in [*sources(modules), *more]:
         h.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
+    # numpy itself is not imported here: skewgate has to set its number of threads first (skewgate/__init__.py)
+    versions = f"{sys.version}|{version('numpy')}"
     return {"source": h.hexdigest(), "versions": versions, "openEMS": state()["tools"]["openEMS"]}
+
+
+def project_state() -> dict[str, Any]:
+    """`state` and every file of the project but the gates' own results: for parts that read documents, the changelog or
+    pyproject.toml too."""
+    cmd = ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", ".", ":!evals"]
+    names = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\0")
+    h = hashlib.sha256()
+    for path in (ROOT / n for n in sorted(names) if n and not Path(n).name.startswith("~")):
+        if path.is_file():
+            h.update(str(path.relative_to(ROOT)).encode() + b"\0" + path.read_bytes() + b"\0")
+    return state() | {"project": h.hexdigest()}
 
 
 def once[**P](
@@ -226,8 +288,7 @@ def once[**P](
         def part(*args: P.args, **kwargs: P.kwargs) -> dict[str, object]:
             OUT.mkdir(parents=True, exist_ok=True)
             path = OUT / f"part-{name}.json"
-            with path.with_suffix(".lock").open("w") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
+            with _alone(path.with_suffix(".lock")):
                 now = current()
                 if path.is_file() and (row := json.loads(path.read_text(encoding="utf-8")))["state"] == now:
                     return row["result"]

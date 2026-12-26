@@ -24,7 +24,9 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,17 +68,25 @@ def pending(numbers: tuple[int, ...]) -> list[int]:
     return sorted(set(numbers) & set(data["gates"])) if Path(f"/proc/{data['pid']}").exists() else []
 
 
-def wait(numbers: tuple[int, ...]) -> None:
-    """Until none of `numbers` is in flight; meanwhile another gate may work in this one's place."""
+@contextmanager
+def waiting() -> Iterator[None]:
+    """Meanwhile another gate may work in this one's place."""
     sign = Path(os.environ[WAITING]) if WAITING in os.environ else None
     try:
-        while pending(numbers):
-            if sign is not None:
-                sign.touch()
-            time.sleep(0.5)
+        if sign is not None:
+            sign.touch()
+        yield
     finally:
         if sign is not None:
             sign.unlink(missing_ok=True)
+
+
+def wait(numbers: tuple[int, ...]) -> None:
+    """Until none of `numbers` is in flight."""
+    if pending(numbers):
+        with waiting():
+            while pending(numbers):
+                time.sleep(0.5)
 
 
 def wall(numbers: tuple[int, ...]) -> float:

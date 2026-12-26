@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import gate_phase19
+import shared_runs
 from gate_phase13 import gates
 from gate_phase29 import BOARDS, _path, tier2_runs, verdicts  # pyright: ignore[reportPrivateUsage]
 
@@ -42,6 +43,7 @@ def release() -> dict[str, object]:
     return result | {"entry_0_4_0": entry, "pass": bool(result["pass"]) and later and entry}
 
 
+@shared_runs.once("gate31-documents", key=shared_runs.project_state)
 def documents() -> dict[str, object]:
     proc = subprocess.run([sys.executable, "-m", "pytest", "-q", *DOC_TESTS], cwd=ROOT, capture_output=True, text=True)
     last = (proc.stdout.strip().splitlines() or [""])[-1]

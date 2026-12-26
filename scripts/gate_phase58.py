@@ -122,7 +122,7 @@ def _load(text: str) -> Board:
 
 
 @shared_runs.once("gate58-drawn")
-def drawn(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+def drawn(boards: gate_phase57.Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True
     for name in DRAWN:
@@ -139,7 +139,8 @@ def drawn(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, objec
     return {"boards": rows, "pass": ok}
 
 
-def named(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+@shared_runs.once("gate58-named")
+def named(boards: gate_phase57.Loaded) -> dict[str, object]:
     path, board, constraints = boards["flyby-fixture"]
     text = path.read_text(encoding="utf-8")
     patterns = [p for g in constraints.spec.groups for p in g.nets]
@@ -196,7 +197,7 @@ def _angles(board: Board) -> dict[tuple[str, str, float, float], tuple[float, fl
 
 
 @shared_runs.once("gate58-two_readers")
-def two_readers(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+def two_readers(boards: gate_phase57.Loaded) -> dict[str, object]:
     exe = find_kicad_cli()
     assert exe is not None
     rows: dict[str, object] = {}

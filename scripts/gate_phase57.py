@@ -32,6 +32,7 @@ import re
 import sys
 import tempfile
 from collections import Counter
+from collections.abc import Iterator, Mapping
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -198,14 +199,31 @@ def _changed(constraints: Constraints, **fields: object) -> Constraints:
     return constraints.model_copy(update={"spec": constraints.spec.model_copy(update={"groups": tuple(groups)})})
 
 
-def _loaded() -> dict[str, tuple[Path, Board, Constraints]]:
-    out: dict[str, tuple[Path, Board, Constraints]] = {}
-    for d in sorted((ROOT / "boards").iterdir()):
-        files = sorted(d.glob("*.kicad_pcb"))
-        if files and (d / "constraints.yaml").is_file():
-            board = load_board(files[0])
-            out[d.name] = (files[0], board, resolve(load_constraints(d / "constraints.yaml"), board)[0])
-    return out
+class Loaded(Mapping[str, tuple[Path, Board, Constraints]]):
+    """The boards with constraints by name, each read when a part first asks for it: a gate that takes all its
+    parts from earlier ones reads none."""
+
+    def __init__(self) -> None:
+        folders = [d for d in sorted((ROOT / "boards").iterdir()) if (d / "constraints.yaml").is_file()]
+        self._files = {d.name: files[0] for d in folders if (files := sorted(d.glob("*.kicad_pcb")))}
+        self._read: dict[str, tuple[Path, Board, Constraints]] = {}
+
+    def __getitem__(self, name: str) -> tuple[Path, Board, Constraints]:
+        if name not in self._read:
+            path = self._files[name]
+            board = load_board(path)
+            self._read[name] = path, board, resolve(load_constraints(path.parent / "constraints.yaml"), board)[0]
+        return self._read[name]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._files)
+
+    def __len__(self) -> int:
+        return len(self._files)
+
+
+def _loaded() -> Loaded:
+    return Loaded()
 
 
 def _note(board: Board, constraints: Constraints, rule: str) -> tuple[str, str]:
@@ -214,7 +232,7 @@ def _note(board: Board, constraints: Constraints, rule: str) -> tuple[str, str]:
 
 
 @shared_runs.once("gate57-stubs")
-def stubs(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+def stubs(boards: Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok, with_stub = True, 0
     for name, (path, board, constraints) in boards.items():
@@ -243,7 +261,7 @@ def _says(text: str, distance: float) -> bool:
 
 
 @shared_runs.once("gate57-returns")
-def returns(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+def returns(boards: Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok, named = True, 0
     for name, (_, board, constraints) in boards.items():
@@ -261,7 +279,8 @@ def returns(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, obj
     return {"boards": rows, "named": named, "pass": ok and named >= 20}
 
 
-def sheets(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+@shared_runs.once("gate57-sheets")
+def sheets(boards: Loaded) -> dict[str, object]:
     path, board, _ = boards["flyby-fixture"]
     text = path.read_text(encoding="utf-8")
     second = text.index('(layer "dielectric 2"')
@@ -286,7 +305,8 @@ def sheets(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, obje
     return {"grown_mm": round(grown, 6), "as_own_reader": same, "no_stackup": status, "pass": ok}
 
 
-def to_fill(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, object]:
+@shared_runs.once("gate57-to_fill")
+def to_fill(boards: Loaded) -> dict[str, object]:
     rows: dict[str, object] = {}
     ok = True
     for name, (path, board, _) in boards.items():

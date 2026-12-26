@@ -126,6 +126,7 @@ def connections(boards: Loaded) -> dict[str, object]:
     return {"boards": rows, "filled_names_none": quiet, "emptied_has_some": real, "pass": ok and quiet and real}
 
 
+@shared_runs.once("gate62-shown_names")
 def shown_names(boards: Loaded, runs: dict[str, dict[str, Any]]) -> dict[str, object]:
     stored = sorted({n.name for _, board, _ in boards.values() for n in board.nets if n.name != shown(n.name)})
     small = BoardBuilder()

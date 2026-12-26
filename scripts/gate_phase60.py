@@ -64,6 +64,7 @@ FPGA_BOARD = "mpsoc-fixture"
 _MODEL = re.compile(r"\b(?:F|B|In\d+)\.Cu\b(?! = )")
 
 
+@shared_runs.once("gate60-loading")
 def loading(boards: Loaded) -> dict[str, object]:
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "b.xml"

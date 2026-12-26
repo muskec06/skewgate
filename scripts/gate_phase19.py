@@ -85,6 +85,7 @@ def cache_in_watch() -> dict[str, object]:
     return {"pytest": last, "pass": code == 0}
 
 
+@shared_runs.once("gate19-release", key=shared_runs.project_state)
 def release() -> dict[str, object]:
     ver = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
     _, cli = _last(["uv", "run", "skewgate", "--version"])
