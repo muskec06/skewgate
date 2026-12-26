@@ -85,7 +85,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-padstacks](steps/phase-67/01-padstacks.md) | done | HASH |
+| [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
 | [02-back-drills](steps/phase-67/02-back-drills.md) | pending | |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | pending | |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
@@ -107,7 +107,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-padstacks — done (HASH)
+### 01-padstacks — done (8530092)
 - What exists: model.py `PadShape`, `Pad.stack`, `Pad.on(layer)`; graph.py `_pad_item`, `Item.stack`; load.py `_per_layer`, `_pad_shape`; ipc2581.py `_pad` (stack per layer); tests/test_padstacks.py
 - Next step will use: load.py `_via`; graphics.py `unread` (backdrill note); checks/t2/via_stub.py; `Via.rings`, `Via.diameter`. kicad-cli 10 keeps `(backdrill (size d) (layers "B.Cu" "In2.Cu"))` and `(tertiary_drill ...)` in a via
 - Run: uv run pytest -q tests/test_padstacks.py
