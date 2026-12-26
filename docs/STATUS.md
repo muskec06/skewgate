@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
-| [02-back-drills](steps/phase-67/02-back-drills.md) | done | HASH |
+| [02-back-drills](steps/phase-67/02-back-drills.md) | done | 23ff4d2 |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | pending | |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
 | [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
@@ -107,7 +107,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-back-drills — done (HASH)
+### 02-back-drills — done (23ff4d2)
 - What exists: model.py `Via.cut`, `Pad.cut`; rings.py `bored`; graphics.py `back_drills`; ipc2581.py `_back_specs`, `_back_drills`; graph.py `Item.cut`; checks/t1/back_drill.py; tests/test_back_drill.py
 - Next step will use: graph.py `net_items`, `touches`; shorts.py `_parts`; graphics.py `copper_graphics`, `unread`
 - Run: uv run pytest -q tests/test_back_drill.py
