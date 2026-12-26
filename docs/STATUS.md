@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-67/02-back-drills](steps/phase-67/02-back-drills.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-67/03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-26-phase-66-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66
 
@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-padstacks](steps/phase-67/01-padstacks.md) | done | 8530092 |
-| [02-back-drills](steps/phase-67/02-back-drills.md) | pending | |
+| [02-back-drills](steps/phase-67/02-back-drills.md) | done | HASH |
 | [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | pending | |
 | [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
 | [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
@@ -107,6 +107,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-back-drills — done (HASH)
+- What exists: model.py `Via.cut`, `Pad.cut`; rings.py `bored`; graphics.py `back_drills`; ipc2581.py `_back_specs`, `_back_drills`; graph.py `Item.cut`; checks/t1/back_drill.py; tests/test_back_drill.py
+- Next step will use: graph.py `net_items`, `touches`; shorts.py `_parts`; graphics.py `copper_graphics`, `unread`
+- Run: uv run pytest -q tests/test_back_drill.py
+- Decision: D-284 (what a back drill cuts; new check t1.back_drill)
+- Open/problem: an IPC-2581 back drill on a drill layer of its own is read by its span, not seen in a real file; no depth tolerance
+
 ### 01-padstacks — done (8530092)
 - What exists: model.py `PadShape`, `Pad.stack`, `Pad.on(layer)`; graph.py `_pad_item`, `Item.stack`; load.py `_per_layer`, `_pad_shape`; ipc2581.py `_pad` (stack per layer); tests/test_padstacks.py
 - Next step will use: load.py `_via`; graphics.py `unread` (backdrill note); checks/t2/via_stub.py; `Via.rings`, `Via.diameter`. kicad-cli 10 keeps `(backdrill (size d) (layers "B.Cu" "In2.Cu"))` and `(tertiary_drill ...)` in a via
@@ -120,9 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 66
 - Decision: D-282 (phase 67)
 - Open/problem: KiCad padstacks and back drills are named as unread in the report
-
-### 03-release-0220 — done (5fa863f)
-- What exists: version 0.22.0, CHANGELOG, tests/data/findings-0.21.0.json (code of 0.21.0, flyby-fixture, tier 2)
-- Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)
-- Run: uv run pytest -q -m package
-- Decision: none; not published (D-093)

@@ -233,7 +233,7 @@ def _parts(board: Board) -> tuple[dict[str, list[_Part]], int]:
                     part = _pad_part(pad.on(layer), there, owner)
                     out[layer] += [part] if part else []
             bare = {la: d / 2 for la, d in item.rings}  # layers with another radius around the hole
-            for layer in item.layers - {la for la, _ in item.stack}:
+            for layer in (item.layers | item.cut) - {la for la, _ in item.stack}:
                 if layer in bare and c is not None:
                     if parts or item.index in shapes:
                         out[layer].append(_capsule(net, what, owner, (c, c), bare[layer], refdes))

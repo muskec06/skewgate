@@ -20,6 +20,7 @@ type XY = tuple[float, float]
 
 KINDS = ("gr_line", "gr_arc", "gr_rect", "gr_circle", "gr_poly")
 CORNERS = 48  # of the polygon that stands for a filled circle
+NO_CUT = "a back drill no wider than the hole or without its layers (read as not drilled)"
 
 
 def _pt(node: list[Node], name: str) -> Point:
@@ -134,6 +135,26 @@ def pad_zones(net: str, layers: Iterable[str], shapes: list[tuple[XY, ...]], fil
     return out
 
 
+def back_drills(node: list[Node], copper: tuple[str, ...]) -> tuple[dict[str, float], bool]:
+    """Of a via or pad: copper layer -> diameter of the back drill that cuts the barrel there, and whether one is left
+    out because it is no wider than the hole or its layers are not known.
+
+    The two layers of a drill are where it starts and the last one it cuts: kicad-cli 10 writes the next one as
+    MUST_NOT_CUT_LAYER to IPC-2581, and its DRC objects to tracks on the layer itself (D-284)."""
+    bores: dict[str, float] = {}
+    left = False
+    hole = max((float(v) for v in atoms(child(node, "drill") or []) if v[:1].isdigit()), default=0.0)
+    for drill in (d for d in (child(node, "backdrill"), child(node, "tertiary_drill")) if d is not None):
+        ends = [copper.index(la) for la in atoms(child(drill, "layers") or []) if la in copper]
+        size = number(drill, "size") or 0.0
+        if len(ends) != 2 or size <= hole:
+            left = True
+            continue
+        for la in copper[min(ends) : max(ends) + 1]:
+            bores[la] = max(size, bores.get(la, 0.0))
+    return bores, left
+
+
 def unread(
     root: list[Node], net_of: Callable[[list[Node]], str | None], copper: tuple[str, ...]
 ) -> dict[str, list[str]]:
@@ -148,10 +169,12 @@ def unread(
         if any(la in copper for la in atoms(child(node, "layers") or child(node, "layer") or [])):
             add("a curve drawn on copper", node)
     for via in children(root, "via"):
-        if any(child(via, k) is not None for k in ("backdrill", "tertiary_drill")):
-            add("a back-drilled via (read as not drilled)", via)
+        if back_drills(via, copper)[1]:
+            add(NO_CUT, via)
     for foot in children(root, "footprint"):
         for pad in children(foot, "pad"):
+            if back_drills(pad, copper)[1]:
+                add(NO_CUT, pad)
             stack = children(child(pad, "padstack") or [], "layer")
             if "custom" in (*atoms(pad)[1:3], *(value(la, "shape") for la in stack)):
                 add("a pad of a drawn shape (measured from its anchor)", pad)

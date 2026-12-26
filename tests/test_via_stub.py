@@ -29,7 +29,7 @@ def test_check() -> None:
     board = FIXTURES["via_stub"]().build()
     (f,) = via_stub(board, load_constraints(STUB)).findings
     assert (f.subject, f.x, f.y, f.limit, f.unit) == ("HS", 5.0, 0.0, 0.5, "mm")
-    assert f.measured == pytest.approx(2.14) and "backdrill not modelled" in f.message
+    assert f.measured == pytest.approx(2.14) and "used on F.Cu, In1.Cu; stub 2.140 mm" in f.message
     with pytest.raises(SkipCheck):
         via_stub(board, Constraints())
 

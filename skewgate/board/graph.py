@@ -63,6 +63,7 @@ class Item:
     hole: float = 0.0  # radius of the hole of a shifted pad
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where a via or pad is round with another size
     stack: tuple[tuple[str, Item], ...] = ()  # layers where a pad has another shape
+    cut: frozenset[str] = frozenset()  # layers, not in `layers`, where a back drill leaves copper without its barrel
     half: XY = (0.0, 0.0)  # pad half size
     angle: float | None = None  # pad angle, None for a round pad or when it is not known
     corner: float = 0.0  # radius of the pad's corners
@@ -408,7 +409,9 @@ def net_items(board: Board) -> dict[str, list[Item]]:
     return once(board, "net_items", lambda: _net_items(board))
 
 
-def _pad_item(i: int, pad: Pad, layers: frozenset[str]) -> Item:
+def _pad_item(i: int, pad: Pad, copper: frozenset[str]) -> Item:
+    cut = copper & frozenset(pad.cut)
+    layers = copper - cut
     c = _xy(pad.position)
     half = (pad.size[0] / 2, pad.size[1] / 2)
     corner = CORNER.get(pad.shape)
@@ -418,7 +421,7 @@ def _pad_item(i: int, pad: Pad, layers: frozenset[str]) -> Item:
     shifted = pad.middle if any(pad.offset) else None
     hole = (pad.drill or 0.0) / 2 if shifted else 0.0
     box = _bbox([c, shifted or c], max(*half, hole, *(d / 2 for _, d in pad.rings)) + EPS)
-    stack = tuple((la, _pad_item(i, pad.on(la), frozenset({la}))) for la, _ in pad.stack if la in layers)
+    stack = tuple((la, _pad_item(i, pad.on(la), frozenset({la}))) for la, _ in pad.stack if la in copper)
     if stack:
         low, high = (np.asarray([box, *(s.bbox for _, s in stack)])[:, k : k + 2] for k in (0, 2))
         (x0, y0), (x1, y1) = low.min(axis=0).tolist(), high.max(axis=0).tolist()
@@ -436,6 +439,7 @@ def _pad_item(i: int, pad: Pad, layers: frozenset[str]) -> Item:
         corner=(corner or 0.0) * min(pad.size),
         rings=pad.rings,
         stack=stack,
+        cut=cut,
     )
 
 
@@ -464,10 +468,11 @@ def _net_items(board: Board) -> dict[str, list[Item]]:
         if via.net:
             lo, hi = sorted(order.get(name, 0) for name in via.layers)
             c = _xy(via.position)
-            layers = frozenset(copper[lo : hi + 1])
+            cut = frozenset(via.cut)
+            layers = frozenset(copper[lo : hi + 1]) - cut
             rings = tuple((la, via.diameter(la)) for la in copper[lo : hi + 1]) if via.rings else ()
             box = _bbox([c], max(via.size, *(d for _, d in rings)) if rings else via.size)
-            out[via.net].append(Item("via", i, layers, box, center=c, width=via.size, rings=rings))
+            out[via.net].append(Item("via", i, layers, box, center=c, width=via.size, rings=rings, cut=cut))
     for i, zone in enumerate(board.zones):
         if zone.net and zone.fills is not None:
             for f in zone.fills:

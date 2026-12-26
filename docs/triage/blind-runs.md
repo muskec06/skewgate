@@ -511,3 +511,9 @@ The public files: t1.open_net, t2.track_stub and t1.stale_fill as before on 132;
 
 57. **A pad with another size on the back** (4.2 mm in front, 3.65 mm behind) had the larger size on both sides in an IPC-2581 file: two false
     errors on four revisions of one board.
+
+## Back drills (phase-67/02)
+
+None of the public KiCad files and none of 115 IPC-2581 files holds one; reading them for it changed nothing (open nets and shorts the
+same on all 115). What a drill cuts was read off kicad-cli 10 with files written by hand, and KiCad files and their exports give the same cut
+layers. An IPC-2581 back drill as a wider unplated hole on a drill layer of its own is read too, but no file of that kind was at hand.

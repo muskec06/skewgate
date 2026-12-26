@@ -94,6 +94,9 @@ class Via(_Frozen):
     via_type: str = "through"
     net: str | None
     rings: tuple[tuple[str, float], ...] = ()
+    cut: tuple[
+        str, ...
+    ] = ()  # layers where a back drill takes the barrel away (D-284); its bore is in `rings` if wider
 
     def diameter(self, layer: str) -> float:
         """Of the copper around the hole on a layer of the span."""
@@ -135,6 +138,8 @@ class Pad(_Frozen):
     chamfers: tuple[float, float, float, float] | None = None
     rings: tuple[tuple[str, float], ...] = ()  # (layer, diameter) where the copper is not `shape` and `size` but round
     stack: tuple[tuple[str, PadShape], ...] = ()  # layers with another shape, which `rings` does not name (D-283)
+
+    cut: tuple[str, ...] = ()  # layers where a back drill takes the barrel away, as in Via
 
     def on(self, layer: str) -> Pad:
         """The pad with the copper it has on `layer`."""

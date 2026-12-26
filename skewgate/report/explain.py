@@ -35,6 +35,14 @@ EXPLAIN: dict[str, Explanation] = {
         ("kicad-cli not found", "board was not read from a file"),
         "docs/rules.md",
     ),
+    "t1.back_drill": Explanation(
+        1,
+        "back drills that cut a layer where a track or pad of the net joins the via or pad",
+        (m.CUT_LAYER,),
+        (),
+        (),
+        "docs/rules.md",
+    ),
     "t1.open_net": Explanation(
         1,
         "nets whose pads fall into more than one connected copper island",

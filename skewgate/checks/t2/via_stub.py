@@ -3,7 +3,8 @@
 """Check t2.via_stub: unused via barrel beyond the outermost layers a net uses at the via.
 
 Stub length follows D-023 (copper center to copper center, skewgate.board.delay).
-Backdrilling is not modelled: a backdrilled via is reported like any other.
+The barrel of a back-drilled via ends at the last layer that the drill cuts, the depth that KiCad gives to its drill
+files; what is left beyond the layer in use counts up to there (D-284).
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ def via_stubs(
     by_net: dict[str, list[Item]] | None = None,
     delays: StackupDelays | None = None,
 ) -> list[tuple[int, tuple[str, str], tuple[str, ...], float]]:
-    """(via index, span, layers used at the via, longest stub mm) for each via of a net.
+    """(via index, span of what a back drill leaves, layers used at the via, longest stub mm) for each via of a net.
 
     `by_net` (net_items of the board) and `delays` can be passed in when many nets are checked,
     so they are built once per board (phase-17/03)."""
@@ -47,6 +48,10 @@ def via_stubs(
         top, bottom = sorted(via.layers, key=copper.index)
         if not layers:
             continue  # unconnected via: an open-net matter, not a stub
+        if via.cut:  # the barrel ends between the last layer left and the next one: taken as at that one
+            left = sorted(copper.index(la) for la in items[idx].layers)
+            top = copper[max(left[0] - 1, copper.index(top))]
+            bottom = copper[min(left[-1] + 1, copper.index(bottom))]
         hi, lo = min(layers, key=copper.index), max(layers, key=copper.index)
         stub = max(delays.via_length(top, hi) or 0.0, delays.via_length(lo, bottom) or 0.0)
         out.append((items[idx].index, (top, bottom), tuple(sorted(layers, key=copper.index)), stub))
@@ -122,6 +127,7 @@ def via_stub(board: Board, constraints: Constraints) -> CheckResult:
                 if stub <= g.max_stub.value + 1e-9:
                     continue
                 via = board.vias[index]
+                drilled = f" back-drilled on {', '.join(via.cut)}" if via.cut else ""
                 findings.append(
                     Finding(
                         rule_id="t2.via_stub",
@@ -138,8 +144,8 @@ def via_stub(board: Board, constraints: Constraints) -> CheckResult:
                         unit="mm",
                         source=str(g.max_stub.source),
                         message=(
-                            f"group {g.name}: via {span[0]}-{span[1]} used on {', '.join(layers)}; "
-                            f"stub {stub:.3f} mm, limit {g.max_stub.given}; backdrill not modelled"
+                            f"group {g.name}: via {'-'.join(via.layers)}{drilled} used on {', '.join(layers)}; "
+                            f"stub {stub:.3f} mm, limit {g.max_stub.given}"
                         ),
                     )
                 )

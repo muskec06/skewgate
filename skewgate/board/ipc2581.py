@@ -41,6 +41,7 @@ from skewgate.board.model import (
     Via,
     Zone,
 )
+from skewgate.board.rings import bored
 
 _UNITS = {"MILLIMETER": 1.0, "MICRON": 0.001, "INCH": 25.4, "MILS": 0.0254}
 _COPPER = {"CONDUCTOR": "signal", "SIGNAL": "signal", "PLANE": "power", "MIXED": "mixed", "CONDFILM": "signal"}
@@ -472,6 +473,8 @@ class _Reader:
             if net is not None and net not in net_order:
                 net_order.append(net)
 
+        back = self._back_specs()
+        cuts: dict[tuple[int, int], dict[str, float]] = {}
         voids: dict[str, list[tuple[str | None, list[XY]]]] = {la: [] for la in self.negative}
         contacts: dict[str, set[str]] = {la: set() for la in self.negative}
 
@@ -532,6 +535,10 @@ class _Reader:
                     if drill and tag == "Hole":
                         plating = (el.get("platingStatus") or "PLATED").upper()
                         holes.append((ref, self.pt(el), _f(el, "diameter") * self.mm, net, plating))
+                        if any(s.get("id") in back for s in _kids(el, "SpecRef")):
+                            at = holes[-1][1]
+                            named = (back.get(s.get("id", ""), ()) for s in _kids(el, "SpecRef"))
+                            cuts[_key(at.x, at.y)] = {la: 0.0 for on in named for la in on}
                     elif layer is None:
                         continue
                     elif layer in voids:
@@ -593,6 +600,7 @@ class _Reader:
                     pad(el, layer, net, plating == "VIA")
         told = {_key(h[1].x, h[1].y) for h in stacked}  # the drill layer names them again, without a net
         holes = [*stacked, *(h for h in holes if _key(h[1].x, h[1].y) not in told)]
+        holes, bores = self._back_drills(holes, cuts)
         stackup, thickness = self.stackup()
         board = Board(
             version=0,
@@ -620,7 +628,15 @@ class _Reader:
                 fill = Fill(layer=la, xy=_one_contour([edge, *(ring for _, ring in voids[la])]))
                 zones.append(Zone(net=net, layers=(la,), outline=_points(edge), fills=(fill,)))
         unknown = tuple(la for la in self.negative if la not in known)
-        return board.model_copy(update={"zones": tuple(zones), "unknown_planes": unknown})
+        board = board.model_copy(update={"zones": tuple(zones), "unknown_planes": unknown})
+        cut_vias = {i: b for i, v in enumerate(board.vias) if (b := bores.get(_key(v.position.x, v.position.y)))}
+        cut_pads = {
+            (f, p): b
+            for f, part in enumerate(board.footprints if bores else ())
+            for p, pad in enumerate(part.pads)
+            if pad.drill and (b := bores.get(_key(pad.position.x, pad.position.y)))
+        }
+        return bored(board, cut_vias, cut_pads)
 
     def _outline(self, poly: ET.Element) -> tuple[Point, ...]:
         pts: list[XY] = []
@@ -777,6 +793,45 @@ class _Reader:
                 if value:
                     out[rd.get("name", "")] = value
         return out
+
+    def _back_specs(self) -> dict[str, tuple[str, ...]]:
+        """Spec name -> copper layers that its back drill cuts: from its first layer up to the one it must not cut."""
+        order = list(self.copper.values())
+        out: dict[str, tuple[str, ...]] = {}
+        for spec in _walk(self.root, "Spec"):
+            named: dict[str, str] = {}
+            for b in _kids(spec, "Backdrill"):
+                for prop in _kids(b, "Property"):
+                    if la := self.copper.get(prop.get("layerOrGroupRef", "")):
+                        named[(b.get("type") or "").upper()] = la
+            if {"START_LAYER", "MUST_NOT_CUT_LAYER"} <= named.keys():
+                a, b = order.index(named["START_LAYER"]), order.index(named["MUST_NOT_CUT_LAYER"])
+                out[spec.get("name", "")] = tuple(order[a:b] if a <= b else order[b + 1 : a + 1])
+        return out
+
+    def _back_drills(
+        self, holes: list[_Hole], cuts: dict[tuple[int, int], dict[str, float]]
+    ) -> tuple[list[_Hole], dict[tuple[int, int], dict[str, float]]]:
+        """The holes without the back drills, and by place layer -> diameter of what cuts the barrel there: `cuts`,
+        from specs, and wider unplated holes over a part of the board at the place of a plated one."""
+        order = list(self.copper.values())
+        plated = {_key(h[1].x, h[1].y): h[2] for h in holes if h[4] != "NONPLATED"}
+        out = {k: dict(v) for k, v in cuts.items() if v and k in plated}
+        rest: list[_Hole] = []
+        for h in holes:
+            at = _key(h[1].x, h[1].y)
+            ends = [self.copper.get(n, n) for n in self.spans[h[0]]]
+            if h[4] != "NONPLATED" or h[2] <= plated.get(at, math.inf) or not {*ends} <= {*order}:
+                rest.append(h)
+                continue
+            a, b = sorted(order.index(e) for e in ends)
+            if b - a + 1 == len(order):
+                rest.append(h)
+                continue
+            there = out.setdefault(at, {})
+            for la in order[a : b + 1]:
+                there[la] = max(h[2], there.get(la, 0.0))
+        return rest, out
 
     def _vias(self, holes: list[_Hole], via_pads: dict[tuple[int, int], dict[str, float]]) -> tuple[Via, ...]:
         order = list(self.copper.values())

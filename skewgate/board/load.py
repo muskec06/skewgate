@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
-from skewgate.board.graphics import copper_graphics, drawn_pad, pad_zones, unread
+from skewgate.board.graphics import back_drills, copper_graphics, drawn_pad, pad_zones, unread
 from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
     Arc,
@@ -31,7 +31,7 @@ from skewgate.board.model import (
     Via,
     Zone,
 )
-from skewgate.board.rings import with_rings
+from skewgate.board.rings import bored, with_rings
 from skewgate.board.sexpr import Node, SExprError, atoms, child, children, number, parse, value
 
 # KiCad 6 (20211014) is the oldest layout we read; KiCad 7-10 share it (D-017, D-045, D-059).
@@ -198,6 +198,8 @@ class _Reader:
         self.pad_copper: list[Zone] = []  # shapes of custom pads, collected with the footprints
         self.trimmed_vias: dict[int, frozenset[str]] = {}  # copper only where something joins them -> sure layers
         self.trimmed_pads: dict[tuple[int, int], frozenset[str]] = {}
+        self.bored_vias: dict[int, dict[str, float]] = {}  # layers that a back drill cuts -> its diameter
+        self.bored_pads: dict[tuple[int, int], dict[str, float]] = {}
         self.filled = any(child(z, "filled_polygon") for z in children(root, "zone"))
         self.layers = self._layers()
         self.copper = tuple(layer.name for layer in self.layers if layer.is_copper)
@@ -306,6 +308,8 @@ class _Reader:
             sure = _sure_layers(pad, (self.copper[0], self.copper[-1])) if drill_args else None
             if sure is not None:
                 self.trimmed_pads[(number_of_part, len(pads))] = sure
+            if bores := back_drills(pad, self.copper)[0]:
+                self.bored_pads[(number_of_part, len(pads))] = bores
             layers = self.expand(atoms(child(pad, "layers") or ["layers"]))
             own = {la: n for la, n in _per_layer(pad, self.copper).items() if la in layers}
             shapes = {la: _pad_shape(n, turn) for la, n in own.items()}
@@ -426,6 +430,8 @@ class _Reader:
                 sure = _sure_layers(node, vias[-1].layers)
                 if sure is not None:
                     self.trimmed_vias[len(vias) - 1] = sure
+                if bores := back_drills(node, self.copper)[0]:
+                    self.bored_vias[len(vias) - 1] = bores
             elif key == "footprint":
                 footprints.append(self._footprint(node, len(footprints)))
             elif key == "zone":
@@ -450,7 +456,7 @@ class _Reader:
             zones=tuple(zones),
             unread=unread(self.root, self.net_of, self.copper),
         )
-        return with_rings(board, self.trimmed_vias, self.trimmed_pads)
+        return bored(with_rings(board, self.trimmed_vias, self.trimmed_pads), self.bored_vias, self.bored_pads)
 
 
 # -- .kicad_pro (JSON) ---------------------------------------------------------

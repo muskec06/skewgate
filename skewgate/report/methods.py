@@ -9,6 +9,7 @@ from __future__ import annotations
 
 KICAD_DRC = "kicad-cli-drc"
 CONNECTIVITY = "connectivity"
+CUT_LAYER = "back-drilled-layer"
 IN_FOREIGN_FILL = "in-foreign-fill"
 COPPER_OVERLAP = "copper-overlap"
 ROUTED_DELAY = "routed-delay"
@@ -29,6 +30,7 @@ STUB_RESONANCE = "stub-quarter-wave"
 
 METHODS: dict[str, str] = {
     KICAD_DRC: "KiCad's own DRC, run as `kicad-cli pcb drc` (subprocess); value as KiCad reports it",
+    CUT_LAYER: "copper layers that a back drill cuts while a track or pad of the net joins the barrel there",
     CONNECTIVITY: "pads, tracks, vias and zones joined by touching copper per net; open = more than one island",
     IN_FOREIGN_FILL: "tracks, arcs (points at most 0.1 mm apart), via and pad centres of other nets inside a zone fill",
     COPPER_OVERLAP: "how far tracks, arcs, vias and pads of two nets lie over each other on a layer; fills left out",
@@ -37,7 +39,7 @@ METHODS: dict[str, str] = {
     LAYER_ROLE: "tracks found on a layer whose role in the constraints is plane",
     ZONE_UNDER_TRACK: "track points at most 0.1 mm apart tested against the reference nets' copper on adjacent layers: "
     "the fills in the board file, else zone outlines; longest gap",
-    VIA_STUB: "via barrel length below the deepest copper layer the net uses at that via",
+    VIA_STUB: "via barrel length beyond the last copper layer the net uses at that via, up to the end of a back drill",
     TRACK_STUB: "track length from a free end back to the last pad, area, junction or via that leads on",
     CROSSTALK_SCREEN: "closed-form bound from gap, height and coupled length; calibrated on the 2D solve in range",
     DECOUPLING_COUNT: "capacitors (C*, power and ground pad) per device, each given to the nearest power pin",

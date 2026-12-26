@@ -55,6 +55,7 @@ class _Vias:
             self.plane[n, la][mine] = self.planes.around(at[mine], n, la)
             size = np.asarray([v.diameter(la) / 2 for v in board.vias if v.net == n], dtype=np.float64)
             self.joined[n, la][own] = self.planes.joins(at[own], size, n, la)
+            self.joined[n, la] &= np.asarray([la not in v.cut for v in board.vias], dtype=np.bool_)
 
     def refs(self, layer: str, via: int) -> dict[str, set[str]]:
         """Reference layer -> nets with a plane around the via on the copper layers next to `layer`."""

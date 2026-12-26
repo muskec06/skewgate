@@ -5,7 +5,14 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 ## Unreleased
 
+### Added
+
+- Check t1.back_drill: back drills that cut a layer where a track or pad of the net joins the via or pad (D-284).
+
 ### Changed
+
+- Back drills of vias and pads are read (KiCad 10 and IPC-2581): t2.via_stub counts the barrel up to the end of the drill, a layer that is
+  drilled no longer connects, and the planes have the drill's hole (D-284).
 
 - Vias and pads with their own copper per layer (KiCad padstacks) are read as they are and no longer named as "not checked"; pads of IPC-2581
   files keep a shape of their own per layer (D-283).

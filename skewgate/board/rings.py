@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
 """Vias and pads that keep their copper only on the layers where something joins them (KiCad "remove unused layers",
-D-278). The file names the layers joined by zones; tracks are looked up here."""
+D-278): the file names the layers joined by zones; tracks are looked up here. And those that a back drill cuts
+(D-284)."""
 
 from __future__ import annotations
 
@@ -77,4 +78,35 @@ def with_rings(
             kept = tuple(r for r in pad.rings if r[0] not in dict(bare))
             new_pads[p] = pad.model_copy(update={"rings": (*kept, *bare)})
         parts[f] = parts[f].model_copy(update={"pads": tuple(new_pads)})
+    return board.model_copy(update={"vias": tuple(new_vias), "footprints": tuple(parts)})
+
+
+def bored(
+    board: Board, vias: Mapping[int, Mapping[str, float]], pads: Mapping[tuple[int, int], Mapping[str, float]]
+) -> Board:
+    """The board with `cut` of these vias and pads (footprint, pad): layer -> diameter of the back drill, 0 if the file
+    gives none. A drill wider than the copper on its layer leaves its hole there."""
+    if not vias and not pads:
+        return board
+    copper = board.copper_layers
+    new_vias = list(board.vias)
+    for i, bores in vias.items():
+        v = new_vias[i]
+        lo, hi = sorted(copper.index(la) if la in copper else 0 for la in v.layers)
+        span = copper[lo : hi + 1]
+        cut = tuple(la for la in span if la in bores)
+        rings = v.rings
+        if any(bores[la] > v.diameter(la) for la in cut):
+            named = {la for la, _ in v.rings} if v.rings else set(span)
+            rings = tuple((la, max(v.diameter(la), bores.get(la, 0.0))) for la in span if la in named or la in cut)
+        new_vias[i] = v.model_copy(update={"cut": cut, "rings": rings})
+    parts = list(board.footprints)
+    for (f, p), bores in pads.items():
+        pad = parts[f].pads[p]
+        cut = tuple(la for la in copper if la in bores and la in pad.layers)
+        wide = {la: bores[la] for la in cut if bores[la] > max(pad.on(la).size)}
+        rings = (*(r for r in pad.rings if r[0] not in wide), *wide.items())
+        stack = tuple(s for s in pad.stack if s[0] not in wide)
+        new = pad.model_copy(update={"cut": cut, "rings": rings, "stack": stack})
+        parts[f] = parts[f].model_copy(update={"pads": (*parts[f].pads[:p], new, *parts[f].pads[p + 1 :])})
     return board.model_copy(update={"vias": tuple(new_vias), "footprints": tuple(parts)})

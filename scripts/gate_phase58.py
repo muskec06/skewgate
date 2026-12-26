@@ -10,8 +10,9 @@ Parts (all must pass):
    with today's run: nothing new, gone or changed.
 3. Drawn copper: on five boards all track segments are rewritten as graphic lines with their net; open nets and
    routed length per net and layer stay the same (D-255). Without these lines more nets are open.
-4. Named: a curve and a back-drilled via on a group net show in the report's "not checked"; a board without copper
-   layers is refused; a stackup of equal dielectrics is named, here only on artix-dc-scm (D-255, D-257).
+4. Named: a curve and a back drill that takes nothing away, on a group net, show in the report's "not checked"; a
+   board without copper layers is refused; a stackup of equal dielectrics is named, here only on artix-dc-scm (D-255,
+   D-257).
 5. Two readers: the fixtures and zynq7020-som, exported by kicad-cli as IPC-2581, give the open nets, the vias, the
    routed length per net and layer and the pad angles of the KiCad file (D-257).
 6. Gate 57's stubs, returns, sheets and to_fill, gate 56's report_first, gate 55's packs, parts and no_pack, gate 53's
@@ -145,11 +146,11 @@ def named(boards: dict[str, tuple[Path, Board, Constraints]]) -> dict[str, objec
     net = next(s.net for s in board.segments if s.net and any(fnmatch.fnmatchcase(s.net, p) for p in patterns))
     shape = "(pts (xy 0 0) (xy 1 0) (xy 1 1) (xy 2 1)) (stroke (width 0.1) (type solid))"
     curve = f'(gr_curve {shape} (layer "F.Cu") (net "{net}"))'
-    via = f'(via (at 0 0) (size 0.5) (drill 0.2) (backdrill (size 0.3) (layers "B.Cu" "In1.Cu")) (net "{net}")'
+    via = f'(via (at 0 0) (size 0.5) (drill 0.2) (backdrill (size 0.2) (layers "B.Cu" "In1.Cu")) (net "{net}")'
     via += ' (layers "F.Cu" "B.Cu"))'
     more = _load(text[: text.rstrip().rindex(")")] + curve + via + ")\n")
     lines = not_checked(more, constraints, (1, 2, 3), ())
-    seen = [w for w in ("a curve", "a back-drilled via") if any(w in x and str(net) in x for x in lines)]
+    seen = [w for w in ("a curve", "a back drill") if any(w in x and str(net) in x for x in lines)]
     try:
         _load('(kicad_pcb (version 20260206) (generator "pcbnew"))\n')
         empty = "read"
