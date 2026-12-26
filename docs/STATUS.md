@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | a0270ba |
-| [04-release-0240](steps/phase-68/04-release-0240.md) | done | HASH |
+| [04-release-0240](steps/phase-68/04-release-0240.md) | done | 6b6dc39 |
 | [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
 
 ## Open items
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-release-0240 — done (HASH)
+### 04-release-0240 — done (6b6dc39)
 - What exists: version 0.24.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.23.0.json (run with the code of b5bfe11)
 - Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md
 - Run: uv run pytest -q tests/test_findings_diff.py

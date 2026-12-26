@@ -12,7 +12,7 @@ of 30 min. Version 0.24.0 is numbered. Reading a file now takes longer than any 
 | 68/01 joins-faster | 799785d | which copper touches: a quarter of the time |
 | 68/02 slowest-checks | 6ee5ea8 | t1.short about half the time on the largest files |
 | 68/03 shorter-gate-chain | a0270ba | shared parts run once, boards are read only when needed |
-| 68/04 release-0240 | HASH | version 0.24.0, not published (D-093) |
+| 68/04 release-0240 | 6b6dc39 | version 0.24.0, not published (D-093) |
 
 ## Measurements
 | Metric | Value | Previous | Target |
