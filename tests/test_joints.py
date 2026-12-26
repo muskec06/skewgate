@@ -8,9 +8,10 @@ from itertools import combinations, pairwise
 import numpy as np
 import pytest
 
-from skewgate.board import graph
+from skewgate.board import graph, planes
 from skewgate.board.graph import Edges, Floats, Item, in_polygon, touches, touching_pairs, zones_overlap
 from skewgate.board.model import Board, Fill, Zone
+from skewgate.board.shorts import shorts
 from skewgate.checks.t2 import track_stub
 from tests.fixtures.builder import BoardBuilder
 
@@ -104,3 +105,39 @@ def test_points_that_an_item_holds() -> None:
         for item in items:
             want = [k for k, (x, y) in enumerate(points.tolist()) if track_stub._holds(item, (x, y), grow)]  # pyright: ignore[reportPrivateUsage]
             assert track_stub._held(item, points, grow) == want  # pyright: ignore[reportPrivateUsage]
+
+
+def test_points_over_many_areas() -> None:
+    """From MANY areas on the points are sorted once; the answer is that of each area asked alone."""
+    rng = np.random.default_rng(6)
+    points = rng.uniform(-20, 20, (3000, 2))
+    rings = [_star(12, 50 + k, tuple(rng.uniform(-18, 18, 2).tolist()), 4.0) for k in range(2 * planes.MANY)]
+    for some in (rings[: planes.MANY - 1], rings):
+        fills = tuple(Fill(layer="F.Cu", xy=tuple(r.ravel().tolist())) for r in some)
+        zone = Zone(net="A", layers=("F.Cu",), outline=(), fills=fills)
+        board = BoardBuilder().net("A").build().model_copy(update={"zones": (zone,)})
+        want = np.any([graph.inside(points, r) for r in some], axis=0)
+        assert (planes.Planes(board, ["A"]).over(points, ["A"], ["F.Cu"]) == want).all() and want.any()
+
+
+def test_distance_to_an_outline() -> None:
+    ring = _star(300, 7)
+    points = np.random.default_rng(8).uniform(-12, 12, (200, 2))
+    closed = [*map(tuple, ring.tolist()), tuple(ring[0].tolist())]
+    want = np.asarray([min(graph._seg_dist(tuple(p), a, b) for a, b in pairwise(closed)) for p in points.tolist()])  # pyright: ignore[reportPrivateUsage]
+    for some in (points, points[:5]):
+        got = graph.nearest_edge(some, ring, 1.0)
+        near = want[: len(some)] <= 1.0
+        assert np.allclose(got[near], want[: len(some)][near]) and np.isinf(got[~near]).all()
+
+
+def test_turned_pads_side_by_side() -> None:
+    """Pads whose circles meet: the boxes asked first leave out no short, also on every layer of a through pad."""
+
+    def pairs(gap: float) -> list[tuple[str, int]]:
+        b = BoardBuilder().net("A", "B")
+        for net, x in (("A", 0.0), ("B", 1.0 + gap)):
+            b.pad(f"U{net}", "1", net, (x, 0.0), size=(1.0, 3.0), drill=0.4).pad(f"V{net}", "1", net, (x, 20.0))
+        return [(s.layer, s.count) for s in shorts(b.build())[0]]
+
+    assert pairs(-0.01) == [("F.Cu", 1)] and pairs(0.0) == [("F.Cu", 1)] and pairs(0.01) == []

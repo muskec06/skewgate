@@ -9,6 +9,7 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 - Finding which copper touches takes about a quarter of the time (t2.track_stub a third, t2.via_stub a tenth), t1.open_net two thirds; on
   one board with a plane of 290,000 corners t1.open_net went from 25 s to 3 s. No finding changes (D-287).
+- t1.short takes about half the time on the largest files, t1.stale_fill and t2.reference_plane less too. No finding changes (D-288).
 
 ## 0.23.0 — 2026-12-26
 

@@ -15,12 +15,13 @@ from statistics import median
 
 import numpy as np
 
-from skewgate.board.graph import EPS, XY, Bools, Floats, inside, nearest_edge
+from skewgate.board.graph import EPS, XY, Bools, Edges, Floats, inside, nearest_edge
 from skewgate.board.model import Board, Zone
 
 FILLED = "copper as filled in the board file"
 AROUND = 8  # points of the ring that says whether a hole has copper around it
 VOID_MM = 2.0  # a hole whose centre is farther from the copper lies outside the plane, not in a void of it
+MANY = 8  # from this many areas on `over` sorts the points once
 RING_MM = 0.1  # how far outside the void that ring lies
 OUTLINES = "no fill in the board file: zone outlines treated as filled, antipads and slots not seen"
 
@@ -48,11 +49,10 @@ class Planes:
         wanted = set(nets)
         zones = [z for z in board.zones if z.net in wanted]
         self.filled = bool(zones) and all(z.fills is not None for z in zones)
-        self._by_place: dict[tuple[str, str], list[tuple[Floats, Floats, Floats]]] = {}
+        self._by_place: dict[tuple[str, str], list[Edges]] = {}
         for zone in zones:
             for layer, corners in contours(zone):
-                box = (corners.min(axis=0), corners.max(axis=0), corners)
-                self._by_place.setdefault((zone.net or "", layer), []).append(box)
+                self._by_place.setdefault((zone.net or "", layer), []).append(Edges.of(corners))
 
     @property
     def note(self) -> str:
@@ -64,20 +64,31 @@ class Planes:
         on = tuple(layers)
         for net in nets:
             for layer in on:
-                for low, high, corners in self._by_place.get((net, layer), []):
-                    open_ = np.flatnonzero(~out & _in_box(points, low, high))
+                areas = self._by_place.get((net, layer), [])
+                rows = np.argsort(points[:, 0], kind="stable") if len(areas) >= MANY else None
+                at = points if rows is None else points[rows]
+                for area in areas:
+                    low, high = area.box()
+                    if rows is None:
+                        open_ = np.flatnonzero(~out & _in_box(points, low, high))
+                    else:  # those in the area's columns, then in its box
+                        first = int(np.searchsorted(at[:, 0], float(low[0])))
+                        last = int(np.searchsorted(at[:, 0], float(high[0]), "right"))
+                        open_ = rows[first:last][_in_box(at[first:last], low, high)]
+                        open_ = open_[~out[open_]]
                     if len(open_):
-                        out[open_] = inside(points[open_], corners)
+                        out[open_] = inside(points[open_], area)
         return out
 
     def distances(self, points: Floats, nets: Iterable[str], layer: str) -> Floats:
         """From points off the copper to its nearest edge, mm; infinite beyond VOID_MM."""
         out = np.full(len(points), np.inf)
         for net in nets:
-            for low, high, corners in self._by_place.get((net, layer), []):
+            for area in self._by_place.get((net, layer), []):
+                low, high = area.box()
                 near = np.flatnonzero(_in_box(points, low - VOID_MM, high + VOID_MM))
                 if len(near):
-                    out[near] = np.minimum(out[near], nearest_edge(points[near], corners, VOID_MM))
+                    out[near] = np.minimum(out[near], nearest_edge(points[near], area, VOID_MM))
         return out
 
     def around(self, points: Floats, net: str, layer: str) -> Bools:

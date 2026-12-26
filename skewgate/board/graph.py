@@ -256,15 +256,16 @@ class Edges:
         return low.min(axis=0), high.max(axis=0)
 
 
-def inside(points: Floats, poly: Floats) -> Bools:
+def inside(points: Floats, poly: Floats | Edges) -> Bools:
     """`in_polygon` for many points (IPC-2581 fills have thousands of vertices, D-175)."""
-    return _inside(points, Edges.of(poly))
+    return _inside(points, poly if isinstance(poly, Edges) else Edges.of(poly))
 
 
 def _inside(points: Floats, edges: Edges) -> Bools:
     if not len(points):
         return np.zeros(0, dtype=np.bool_)
-    edges = edges.beside(points.min(axis=0), points.max(axis=0))
+    if len(edges.a) > BLOCK:  # for a small fill the whole table is as quick as the choice
+        edges = edges.beside(points.min(axis=0), points.max(axis=0))
     if len(points) * len(edges.a) > BANDED:
         return _inside_banded(points, edges)
     a, b = edges.a, edges.b
@@ -285,7 +286,7 @@ def _inside_banded(points: Floats, edges: Edges) -> Bools:
     for k in range(0, len(rows), BAND_POINTS):
         part = rows[k : k + BAND_POINTS]
         ys = points[part, 1]
-        near = edges.meeting(-math.inf, ys[0], math.inf, ys[-1])
+        near = edges.meeting(points[part, 0].min() - EPS, ys[0], math.inf, ys[-1])
         a, b = near.a, near.b
         x, y = points[part, 0:1], points[part, 1:2]
         crossed = (a[:, 1] > y) != (b[:, 1] > y)
@@ -295,30 +296,36 @@ def _inside_banded(points: Floats, edges: Edges) -> Bools:
     return out
 
 
-def nearest_edge(points: Floats, poly: Floats, reach: float) -> Floats:
+def nearest_edge(points: Floats, poly: Floats | Edges, reach: float) -> Floats:
     """Distance of each point to the closed outline, infinite where it is more than `reach` away."""
-    return _nearest(points, Edges.of(poly), reach)
+    return _nearest(points, poly if isinstance(poly, Edges) else Edges.of(poly), reach)
 
 
 def _nearest(points: Floats, edges: Edges, reach: float) -> Floats:
     if not len(points):
         return np.zeros(0)
-    edges = edges.near(points.min(axis=0) - reach - EPS, points.max(axis=0) + reach + EPS)
+    if len(points) > BAND_POINTS:
+        edges = edges.near(points.min(axis=0) - reach - EPS, points.max(axis=0) + reach + EPS)
     out = np.full(len(points), np.inf)
     rows: Rows = np.argsort(points[:, 1], kind="stable")
     for k in range(0, len(rows), BAND_POINTS):
         part = rows[k : k + BAND_POINTS]
         p = points[part]
-        near = edges.near(p.min(axis=0) - reach - EPS, p.max(axis=0) + reach + EPS)
+        near = edges
+        if len(edges.a) > BLOCK:
+            near = edges.near(p.min(axis=0) - reach - EPS, p.max(axis=0) + reach + EPS)
         a = near.a
         if not len(a):
             continue
-        d = near.b - a
-        length2 = (d * d).sum(axis=1)
-        rel = p[:, None, :] - a[None, :, :]
-        t = np.clip((rel * d).sum(axis=2) / np.where(length2 == 0, 1.0, length2), 0.0, 1.0)
-        off = rel - t[:, :, None] * d
-        out[part] = np.sqrt((off * off).sum(axis=2).min(axis=1))
+        ax, ay = a[:, 0], a[:, 1]
+        dx, dy = near.b[:, 0] - ax, near.b[:, 1] - ay
+        length2 = dx * dx + dy * dy
+        x, y = p[:, 0:1] - ax, p[:, 1:2] - ay
+        t = (x * dx + y * dy) / np.where(length2 == 0, 1.0, length2)
+        np.minimum(np.maximum(t, 0.0, out=t), 1.0, out=t)
+        x -= t * dx
+        y -= t * dy
+        out[part] = np.sqrt((x * x + y * y).min(axis=1))
     out[out > reach] = np.inf
     return out
 

@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 04-release-0230 — done (341cd78)
+- What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
+- Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: the gate chain took 26.0 of 30 min in phase 66; the old/new comparison of 66/01 was repeated with separate code (b45b357 to 0afb32c): all 2253 findings the same
+
 ### 03-copper-without-a-net — done (73950ce)
 - What exists: model.py `Drawing`, `Board.drawings`; graphics.py `part_graphics`; shorts.py `_loose_board`, `_through`, `Short.through`, `Short.jumper`; tests/test_loose_copper.py
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.22.0.json (code of 0.22.0 is commit 5fa863f)

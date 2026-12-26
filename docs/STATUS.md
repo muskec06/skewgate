@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-68/02-slowest-checks](steps/phase-68/02-slowest-checks.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-68/03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-26-phase-67-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
 
@@ -87,7 +87,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
-| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | pending | |
+| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | HASH |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | pending | |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | pending | |
 | [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
@@ -108,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-slowest-checks — done (HASH)
+- What exists: shorts.py `_Depths`, `_boxes`; planes.py `Planes.over` with sorted points from `MANY` areas on; graph.py `inside`, `nearest_edge` take `Floats | Edges`; tests in tests/test_joints.py
+- Next step will use: scripts/run_gates.py, scripts/gate_alone.py, scripts/shared_runs.py; evals/gate_runs.json (alone 700 s, gates 45, 46, 64-67, 19)
+- Run: uv run pytest -q tests/test_joints.py
+- Decision: D-288
+- Open/problem: CPU s before -> after (the machine is noisy): t1.short 4.5 -> 2.5, 3.2 -> 1.3, 2.0 -> 1.0 (testcase1, 5, 6); t1.open_net 4.1 -> 2.1, t1.stale_fill 2.4 -> 1.6 (sdrgen2). Left alone: t2.impedance 4-6 s on flyby-fixture, all in the field solver; loading a file now takes longer than any check (up to 4 s)
+
 ### 01-joins-faster — done (799785d)
 - What exists: graph.py `Edges` (`near`, `beside`, blocks), `_overlap`, `on_area`, `_zone_joints`, `touching_pairs(items, zones=True)`; track_stub.py `_held`; tests/test_joints.py
 - Next step will use: own time per check without kicad.drc: t1.short, t1.stale_fill, t2.reference_plane, t2.impedance take 1-6 s each on the largest; `board/shorts.py` `_parts`, `_overlaps`; `board/foreign.py`; `board/planes.py`
@@ -121,9 +128,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 67
 - Decision: D-286 (phase 68)
 - Open/problem: the gate chain took 29.6 of 30 min; no further gate fits before 68/03
-
-### 04-release-0230 — done (341cd78)
-- What exists: version 0.23.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.22.0.json (run with the code of 5fa863f)
-- Next step will use: scripts/gate_phase66.py as the pattern (`copper_place`, `drawn_pads`), scripts/run_gates.py `EARLY`; commits of this phase in docs/reports/2026-12-26-phase-67-interim.md
-- Run: uv run pytest -q tests/test_findings_diff.py
-- Open/problem: the gate chain took 26.0 of 30 min in phase 66; the old/new comparison of 66/01 was repeated with separate code (b45b357 to 0afb32c): all 2253 findings the same

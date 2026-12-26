@@ -410,24 +410,41 @@ def _depth(a: _Part, b: _Part) -> float:
     return radius - apart
 
 
-def _fine(part: _Part) -> list[_Part]:
-    """The part of an arc in shorter chords; other parts as they are."""
-    if part.arc is None:
-        return [part]
-    arc, k, n = part.arc
-    points = arc_points(arc, n * FINE)[k * FINE : (k + 1) * FINE + 1]
-    return [replace(part, line=ab, arc=None) for ab in pairwise(points)]
+class _Depths:
+    """How far two parts overlap, worked out once per pair: a pad is the same part on all its layers, and two parts can
+    share several cells of the grid (D-288)."""
 
+    def __init__(self) -> None:
+        self._arcs: dict[int, list[XY]] = {}
+        self._known: dict[tuple[int, int], tuple[_Part, _Part, float]] = {}  # with the parts, so that ids stay theirs
 
-def _overlap(a: _Part, b: _Part) -> float:
-    if a.corners is None and b.corners is None:
-        p, q = (np.asarray([(*x.line[0], *x.line[1]) for x in _fine(part)], dtype=np.float64) for part in (a, b))
-        apart = _apart(np.repeat(p, len(q), axis=0), np.tile(q, (len(p), 1)))
-        return a.radius + b.radius - float(apart.min())
-    depth = _depth(a, b)
-    if (a.arc is None and b.arc is None) or depth < -TOUCH_MM - ARC_MM:
-        return depth
-    return max(_depth(x, y) for x in _fine(a) for y in _fine(b))
+    def of(self, a: _Part, b: _Part) -> float:
+        key = (id(a), id(b))
+        if key not in self._known:
+            self._known[key] = (a, b, self._overlap(a, b))
+        return self._known[key][2]
+
+    def _chords(self, part: _Part) -> list[tuple[XY, XY]]:
+        """The line of a part; that of an arc in shorter chords."""
+        if part.arc is None:
+            return [part.line]
+        arc, k, n = part.arc
+        if id(arc) not in self._arcs:  # the board holds its arcs
+            self._arcs[id(arc)] = arc_points(arc, n * FINE)
+        return list(pairwise(self._arcs[id(arc)][k * FINE : (k + 1) * FINE + 1]))
+
+    def _fine(self, part: _Part) -> list[_Part]:
+        return [part] if part.arc is None else [replace(part, line=ab, arc=None) for ab in self._chords(part)]
+
+    def _overlap(self, a: _Part, b: _Part) -> float:
+        if a.corners is None and b.corners is None:
+            p, q = (np.asarray([(*c, *d) for c, d in self._chords(part)], dtype=np.float64) for part in (a, b))
+            apart = _apart(np.repeat(p, len(q), axis=0), np.tile(q, (len(p), 1)))
+            return a.radius + b.radius - float(apart.min())
+        depth = _depth(a, b)
+        if (a.arc is None and b.arc is None) or depth < -TOUCH_MM - ARC_MM:
+            return depth
+        return max(_depth(x, y) for x in self._fine(a) for y in self._fine(b))
 
 
 def _ring(corners: Floats) -> list[tuple[XY, XY]]:
@@ -462,22 +479,38 @@ def _tied(board: Board) -> set[tuple[str, str]]:
     return out
 
 
-def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]]) -> Iterator[_Overlap]:
+def _boxes(parts: list[_Part], lines: Floats, reach: Floats) -> tuple[Floats, Floats]:
+    """The corners of the box around each part, with the distance at which it still touches another."""
+    low = np.minimum(lines[:, :2], lines[:, 2:]) - reach[:, None]
+    high = np.maximum(lines[:, :2], lines[:, 2:]) + reach[:, None]
+    for k, p in enumerate(parts):
+        if p.corners is not None:
+            low[k] = p.corners.min(axis=0) - p.corner - TOUCH_MM
+            high[k] = p.corners.max(axis=0) + p.corner + TOUCH_MM
+    return low, high
+
+
+def _overlaps(parts: list[_Part], layer: str, tied: set[tuple[str, str]], depths: _Depths) -> Iterator[_Overlap]:
     lines = np.asarray([(*p.line[0], *p.line[1]) for p in parts], dtype=np.float64)
     radius = np.asarray([p.radius for p in parts], dtype=np.float64)
     number = {n: i for i, n in enumerate(sorted({p.net for p in parts}))}
     curved = np.asarray([p.arc is not None for p in parts], dtype=np.bool_)
     reach = radius + TOUCH_MM + np.where(curved, ARC_MM, 0.0)
+    low, high = _boxes(parts, lines, reach)
     # of two loose lines only whether they touch counts, which the table below tells
     plain = [p.net.startswith(LOOSE) and p.corners is None and p.arc is None for p in parts]
     found: dict[tuple[int, int], _Overlap] = {}
     for i, j in _near(lines, reach, np.asarray([number[p.net] for p in parts], dtype=np.int64)):
         over = reach[i] + reach[j] - _apart(lines[i], lines[j])
-        for k in np.flatnonzero(over >= 0).tolist():
+        met = np.flatnonzero(over >= 0)
+        p, q = i[met], j[met]
+        # parts with corners came with the circle around them: whose boxes are apart do not overlap either
+        met = met[((low[p] <= high[q]) & (low[q] <= high[p])).all(axis=1)]
+        for k in met.tolist():
             a, b = sorted((parts[int(i[k])], parts[int(j[k])]), key=lambda p: p.net)
             if (a.net, b.net) in tied:
                 continue
-            depth = float(over[k]) - 2 * TOUCH_MM if plain[i[k]] and plain[j[k]] else _overlap(a, b)
+            depth = float(over[k]) - 2 * TOUCH_MM if plain[i[k]] and plain[j[k]] else depths.of(a, b)
             key = (a.owner, b.owner)
             if depth >= -TOUCH_MM and (key not in found or (-depth, a.line, b.line) < found[key].rank):
                 found[key] = _Overlap(layer, a, b, depth)
@@ -535,10 +568,11 @@ def shorts(board: Board) -> tuple[list[Short], int]:
     for layer, parts in _parts(loose)[0].items() if part_of else ():
         by_layer.setdefault(layer, []).extend(replace(p, owner=base + p.owner) for p in parts)
     touched: list[_Overlap] = []
+    depths = _Depths()
     pairs: dict[tuple[str, str], list[_Overlap]] = defaultdict(list)
     on: dict[str, set[str]] = defaultdict(set)  # net -> nets that it overlaps
     for layer in (la for la in board.copper_layers if la in by_layer):
-        for o in _overlaps(by_layer[layer], layer, tied):
+        for o in _overlaps(by_layer[layer], layer, tied, depths):
             if o.a.net.startswith(LOOSE):
                 touched.append(o)
             elif not (o.a.refdes and o.a.what == o.b.what):  # pads of one pin, whatever their nets are called
