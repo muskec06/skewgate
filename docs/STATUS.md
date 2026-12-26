@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-66/03-release-0220](steps/phase-66/03-release-0220.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-66/04-phase66-gate](steps/phase-66/04-phase66-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-25-phase-65-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
 
@@ -86,7 +86,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
 | [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | 5d342dd |
-| [03-release-0220](steps/phase-66/03-release-0220.md) | pending | |
+| [03-release-0220](steps/phase-66/03-release-0220.md) | done | HASH |
 | [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
 
 ## Open items
@@ -105,6 +105,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0220 — done (HASH)
+- What exists: version 0.22.0, CHANGELOG, tests/data/findings-0.21.0.json (code of 0.21.0, flyby-fixture, tier 2)
+- Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)
+- Run: uv run pytest -q -m package
+- Decision: none; not published (D-093)
+
 ### 02-drawn-pads-in-shorts — done (5d342dd)
 - What exists: board/shorts.py `_pad_shapes`, `_shape_parts`, `_inside`; model.py `Zone.part`, `Pad.chamfers`, `Pad.corner_ratio` of a custom pad's anchor; load.py `_chamfers`; ipc2581.py `_chamfered`
 - Next step will use: skewgate/__init__.py version, CHANGELOG "Unreleased", tests/data/findings-0.21.0.json (written by the code of b45b357)
@@ -118,10 +124,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_copper_place.py
 - Decision: D-280 (one picture of the copper for all checks)
 - Open/problem: t2.via_stub counts a through pad on all its layers as used; KiCad padstacks (own shape per layer) are read with one shape
-
-### 04-phase65-gate — done (7332eac)
-- What exists: scripts/gate_phase65.py (`shorts_found`) -> evals/phase65_gate.json PASS; phase-66 step files; phase report
-- Next step will use: docs/steps/phase-66/01-shifted-pads-and-rings.md; board/graph.py `_net_items`, `touches`; board/foreign.py; board/rings.py; Pad.offset, Pad.rings, Via.rings
-- Run: python3 scripts/run_gates.py 65
-- Decision: D-279 (phase 66)
-- Open/problem: when KiCad opens a file it gives a track that joins no pad of its net the net of the copper it lies on, so its DRC and its export do not show such a short; t1.short on the .kicad_pcb does

@@ -3,7 +3,10 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
-## Unreleased
+## 0.22.0 — 2026-12-26
+
+Phase 66 (not published to a package index, D-093). The checks take copper where the file has it. A run can lose false dead branches
+(t2.track_stub) and find shorts on pads that t1.short left out; on the nine boards of this repository no finding changes.
 
 ### Changed
 
