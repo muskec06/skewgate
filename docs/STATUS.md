@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-66/04-phase66-gate](steps/phase-66/04-phase66-gate.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-25-phase-65-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65
+**Next step:** [phase-67/01-padstacks](steps/phase-67/01-padstacks.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-26-phase-66-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66
 
 ## Phases
 
@@ -78,16 +78,18 @@ Rules: CLAUDE.md → "Session routine".
 | 63 | Copper that leads nowhere | 4 | done (gate PASS) |
 | 64 | How close to the limit | 4 | done (gate PASS) |
 | 65 | Files without a DRC | 4 | done (gate PASS) |
-| 66 | Copper where the file has it | 4 | active |
+| 66 | Copper where the file has it | 4 | done (gate PASS) |
+| 67 | Nothing left unread | 5 | active |
 
-## Phase 66 — Copper where the file has it
+## Phase 67 — Nothing left unread
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
-| [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | 5d342dd |
-| [03-release-0220](steps/phase-66/03-release-0220.md) | done | 5fa863f |
-| [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | pending | |
+| [01-padstacks](steps/phase-67/01-padstacks.md) | pending | |
+| [02-back-drills](steps/phase-67/02-back-drills.md) | pending | |
+| [03-copper-without-a-net](steps/phase-67/03-copper-without-a-net.md) | pending | |
+| [04-release-0230](steps/phase-67/04-release-0230.md) | pending | |
+| [05-phase67-gate](steps/phase-67/05-phase67-gate.md) | pending | |
 
 ## Open items
 
@@ -105,6 +107,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-phase66-gate — done (HASH)
+- What exists: scripts/gate_phase66.py (`copper_place`, `drawn_pads`) -> evals/phase66_gate.json PASS; phase-67 step files; phase report
+- Next step will use: docs/steps/phase-67/01-padstacks.md; board/graphics.py `unread`; board/load.py `_via`, `_footprint`; `Item.on`, `rings`
+- Run: python3 scripts/run_gates.py 66
+- Decision: D-282 (phase 67)
+- Open/problem: KiCad padstacks and back drills are named as unread in the report
+
 ### 03-release-0220 — done (5fa863f)
 - What exists: version 0.22.0, CHANGELOG, tests/data/findings-0.21.0.json (code of 0.21.0, flyby-fixture, tier 2)
 - Next step will use: scripts/gate_phase65.py as the pattern (`shorts_found`, `_written`); run_gates.py EARLY; board/graph.py `Item.on`; keep out/shared-runs (D-275)
@@ -117,10 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_short.py
 - Decision: D-281 (drawn pads by their outline)
 - Open/problem: 56 pads of testcase 5 stay left out (negative plane); copper without a net is not looked at
-
-### 01-shifted-pads-and-rings — done (1e7810d)
-- What exists: board/graph.py `Item.on(layer)`, `Item.middle`, `Item.rings`; model.py `Pad.middle`, `Via.diameter(layer)`; used by foreign.py, slots.py, return_via.py, length.py, track_stub.py, shorts.py; tests/test_copper_place.py
-- Next step will use: board/shorts.py `_pad_part`, `_parts`; zones with `drawn` (graphics.py `drawn_pad`, ipc2581.py); scratchpad list of public files
-- Run: uv run pytest -q tests/test_copper_place.py
-- Decision: D-280 (one picture of the copper for all checks)
-- Open/problem: t2.via_stub counts a through pad on all its layers as used; KiCad padstacks (own shape per layer) are read with one shape
