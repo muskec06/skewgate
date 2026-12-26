@@ -16,4 +16,4 @@
 | [01-shifted-pads-and-rings](steps/phase-66/01-shifted-pads-and-rings.md) | done | 1e7810d |
 | [02-drawn-pads-in-shorts](steps/phase-66/02-drawn-pads-in-shorts.md) | done | 5d342dd |
 | [03-release-0220](steps/phase-66/03-release-0220.md) | done | 5fa863f |
-| [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | done | HASH |
+| [04-phase66-gate](steps/phase-66/04-phase66-gate.md) | done | b9d8648 |

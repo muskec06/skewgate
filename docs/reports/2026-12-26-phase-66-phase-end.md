@@ -12,7 +12,7 @@ them, and t1.short looks at pads of a drawn shape. Version 0.22.0.
 | 66/01 shifted-pads-and-rings | 1e7810d | one picture of the copper for all checks (D-280) |
 | 66/02 drawn-pads-in-shorts | 5d342dd | drawn pads and areas by their outline (D-281) |
 | 66/03 release-0220 | 5fa863f | version 0.22.0 with a release note |
-| 66/04 phase66-gate | HASH | gate PASS; phase 67 written |
+| 66/04 phase66-gate | b9d8648 | gate PASS; phase 67 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

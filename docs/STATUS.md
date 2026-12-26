@@ -107,7 +107,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase66-gate — done (HASH)
+### 04-phase66-gate — done (b9d8648)
 - What exists: scripts/gate_phase66.py (`copper_place`, `drawn_pads`) -> evals/phase66_gate.json PASS; phase-67 step files; phase report
 - Next step will use: docs/steps/phase-67/01-padstacks.md; board/graphics.py `unread`; board/load.py `_via`, `_footprint`; `Item.on`, `rings`
 - Run: python3 scripts/run_gates.py 66
