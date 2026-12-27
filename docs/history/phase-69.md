@@ -16,4 +16,4 @@
 | [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
 | [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | c4e8a48 |
 | [03-release-0250](steps/phase-69/03-release-0250.md) | done | c12a680 |
-| [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | done | HASH |
+| [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | done | fde8828 |

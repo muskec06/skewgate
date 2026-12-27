@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-phase69-gate — done (HASH)
+### 04-phase69-gate — done (fde8828)
 - What exists: scripts/gate_phase69.py (`pads`, `moved`, `read_alike`, `reading`) -> evals/phase69_gate.json PASS; phase-70 step files; phase report
 - Next step will use: docs/steps/phase-70/01-corner-radii-of-ipc-2581.md; board/ipc2581.py `_shape`, model.py `Pad.corner_ratio`, `PadShape`
 - Run: python3 scripts/run_gates.py 69

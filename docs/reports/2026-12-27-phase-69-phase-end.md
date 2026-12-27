@@ -12,7 +12,7 @@ DRC; board files are read in two thirds of the time. Version 0.25.0. The gate fo
 | 69/01 pads-that-meet | 70e6c45 | pads are joined by their shapes, in either order |
 | 69/02 files-read-faster | c4e8a48 | the same board models in less time |
 | 69/03 release-0250 | c12a680 | version 0.25.0, not published (D-093) |
-| 69/04 phase69-gate | HASH | gate PASS; phase 70 written |
+| 69/04 phase69-gate | fde8828 | gate PASS; phase 70 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |
