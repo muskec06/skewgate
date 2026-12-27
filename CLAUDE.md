@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-None: phase 71 is finished, the owner chooses the next (docs/STATUS.md).
+Phase 72 — Second processor family: TI AM6x.

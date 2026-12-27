@@ -148,6 +148,45 @@ What 71/04 found on the public boards (7 files, 6 with tracks to the memory; cou
 
 Also asked for, no number that a tier 1 check can take: data on the top layer only, address on the bottom layer, spacing S-3S "wherever possible".
 
+## Processors, second family (phase-72/01)
+
+Looked up on 2026-12-27. TI Sitara AM6x is chosen (D-300).
+
+| Maker, family | Document | Opens without an account | Numbers | Public boards | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| TI AM62x, AM62Lx | SPRAD06C (March 2025) | yes, PDF on ti.com | DDR4 and LPDDR4 | 2 routed, DDR4 (BeaglePlay, PocketBeagle 2) | chosen |
+| TI AM62A, AM62P, AM62D | SPRAD66B (December 2024) | yes | LPDDR4 | none | chosen, no board |
+| TI AM64x, AM243x | SPRACU1A (June 2021) | yes | DDR4 and LPDDR4 | none | chosen, no board |
+| TI J722S (AM67x, TDA4VEN, TDA4AEN) | SPRACN9F (August 2024) | yes | LPDDR4 | 1 routed, LPDDR4 (BeagleY-AI) | chosen |
+| NXP i.MX 8M | IMX8MPHDG Rev 1.2 (January 2026) and others | no: nxp.com marks it "Account Required"; the copies in NXP's forum are older (Rev 0, 2021) | not read | 4 or more routed | open: needs an account of the owner and a look at its terms |
+| Microchip SAMA7 | AN4598 (SAMA7G54) | yes | impedance only, no length or skew | 1 | not usable |
+
+The three boards are on openbeagle.org as Allegro files (BeaglePlay as an Altium file too), CC BY 4.0 (PocketBeagle 2: CC BY-SA 4.0).
+`kicad-cli pcb import` reads all of them; the files from Allegro come without a stackup and show many shorts in t1.short that have to be
+looked at (72/03). The boards stay outside the repo.
+
+TI's limits. Skew in ps; "board" is processor pin to memory pin, "die" is with the processor's package, never the memory's.
+
+| Limit | DDR4: AM62x, AM64x (board) | LPDDR4: AM62x (die) | LPDDR4: AM62A, P, D (die) | LPDDR4: J722S (DQS and data: die) | LPDDR4: AM64x (board) |
+| --- | --- | --- | --- | --- | --- |
+| DQ, DM to DQS of the byte | 2 | DQ up to 150 longer, 49 shorter | DQ up to 150 longer, 50 shorter | 25 at most; DQS must be the shorter one (0 to 150) | 2 |
+| DQS P to N | 0.4 | 1.5 | 1.5 | 0.75 | 0.4 |
+| CK P to N | 0.8 (0.4 per piece) | 0.75 | 0.75 | 0.75 | 0.4 |
+| address, control to CK | 4 | +/-312.5 | +/-75 | 60; among themselves 30 | 3 |
+| CK minus DQS | - | 0 to 3 tCK | 0 to 3 tCK | at least 0 | - |
+| longest net | 500 | 450 | 250 | 300 | 500 |
+| vias per net: CK and address / data | 3 / 2 | 3 / 2 | 4 / 2 | 4 / 2 | 3 / 2 |
+| Pages | SPRAD06C 19-21; SPRACU1A 18-20 | SPRAD06C 27-29 | SPRAD66B 15-17 | SPRACN9F 16-18 | SPRACU1A 27-29 (3 also among the addresses) |
+
+Impedance, point to point: 40 ohm single, 80 ohm differential, +/-10 % (SPRAD06C Table 1-1, p. 5; SPRACN9F Table 1-1, with 35/70 and 70/140 ohm for
+the branches of a T). Ground is preferred as the reference; the memory's supply is allowed.
+
+To settle in 72/02:
+- The ps of the DDR4 tables are lengths: "1ps can be equated to 5 mils", stripline equivalent, microstrip divided by 1.1 (SPRAD06C p. 20 note 12).
+- LPDDR4 limits on AM62x and AM62A/P/D hold for a simulation; a layout tool should aim at less than 20 % of them (SPRAD06C p. 28 note 5).
+- SPRAD06C and SPRAD66B print the package delay of every DDR ball, per package. TI allows use "only for development of an application that
+  uses the TI products", so the tables do not go into the repo (D-096); a user can hand them over as a file, as for FPGAs.
+
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 
 Searched 2026-12-22 for values that t2.crosstalk can cite on DDR3/DDR4 lanes. Edge rate: found. Coupled-noise

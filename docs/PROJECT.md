@@ -141,6 +141,7 @@ step files of the next phase from this list.
 | 69 | Pads that meet, files read faster | joints of pads by their shapes; faster reading; version 0.25.0; gate |
 | 70 | Corners of IPC-2581 pads | corner radii from the file; version 0.26.0; gate |
 | 71 | First processor family: STM32MP | sources; limits in length; packs; public boards; version 0.27.0; gate |
+| 72 | Second processor family: TI AM6x | sources; packs; public boards; version 0.28.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

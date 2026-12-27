@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-stm32mp-boards — done (ef9f122)
+- What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
+- Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)
+- Run: uv run pytest -q tests/test_length_limits.py tests/test_stm32mp_packs.py
+- Decision: D-296 (nets not routed through), D-297 (package missing: warnings), D-298 (supply plane)
+- Open/problem: ST's zips with the package lengths: site down, terms unread, nothing downloaded; ask the owner at the gate. 247 public files: 23 differ, all by D-296/D-297; repo boards equal
+
 ### 03-stm32mp-packs — done (2cb86ce)
 - What exists: rules/stm32mp1-ddr3.yaml, stm32mp2-{ddr3,ddr4,lpddr4}.yaml, stm32mp21-{ddr3,ddr4,lpddr4}.yaml; constraints/init.py families stm32mp1, stm32mp2, stm32mp21 (`Family.processor`, `_memory_owner`); `DeviceRow.addr_cmd_lag`; min/max_delay take lengths (CLK 120 mm)
 - Next step will use: `skewgate constraints init` on the ST boards; of 131 public KiCad boards only the 8 files with an STM32MP changed (9 repo boards: findings equal)

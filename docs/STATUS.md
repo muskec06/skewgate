@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; ask the owner: a pilot, a second processor family, or stop (see "Next phase")
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-72/02-ti-packs](steps/phase-72/02-ti-packs.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-71-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
 
@@ -84,19 +84,24 @@ Rules: CLAUDE.md → "Session routine".
 | 69 | Pads that meet, files read faster | 4 | done (gate PASS) |
 | 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
+| 72 | Second processor family: TI AM6x | 5 | active |
 
-## Next phase — waits for the owner
+## Phase 72 — Second processor family: TI AM6x
 
-No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, (b) a second
-processor family (TI AM62x has an open guide with numbers, no public board to try it on), or (c) stop here. Also open: whether ST's zips with
-the package lengths may be downloaded and used, once their terms can be read. The session that gets the answer writes the step files of
-phase 72 and its table here, and adds the decision to DECISIONS.md.
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | HASH |
+| [02-ti-packs](steps/phase-72/02-ti-packs.md) | pending | |
+| [03-ti-boards](steps/phase-72/03-ti-boards.md) | pending | |
+| [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
+| [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
 
 ## Open items
 
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk judges no committed board (D-158, D-161): no cited DDR noise limit; with a rise time alone it lists the largest noise (D-197). Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
+- ST's package lengths for STM32MP are in zips whose terms could not be read (st.com did not answer on 2026-12-27); nothing downloaded.
 - The environment setup script was refreshed for KiCad 10; not yet seen in a fresh container.
 - Decided (owner delegated): no package-index release for now (D-093).
 
@@ -107,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 - openEMS lumped-port coupled-line runs (NEXT probes, then even/odd mode Z_in): Z_even = Z_odd even at a 0.05 mm gap; replaced by the 2D electrostatic solve (D-060)
 
 ## Handoff notes (last 3)
+
+### 01-processor-sources — done (HASH)
+- What exists: docs/triage/pack-sources.md "Processors, second family (phase-72/01)" with TI's numbers and pages; step files of phase 72
+- Next step will use: rules/stm32mp1-ddr3.yaml (`clock` and lag window), constraints/init.py `FAMILIES`, `Family.processor`, `ST_PACKS`; `Group.with_package` (lengths only today, checks/t1/skew.py `_undecided`)
+- Run: grep -n "Processors, second family" -A 45 docs/triage/pack-sources.md
+- Decision: D-300 (TI AM6x)
+- Open/problem: boards by `kicad-cli pcb import` from openbeagle.org (beagleplay, pocketbeagle-2, beagley-ai; LFS files); from Allegro no stackup and many shorts
 
 ### 06-phase71-gate — done (48550db)
 - What exists: scripts/gate_phase71.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase71_gate.json PASS; checks/t1/skew.py `_as_pairs`, `Member.pair_mm`; phase report
@@ -121,10 +133,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package; uv run pytest -q tests/test_findings_diff.py
 - Decision: none
 - Open/problem: tier 1 and 2 of 247 public files against 0.26.0: 25 differ (14 STM32MP, 11 with open memory nets); t1.skew no longer fails as a whole on one board with an open clock
-
-### 04-stm32mp-boards — done (ef9f122)
-- What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
-- Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)
-- Run: uv run pytest -q tests/test_length_limits.py tests/test_stm32mp_packs.py
-- Decision: D-296 (nets not routed through), D-297 (package missing: warnings), D-298 (supply plane)
-- Open/problem: ST's zips with the package lengths: site down, terms unread, nothing downloaded; ask the owner at the gate. 247 public files: 23 differ, all by D-296/D-297; repo boards equal
