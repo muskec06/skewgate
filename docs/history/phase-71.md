@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 06-phase71-gate — done (48550db)
+- What exists: scripts/gate_phase71.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase71_gate.json PASS; checks/t1/skew.py `_as_pairs`, `Member.pair_mm`; phase report
+- Next step will use: the owner's choice; `as_before` as the way to hold a board run against the code of an older version from git
+- Run: python3 scripts/run_gates.py 71
+- Decision: D-299 (a pair counts as the mean of P and N where limits are lengths; found while the gate was written, 0.27.0 was judged net by net)
+- Open/problem: no phase 72 is written. ST's package lengths: st.com still does not answer (2026-12-27), terms unread. KiCad and Altium rules hold each net of a pair by itself
+
 ### 05-release-0270 — done (702daeb)
 - What exists: version 0.27.0, CHANGELOG, tests/data/findings-0.26.0.json (written by the code of 1b1f0a5 on flyby-fixture, tier 2)
 - Next step will use: scripts/gate_phase70.py as the pattern (VERSION, old report 0.26.0); gate 71 step file

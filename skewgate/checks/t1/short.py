@@ -8,12 +8,13 @@ a net joins the nets that it touches (D-285)."""
 from __future__ import annotations
 
 from skewgate.board.model import Board
-from skewgate.board.shorts import Short, shorts
+from skewgate.board.shorts import Short, drilled, shorts
 from skewgate.checks.registry import CheckResult, check
 from skewgate.constraints.model import Constraints
 from skewgate.report import methods
 from skewgate.report.model import Finding, Severity
 
+DRILLED = 10  # through vias with another net's track in their hole, from which the file is doubted as a whole
 SOURCE = "copper of two nets does not touch unless a net tie joins them"
 
 
@@ -60,4 +61,11 @@ def short(board: Board, constraints: Constraints) -> CheckResult:
         note += f"; {len(found) - len(told)} pair(s) of nets joined between pads of one part, taken as meant: {ties}"
     if unknown:
         note += f"; {unknown} pad(s) left out, their shape is not known"
-    return CheckResult(findings, note=note)
+    doubt: tuple[str, ...] = ()
+    if sum(any(w.startswith("via") for w in s.what) for s in told) >= DRILLED and (n := drilled(board)) >= DRILLED:
+        doubt = (
+            f"kinds of the vias: {n} through vias have a track of another net in their hole, which no built board has. "
+            "A converter may have made blind and buried vias into through vias (kicad-cli does so with Allegro files); "
+            "then t1.short, t1.stale_fill and t2.via_stub findings at vias say nothing about the board",
+        )
+    return CheckResult(findings, note=note, not_checked=doubt)

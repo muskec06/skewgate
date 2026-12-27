@@ -75,7 +75,13 @@ def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], ru
     if board.unknown_planes:
         planes = ", ".join(f"{la} ({board.layer_aliases.get(la, la)})" for la in board.unknown_planes)
         out.append(
-            f"board file: negative planes without a net: {planes}; no gap in them and no net open there is judged"
+            f"board file: planes whose net the file does not give: {planes}; no gap in them and no net open there is "
+            "judged"
+        )
+    if board.adopted:
+        out.append(
+            f"board file: copper areas without a net, taken as the net whose vias alone stand in them: "
+            f"{'; '.join(board.adopted)}"
         )
     tracks = sum(s.net is not None for s in board.segments)
     if tracks and not any(p.net for p in board.pads):

@@ -66,7 +66,7 @@ def test_a_plane_without_a_net_is_named_and_not_judged(tmp_path: Path) -> None:
     assert board.unknown_planes == ("In1.Cu",)
     result = _open(board)
     assert {f.subject for f in result.findings} <= {f.subject for f in _open(known).findings}
-    (line,) = [x for x in not_checked(board, NONE, (1, 2, 3), ()) if "negative" in x]
+    (line,) = [x for x in not_checked(board, NONE, (1, 2, 3), ()) if "whose net the file does not give" in x]
     assert "In1.Cu (GND1)" in line
 
 

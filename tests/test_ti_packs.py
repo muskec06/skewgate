@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Mustafa Keceli
-"""phase-72/02 (D-300, D-301): TI's limits for AM6x processors, which parts get them, and a skew with two sides."""
+"""phase-72/02 and 72/03 (D-300 to D-302): TI's limits for AM6x processors, which parts get them,
+a skew with two sides, lengths as stripline."""
 
 from __future__ import annotations
 
@@ -43,6 +44,7 @@ PACK = {
     ("am64x", "lpddr4"): "ti-am64x-lpddr4",
     ("j722s", "lpddr4"): "ti-j722s-lpddr4",
 }
+# in ps; DDR4 as TI's lengths, 5 mil per ps:
 # DQ to DQS (low, high), address to CK, CK P to N, DQS P to N, least CK minus DQS, longest net; with the package
 LIMITS = {
     "ti-am62x-ddr4": (None, 2, 4, 0.8, 0.4, None, 500, False),
@@ -57,7 +59,9 @@ NETS = ("DQ0", "DQ1", "DQS0_P", "DQS0_N", *(f"CA{i}" for i in range(4)), "CK_P",
 @pytest.mark.parametrize("name", TI_PACKS)
 def test_limits(name: str) -> None:
     pack = load_pack(find_pack(name))
-    t = {g.name: {k: v.value for k, v in g.limits()} for g in pack.templates}
+    ddr4 = name.endswith("-ddr4")
+    scale = 5 * 0.0254 if ddr4 else 1
+    t = {g.name: {k: round(v.value / scale, 6) for k, v in g.limits()} for g in pack.templates}
     data, strobe = t["dq_lane"], t["dqs_pair"]
     assert LIMITS[name] == (
         data.get("min_skew"),
@@ -69,7 +73,8 @@ def test_limits(name: str) -> None:
         data["max_delay"],
         all(g.with_package for g in pack.templates),
     )
-    assert {v.unit for g in pack.templates for _, v in g.limits()} == {"ps"}
+    assert {v.unit for g in pack.templates for _, v in g.limits()} == {"mm" if ddr4 else "ps"}
+    assert {g.microstrip_factor for g in pack.templates} == {1.1 if ddr4 else None}
     ohms = [i.target.value for i in pack.impedance if i.target]
     assert ohms[:2] == [40, 80] and len(ohms) == (4 if name.startswith(("ti-am62a", "ti-j722s")) else 2)
 
@@ -216,3 +221,101 @@ def test_init_reads_back(tmp_path: Path) -> None:
     _add(b, "LP4_{f}")
     text = build(b.value("U1", "AM67A94").build(), "b.kicad_pcb").text
     assert "ti-j722s-lpddr4" in text and "min_skew" not in text  # the limits stay in the pack
+
+
+def _stripline(
+    tmp_path: Path, dq0: float, dq1: float, factor: str = "microstrip_factor: 1.1, ", stack: bool = True
+) -> Report:
+    """DQ0 of `dq0` mm on the top; DQ1 of `dq1` mm on an inner layer between short tracks; the strobe 30 mm."""
+    b = BoardBuilder()
+    for i, (n, x) in enumerate((("DQ0", dq0), ("DQS0_P", 30.0), ("DQS0_N", 30.0), ("DQ1", dq1))):
+        y = 3 * i
+        b.pad("U1", str(i), n, (0, y)).pad("U2", str(i), n, (x, y))
+        if n != "DQ1":
+            b.track(n, [(0, y), (x, y)])
+            continue
+        b.track(n, [(0, y), (1, y)]).via(n, (1, y)).track(n, [(1, y), (x - 1, y)], layer="In1.Cu")
+        b.via(n, (x - 1, y)).track(n, [(x - 1, y), (x, y)])
+    src = "source: {document: d, revision: '1', section: '1'}"
+    path = tmp_path / "s.yaml"
+    path.write_text(
+        "version: 1\nendpoints: {'*': [U1, U2]}\ngroups:\n"
+        f"  - {{name: DQ, nets: ['DQ[01]'], relative_to: DQS0, {factor}max_skew: 0.2 mm, {src}}}\n"
+        f"  - {{name: PAIR, nets: ['DQS0_*'], pairs: true, clock: DQ0, {factor}max_pair_skew: 0.2 mm, {src}}}\n"
+    )
+    board = b.build()
+    return run_board(board if stack else board.model_copy(update={"stackup": None}), "b", 1, path)
+
+
+def test_microstrip_counts_as_stripline(tmp_path: Path) -> None:
+    """30 mm on the top count as 27.27 mm; 33 mm there are 2.73 mm longer, not 3."""
+    (late, _) = [f for f in _stripline(tmp_path, 33.0, 30.0).findings if f.rule_id == "t1.skew"]
+    assert late.subject == "DQ0" and late.measured == pytest.approx(3 / 1.1, abs=0.001) and late.unit == "mm"
+    assert "microstrip length divided by 1.1" in late.message
+    raw = [f for f in _stripline(tmp_path, 33.0, 30.0, "").findings if f.subject == "DQ0"]
+    assert raw[0].measured == pytest.approx(3.0) and "microstrip" not in raw[0].message
+    inner = [f for f in _stripline(tmp_path, 30.0, 30.0).findings if f.subject == "DQ1"]
+    plain = [f for f in _stripline(tmp_path, 30.0, 30.0, "").findings if f.subject == "DQ1"]
+    # 28 mm of 30 on the inner layer are not divided; the vias count as they are in both
+    assert inner[0].measured and plain[0].measured
+    assert inner[0].measured - plain[0].measured == pytest.approx(28 * (1 - 1 / 1.1), abs=0.001)
+
+
+def test_lengths_need_no_stackup(tmp_path: Path) -> None:
+    """The lag of a clock without a limit is a delay: without a stackup it is left out, not the whole check."""
+    report = _stripline(tmp_path, 33.0, 30.0, stack=False)
+    assert [f.subject for f in report.findings if f.rule_id == "t1.skew"] == ["DQ0"]
+    (run,) = [c for c in report.checks if c.rule_id == "t1.skew"]
+    assert "PAIR not known without a stackup" in (run.note or "")
+    assert any("no stackup, the length of vias is not known: DQ1" in x for x in report.not_checked)
+
+
+def test_pair_skew_in_mm(tmp_path: Path) -> None:
+    report = _run(tmp_path, {"CK_N": 30.5}, "ti-am62x-ddr4")
+    (found,) = [f for f in report.findings if f.rule_id == "t1.pair_skew"]
+    assert (found.subject, found.unit, found.measured) == ("CK_N", "mm", pytest.approx(0.5 / 1.1, abs=0.001))
+    assert "P-N -0.45 mm, limit 0.1016 mm (4 mil)" in found.message
+
+
+def test_microstrip_factor_wants_lengths() -> None:
+    src = {"document": "d", "revision": "1", "section": "1"}
+    group = {"name": "G", "nets": ["DQ*"], "microstrip_factor": 1.1, "max_skew": "2 ps", "source": src}
+    with pytest.raises(ConstraintsError, match="microstrip_factor needs limits given as lengths"):
+        constraints_from_data({"version": 1, "groups": [group]}, "c.yaml")
+    group["max_skew"] = "10 mil"
+    c = constraints_from_data({"version": 1, "groups": [group]}, "c.yaml")
+    b = BoardBuilder().pad("U1", "1", "DQ0", (0, 0)).pad("U2", "1", "DQ0", (9, 0)).track("DQ0", [(0, 0), (9, 0)])
+    assert "count track on outer layers as shorter" in emit_kicad_dru(c, None, skew_sets(b.build(), c))
+    assert "microstrip length divided by 1.1" in emit_altium_rul(c)
+
+
+@pytest.mark.parametrize(("vias", "doubted"), [(9, False), (10, True)])
+def test_lost_blind_vias_are_named(tmp_path: Path, vias: int, doubted: bool) -> None:
+    """Tracks of another net through the holes of ten vias: the file is doubted, the findings stay."""
+    b = BoardBuilder()
+    for i in range(vias):
+        b.via("GND", (i, 0)).track(f"N{i}", [(i, -0.4), (i, 0.4)], layer="In1.Cu")
+    path = tmp_path / "c.yaml"
+    path.write_text("version: 1\n")
+    report = run_board(b.build(), "b", 1, path)
+    assert sum(f.rule_id == "t1.short" for f in report.findings) == vias
+    assert (
+        any(f"{vias} through vias have a track of another net in their hole" in x for x in report.not_checked)
+        == doubted
+    )
+
+
+def test_a_near_miss_of_the_hole_is_no_doubt(tmp_path: Path) -> None:
+    """Tracks that touch the ring alone are shorts like any other."""
+    b = BoardBuilder()
+    for i in range(12):
+        v = b.via("GND", (i, 0))
+        v.track(f"N{i}", [(i + 0.27, -0.4), (i + 0.27, 0.4)], layer="In1.Cu")
+    path = tmp_path / "c.yaml"
+    path.write_text("version: 1\n")
+    board = b.build()
+    size, hole = board.vias[0].size, board.vias[0].drill or 0
+    assert hole / 2 + board.segments[0].width / 2 < 0.27 < size / 2 + board.segments[0].width / 2
+    report = run_board(board, "b", 1, path)
+    assert sum(f.rule_id == "t1.short" for f in report.findings) == 12
+    assert not any("in their hole" in x for x in report.not_checked)

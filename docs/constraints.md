@@ -45,7 +45,7 @@ Which packs init picks (D-121):
 | Gowin GW2A, GW3A, GW5A | DDR3 | gowin-ddr3 | Gowin's lengths at the speed it gives (D-245); no family pack |
 | ST STM32MP13x, STM32MP15x | DDR3 | stm32mp1-ddr3 | ST's lengths, judged as lengths with the package (D-293, D-294); a processor: no family pack, no `fpga:` entry |
 | ST STM32MP23x, STM32MP25x; STM32MP21x | DDR3 / DDR4 / LPDDR4 | stm32mp2-ddr3, -ddr4, -lpddr4; stm32mp21-... | the same; STM32MP21x has a wider window for DQS to CLK |
-| TI AM62x, AM62Lx; AM64x, AM243x | DDR4 / LPDDR4 | ti-am62x-ddr4 for both; ti-am62x-lpddr4; ti-am64x-lpddr4 | TI's delays (D-300, D-301); a processor: no family pack; an `fpga:` entry only for package delays |
+| TI AM62x, AM62Lx; AM64x, AM243x | DDR4 / LPDDR4 | ti-am62x-ddr4 for both; ti-am62x-lpddr4; ti-am64x-lpddr4 | TI's limits: DDR4 as lengths, LPDDR4 as delays (D-300 to D-302); a processor: no family pack; an `fpga:` entry only for package delays |
 | TI AM62Ax, AM62Px, AM62Dx; J722S (AM67x, TDA4VEN, TDA4AEN) | LPDDR4 | ti-am62a-lpddr4; ti-j722s-lpddr4 | the same |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
@@ -211,7 +211,11 @@ four of a group are all delays or all lengths, and so are the last two. A length
 it (the finding says when they do not). Write the limit as the document gives it; skewgate does not turn a length
 into a delay (D-294). `with_package: true` says that the document counts the package in these limits: where the pads
 store no die length (a limit given as a length) or no package delay is known (a limit in ps, D-301), t1.skew and t1.clock_lag findings of the group are warnings and the report lists the group as not
-decided (D-297). `max_pair_skew` is a delay.
+decided (D-297). `max_pair_skew` is a delay or a length, on its own.
+
+`microstrip_factor: 1.1` is for a document that wants the length on outer layers divided by a factor before lengths are compared, as TI does
+for DDR4 (D-302): each track on an outer layer counts as its length divided by it, vias as they are. All limits of the group are then lengths.
+KiCad and Altium cannot count that way, so the exported files name these limits as left out.
 
 `min_skew` is for a document that allows more on one side than on the other: with `relative_to`, each net minus the reference must lie in
 [`min_skew`, `max_skew`]. TI's AM62x, for one, lets a DQ be 150 ps longer than its DQS and 49 ps shorter: `max_skew: 150 ps`,

@@ -39,6 +39,7 @@ class Member:
     info: NetLength
     package_ps: float | None = None
     pair_mm: float | None = None  # mean length of P and N, where the group's limits are lengths of pairs (D-299)
+    microstrip: float | None = None  # what the outer-layer track was divided by (D-302)
 
     def value(self, unit: str) -> float:
         """Delay, or for "mm" the length: track, via and the pads' die length (D-294)."""
@@ -52,6 +53,7 @@ class Member:
             base += (
                 "" if self.pair_mm is None else f"; the mean of P and N, this net {places(self.info.length_mm, unit)}"
             )
+            base += "" if self.microstrip is None else f"; microstrip length divided by {self.microstrip}"
         else:
             base = PKG_NOTE if self.package_ps is not None else DIE_NOTE if self.info.die_mm else NOTE
         series = [t for t in self.info.ties if t.startswith("R")]
@@ -115,6 +117,11 @@ def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | No
     return total
 
 
+def _delay(info: NetLength, pkg: dict[str, dict[str, float]]) -> float:
+    """Routed delay plus package delay; not a number without a stackup."""
+    return math.nan if info.delay_ps is None else info.delay_ps + (_package_ps(info, pkg) or 0.0)
+
+
 LOST = "\0"  # in place of a net name: the net the group is compared with is not routed through
 type _Left = dict[str, set[str]]  # why nets are not judged -> their names
 type _Lengths = dict[tuple[str, str] | None, dict[str, NetLength]]  # endpoints -> net -> its length
@@ -169,6 +176,8 @@ def _members(
     for g in spec.groups:
         ends = spec.endpoints_for(g.name)
         lengths = by_ends[ends]
+        if g.microstrip_factor is not None:
+            lengths = {n: _as_stripline(r, board, g.microstrip_factor) for n, r in lengths.items()}
         in_mm, needs_ps = unit_of(g) == "mm", _needs_ps(g)
 
         def why_left(r: NetLength, ends: tuple[str, str] | None = ends, g: Group = g) -> str | None:
@@ -187,7 +196,7 @@ def _members(
                 left.setdefault(why, set()).add(n)
                 gone.add(n)
                 continue
-            refs[f"{g.name}\0{n}"] = r.length_mm if in_mm else (r.delay_ps or 0.0) + (_package_ps(r, pkg) or 0.0)
+            refs[f"{g.name}\0{n}"] = r.length_mm if in_mm else _delay(r, pkg)
         members: list[Member] = []
         unread = False
         for net in matched[g.name]:
@@ -204,9 +213,9 @@ def _members(
                 continue
             routed = r.length_mm - r.die_mm
             extra = _package_ps(r, pkg)
-            delay = math.nan if r.delay_ps is None else r.delay_ps + (extra or 0.0)
+            delay = _delay(r, pkg)
             per_mm = r.delay_ps / routed if routed > 0 and r.delay_ps is not None else None
-            members.append(Member(net, delay, per_mm, r, extra))
+            members.append(Member(net, delay, per_mm, r, extra, microstrip=g.microstrip_factor))
         if g.pairs and (in_mm or _range_unit(g) == "mm"):
             whole, alone = _as_pairs(members, matched[g.name])
             # with a limit in ps beside it, half a pair is judged by itself
@@ -219,6 +228,13 @@ def _members(
         if members or not unread:
             out[g.name] = members
     return out, refs
+
+
+def _as_stripline(r: NetLength, board: Board, factor: float) -> NetLength:
+    """`r` with its track on the outer layers divided by `factor`; vias and die length stay (D-302)."""
+    outer = {board.copper_layers[0], board.copper_layers[-1]}
+    track = math.fsum(length for _, it, length in r.runs if outer & it.layers)
+    return replace(r, length_mm=r.length_mm - track * (1 - 1 / factor))
 
 
 def _as_pairs(members: list[Member], nets: list[str]) -> tuple[list[Member], set[str]]:
@@ -243,9 +259,10 @@ def unit_of(g: Group) -> str:
 
 
 def _needs_ps(g: Group) -> bool:
-    """A limit of the group is a delay, or its clock lag is listed without a limit."""
+    """A limit of the group is a delay, or its clock lag is listed without a limit and there is no limit in mm."""
     limits = (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay, g.min_clock_lag, g.max_clock_lag)
-    return any(x is not None and x.unit == "ps" for x in limits) or (g.clock is not None and g.match_unit is None)
+    units = {x.unit for x in limits if x is not None}
+    return "ps" in units or (g.clock is not None and not units)
 
 
 def _judges_delay(g: Group) -> bool:
@@ -305,6 +322,8 @@ def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
     if ck is None:
         return [], f"{g.name} {g.clock} not measured", None
     lags = [ck - m.value(unit) for m in ms]
+    if any(math.isnan(lag) for lag in lags):
+        return [], f"{g.name} not known without a stackup", None
     span = (min(lags), max(lags))
     lo_text, hi_text = places(span[0], unit, "+"), places(span[1], unit, "+")
     text = f"{g.name} {lo_text}" if lo_text == hi_text else f"{g.name} {lo_text} to {hi_text}"
@@ -456,7 +475,7 @@ def _bare(constraints: Constraints, members: dict[str, list[Member]], unit: str)
     """Names of the groups with a skew or lag limit in `unit` that _undecided leaves open for one of their nets."""
     out: set[str] = set()
     for g in constraints.spec.groups:
-        units = {g.match_unit, "ps" if g.max_pair_skew is not None else None}
+        units = {g.match_unit, g.max_pair_skew.unit if g.max_pair_skew is not None else None}
         if unit in units and any(_undecided(g, m, unit) for m in members.get(g.name, [])):
             out.add(g.name)
     return sorted(out)
@@ -551,7 +570,7 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
             mine.extend(pairs)
             if pairs and g.max_pair_skew is not None:
                 rows = [(j.measured, j.key[2]) for j in pairs]
-                out.margins.append(up_to("t1.pair_skew", g.name, rows, g.max_pair_skew.value, "ps"))
+                out.margins.append(up_to("t1.pair_skew", g.name, rows, g.max_pair_skew.value, g.max_pair_skew.unit))
         lag_found, lag_text, res.lags = _clock_lag(g, ms, refs)
         mine.extend(lag_found)
         if lag_found:
@@ -639,6 +658,9 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         note += f"; {tolerance}"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
+    if factors := sorted({g.microstrip_factor for g in constraints.spec.groups if g.microstrip_factor is not None}):
+        shown = ", ".join(str(f) for f in factors)
+        note += f"; track on outer layers counts as its length divided by {shown} where the maker's limits do so"
     if in_mm := sum(g.match_unit == "mm" for g in constraints.spec.groups):
         note += f"; {in_mm} with limits given as lengths, judged on track, via and stored die length"
     for unit, lags in sorted(verdicts.lags.items(), reverse=True):  # ps, mm
@@ -704,14 +726,18 @@ def _pair_findings(g: Group, ms: list[Member]) -> list[_Judged]:
         if other is None or other not in by_net or lim is None:
             continue
         p, n = by_net[net], by_net[other]
-        diff = p.delay - n.delay
+        diff = p.delay - n.delay if lim.unit == "ps" else p.info.length_mm - n.info.length_mm
         found = None
         if abs(diff) > lim.value + 1e-9:
             longer = p if diff > 0 else n
             offset = abs(diff) - lim.value
             sides = f"{net[-1]}-{other[-1]}" if net[-1].isalpha() else "(+ minus -)"
             text = f"pair {pair_base(net)} {sides} {diff:+.1f} ps, limit {lim} ({lim.given})"
-            found = _finding("t1.pair_skew", g, longer, abs(diff), lim, offset, text)
+            if lim.unit != "ps":
+                text = (
+                    f"pair {pair_base(net)} {sides} {places(diff, lim.unit, '+')} {lim.unit}, limit {lim} ({lim.given})"
+                )
+            found = _finding("t1.pair_skew", g, replace(longer, pair_mm=None), abs(diff), lim, offset, text)
         out.append(_Judged(("t1.pair_skew", g.name, net), abs(diff), found))
     return out
 

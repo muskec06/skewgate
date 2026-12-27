@@ -355,6 +355,8 @@ def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, c
         out.append(f"    reference: [{', '.join(_q(r) for r in template.reference)}]")
     if template.with_package:
         out.append("    with_package: true")
+    if template.microstrip_factor is not None:
+        out.append(f"    microstrip_factor: {template.microstrip_factor}")
     if rel:
         out.append(f"    relative_to: {_q(rel)}")
     if clock and any(getattr(template, f) is not None for f in ("min_clock_lag", "max_clock_lag")):

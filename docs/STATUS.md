@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-72/03-ti-boards](steps/phase-72/03-ti-boards.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-72/04-release-0280](steps/phase-72/04-release-0280.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-71-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
 
@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
 | [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
-| [03-ti-boards](steps/phase-72/03-ti-boards.md) | pending | |
+| [03-ti-boards](steps/phase-72/03-ti-boards.md) | done | HASH |
 | [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
 | [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
 
@@ -113,6 +113,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-ti-boards — done (HASH)
+- What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
+- Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303
+- Run: uv run pytest -q tests/test_ti_packs.py tests/test_adopt.py
+- Decision: D-302 (replaces part of D-301), D-303
+- Open/problem: 247 public files give the same tier-1 findings as before. An Altium import leaves areas without a fill where another area lies over them: t1.open_net reports them, true for the file. No public AM62x/AM62A LPDDR4 board
+
 ### 02-ti-packs — done (17a9de8)
 - What exists: rules/ti-{am62x-ddr4,am62x-lpddr4,am62a-lpddr4,am64x-lpddr4,j722s-lpddr4}.yaml, constraints/init.py `TI_PACKS` and 4 families, `Group.min_skew` (schema, t1.skew, exports), `_undecided` for ps, package delay file by pin function
 - Next step will use: `skewgate constraints init` on the 3 boards; `fpga:` entry with `package_delays` (pin,min_ps,max_ps)
@@ -126,10 +133,3 @@ States: pending · partial · done · skipped · deferred
 - Run: grep -n "Processors, second family" -A 45 docs/triage/pack-sources.md
 - Decision: D-300 (TI AM6x)
 - Open/problem: boards by `kicad-cli pcb import` from openbeagle.org (beagleplay, pocketbeagle-2, beagley-ai; LFS files); from Allegro no stackup and many shorts
-
-### 06-phase71-gate — done (48550db)
-- What exists: scripts/gate_phase71.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase71_gate.json PASS; checks/t1/skew.py `_as_pairs`, `Member.pair_mm`; phase report
-- Next step will use: the owner's choice; `as_before` as the way to hold a board run against the code of an older version from git
-- Run: python3 scripts/run_gates.py 71
-- Decision: D-299 (a pair counts as the mean of P and N where limits are lengths; found while the gate was written, 0.27.0 was judged net by net)
-- Open/problem: no phase 72 is written. ST's package lengths: st.com still does not answer (2026-12-27), terms unread. KiCad and Altium rules hold each net of a pair by itself

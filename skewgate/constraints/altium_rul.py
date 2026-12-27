@@ -97,6 +97,8 @@ class _Writer:
             self.unsupported.append(f"net class {nc.name}: via size (set a RoutingVias rule by hand)")
 
     def group(self, g: Group, package: str | None) -> None:
+        if g.microstrip_factor is not None:
+            package = f"limits for microstrip length divided by {g.microstrip_factor}"
         if package is not None:  # a matched-length rule would count the routed track alone (D-169)
             limits = (("skew", g.max_skew), ("min", g.min_delay), ("max", g.max_delay), ("pair skew", g.max_pair_skew))
             left = ", ".join(f"{what} {lim.given}" for what, lim in limits if lim is not None)

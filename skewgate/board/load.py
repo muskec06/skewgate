@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 from typing import Any, cast
 
+from skewgate.board.adopt import with_nets
 from skewgate.board.graphics import back_drills, copper_graphics, drawn_pad, pad_zones, part_graphics, unread
 from skewgate.board.ipc2581 import Ipc2581Error, is_ipc2581, load_ipc2581
 from skewgate.board.model import (
@@ -472,6 +473,7 @@ class _Reader:
             drawings=tuple(drawn[3] + self.drawings),
             unread=unread(self.root, self.net_of, self.copper),
         )
+        board = with_nets(board)
         return bored(with_rings(board, self.trimmed_vias, self.trimmed_pads), self.bored_vias, self.bored_pads)
 
 

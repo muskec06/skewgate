@@ -1,5 +1,5 @@
 # LPDDR4 rule pack for TI AM64x and AM243x (SPRACU1A).
-# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300, D-301). Net names and lanes are those of rules/lpddr4.yaml.
+# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300 to D-302). Net names and lanes are those of rules/lpddr4.yaml.
 version: 1
 pack:
   name: ti-am64x-lpddr4

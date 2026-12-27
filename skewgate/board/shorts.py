@@ -558,6 +558,31 @@ def _inside(parts: list[_Part]) -> Iterator[tuple[_Part, _Part, float]]:
             yield p, edge, min(wide, wide / 2 + far) if wide else far
 
 
+def drilled(board: Board) -> int:
+    """How many through vias have a track of another net in their hole. No built board has one: the file has lost what
+    kind of via it was (phase-72/03)."""
+    first, last = board.copper_layers[0], board.copper_layers[-1]
+    vias = [v for v in board.vias if v.net and v.drill and {first, last} <= set(v.layers)]
+    if not vias:
+        return 0
+    vias.sort(key=lambda v: v.position.x)
+    x = np.array([v.position.x for v in vias], dtype=float)
+    y = np.array([v.position.y for v in vias], dtype=float)
+    hole = np.array([(v.drill or 0.0) / 2 for v in vias], dtype=float)
+    hit: set[int] = set()
+    for s in board.segments:
+        if not s.net:
+            continue
+        reach = s.width / 2 + float(hole.max())
+        lo, hi = np.searchsorted(x, [min(s.start.x, s.end.x) - reach, max(s.start.x, s.end.x) + reach])
+        dx, dy = s.end.x - s.start.x, s.end.y - s.start.y
+        px, py = x[lo:hi] - s.start.x, y[lo:hi] - s.start.y
+        along = np.clip((px * dx + py * dy) / (dx * dx + dy * dy or 1.0), 0.0, 1.0)
+        near = np.hypot(px - along * dx, py - along * dy) < s.width / 2 + hole[lo:hi] - 0.001
+        hit |= {k for k in range(int(lo), int(hi)) if near[k - int(lo)] and vias[k].net != s.net}
+    return len(hit)
+
+
 def shorts(board: Board) -> tuple[list[Short], int]:
     """The places where two nets overlap, and the number of pads whose shape is not known. Left out: nets that a net tie
     joins, and a pad of a pin that is free by the file, unless two other nets meet on it."""

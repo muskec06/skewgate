@@ -162,8 +162,8 @@ Looked up on 2026-12-27. TI Sitara AM6x is chosen (D-300).
 | Microchip SAMA7 | AN4598 (SAMA7G54) | yes | impedance only, no length or skew | 1 | not usable |
 
 The three boards are on openbeagle.org as Allegro files (BeaglePlay as an Altium file too), CC BY 4.0 (PocketBeagle 2: CC BY-SA 4.0).
-`kicad-cli pcb import` reads all of them; the files from Allegro come without a stackup and show many shorts in t1.short that have to be
-looked at (72/03). The boards stay outside the repo.
+`kicad-cli pcb import` reads all of them; the files from Allegro come without a stackup and show many shorts in t1.short that were
+looked at in 72/03 (below). The boards stay outside the repo.
 
 TI's limits. Skew in ps; "board" is processor pin to memory pin, "die" is with the processor's package, never the memory's.
 
@@ -182,13 +182,23 @@ Impedance, point to point: 40 ohm single, 80 ohm differential, +/-10 % (SPRAD06C
 the branches of a T). Ground is preferred as the reference; the memory's supply is allowed.
 
 Settled in 72/02 (D-301):
-- The ps of the DDR4 tables are compared with the solved delay. TI also gives them as lengths ("1ps can be equated to 5 mils", stripline
-  equivalent, microstrip divided by 1.1; SPRAD06C p. 20 note 12); on common materials that is some 15 % stricter.
+- (Replaced in 72/03, D-302.) The ps of the DDR4 tables stand for lengths: "1ps can be equated to 5 mils", stripline equivalent, microstrip
+  divided by 1.1 (SPRAD06C p. 20 notes 10 and 12). The DDR4 pack has them as mil, with `microstrip_factor: 1.1`.
 - LPDDR4 limits on AM62x and AM62A/P/D hold for a simulation; a layout tool should aim at less than 20 % of them (SPRAD06C p. 28 note 5). The
   packs take the limits and say so.
 - A limit with two sides is `max_skew` with `min_skew`. The packs with "die" count the package; without package delays their findings are warnings.
 - SPRAD06C and SPRAD66B print the package delay of every DDR signal, per package. TI allows use "only for development of an application that
   uses the TI products", so the tables do not go into the repo (D-096); a user can hand them over as a file, by ball or by pin function.
+
+Seen on the three boards (phase-72/03, D-302, D-303). Counts are about the files and skewgate, not about the designs:
+- Allegro files with blind, buried or stacked vias: `kicad-cli pcb import` makes them all through vias. The shorts (399 and 1,524) lie at such
+  vias, and KiCad's own DRC reports shorts there too. 155 and 656 vias have another net's track in their hole; the report now says so under "not checked".
+- The same board from Allegro and from Altium: 2 shorts in both, at connector pads whose inner-layer size was probably lost. From Allegro 31 more came
+  from two ground planes without a net; the net is now taken from the vias in them. From Altium one ground plane was poured again without its
+  net: that layer counts as not known now (open nets 21, now 12). The 12 left are supply areas the converter left without a fill.
+- With TI's DDR4 ps held against the solved delay 9 data nets of one board were over by up to 1.4 ps; as lengths none is.
+- Files from Allegro have no stackup, so nets with vias are not judged there; with an assumed stackup, in a copy outside the repo, all groups are.
+- Package delays: no public board with an AM62x or AM62A and LPDDR4 was found, so no verdict on them could be compared.
 
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 

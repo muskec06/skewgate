@@ -197,7 +197,9 @@ class Group(_Entry):
     min_delay: Match | None = None
     max_delay: Match | None = None
     with_package: bool = False  # the document counts the package in these lengths: undecided without it (D-297)
-    max_pair_skew: Delay | None = None
+    max_pair_skew: Match | None = None
+    # lengths of this group count as stripline: track on an outer layer is divided by this (TI: 1.1, D-302)
+    microstrip_factor: float | None = Field(default=None, ge=1)
     max_stub: Length | None = None  # via stub length (t2.via_stub)
     max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)
     rise_time: Delay | None = None  # aggressor edge rate; without max_crosstalk the largest noise is only listed
@@ -226,6 +228,9 @@ class Group(_Entry):
             raise ValueError("min_delay and max_delay of a group are both delays or both lengths")
         if self.min_delay and self.max_delay and self.min_delay.value > self.max_delay.value:
             raise ValueError("min_delay is larger than max_delay")
+        own = (*self._matched(), self.max_pair_skew, self.min_delay, self.max_delay)
+        if self.microstrip_factor is not None and any(x is not None and x.unit != "mm" for x in own):
+            raise ValueError("microstrip_factor needs limits given as lengths")
         if self.rise_time is None and self.max_crosstalk is not None:
             raise ValueError("max_crosstalk needs rise_time")
         if self.max_return_via is not None and not self.reference:

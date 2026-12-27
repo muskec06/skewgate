@@ -1,5 +1,5 @@
 # LPDDR4 rule pack for TI AM62Ax, AM62Px and AM62Dx (SPRAD66B).
-# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300, D-301). Net names and lanes are those of rules/lpddr4.yaml.
+# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300 to D-302). Net names and lanes are those of rules/lpddr4.yaml.
 version: 1
 pack:
   name: ti-am62a-lpddr4
@@ -64,7 +64,7 @@ impedance:
     source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 1-1, p. 4: point to point 40 / 80 ohm, +/-10 %"}
   - name: ti-am62a-lpddr4-ca
     layers: ["*.Cu"]
-    nets: ["*CA[0-9]*", "*CA_[AB][0-9]*", "*CA[AB][0-9]*", "*CKE*", "*CS*"]
+    nets: ["*CA[0-9]*", "*CA_[AB][0-9]*", "*CA[AB][0-9]*", "*CKE*", "*CS*", "*CK_*", "*CK[0-9]*", "*CK[PN]*", "*CLK*"]
     target: 54.25 ohm  # feed 35, branches 70 ohm, 10 % each: 31.5 to 77 ohm
     tolerance: 42 %
     verified: true

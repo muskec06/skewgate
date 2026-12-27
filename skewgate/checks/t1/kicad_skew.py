@@ -26,6 +26,9 @@ def _package(end: str, package: dict[str, dict[str, float]]) -> float:
     return package.get(ref, {}).get(pin, 0.0)
 
 
+AS_STRIPLINE = "its limits count track on outer layers as shorter than it is"
+
+
 def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
     """Per group with a delay limit: its nets with the reference nets, and what keeps KiCad from holding it."""
     spec = constraints.spec
@@ -45,7 +48,7 @@ def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
         # KiCad adds the pads' die length itself when a rule is in mm; delays of the package matter in ps alone
         in_ps = any(x is not None and x.unit == "ps" for x in (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay))
         obstacle: str | None = None
-        off_pads: str | None = None
+        off_pads: str | None = AS_STRIPLINE if g.microstrip_factor is not None else None
         for r in net_lengths(board, nets, ends):
             on = [e.partition(".")[0] for e in r.ends]
             if not in_ps:

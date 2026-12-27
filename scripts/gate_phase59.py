@@ -158,7 +158,7 @@ def allegro(boards: Loaded) -> dict[str, object]:
     where = {model[n] for n in layers}
     filled = {la for z in read["relief"].zones if z.net == GROUND and z.fills for la in z.layers}
     none = constraints_from_data({"version": 1})
-    line = [x for x in not_checked(read["bare"], none, (1, 2, 3), ()) if "negative planes without a net" in x]
+    line = [x for x in not_checked(read["bare"], none, (1, 2, 3), ()) if "planes whose net the file does not give" in x]
     row = {
         "planes": len(layers) > 1,
         "relief_open_same": _open(read["relief"]) == before,
