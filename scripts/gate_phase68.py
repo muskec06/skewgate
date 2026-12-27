@@ -193,7 +193,7 @@ def _plain(items: list[Item]) -> set[tuple[int, int]]:
             z, k = (i, j) if i in rings else (j, i)
             hit = any(_joined(items[z], rings[z], items[k], la) for la in sorted(shared))
         else:
-            hit = touches(a, b) if a.bbox[0] <= b.bbox[0] else touches(b, a)  # of two pads the order can count
+            hit = touches(a, b)
         if hit:
             out.add((i, j))
     return out

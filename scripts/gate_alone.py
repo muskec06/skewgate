@@ -30,6 +30,7 @@ import gate_phase41
 import gate_phase47
 import gate_phase53
 import gate_phase68
+import gate_phase69
 import shared_runs
 
 
@@ -55,6 +56,7 @@ PARTS: tuple[Callable[[], dict[str, object]], ...] = (
     gate_phase38.solved_crosstalk,
     gate_phase41.ranking,
     gate_phase68.speed,
+    gate_phase69.reading,
     gate_phase19.openems_twice,
     reader_and_tier2,
 )
