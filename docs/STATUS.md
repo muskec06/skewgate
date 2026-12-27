@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
-| [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | HASH |
+| [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | ef9f122 |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
 
@@ -112,7 +112,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-stm32mp-boards — done (HASH)
+### 04-stm32mp-boards — done (ef9f122)
 - What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
 - Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)
 - Run: uv run pytest -q tests/test_length_limits.py tests/test_stm32mp_packs.py

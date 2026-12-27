@@ -12,7 +12,7 @@ of skewgate that touch every maker's boards when they are partly routed. FPGA bo
 | 71/01 processor-sources | 1a315fe | STM32MP chosen: open guides with numbers, public boards to try them on |
 | 71/02 limits-in-length | 3eb4c8b | a limit given as a length is judged on lengths |
 | 71/03 stm32mp-packs | 2cb86ce | seven packs, parts known to init |
-| 71/04 stm32mp-boards | HASH | findings of the public boards looked at, four causes of wrong ones removed or named |
+| 71/04 stm32mp-boards | ef9f122 | findings of the public boards looked at, four causes of wrong ones removed or named |
 
 ## Measurements
 | Metric | Value | Previous | Target |
