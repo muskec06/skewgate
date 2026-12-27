@@ -90,7 +90,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | HASH |
+| [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
 | [02-ti-packs](steps/phase-72/02-ti-packs.md) | pending | |
 | [03-ti-boards](steps/phase-72/03-ti-boards.md) | pending | |
 | [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
@@ -113,7 +113,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-processor-sources — done (HASH)
+### 01-processor-sources — done (dc2dcfa)
 - What exists: docs/triage/pack-sources.md "Processors, second family (phase-72/01)" with TI's numbers and pages; step files of phase 72
 - Next step will use: rules/stm32mp1-ddr3.yaml (`clock` and lag window), constraints/init.py `FAMILIES`, `Family.processor`, `ST_PACKS`; `Group.with_package` (lengths only today, checks/t1/skew.py `_undecided`)
 - Run: grep -n "Processors, second family" -A 45 docs/triage/pack-sources.md
