@@ -43,6 +43,8 @@ Which packs init picks (D-121):
 | Altera Cyclone V, Arria V (`5CE`, `5CG`, `5CS`, `5AG`, `5AS`) | DDR3 | altera-ddr3-balanced | no write leveling: the maker's table for balanced trees (D-245) |
 | Efinix Titanium, Topaz (`Ti...`, `TJ...`, `Tz...`) | LPDDR4 | efinix-lpddr4 | Efinix's limits (D-245); no family pack |
 | Gowin GW2A, GW3A, GW5A | DDR3 | gowin-ddr3 | Gowin's lengths at the speed it gives (D-245); no family pack |
+| ST STM32MP13x, STM32MP15x | DDR3 | stm32mp1-ddr3 | ST's lengths, judged as lengths with the package (D-293, D-294); a processor: no family pack, no `fpga:` entry |
+| ST STM32MP23x, STM32MP25x; STM32MP21x | DDR3 / DDR4 / LPDDR4 | stm32mp2-ddr3, -ddr4, -lpddr4; stm32mp21-... | the same; STM32MP21x has a wider window for DQS to CLK |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one
@@ -202,10 +204,10 @@ groups:
     source: {document: layout guide, revision: "1.0", section: "4.3"}
 ```
 
-`max_skew`, `min_clock_lag` and `max_clock_lag` take a delay (`5 ps`) or a length (`40 mil`, `1 mm`); one group
-holds one of the two. A length is compared with lengths: track plus via, plus the die length where the pads store
+`max_skew`, `min_clock_lag`, `max_clock_lag`, `min_delay` and `max_delay` take a delay (`5 ps`) or a length (`40 mil`, `1 mm`); the first
+three of a group are all delays or all lengths, and so are the last two. A length is compared with lengths: track plus via, plus the die length where the pads store
 it (the finding says when they do not). Write the limit as the document gives it; skewgate does not turn a length
-into a delay (D-294). `max_pair_skew`, `min_delay` and `max_delay` are delays.
+into a delay (D-294). `max_pair_skew` is a delay.
 
 `clock` (with `min_clock_lag` / `max_clock_lag`) names a net or a pair (`_P`/`_N`, `_T`/`_C`, `+`/`-`, `P`/`N`; `DQS_P0`/`DQS_N0` is the pair DQS0, D-224) whose delay,
 measured between the group's endpoints, minus each member's delay must lie in the window

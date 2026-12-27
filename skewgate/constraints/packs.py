@@ -161,12 +161,16 @@ def derive_groups(
         rel = None
         if derive.relative_to:
             rel, options = pick(derive.relative_to)
-            if rel is None:
+            if rel is None and template.max_skew is not None:
                 notes.append(f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; window skew used")
         update: dict[str, object] = {"name": name, "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
         update["relative_to"] = rel
-        if derive.clock:
-            clock, options = pick(derive.clock)
+        # a template that holds its nets behind the clock instead of around it takes the reference as its clock
+        behind = template.clock is not None and template.max_skew is None
+        if behind:
+            update["relative_to"] = None
+        if clocks := derive.clock or (derive.relative_to if behind else None):
+            clock, options = pick(clocks)
             update["clock"] = clock
             if clock is None:
                 update.update(min_clock_lag=None, max_clock_lag=None)

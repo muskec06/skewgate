@@ -116,6 +116,8 @@ class _Writer:
                     )
                 fields = [f"TOLERANCE={_mm(tol)}", "CHECKNETS=TRUE", "CHECKFROMTOS=FALSE", "CHECKDIFFPAIRS=FALSE"]
                 self.rule("MatchedLengths", f"{g.name} skew", scope(nets), fields, [g.max_skew])
+        if g.max_skew is None and not g.pairs and (g.min_clock_lag or g.max_clock_lag):
+            self.unsupported.append(f"group {g.name}: window behind {g.clock} (skewgate t1.clock_lag)")
         window = [(k, lim) for k, lim in (("MINLIMIT", g.min_delay), ("MAXLIMIT", g.max_delay)) if lim is not None]
         if window:
             sizes = [(k, self.length(lim)) for k, lim in window]

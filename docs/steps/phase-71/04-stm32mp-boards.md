@@ -12,3 +12,8 @@
 **Done when:** no false finding left without a known cause; pushed.
 
 **Out of scope:** judging the designs in the repo.
+
+**From 71/03:** a board file without a stackup (one of the four routed boards) skips t1.skew for want of eps_r, which a
+limit in mm does not need; judge what the via lengths allow.
+
+**Boards:** the four routed ones, and a fourth STM32MP2 board (armv, MP255, tracks present) that 71/01 did not count.

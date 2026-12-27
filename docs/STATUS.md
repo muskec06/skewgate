@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-71/03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-71/04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-70-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
@@ -91,7 +91,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
-| [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | pending | |
+| [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | HASH |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
@@ -112,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-stm32mp-packs — done (HASH)
+- What exists: rules/stm32mp1-ddr3.yaml, stm32mp2-{ddr3,ddr4,lpddr4}.yaml, stm32mp21-{ddr3,ddr4,lpddr4}.yaml; constraints/init.py families stm32mp1, stm32mp2, stm32mp21 (`Family.processor`, `_memory_owner`); `DeviceRow.addr_cmd_lag`; min/max_delay take lengths (CLK 120 mm)
+- Next step will use: `skewgate constraints init` on the ST boards; of 131 public KiCad boards only the 8 files with an STM32MP changed (9 repo boards: findings equal)
+- Run: uv run pytest -q tests/test_stm32mp_packs.py
+- Decision: D-295 (addresses behind the clock; an FPGA that has the memory comes first)
+- Open/problem: a board without a stackup skips t1.skew though its limits are in mm (71/04); not checked, said in the packs: second memory against the first, layers, S-3S
+
 ### 02-limits-in-length — done (3eb4c8b)
 - What exists: constraints/schema.py `Match` (max_skew, min/max_clock_lag in ps or mm), `Group.match_unit`; checks/t1/skew.py `Member.value(unit)`, `unit_of`; method `routed-length`; `DeviceRow.unit` (written only when mm)
 - Next step will use: `max_skew: 40 mil`, `max_clock_lag: 590 mil` in rules/stm32mp*.yaml; one group holds one unit
@@ -125,9 +132,3 @@ States: pending · partial · done · skipped · deferred
 - Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
 - Decision: D-293 (STM32MP, one family), D-294 (limits given as a length are judged as lengths)
 - Open/problem: lengths inside ST's packages are in Excel files of ST's example zips; terms of use not looked at (71/04). One of the four routed boards stores die lengths (32 pads)
-
-### 03-phase70-gate — done (008a8a4)
-- What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
-- Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
-- Run: python3 scripts/run_gates.py 70
-- Open/problem: no phase 71 is written; `corners` leaves out the three boards whose export takes kicad-cli minutes, and shapes other than circle, rectangle and oval

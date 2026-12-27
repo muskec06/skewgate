@@ -184,13 +184,18 @@ def _group(
     elif g.max_skew is not None:
         out += _silent(on_board, untimed) if g.max_skew.unit == "ps" else []
         out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
+    if g.max_skew is None and not g.pairs and (lag := [x for x in (g.min_clock_lag, g.max_clock_lag) if x is not None]):
+        given = " to ".join(x.given for x in lag)
+        out.append(
+            f"# group {g.name}: {given} shorter than {g.clock}: no such KiCad rule; checked by skewgate t1.clock_lag"
+        )
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
     package = sets[g.name].package if sets and g.name in sets else None
     if window and package:
         given = ", ".join(f"{kind} {lim.given}" for kind, lim in window)
         out.append(f"# group {g.name}: delay {given}: {package}; checked by skewgate t1.delay_range")
     elif window:
-        out += _silent(members, untimed)
+        out += _silent(members, untimed) if window[0][1].unit == "ps" else []
         for _, lim in window:
             out.append(f"# {lim.given} from {lim.source}")
         bounds = " ".join(f"({kind} {_num(lim)})" for kind, lim in window)

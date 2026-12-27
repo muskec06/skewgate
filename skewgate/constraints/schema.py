@@ -193,8 +193,8 @@ class Group(_Entry):
     reference: tuple[str, ...] = ()  # plane nets this group must run over (t2.reference_plane)
     relative_to: str | None = None
     max_skew: Match | None = None
-    min_delay: Delay | None = None
-    max_delay: Delay | None = None
+    min_delay: Match | None = None
+    max_delay: Match | None = None
     max_pair_skew: Delay | None = None
     max_stub: Length | None = None  # via stub length (t2.via_stub)
     max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)
@@ -216,6 +216,8 @@ class Group(_Entry):
             raise ValueError("relative_to needs max_skew")
         if self.max_pair_skew is not None and not self.pairs:
             raise ValueError("max_pair_skew needs pairs: true")
+        if self.min_delay and self.max_delay and self.min_delay.unit != self.max_delay.unit:
+            raise ValueError("min_delay and max_delay of a group are both delays or both lengths")
         if self.min_delay and self.max_delay and self.min_delay.value > self.max_delay.value:
             raise ValueError("min_delay is larger than max_delay")
         if self.rise_time is None and self.max_crosstalk is not None:

@@ -297,8 +297,11 @@ def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> t
             if ADDR_MARK in g.name.upper() and g.max_skew is not None and (w := results[g.name].worst) is not None
         ]
         worst = max(addr, default=None)  # by fraction of the limit, then name
-        spans = [s for g in groups if (s := results[g.name].lags) is not None]
-        windows = sorted({lag_window(g) for g in groups if g.clock is not None and results[g.name].lags is not None})
+        lags = [(g, s) for g in groups if (s := results[g.name].lags) is not None]
+        behind = [(g, s) for g, s in lags if ADDR_MARK in g.name.upper()]  # held behind the clock (ST), no strobes
+        strobes = [(g, s) for g, s in lags if ADDR_MARK not in g.name.upper()]
+        spans = [s for _, s in strobes]
+        windows = sorted({lag_window(g) for g, _ in strobes})
         rows.append(
             DeviceRow(
                 refdes=dev,
@@ -310,6 +313,11 @@ def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> t
                 clock_lag_min=round(min(s[0] for s in spans), 3) if spans else None,
                 clock_lag_max=round(max(s[1] for s in spans), 3) if spans else None,
                 clock_lag_window=", ".join(windows) if windows else None,
+                addr_cmd_lag=", ".join(
+                    f"{places(lo, unit, '+')} to {places(hi, unit, '+')} {unit}, window {lag_window(g)}"
+                    for g, (lo, hi) in behind
+                )
+                or None,
                 findings=sum(results[g.name].findings for g in groups),
                 unit=unit,
             )
@@ -602,8 +610,16 @@ def delay_range(board: Board, constraints: Constraints) -> CheckResult:
     for g in constraints.spec.groups:
         rows = [(j.measured, j.key[2]) for j in nominal if j.key[1] == g.name]
         if rows:
-            margins.append(between("t1.delay_range", g.name, rows, _value(g.min_delay), _value(g.max_delay), "ps"))
+            margins.append(
+                between(
+                    "t1.delay_range", g.name, rows, _value(g.min_delay), _value(g.max_delay), _range_unit(g) or "ps"
+                )
+            )
     return CheckResult(findings, note=tolerance, margins=tuple(margins))
+
+
+def _range_unit(g: Group) -> str | None:
+    return next((x.unit for x in (g.max_delay, g.min_delay) if x is not None), None)
 
 
 def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> list[_Judged]:
@@ -611,15 +627,15 @@ def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> l
     out: list[_Judged] = []
     for g in constraints.spec.groups:
         hi, lo = g.max_delay, g.min_delay
-        if hi is None and lo is None:
+        if (unit := _range_unit(g)) is None:
             continue
         for m in members[g.name]:
             found = None
-            if hi is not None and m.delay > hi.value + 1e-9:
-                text = f"delay {m.delay:.1f} ps above max {hi} ({hi.given})"
-                found = _finding("t1.delay_range", g, m, m.delay, hi, m.delay - hi.value, text)
-            elif lo is not None and m.delay < lo.value - 1e-9:
-                text = f"delay {m.delay:.1f} ps below min {lo} ({lo.given})"
-                found = _finding("t1.delay_range", g, m, m.delay, lo, m.delay - lo.value, text)
-            out.append(_Judged(("t1.delay_range", g.name, m.net), m.delay, found))
+            at = m.value(unit)
+            text = f"{'length' if unit == 'mm' else 'delay'} {places(at, unit)} {unit}"
+            if hi is not None and at > hi.value + 1e-9:
+                found = _finding("t1.delay_range", g, m, at, hi, at - hi.value, f"{text} above max {hi} ({hi.given})")
+            elif lo is not None and at < lo.value - 1e-9:
+                found = _finding("t1.delay_range", g, m, at, lo, at - lo.value, f"{text} below min {lo} ({lo.given})")
+            out.append(_Judged(("t1.delay_range", g.name, m.net), at, found))
     return out

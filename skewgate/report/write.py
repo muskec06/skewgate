@@ -62,6 +62,8 @@ def device_parts(d: DeviceRow) -> list[str]:
     addr = "-"
     if d.addr_cmd_skew is not None and d.addr_cmd_limit is not None:
         addr = f"{places(d.addr_cmd_skew, d.unit)} of {d.addr_cmd_limit:g} {d.unit} ({d.addr_cmd_group})"
+    elif d.addr_cmd_lag:
+        addr = f"CK minus addr/cmd {d.addr_cmd_lag}"
     lag = "-"
     if d.clock_lag_min is not None and d.clock_lag_max is not None:
         lo, hi = places(d.clock_lag_min, d.unit, "+"), places(d.clock_lag_max, d.unit, "+")

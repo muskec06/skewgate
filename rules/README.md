@@ -24,6 +24,9 @@ of the same name.
 | altera-ddr3.yaml, altera-ddr3-balanced.yaml | DDR3 on Altera FPGAs with and without write leveling (EMIF handbook vol. 2, 683385); derive rules of ddr3.yaml | skew, pairs; CK to DQS with leveling; no impedance |
 | efinix-lpddr4.yaml | LPDDR4 on Efinix Titanium and Topaz (UG-PCB-DDR-TI, UG-PCB-DDR-TZ); derive rules of lpddr4.yaml | skew, pairs, CK to DQS, length, impedance |
 | gowin-ddr3.yaml | DDR3 on Gowin GW2A, GW3A, GW5A (TN662); derive rules of ddr3.yaml, addresses matched to each other | skew, pairs, impedance |
+| stm32mp1-ddr3.yaml | DDR3/DDR3L on ST STM32MP13x and STM32MP15x (AN5692, AN5122); derive rules of ddr3.yaml, addresses held behind the clock | skew, address and DQS behind CLK, clock length, impedance; all as lengths |
+| stm32mp2-ddr3.yaml, -ddr4.yaml, -lpddr4.yaml | DDR3L, DDR4, LPDDR4 on ST STM32MP23x and STM32MP25x (AN5724) | skew, CLK to DQS, impedance; all as lengths |
+| stm32mp21-ddr3.yaml, -ddr4.yaml, -lpddr4.yaml | the same on STM32MP21x: a wider window for DQS to CLK | the same |
 | ultrascale-ddr3.yaml | DDR3 on UltraScale and UltraScale+, PL and PS (UG583 Tables 29-34, 40, 41) | skew, CK to DQS, impedance |
 
 A value is set to `verified: true` only after the owner has checked it

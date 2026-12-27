@@ -57,7 +57,7 @@ def test_length_units_and_explicit_source() -> None:
     [
         ({"groups": [{"name": "G", "nets": ["N"], "max_skew": "6 ps"}]}, "no source"),
         (_group(max_skew="6 ohm"), "expected a delay"),
-        (_group(max_delay="6 mm"), "expected a delay"),
+        (_group(pairs=True, max_pair_skew="6 mm"), "expected a delay"),
         (_group(max_skew=6), "needs a unit"),
         (_group(max_skew="6 parsecs"), "unknown unit"),
         (_group(max_skew="six ps"), "cannot read"),

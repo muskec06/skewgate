@@ -39,7 +39,7 @@ from pathlib import Path
 import yaml
 
 from skewgate.board.delay import StackupDelays
-from skewgate.board.model import Board
+from skewgate.board.model import Board, Footprint
 from skewgate.constraints.balls import aliases, renamed
 from skewgate.constraints.lanes import strobe_of
 from skewgate.constraints.lpballs import lpddr4_aliases, lpddr4s, memories
@@ -72,14 +72,17 @@ PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zyn
 LP_PACK = "lpddr4"
 LP_BITS = frozenset(range(6))  # CA0 to CA5
 POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polarfire-lpddr4"}
-MAKER_PACKS = ("altera-ddr3", "altera-ddr3-balanced", "efinix-lpddr4", "gowin-ddr3", *POLARFIRE.values())
+STM32MP2 = {k: f"stm32mp2-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
+STM32MP21 = {k: f"stm32mp21-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
+ST_PACKS = ("stm32mp1-ddr3", *STM32MP2.values(), *STM32MP21.values())
+MAKER_PACKS = ("altera-ddr3", "altera-ddr3-balanced", "efinix-lpddr4", "gowin-ddr3", *POLARFIRE.values(), *ST_PACKS)
 MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *MAKER_PACKS)
 AMD_PACKS = ("ddr3", "ddr4", LP_PACK)  # taken for a controller of any maker that has no pack of its own
 
 
 @dataclass(frozen=True)
 class Family:
-    """An FPGA family init recognises from a footprint (D-121)."""
+    """An FPGA or processor family init recognises from a footprint (D-121, D-293)."""
 
     label: str
     part: re.Pattern[str]  # searched in footprint value + library id
@@ -87,6 +90,7 @@ class Family:
     memory: dict[str, str]  # generic memory pack -> this vendor's pack, where one exists
     pin_files: str = "xdc"  # what t2.fpga_pins still needs from the user (named in init's note)
     ps_pack: str | None = None  # the processor's memory controller, where its limits are not the logic's
+    processor: bool = False  # no logic: memory limits alone, given as lengths with the package
 
     @property
     def amd(self) -> bool:
@@ -142,6 +146,17 @@ FAMILIES = {
         None,
         {"ddr3": "gowin-ddr3"},
     ),
+    "stm32mp1": Family(
+        "ST STM32MP13x or STM32MP15x",
+        re.compile(r"STM32MP1[35]\d", re.IGNORECASE),
+        None,
+        {"ddr3": "stm32mp1-ddr3"},
+        processor=True,
+    ),
+    "stm32mp2": Family(
+        "ST STM32MP23x or STM32MP25x", re.compile(r"STM32MP2[35]\d", re.IGNORECASE), None, STM32MP2, processor=True
+    ),
+    "stm32mp21": Family("ST STM32MP21x", re.compile(r"STM32MP21\d", re.IGNORECASE), None, STM32MP21, processor=True),
 }
 IGNORED_NETS = {"", "NC"}
 
@@ -408,7 +423,7 @@ def _flyby(
     first, dram = ends
     refs = _refs_by_net(board)
     p = load_pack(find_pack(pack)).for_topology(topology)
-    shared: list[tuple[Group, list[str], str | None]] = []  # template, nets, relative_to
+    shared: list[tuple[Group, list[str], str | None, str | None]] = []  # template, nets, relative_to, clock
     lane_groups: list[tuple[str, list[str]]] = []
     for d in p.derive:
         groups, _ = derive_groups(p, d, nets, prefix)
@@ -418,9 +433,9 @@ def _flyby(
                 lane_groups.append((g.name, raw))
             else:
                 template = next(t for t in p.templates if t.name == d.template)
-                shared.append((template.model_copy(update={"name": g.name}), raw, g.relative_to))
+                shared.append((template.model_copy(update={"name": g.name}), raw, g.relative_to, g.clock))
     lane_refs = {r for _, raw in lane_groups for n in raw for r in refs[n]}  # DQ/DM/DQS, not the bus
-    bus = [n for _, raw, _ in shared for n in raw]
+    bus = [n for _, raw, *_ in shared for n in raw]
     if not bus:
         return None
     devices = sorted(
@@ -439,10 +454,10 @@ def _flyby(
     others = [r for r in devices if r != dram]
     for k, ref in enumerate(others, 1):
         endpoints[f"*_D{k}"] = (first, ref)
-        for template, raw, rel in shared:
+        for template, raw, rel, clock in shared:
             reach = [n for n in raw if {first, ref} <= refs[n]]
             if reach:
-                lines += _group_lines(template, f"{template.name}_D{k}", reach, rel)
+                lines += _group_lines(template, f"{template.name}_D{k}", reach, rel, clock)
     shown = ", ".join([f"{dram} (D0)", *(f"{r} (D{k})" for k, r in enumerate(others, 1))])
     notes = [f"fly-by: {shown} share the address/command bus; *_D<n> groups measure to DRAM n, lanes to their DRAM"]
     return endpoints, lines, notes
@@ -699,7 +714,8 @@ def _tied_buses(
                 # the pack also derives g.name when nets on the FPGA side have pin names: one DRAM takes its place
                 name = g.name if len(ends) == 1 and g.name in at_load else f"{g.name}_{ref}"
                 endpoints[name] = (first, ref)
-                lines += _group_lines(template, name, sorted(reach), _tap(g.relative_to, ref, chains, own))
+                rel, clock = _tap(g.relative_to, ref, chains, own), _tap(g.clock, ref, chains, own)
+                lines += _group_lines(template, name, sorted(reach), rel, clock)
             if lost := [n for n in raw if n not in written]:
                 notes.append(f"group {g.name}: {', '.join(lost)} reach no DRAM pad and are not checked")
         shown = ", ".join(ends)
@@ -773,6 +789,15 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     return InitResult("\n".join(out), read.packs, [*read.notes, *notes])
 
 
+def _memory_owner(parts: list[tuple[str, Footprint]], lane: set[str]) -> tuple[str, Footprint] | None:
+    """The first FPGA; a processor (D-293) where there is none, or where it has the memory and the FPGA has not."""
+    logic = next((p for p in parts if not FAMILIES[p[0]].processor), None)
+    cpus = [p for p in parts if FAMILIES[p[0]].processor]
+    if logic and any(pad.net in lane for pad in logic[1].pads):
+        return logic
+    return next((p for p in cpus if any(pad.net in lane for pad in p[1].pads)), logic or next(iter(cpus), None))
+
+
 def _own_text(quoted: str, own: dict[str, str], real: set[str]) -> str:
     """A quoted net, glob of one net or pair base of the read names -> the board's own."""
     text = re.sub(r"\[([*?\[])\]", r"\1", quoted[1:-1].replace('\\"', '"').replace("\\\\", "\\"))
@@ -794,10 +819,8 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         mem = None
     if mem and not forced and _on_lpddr4(board, mem[1], wired):
         mem = (LP_PACK, mem[1])
-    fpga = next(
-        ((fam, fp) for fp in board.footprints for fam, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)),
-        None,
-    )
+    parts = [(k, fp) for fp in board.footprints for k, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)]
+    fpga = _memory_owner(parts, _lane_nets(*mem, wired) if mem else set())
     family = FAMILIES[fpga[0]] if fpga else None
     kind = "T2"  # memory type for the T2 group name
     if mem:
@@ -862,12 +885,12 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             )
     if fpga and family and family.pack:
         includes.append(family.pack)
-    elif fpga and family:
+    elif fpga and family and not family.processor:
         notes.append(
             f"fpga {fpga[1].refdes}: no {family.label} family pack (I/O standards) yet; t2.fpga_pins needs one"
         )
-    else:
-        known = ", ".join(f.label for f in FAMILIES.values())
+    elif not family:
+        known = ", ".join(f.label for f in FAMILIES.values() if not f.processor)
         notes.append(
             ToFill(
                 f"no FPGA family pack: no footprint names a known part ({known}); add an fpga entry by hand for "
@@ -990,7 +1013,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     limits: list[ToFill] = []  # said last: the board can be checked without them
     if lane and gnd:
         name = kind
-        if not fpga:
+        if not family or family.processor:
             notes += _supply_plane(board, lane, roles, name, gnd)
         lines += [
             "",
@@ -1033,7 +1056,15 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 "add them for t1.skew die delay and t2.fpga_pins"
             )
         )
-    if die_lines := _die_hint(board, fpga[1].refdes if fpga else None, fpga[0] if fpga else "", lane):
+    if fpga and family and family.processor:
+        if any(p in ST_PACKS for p in includes) and not any(p.die_length for p in fpga[1].pads if p.net in lane):
+            limits.append(
+                ToFill(
+                    f"{fpga[1].refdes}: its pads store no die length; ST's limits count the package (the tables in its "
+                    "routing examples), so enter them as pad to die length in KiCad; until then only the board counts"
+                )
+            )
+    elif die_lines := _die_hint(board, fpga[1].refdes if fpga else None, fpga[0] if fpga else "", lane):
         lines += ["", *die_lines]
         notes.append(
             ToFill(

@@ -74,7 +74,9 @@ class Finding(BaseModel):
 
 def places(value: float, unit: str, sign: str = "") -> str:
     """A delay with one decimal, a length in mm with two."""
-    return f"{value:{sign}.{2 if unit == 'mm' else 1}f}"
+    if unit == "mm":
+        return f"{round(value, 2) + 0.0:{sign}.2f}"  # + 0.0: no "-0.00"
+    return f"{value:{sign}.1f}"
 
 
 class DeviceRow(BaseModel):
@@ -90,6 +92,8 @@ class DeviceRow(BaseModel):
     addr_cmd_group: str | None = None  # the address/command group with the worst skew
     addr_cmd_skew: float | None = None
     addr_cmd_limit: float | None = None
+    addr_cmd_lag: str | None = Field(default=None, exclude_if=lambda x: x is None)  # clock minus address, where
+    # the address group has a window behind the clock instead of a skew (ST, D-295)
     clock_lag_min: float | None = None  # clock minus strobe/member delay
     clock_lag_max: float | None = None
     clock_lag_window: str | None = None  # e.g. "-149 to 1796 ps", "no limit"

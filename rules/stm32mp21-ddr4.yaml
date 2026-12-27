@@ -1,0 +1,53 @@
+# DDR4 rule pack for ST STM32MP21x (AN5724); as stm32mp2-ddr4 with a wider window for DQS to CLK.
+# Values read verbatim from ST's PDF (phase-71/01, D-293). Net names and lanes are those of rules/ddr4.yaml.
+version: 1
+pack:
+  name: stm32mp21-ddr4
+  title: DDR4 SDRAM on ST STM32MP21x
+  notes:
+    - "The limits are lengths, as ST gives them; ST states no signal speed, so they are not turned into delays (D-294)."
+    - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and the findings say so."
+    - "No number for the skew inside a pair; ST does not allow equalizing P to N, so the pack has no limit for it."
+    - "Not checked: data on the top layer and address on the bottom layer only, S-3S spacing 'wherever possible', and with two memories the length to the second against the first (35 mm at most)."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 56 mil        # DQ, DQM to DQS of the byte, +/-
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.1 and 7.2, p. 18: DQ or DQM to DQS +/-56 mils"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 140 mil       # address, command, control to CLK, +/-
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.3, p. 19: A/C to CLK +/-140 mils"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "6.2, p. 12: intra-pair length equalization is not allowed (no number)"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    clock: "<template>"     # set by derive
+    min_clock_lag: -872 mil
+    max_clock_lag: 872 mil
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.2, p. 18: DQS to CLK +/-872 mils with STM32MP21"}
+
+derive_from: ddr4
+
+impedance:
+  - name: stm32mp21-ddr4-single-ended
+    layers: ["*.Cu"]
+    target: 55 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "6.3, p. 12: 55 ohm single-ended, 100 ohm differential, +/-10 %"}
+  - name: stm32mp21-ddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 100 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "6.3, p. 12: 55 ohm single-ended, 100 ohm differential, +/-10 %"}

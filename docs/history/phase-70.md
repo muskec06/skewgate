@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-phase70-gate — done (008a8a4)
+- What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
+- Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
+- Run: python3 scripts/run_gates.py 70
+- Open/problem: no phase 71 is written; `corners` leaves out the three boards whose export takes kicad-cli minutes, and shapes other than circle, rectangle and oval
+
 ### 02-release-0260 — done (1b1f0a5)
 - What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
 - Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
