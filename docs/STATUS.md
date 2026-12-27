@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | 917c751 |
-| [02-release-0260](steps/phase-70/02-release-0260.md) | done | HASH |
+| [02-release-0260](steps/phase-70/02-release-0260.md) | done | 1b1f0a5 |
 | [03-phase70-gate](steps/phase-70/03-phase70-gate.md) | pending | |
 
 ## Open items
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-release-0260 — done (HASH)
+### 02-release-0260 — done (1b1f0a5)
 - What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
 - Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
 - Run: uv run pytest -q tests/test_findings_diff.py
