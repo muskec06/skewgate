@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
-| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | HASH |
+| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | c4e8a48 |
 | [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
 
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-files-read-faster — done (HASH)
+### 02-files-read-faster — done (c4e8a48)
 - What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern
 - Run: uv run pytest -q tests/test_sexpr.py tests/test_board_load.py tests/test_ipc2581.py
