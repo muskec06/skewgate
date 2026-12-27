@@ -2,20 +2,6 @@
 
 ## Handoff notes
 
-### 02-limits-in-length — done (3eb4c8b)
-- What exists: constraints/schema.py `Match` (max_skew, min/max_clock_lag in ps or mm), `Group.match_unit`; checks/t1/skew.py `Member.value(unit)`, `unit_of`; method `routed-length`; `DeviceRow.unit` (written only when mm)
-- Next step will use: `max_skew: 40 mil`, `max_clock_lag: 590 mil` in rules/stm32mp*.yaml; one group holds one unit
-- Run: uv run pytest -q tests/test_length_limits.py (45 kicad tests now: KiCad holds a rule in mm without a tuning profile and counts the die length)
-- Decision: pydantic >= 2.12 (`exclude_if`), so that reports in ps are the same byte for byte (nine boards: findings, DRU and RUL equal)
-- Open/problem: ST's "CLK at most 12 cm" and "second memory against the first" have no field: max_delay is a delay; notes in the packs, or a max_length, is for 71/03 to choose
-
-### 01-processor-sources — done (1a315fe)
-- What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
-- Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
-- Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
-- Decision: D-293 (STM32MP, one family), D-294 (limits given as a length are judged as lengths)
-- Open/problem: lengths inside ST's packages are in Excel files of ST's example zips; terms of use not looked at (71/04). One of the four routed boards stores die lengths (32 pads)
-
 ### 03-phase70-gate — done (008a8a4)
 - What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
 - Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
