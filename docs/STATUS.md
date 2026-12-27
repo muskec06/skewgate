@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
 | [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
-| [03-ti-boards](steps/phase-72/03-ti-boards.md) | done | HASH |
+| [03-ti-boards](steps/phase-72/03-ti-boards.md) | done | 04bca73 |
 | [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
 | [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
 
@@ -113,7 +113,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-ti-boards — done (HASH)
+### 03-ti-boards — done (04bca73)
 - What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
 - Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303
 - Run: uv run pytest -q tests/test_ti_packs.py tests/test_adopt.py
