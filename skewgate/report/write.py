@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from skewgate.report.causes import UNVERIFIED, causes, headline, worst
-from skewgate.report.model import DeviceRow, Finding, Margin, Report
+from skewgate.report.model import DeviceRow, Finding, Margin, Report, places
 from skewgate.report.names import axes_line, in_file_words, place
 
 MAX_LINES = 40
@@ -61,11 +61,11 @@ def device_parts(d: DeviceRow) -> list[str]:
     """The cells of one per-device row as text: device, groups, address/command, clock lag, findings."""
     addr = "-"
     if d.addr_cmd_skew is not None and d.addr_cmd_limit is not None:
-        addr = f"{d.addr_cmd_skew:.1f} of {d.addr_cmd_limit:g} ps ({d.addr_cmd_group})"
+        addr = f"{places(d.addr_cmd_skew, d.unit)} of {d.addr_cmd_limit:g} {d.unit} ({d.addr_cmd_group})"
     lag = "-"
     if d.clock_lag_min is not None and d.clock_lag_max is not None:
-        lo, hi = f"{d.clock_lag_min:+.1f}", f"{d.clock_lag_max:+.1f}"
-        lag = f"{lo} ps" if lo == hi else f"{lo} to {hi} ps"
+        lo, hi = places(d.clock_lag_min, d.unit, "+"), places(d.clock_lag_max, d.unit, "+")
+        lag = f"{lo} {d.unit}" if lo == hi else f"{lo} to {hi} {d.unit}"
         lag += f" ({d.clock_lag_window})" if d.clock_lag_window == "no limit" else f", window {d.clock_lag_window}"
     return [f"{d.refdes} from {d.driver}", str(len(d.groups)), addr, lag, str(d.findings)]
 

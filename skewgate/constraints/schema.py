@@ -90,10 +90,11 @@ class Limit(_Model):
         return f"{self.value:g} {self.unit}"
 
 
-def _dim(dimension: str) -> AfterValidator:
+def _dim(*dimensions: str) -> AfterValidator:
     def check(limit: Limit) -> Limit:
-        if limit.dimension != dimension:
-            raise ValueError(f"expected a {dimension} ({INTERNAL[dimension]}), got {limit.given}")
+        if limit.dimension not in dimensions:
+            wanted = " or ".join(f"a {d} ({INTERNAL[d]})" for d in dimensions)
+            raise ValueError(f"expected {wanted}, got {limit.given}")
         return limit
 
     return AfterValidator(check)
@@ -101,6 +102,7 @@ def _dim(dimension: str) -> AfterValidator:
 
 Length = Annotated[Limit, _dim("length")]
 Delay = Annotated[Limit, _dim("delay")]
+Match = Annotated[Limit, _dim("delay", "length")]  # judged in the unit its document gives (D-294)
 Impedance = Annotated[Limit, _dim("impedance")]
 Ratio = Annotated[Limit, _dim("ratio")]
 Factor = Annotated[Limit, _dim("factor")]
@@ -190,7 +192,7 @@ class Group(_Entry):
     pairs: bool = False
     reference: tuple[str, ...] = ()  # plane nets this group must run over (t2.reference_plane)
     relative_to: str | None = None
-    max_skew: Delay | None = None
+    max_skew: Match | None = None
     min_delay: Delay | None = None
     max_delay: Delay | None = None
     max_pair_skew: Delay | None = None
@@ -201,13 +203,15 @@ class Group(_Entry):
     # t1.clock_lag: delay of `clock` (net or pair base) minus each member's, measured between the
     # group's endpoints, within [min_clock_lag, max_clock_lag] (DDR3 CK after DQS at each DRAM; D-135)
     clock: str | None = None
-    min_clock_lag: Delay | None = None
-    max_clock_lag: Delay | None = None
+    min_clock_lag: Match | None = None
+    max_clock_lag: Match | None = None
 
     @model_validator(mode="after")
     def _check(self) -> Group:
         if (self.min_clock_lag is not None or self.max_clock_lag is not None) and self.clock is None:
             raise ValueError("min_clock_lag / max_clock_lag need clock")
+        if len({x.unit for x in self._matched()}) > 1:
+            raise ValueError("max_skew, min_clock_lag and max_clock_lag of a group are all delays or all lengths")
         if self.relative_to is not None and self.max_skew is None:
             raise ValueError("relative_to needs max_skew")
         if self.max_pair_skew is not None and not self.pairs:
@@ -219,6 +223,14 @@ class Group(_Entry):
         if self.max_return_via is not None and not self.reference:
             raise ValueError("max_return_via needs reference")
         return self
+
+    def _matched(self) -> list[Limit]:
+        return [x for x in (self.max_skew, self.min_clock_lag, self.max_clock_lag) if x is not None]
+
+    @property
+    def match_unit(self) -> str | None:
+        """ "ps" or "mm": what the group's skew and clock lag are measured in; None without such a limit."""
+        return next((x.unit for x in self._matched()), None)
 
 
 class SpacingRule(_Entry):

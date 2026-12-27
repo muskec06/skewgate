@@ -178,11 +178,11 @@ def _group(
             f"# KiCad compares with the longest net of the set, not with {g.relative_to}: it may flag the reference "
             f"instead of the net, and two nets within {g.max_skew.given} of it that are further apart"
         )
-        out += _silent(on_board, untimed)
+        out += _silent(on_board, untimed) if g.max_skew.unit == "ps" else []
         nets = (*g.nets, *sets[g.name].refs)
         out += _rule(f"group {g.name} skew to {g.relative_to}", nets, [("skew", "max", g.max_skew)])
     elif g.max_skew is not None:
-        out += _silent(on_board, untimed)
+        out += _silent(on_board, untimed) if g.max_skew.unit == "ps" else []
         out += _rule(f"group {g.name} skew", g.nets, [("skew", "max", g.max_skew)])
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
     package = sets[g.name].package if sets and g.name in sets else None

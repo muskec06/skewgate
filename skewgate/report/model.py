@@ -72,9 +72,15 @@ class Finding(BaseModel):
         return abs(self.measured - self.limit) / abs(self.limit)
 
 
+def places(value: float, unit: str, sign: str = "") -> str:
+    """A delay with one decimal, a length in mm with two."""
+    return f"{value:{sign}.{2 if unit == 'mm' else 1}f}"
+
+
 class DeviceRow(BaseModel):
     """Per-DRAM summary of the delay groups measured to it (phase-27/03): no new check, only what
-    t1.skew measured. Delays in ps; `findings` counts t1.skew/t1.pair_skew/t1.clock_lag findings."""
+    t1.skew measured. Delays in ps, or lengths in mm
+    where the limits are lengths (`unit`); `findings` counts t1.skew/t1.pair_skew/t1.clock_lag findings."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -88,6 +94,7 @@ class DeviceRow(BaseModel):
     clock_lag_max: float | None = None
     clock_lag_window: str | None = None  # e.g. "-149 to 1796 ps", "no limit"
     findings: int = 0
+    unit: str = Field(default="ps", exclude_if=lambda u: u == "ps")  # "mm" for limits given as lengths (D-294)
 
 
 class Margin(BaseModel):

@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-release-0260 — done (1b1f0a5)
+- What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
+- Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: none; the owner is to be asked at the gate: a pilot on a customer's board, or further checks
+
 ### 01-corner-radii-of-ipc-2581 — done (917c751)
 - What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
 - Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern

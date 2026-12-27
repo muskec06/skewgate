@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-71/02-limits-in-length](steps/phase-71/02-limits-in-length.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-71/03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-70-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
@@ -90,7 +90,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
-| [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | pending | |
+| [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | HASH |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | pending | |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
@@ -112,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-limits-in-length — done (HASH)
+- What exists: constraints/schema.py `Match` (max_skew, min/max_clock_lag in ps or mm), `Group.match_unit`; checks/t1/skew.py `Member.value(unit)`, `unit_of`; method `routed-length`; `DeviceRow.unit` (written only when mm)
+- Next step will use: `max_skew: 40 mil`, `max_clock_lag: 590 mil` in rules/stm32mp*.yaml; one group holds one unit
+- Run: uv run pytest -q tests/test_length_limits.py (45 kicad tests now: KiCad holds a rule in mm without a tuning profile and counts the die length)
+- Decision: pydantic >= 2.12 (`exclude_if`), so that reports in ps are the same byte for byte (nine boards: findings, DRU and RUL equal)
+- Open/problem: ST's "CLK at most 12 cm" and "second memory against the first" have no field: max_delay is a delay; notes in the packs, or a max_length, is for 71/03 to choose
+
 ### 01-processor-sources — done (1a315fe)
 - What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
 - Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
@@ -124,9 +131,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
 - Run: python3 scripts/run_gates.py 70
 - Open/problem: no phase 71 is written; `corners` leaves out the three boards whose export takes kicad-cli minutes, and shapes other than circle, rectangle and oval
-
-### 02-release-0260 — done (1b1f0a5)
-- What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
-- Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
-- Run: uv run pytest -q tests/test_findings_diff.py
-- Open/problem: none; the owner is to be asked at the gate: a pilot on a customer's board, or further checks

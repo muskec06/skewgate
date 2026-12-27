@@ -56,7 +56,8 @@ def test_length_units_and_explicit_source() -> None:
     ("data", "message"),
     [
         ({"groups": [{"name": "G", "nets": ["N"], "max_skew": "6 ps"}]}, "no source"),
-        (_group(max_skew="6 mm"), "expected a delay"),
+        (_group(max_skew="6 ohm"), "expected a delay"),
+        (_group(max_delay="6 mm"), "expected a delay"),
         (_group(max_skew=6), "needs a unit"),
         (_group(max_skew="6 parsecs"), "unknown unit"),
         (_group(max_skew="six ps"), "cannot read"),
@@ -85,7 +86,7 @@ def test_error_has_file_and_line(tmp_path: Path) -> None:
         "  - name: bad\n"
         "    nets: [B]\n"
         "    source: {document: d, revision: r, section: s}\n"
-        "    max_skew: 6 mm\n"
+        "    max_skew: 6 ohm\n"
     )
     with pytest.raises(ConstraintsError) as info:
         load_constraints(path)

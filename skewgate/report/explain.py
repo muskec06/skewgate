@@ -69,8 +69,8 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t1.skew": Explanation(
         1,
-        "delay spread in a group, or each member's offset from relative_to",
-        (m.ROUTED_DELAY,),
+        "delay spread in a group, or each member's offset from relative_to; length for a limit given as a length",
+        (m.ROUTED_DELAY, m.ROUTED_LENGTH),
         ("groups[].nets", "groups[].relative_to", "groups[].max_skew", "endpoints", "solder_mask", *_FPGA),
         ("no delay groups in constraints", "stackup lacks thickness or epsilon_r for a net"),
         "docs/rules.md",
@@ -86,8 +86,8 @@ EXPLAIN: dict[str, Explanation] = {
     ),
     "t1.clock_lag": Explanation(
         1,
-        "CK/CK# delay minus a strobe pair's delay at the same DRAM, against a window (write leveling)",
-        (m.ROUTED_DELAY,),
+        "CK/CK# delay minus a strobe pair's delay at the same DRAM, against a window (write leveling); length likewise",
+        (m.ROUTED_DELAY, m.ROUTED_LENGTH),
         ("groups[].clock", "groups[].min_clock_lag", "groups[].max_clock_lag", "endpoints", "solder_mask", *_FPGA),
         ("no delay groups in constraints", "group clock not on the board"),
         "docs/rules.md",

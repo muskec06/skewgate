@@ -42,11 +42,15 @@ def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
         ends = spec.endpoints_for(g.name)
         refs = tuple(sorted(reference_nets([g.model_copy(update={"clock": None})], names)))
         nets = sorted({*matched[g.name], *refs})
+        # KiCad adds the pads' die length itself when a rule is in mm; delays of the package matter in ps alone
+        in_ps = any(x is not None and x.unit == "ps" for x in (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay))
         obstacle: str | None = None
         off_pads: str | None = None
         for r in net_lengths(board, nets, ends):
             on = [e.partition(".")[0] for e in r.ends]
-            if gone := next((absent[ref] for ref in on if ref in absent), None):
+            if not in_ps:
+                pass
+            elif gone := next((absent[ref] for ref in on if ref in absent), None):
                 off_pads = off_pads or f"the package delay file {gone} does not exist"
             elif any(_package(e, package) for e, ref in zip(r.ends, on, strict=True) if ref in outside):
                 off_pads = off_pads or f"the package delay of {r.net} is not on its pad (die delay)"

@@ -19,12 +19,14 @@ from skewgate.constraints.pairs import complement, find_pair, pair_base
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
 from skewgate.report.margins import between, up_to
-from skewgate.report.model import Change, DeviceRow, Finding, Margin, Severity
+from skewgate.report.model import Change, DeviceRow, Finding, Margin, Severity, places
 from skewgate.sim.outer_speed import SolvedDelays
 
 NOTE = "package (pad-to-die) delay not included"
 DIE_NOTE = f"{NOTE}, though the pads store die lengths (set fpga.die_length_ps_per_mm)"
 PKG_NOTE = "FPGA package delay included"
+LENGTH_NOTE = "package (pad-to-die) length not included"
+DIE_LENGTH_NOTE = "die length of the pads included"
 
 
 @dataclass(frozen=True)
@@ -35,9 +37,15 @@ class Member:
     info: NetLength
     package_ps: float | None = None
 
-    @property
-    def note(self) -> str:
-        base = PKG_NOTE if self.package_ps is not None else DIE_NOTE if self.info.die_mm else NOTE
+    def value(self, unit: str) -> float:
+        """Delay, or for "mm" the length: track, via and the pads' die length (D-294)."""
+        return self.info.length_mm if unit == "mm" else self.delay
+
+    def note(self, unit: str) -> str:
+        if unit == "mm":
+            base = DIE_LENGTH_NOTE if self.info.die_mm else LENGTH_NOTE
+        else:
+            base = PKG_NOTE if self.package_ps is not None else DIE_NOTE if self.info.die_mm else NOTE
         series = [t for t in self.info.ties if t.startswith("R")]
         ties = [t for t in self.info.ties if t not in series]
         over = [f"{what} {', '.join(refs)}" for what, refs in (("net ties", ties), ("series", series)) if refs]
@@ -122,7 +130,7 @@ def _measure(board: Board, constraints: Constraints, delays: SolvedDelays) -> _L
 def _members(
     board: Board, constraints: Constraints, by_ends: _Lengths, skipped: list[str] | None = None
 ) -> tuple[dict[str, list[Member]], dict[str, float]]:
-    """Members per group name, and delays of the relative_to reference nets (per group).
+    """Members per group name, and the relative_to and clock nets' delays or lengths, in the unit of each group.
 
     Nets left out because they lack a pad on a group's endpoints are added to `skipped`."""
     spec = constraints.spec
@@ -137,7 +145,8 @@ def _members(
         for n in reference_nets([g], names):
             r = lengths.get(n)
             if r is not None and r.delay_ps is not None:
-                refs[f"{g.name}\0{n}"] = r.delay_ps + (_package_ps(r, pkg) or 0.0)
+                in_mm = unit_of(g) == "mm"
+                refs[f"{g.name}\0{n}"] = r.length_mm if in_mm else r.delay_ps + (_package_ps(r, pkg) or 0.0)
         members: list[Member] = []
         for net in matched[g.name]:
             r = lengths.get(net)
@@ -155,6 +164,11 @@ def _members(
     return out, refs
 
 
+def unit_of(g: Group) -> str:
+    """What the skew and the clock lag of a group are measured in."""
+    return g.match_unit or "ps"
+
+
 def _judges_delay(g: Group) -> bool:
     """The group has a delay limit; a group for the T2 checks alone does not need its nets measured."""
     limits = (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay, g.min_clock_lag, g.max_clock_lag)
@@ -170,16 +184,16 @@ def reference_nets(groups: list[Group], names: set[str]) -> set[str]:
     return refs
 
 
-def _named_delay(group: Group, name: str, refs: dict[str, float]) -> float | None:
-    """Delay of net or pair `name` between the group's endpoints (pair: mean of P and N)."""
+def _named_value(group: Group, name: str, refs: dict[str, float]) -> float | None:
+    """Delay or length of net or pair `name` between the group's endpoints (pair: mean of P and N)."""
     key = f"{group.name}\0{name}"
     pair = find_pair(key, refs)  # before the net itself: CK is one side of CK/~{CK}
     return (refs[pair[0]] + refs[pair[1]]) / 2 if pair else refs.get(key)
 
 
-def _ref_delay(group: Group, refs: dict[str, float]) -> float:
+def _ref_value(group: Group, refs: dict[str, float]) -> float:
     assert group.relative_to is not None
-    found = _named_delay(group, group.relative_to, refs)
+    found = _named_value(group, group.relative_to, refs)
     if found is None:
         raise ConstraintsError(f"group {group.name}: relative_to {group.relative_to} is not a routed net or pair")
     return found
@@ -201,18 +215,19 @@ type _Lag = tuple[list[_Judged], str | None, tuple[float, float] | None]
 
 
 def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
-    """t1.clock_lag findings, a note part and the lag range: clock delay minus each member's (D-135).
+    """t1.clock_lag findings, a note part and the lag range: clock delay (or length) minus each member's (D-135).
 
     A group with a clock and no lag limit is reported in the note only ("no limit").
     """
     if g.clock is None or not ms:
         return [], None, None
-    ck = _named_delay(g, g.clock, refs)
+    unit = unit_of(g)
+    ck = _named_value(g, g.clock, refs)
     if ck is None:
         return [], f"{g.name} {g.clock} not measured", None
-    lags = [ck - m.delay for m in ms]
+    lags = [ck - m.value(unit) for m in ms]
     span = (min(lags), max(lags))
-    lo_text, hi_text = f"{span[0]:+.1f}", f"{span[1]:+.1f}"
+    lo_text, hi_text = places(span[0], unit, "+"), places(span[1], unit, "+")
     text = f"{g.name} {lo_text}" if lo_text == hi_text else f"{g.name} {lo_text} to {hi_text}"
     lo, hi = g.min_clock_lag, g.max_clock_lag
     if lo is None and hi is None:
@@ -227,19 +242,20 @@ def _clock_lag(g: Group, ms: list[Member], refs: dict[str, float]) -> _Lag:
         else:
             out.append(_Judged(key, lag, None))
             continue
-        what = f"{g.clock} minus {m.net} {lag:+.1f} ps, limit {bound}"
+        what = f"{g.clock} minus {m.net} {places(lag, unit, '+')} {unit}, limit {bound}"
         out.append(_Judged(key, lag, _finding("t1.clock_lag", g, m, lag, limit, offset, what)))
     return out, text, span
 
 
 def lag_window(g: Group) -> str:
     """The clock-lag limits of a group as text: "a to b ps", "at least a ps", ... or "no limit"."""
+    unit = unit_of(g)
     lo, hi = g.min_clock_lag, g.max_clock_lag
     if lo is not None and hi is not None:
-        return f"{lo.value:g} to {hi.value:g} ps"
+        return f"{lo.value:g} to {hi.value:g} {unit}"
     if lo is not None:
-        return f"at least {lo.value:g} ps"
-    return f"at most {hi.value:g} ps" if hi is not None else "no limit"
+        return f"at least {lo.value:g} {unit}"
+    return f"at most {hi.value:g} {unit}" if hi is not None else "no limit"
 
 
 def _natural(ref: str) -> tuple[str, int, str]:
@@ -251,7 +267,7 @@ def _natural(ref: str) -> tuple[str, int, str]:
 class _GroupResult:
     """What t1.skew measured for one group, for the per-device rows."""
 
-    worst: float | None = None  # largest skew (relative) or spread (window), ps
+    worst: float | None = None  # largest skew (relative) or spread (window), in the unit of the group
     lags: tuple[float, float] | None = None
     findings: int = 0
 
@@ -260,7 +276,8 @@ ADDR_MARK = "ADDR"  # address/command groups as the packs and init name them (AD
 
 
 def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> tuple[DeviceRow, ...]:
-    """One row per receiving device (second endpoint) of the measured groups, ordered by refdes."""
+    """One row per receiving device (second endpoint) of the measured groups, ordered by refdes; two where its
+    groups have limits in ps and in mm. A group with neither goes to the first of them."""
     spec = constraints.spec
     by_dev: dict[tuple[str, str], list[Group]] = {}
     for g in spec.groups:
@@ -268,7 +285,12 @@ def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> t
         if ends is not None and g.name in results:
             by_dev.setdefault((ends[1], ends[0]), []).append(g)
     rows: list[DeviceRow] = []
+    split: list[tuple[str, str, str, list[Group]]] = []
     for (dev, driver), groups in sorted(by_dev.items(), key=lambda kv: (_natural(kv[0][0]), kv[0][1])):
+        own = {g.name: g.match_unit or ("ps" if g.clock is not None else None) for g in groups}
+        units = sorted({u for u in own.values() if u}, reverse=True) or ["ps"]  # ps, mm
+        split += [(dev, driver, u, [g for g in groups if (own[g.name] or units[0]) == u]) for u in units]
+    for dev, driver, unit, groups in split:
         addr = [
             (w / g.max_skew.value if g.max_skew.value else w, g.name, w, g.max_skew.value)
             for g in groups
@@ -289,6 +311,7 @@ def device_rows(constraints: Constraints, results: dict[str, _GroupResult]) -> t
                 clock_lag_max=round(max(s[1] for s in spans), 3) if spans else None,
                 clock_lag_window=", ".join(windows) if windows else None,
                 findings=sum(results[g.name].findings for g in groups),
+                unit=unit,
             )
         )
     return tuple(rows)
@@ -307,13 +330,16 @@ def best_window(delays: list[float], width: float) -> tuple[float, float]:
     return best[1], best[1] + width
 
 
-def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, offset_ps: float, text: str) -> Finding:
-    action = "shorten" if offset_ps > 0 else "lengthen"
-    mm = f" ({abs(offset_ps) / m.ps_per_mm:.2f} mm)" if m.ps_per_mm else ""
+def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, offset: float, text: str) -> Finding:
+    """`measured` and `offset` (how far over the limit) are in the unit of the limit: ps or mm."""
+    unit = limit.unit
+    action = "shorten" if offset > 0 else "lengthen"
+    change_mm = abs(offset) if unit == "mm" else abs(offset) / m.ps_per_mm if m.ps_per_mm else None
+    mm = f" ({change_mm:.2f} mm)" if change_mm is not None and unit != "mm" else ""
     at = m.info.at
     return Finding(
         rule_id=rule,
-        method=methods.ROUTED_DELAY,
+        method=methods.ROUTED_LENGTH if unit == "mm" else methods.ROUTED_DELAY,
         tier=1,
         severity=Severity.ERROR,
         subject=m.net,
@@ -322,11 +348,12 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
         layer=m.info.layers[0] if m.info.layers else None,
         measured=round(measured, 3),
         limit=round(limit.value, 3),
-        unit="ps",
+        unit=unit,
         source=str(limit.source),
-        message=f"group {group.name}: {text}; {action} by {abs(offset_ps):.1f} ps{mm}; {m.note}{_unverified(limit)}",
+        message=f"group {group.name}: {text}; {action} by {places(abs(offset), unit)} {unit}{mm}; "
+        f"{m.note(unit)}{_unverified(limit)}",
         group=group.name,
-        change=Change(action=action, mm=round(abs(offset_ps) / m.ps_per_mm, 3)) if m.ps_per_mm else None,
+        change=Change(action=action, mm=round(change_mm, 3)) if change_mm is not None else None,
     )
 
 
@@ -340,7 +367,7 @@ class _Verdicts:
 
     judged: list[_Judged]
     empty: list[Finding]  # groups without a routed net
-    lags: list[str]
+    lags: dict[str, list[str]]  # by unit
     results: dict[str, _GroupResult]
     margins: list[Margin]
 
@@ -351,17 +378,18 @@ def _value(limit: Limit | None) -> float | None:
 
 def _skew_margin(g: Group, ms: list[Member], refs: dict[str, float], limit: Limit) -> Margin:
     """Against the group's reference, or longest minus shortest at the one farther from the middle net."""
+    unit = limit.unit
     if g.relative_to is not None:
-        ref = _ref_delay(g, refs)
-        return up_to("t1.skew", g.name, [(abs(m.delay - ref), m.net) for m in ms], limit.value, "ps")
-    row = sorted(ms, key=lambda m: m.delay)
+        ref = _ref_value(g, refs)
+        return up_to("t1.skew", g.name, [(abs(m.value(unit) - ref), m.net) for m in ms], limit.value, unit)
+    row = sorted(((m.value(unit), m.net) for m in ms), key=lambda r: r[0])
     lo, mid, hi = row[0], row[len(row) // 2], row[-1]
-    end = hi if hi.delay - mid.delay >= mid.delay - lo.delay else lo
-    return up_to("t1.skew", g.name, [(hi.delay - lo.delay, end.net)], limit.value, "ps")
+    end = hi if hi[0] - mid[0] >= mid[0] - lo[0] else lo
+    return up_to("t1.skew", g.name, [(hi[0] - lo[0], end[1])], limit.value, unit)
 
 
 def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dict[str, float]) -> _Verdicts:
-    out = _Verdicts([], [], [], {}, [])
+    out = _Verdicts([], [], {}, {}, [])
     for g in constraints.spec.groups:
         ms = members[g.name]
         if not ms:
@@ -369,27 +397,30 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
             continue
         res = out.results[g.name] = _GroupResult()
         mine: list[_Judged] = []
-        lim = g.max_skew
+        lim, unit = g.max_skew, unit_of(g)
         if lim is not None and g.relative_to is not None:
-            ref = _ref_delay(g, refs)
-            res.worst = max(abs(m.delay - ref) for m in ms)
+            ref = _ref_value(g, refs)
+            res.worst = max(abs(m.value(unit) - ref) for m in ms)
             for m in ms:
-                diff = m.delay - ref
+                diff = m.value(unit) - ref
                 found = None
                 if abs(diff) > lim.value + 1e-9:
                     offset = diff - lim.value if diff > 0 else diff + lim.value
-                    text = f"{diff:+.1f} ps against {g.relative_to}, limit +/-{lim} ({lim.given})"
+                    text = f"{places(diff, unit, '+')} {unit} against {g.relative_to}, limit +/-{lim} ({lim.given})"
                     found = _finding("t1.skew", g, m, abs(diff), lim, offset, text)
                 mine.append(_Judged(("t1.skew", g.name, m.net), abs(diff), found))
         elif lim is not None:
-            lo, hi = best_window([m.delay for m in ms], lim.value)
-            res.worst = max(m.delay for m in ms) - min(m.delay for m in ms)
-            for m in ms:
-                spread = max(m.delay - lo, hi - m.delay)
+            values = [m.value(unit) for m in ms]
+            lo, hi = best_window(values, lim.value)
+            res.worst = max(values) - min(values)
+            for m, at in zip(ms, values, strict=True):
+                spread = max(at - lo, hi - at)
                 found = None
-                if m.delay > hi + 1e-9 or m.delay < lo - 1e-9:
-                    offset = m.delay - hi if m.delay > hi else m.delay - lo
-                    text = f"delay {m.delay:.1f} ps outside window [{lo:.1f}, {hi:.1f}] ps (limit {lim.given})"
+                if at > hi + 1e-9 or at < lo - 1e-9:
+                    offset = at - hi if at > hi else at - lo
+                    window = f"[{places(lo, unit)}, {places(hi, unit)}] {unit}"
+                    what = "length" if unit == "mm" else "delay"
+                    text = f"{what} {places(at, unit)} {unit} outside window {window} (limit {lim.given})"
                     found = _finding("t1.skew", g, m, spread, lim, offset, text)
                 mine.append(_Judged(("t1.skew", g.name, m.net), spread, found))
         if lim is not None and len(ms) > (g.relative_to is None):  # one net alone has no skew
@@ -405,10 +436,10 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
         if lag_found:
             rows = [(j.measured, j.key[2]) for j in lag_found]
             out.margins.append(
-                between("t1.clock_lag", g.name, rows, _value(g.min_clock_lag), _value(g.max_clock_lag), "ps")
+                between("t1.clock_lag", g.name, rows, _value(g.min_clock_lag), _value(g.max_clock_lag), unit)
             )
         if lag_text:
-            out.lags.append(lag_text)
+            out.lags.setdefault(unit, []).append(lag_text)
         res.findings = sum(j.finding is not None for j in mine)
         out.judged += mine
     return out
@@ -486,8 +517,10 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         note += f"; {tolerance}"
     if skipped:
         note += f"; not measured: {', '.join(sorted(set(skipped)))}"
-    if verdicts.lags:
-        note += f"; clock lag (clock minus group, ps): {', '.join(verdicts.lags)}"
+    if in_mm := sum(g.match_unit == "mm" for g in constraints.spec.groups):
+        note += f"; {in_mm} with limits given as lengths, judged on track, via and stored die length"
+    for unit, lags in sorted(verdicts.lags.items(), reverse=True):  # ps, mm
+        note += f"; clock lag (clock minus group, {unit}): {', '.join(lags)}"
     branches = rank_branches(constraints, members)
     if branches:
         note += "; " + "; ".join(branches)
