@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 06-phase71-gate — done (HASH)
+### 06-phase71-gate — done (48550db)
 - What exists: scripts/gate_phase71.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase71_gate.json PASS; checks/t1/skew.py `_as_pairs`, `Member.pair_mm`; phase report
 - Next step will use: the owner's choice; `as_before` as the way to hold a board run against the code of an older version from git
 - Run: python3 scripts/run_gates.py 71

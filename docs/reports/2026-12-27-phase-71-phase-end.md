@@ -11,7 +11,7 @@ before. Version 0.27.0. What a second family costs is below; the owner chooses w
 | --- | --- | --- |
 | 71/01 to 71/04 | 1a315fe, 3eb4c8b, 2cb86ce, ef9f122 | sources, limits in length, seven packs, public boards (interim report) |
 | 71/05 release-0270 | 702daeb | version 0.27.0, not published (D-093) |
-| 71/06 phase71-gate | HASH | gate PASS; a pair counts as the mean of P and N |
+| 71/06 phase71-gate | 48550db | gate PASS; a pair counts as the mean of P and N |
 
 ## Measurements
 | Metric | Value | Previous | Target |

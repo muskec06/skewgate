@@ -32,4 +32,4 @@
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | ef9f122 |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | done | 702daeb |
-| [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | done | HASH |
+| [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | done | 48550db |
