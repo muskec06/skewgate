@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
 | [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | c4e8a48 |
-| [03-release-0250](steps/phase-69/03-release-0250.md) | done | HASH |
+| [03-release-0250](steps/phase-69/03-release-0250.md) | done | c12a680 |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
 
 ## Open items
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-release-0250 — done (HASH)
+### 03-release-0250 — done (c12a680)
 - What exists: version 0.25.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.24.0.json (run with the code of cda3779)
 - Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02
 - Run: uv run pytest -q tests/test_findings_diff.py
