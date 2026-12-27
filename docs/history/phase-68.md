@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 05-phase68-gate — done (cda3779)
+- What exists: scripts/gate_phase68.py (`joins`, `pairs`, `speed`) -> evals/phase68_gate.json PASS; phase-69 step files; phase report
+- Next step will use: docs/steps/phase-69/01-pads-that-meet.md; board/graph.py `_touch`, `in_pad`, `pad_corners`, `_overlap`; gate_phase68.py `_plain` keeps the order of two pads and can lose that afterwards
+- Run: python3 scripts/run_gates.py 68
+- Decision: D-290 (phase 69)
+- Open/problem: `touches` of two pads depends on their order and can join pads 0.46 mm apart (older than this phase); no net of the nine boards depends on it, nets of 15 public files do
+
 ### 04-release-0240 — done (6b6dc39)
 - What exists: version 0.24.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.23.0.json (run with the code of b5bfe11)
 - Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md

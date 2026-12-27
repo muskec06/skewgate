@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-69/03-release-0250](steps/phase-69/03-release-0250.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-69/04-phase69-gate](steps/phase-69/04-phase69-gate.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-68-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68
 
@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
 | [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | c4e8a48 |
-| [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
+| [03-release-0250](steps/phase-69/03-release-0250.md) | done | HASH |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
 
 ## Open items
@@ -108,6 +108,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-release-0250 — done (HASH)
+- What exists: version 0.25.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.24.0.json (run with the code of cda3779)
+- Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: none; the numbers in the release note are those of 69/01 and 69/02
+
 ### 02-files-read-faster — done (c4e8a48)
 - What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern
@@ -120,10 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_connectivity.py
 - Decision: D-291 (pads by their shapes, edge on edge counts)
 - Open/problem: 55 of 247 public files name more open places in t1.open_net (419 nets, 10 of them named for the first time), no other check changes, no file without an open net gets one. On the files that KiCad lists in full 38 of 42 changed nets have KiCad's count (0 before); the other 4 are nearer: KiCad counts loose vias and tracks, and one thermal pad edge on edge with round corners. The release note (69/03) must say this. gate_phase68.py `_plain` can drop its rule for the order of two pads
-
-### 05-phase68-gate — done (cda3779)
-- What exists: scripts/gate_phase68.py (`joins`, `pairs`, `speed`) -> evals/phase68_gate.json PASS; phase-69 step files; phase report
-- Next step will use: docs/steps/phase-69/01-pads-that-meet.md; board/graph.py `_touch`, `in_pad`, `pad_corners`, `_overlap`; gate_phase68.py `_plain` keeps the order of two pads and can lose that afterwards
-- Run: python3 scripts/run_gates.py 68
-- Decision: D-290 (phase 69)
-- Open/problem: `touches` of two pads depends on their order and can join pads 0.46 mm apart (older than this phase); no net of the nine boards depends on it, nets of 15 public files do

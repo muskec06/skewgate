@@ -3,6 +3,24 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.25.0 — 2026-12-27
+
+Phase 69 (not published to a package index, D-093). **t1.open_net can name more open places than before**: neighbouring pads of a net that
+do not meet no longer count as joined. A tier 1 and 2 run over 247 board files, 20 of them not readable, changes in 55 files, in no other
+check (KiCad's own DRC left out).
+
+### Fixed
+
+- Two pads of a net are joined only where their shapes meet, an edge on an edge included, whichever of them comes first. Before, one pad was
+  grown by the longer half side of the other: pins side by side counted as joined, which could hide an open net (D-291). In the 55 files
+  419 nets have more open places and 10 of them were not named at all before; no file without an open net gets one. On the files whose
+  open places kicad-cli lists in full, 38 of 42 changed nets have its count (none before), the other 4 come nearer to it.
+
+### Changed
+
+- Board files are read in about two thirds of the time over 248 files, the largest KiCad files in a third, the largest IPC-2581 files in
+  half. The board model and all messages are the same. Graphics on layers that are no copper are skipped before the file is parsed.
+
 ## 0.24.0 — 2026-12-26
 
 Phase 68 (not published to a package index, D-093). Checks on large files take less time; no finding changes. The tier 1 and 2 reports of
