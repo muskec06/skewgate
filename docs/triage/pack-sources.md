@@ -104,6 +104,34 @@ What to keep in mind for the packs:
 Chosen for packs: Altera DDR3 with and without write leveling, Efinix LPDDR4, Gowin DDR3. Public KiCad boards: two with
 Efinix and LPDDR4, none found with DDR3 beside an Altera or Gowin part (phase-55/03; the hits of a first code search were false). LPDDR2 is not read by init.
 
+## Processors (phase-71/01)
+
+Looked up on 2026-12-27. ST's three PDFs were downloaded from st.com without an account and read; of the others only what a search showed.
+
+| Maker, family | Document | Opens without an account | Numbers | Public boards (KiCad files) | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| ST STM32MP13x, 15x | AN5692 Rev 1 (January 2023), AN5122 Rev 3 (February 2019) | yes | for every group, as lengths | 3, 2 fully routed, DDR3/3L | chosen |
+| ST STM32MP2 | AN5724 Rev 4 (December 2025) | yes | for every group, as lengths | 3, 2 fully routed, LPDDR4 | chosen |
+| TI AM62x and relatives | SPRAD06C (March 2025), SPRAD66B | yes, on ti.com | yes, in ps with the package | none (two AM335x, an older part with other rules) | next candidate; no board to try it on |
+| NXP i.MX 8M | hardware developer's guides (IMX8MMHDG and others) | not known: found as copies in NXP's forum | in ps, not read | 4 with i.MX 8 or 9, 3 older ones | open: where the guide is offered has to be looked at |
+| Rockchip RK35xx | none found on the maker's own site | - | - | at least 7 | not usable: no source to cite |
+
+ST's numbers, verbatim. "Trace length = substrate length + via length + board track length"; a pair counts as (N + P) / 2. No speed is given.
+
+| Limit | STM32MP15x and 13x; DDR3/3L, LPDDR2/3 | STM32MP2; DDR3L, DDR4, LPDDR4 |
+| --- | --- | --- |
+| DQ, DQM to DQS of the byte | +/-40 mil (1.016 mm) | +/-56 mil (1.42 mm) |
+| DQS against CLK | DQS 0 to 590 mil (14.986 mm) shorter | +/-475 mil (12.06 mm); STM32MP21 +/-872 mil (22.17 mm) |
+| address, control against CLK | 0 to 40 mil (1.016 mm) shorter | +/-140 mil (3.55 mm) |
+| CLK, longest | 4.72 inch (12 cm) | - |
+| second memory against the first | 1300 mil (33.02 mm) at most | 1378 mil (35 mm) at most |
+| LPDDR4 CLK of channel A against B | - | +/-570 mil (14.5 mm) |
+| inside a pair | no number; equalizing is "not allowed" | the same |
+| impedance | 55 / 100 ohm +/-10 % (AN5122 5.3, AN5692 6.3) | 55 / 100 ohm +/-10 % (AN5724 6.3) |
+| Pages | AN5122 6.1 to 6.3, pp. 24-26; AN5692 7.1, 7.2, pp. 18-19 | AN5724 7.1 to 7.3, pp. 18-19 |
+
+Also asked for, no number that a tier 1 check can take: data on the top layer only, address on the bottom layer, spacing S-3S "wherever possible".
+
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 
 Searched 2026-12-22 for values that t2.crosstalk can cite on DDR3/DDR4 lanes. Edge rate: found. Coupled-noise

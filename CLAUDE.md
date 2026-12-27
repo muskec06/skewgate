@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-None: phase 70 is finished, the owner chooses the next (docs/STATUS.md).
+Phase 71 — First processor family: STM32MP.

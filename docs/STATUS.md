@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; ask the owner: a pilot or further checks (see "Next phase")
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-71/02-limits-in-length](steps/phase-71/02-limits-in-length.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-70-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
@@ -83,11 +83,18 @@ Rules: CLAUDE.md → "Session routine".
 | 68 | Faster on large boards | 5 | done (gate PASS) |
 | 69 | Pads that meet, files read faster | 4 | done (gate PASS) |
 | 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
+| 71 | First processor family: STM32MP | 6 | active |
 
-## Next phase — waits for the owner
+## Phase 71 — First processor family: STM32MP
 
-No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, or (b) further
-checks. The session that gets the answer writes the step files of phase 71 and its table here, and adds the decision to DECISIONS.md.
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | HASH |
+| [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | pending | |
+| [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | pending | |
+| [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
+| [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
+| [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
 
 ## Open items
 
@@ -105,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-processor-sources — done (HASH)
+- What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
+- Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
+- Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
+- Decision: D-293 (STM32MP, one family), D-294 (limits given as a length are judged as lengths)
+- Open/problem: lengths inside ST's packages are in Excel files of ST's example zips; terms of use not looked at (71/04). One of the four routed boards stores die lengths (32 pads)
+
 ### 03-phase70-gate — done (008a8a4)
 - What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
 - Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
@@ -116,9 +130,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
 - Run: uv run pytest -q tests/test_findings_diff.py
 - Open/problem: none; the owner is to be asked at the gate: a pilot on a customer's board, or further checks
-
-### 01-corner-radii-of-ipc-2581 — done (917c751)
-- What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
-- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
-- Run: uv run pytest -q tests/test_ipc2581.py
-- Open/problem: 115 public files old/new: 4,040 pads in 78 files have another corner, no finding changes, the 2,193 joints of two pads stay. (The 94 files of D-292 count shapes that no pad uses.) Gate 69 `moved`: 0 of 200 wrong on the IPC-2581 file (7 before). On three boards with a KiCad file every pad has the same corners from both files. Left as they are: `RectCham` pads (27 shapes, few files) have their cut corners in the area drawn for them, `Pad.chamfers` stays empty; a RectRound with some corners round and others not (none seen) counts as round at all four

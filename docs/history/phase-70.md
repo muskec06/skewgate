@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 01-corner-radii-of-ipc-2581 — done (917c751)
+- What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
+- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
+- Run: uv run pytest -q tests/test_ipc2581.py
+- Open/problem: 115 public files old/new: 4,040 pads in 78 files have another corner, no finding changes, the 2,193 joints of two pads stay. (The 94 files of D-292 count shapes that no pad uses.) Gate 69 `moved`: 0 of 200 wrong on the IPC-2581 file (7 before). On three boards with a KiCad file every pad has the same corners from both files. Left as they are: `RectCham` pads (27 shapes, few files) have their cut corners in the area drawn for them, `Pad.chamfers` stays empty; a RectRound with some corners round and others not (none seen) counts as round at all four
+
 ## Phase 70 — Corners of IPC-2581 pads
 
 | Step | State | Commit |
