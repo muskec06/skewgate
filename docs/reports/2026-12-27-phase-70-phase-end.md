@@ -11,7 +11,7 @@ Version 0.26.0. No finding changes on 115 public IPC-2581 files. No next phase i
 | --- | --- | --- |
 | 70/01 corner-radii-of-ipc-2581 | 917c751 | the radius of a round corner is read from the file |
 | 70/02 release-0260 | 1b1f0a5 | version 0.26.0, not published (D-093) |
-| 70/03 phase70-gate | HASH | gate PASS |
+| 70/03 phase70-gate | 008a8a4 | gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |

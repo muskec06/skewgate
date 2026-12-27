@@ -105,7 +105,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-phase70-gate — done (HASH)
+### 03-phase70-gate — done (008a8a4)
 - What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
 - Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
 - Run: python3 scripts/run_gates.py 70
