@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 03-release-0250 — done (c12a680)
+- What exists: version 0.25.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.24.0.json (run with the code of cda3779)
+- Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: none; the numbers in the release note are those of 69/01 and 69/02
+
 ### 02-files-read-faster — done (c4e8a48)
 - What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
 - Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern

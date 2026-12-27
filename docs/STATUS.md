@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-70/02-release-0260](steps/phase-70/02-release-0260.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-70/03-phase70-gate](steps/phase-70/03-phase70-gate.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-69-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69
 
@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | 917c751 |
-| [02-release-0260](steps/phase-70/02-release-0260.md) | pending | |
+| [02-release-0260](steps/phase-70/02-release-0260.md) | done | HASH |
 | [03-phase70-gate](steps/phase-70/03-phase70-gate.md) | pending | |
 
 ## Open items
@@ -108,6 +108,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-release-0260 — done (HASH)
+- What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
+- Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: none; the owner is to be asked at the gate: a pilot on a customer's board, or further checks
+
 ### 01-corner-radii-of-ipc-2581 — done (917c751)
 - What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
 - Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
@@ -120,9 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 69
 - Decision: D-292 (phase 70)
 - Open/problem: the IPC-2581 reader drops the corner radius of round-cornered pads (older than this phase); gate 69 `moved` counts pairs with such corners apart
-
-### 03-release-0250 — done (c12a680)
-- What exists: version 0.25.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.24.0.json (run with the code of cda3779)
-- Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02
-- Run: uv run pytest -q tests/test_findings_diff.py
-- Open/problem: none; the numbers in the release note are those of 69/01 and 69/02
