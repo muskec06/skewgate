@@ -100,6 +100,27 @@ def test_errors(tmp_path: Path, text: str, message: str) -> None:
         load_board(path)
 
 
+def test_namespace_in_any_form(tmp_path: Path) -> None:
+    """Of the root, of the root and one element, and as a prefix: the same board."""
+    text = IPC.read_text()
+    space = re.search(r'\sxmlns="([^"]*)"', text)
+    bare = text if space is None else text.replace(space[0], "", 1)
+    uri = "http://webstds.ipc.org/2581"
+    forms = {
+        "bare": bare,
+        "root": bare.replace("<IPC-2581", f'<IPC-2581 xmlns="{uri}"', 1),
+        "single": bare.replace("<IPC-2581", f"<IPC-2581 xmlns='{uri}'", 1),
+        "twice": bare.replace("<IPC-2581", f'<IPC-2581 xmlns="{uri}"', 1).replace("<Ecad", f'<Ecad xmlns="{uri}"', 1),
+        "prefix": re.sub(r"<(/?)(?=[A-Z])", r"<\1i:", bare).replace("<i:IPC-2581", f'<i:IPC-2581 xmlns:i="{uri}"', 1),
+    }
+    boards: list[Board] = []
+    for name, form in forms.items():
+        path = tmp_path / f"{name}.xml"
+        path.write_text(form)
+        boards.append(load_board(path).model_copy(update={"source": ""}))
+    assert boards[0].pads and all(b == boards[0] for b in boards[1:])
+
+
 def _renamed_nets(tmp_path: Path, layer: str) -> set[str]:
     text = (
         IPC.read_text().replace('net="GND"', 'net="GND_2"').replace('LogicalNet name="GND"', 'LogicalNet name="GND_2"')

@@ -39,6 +39,14 @@ from skewgate.board.sexpr import Node, SExprError, atoms, child, children, numbe
 MIN_VERSION = 20211014
 CLASS_PRIORITY_VERSION = 4  # net_settings version from which net classes carry a priority
 _COPPER_KINDS = {"signal", "power", "mixed", "jumper"}
+# A line, arc, rectangle, circle or polygon on one layer that is no copper: silkscreen, courtyard, outline. Nothing
+# reads them, and a board can have 270,000. In a string the quotes are escaped, so no text is taken for one.
+_LEAF = r'\((?!layer)[^()"]*+(?:"[^"\\]*+")?+\)'
+_PARTS = rf'(?:\s*+(?:\((?:stroke|pts)(?:\s*+\([^()"]*+\))*+\s*+\)|{_LEAF}))*+'
+_OFF_COPPER = re.compile(
+    rf"\((?:fp|gr)_(?:line|arc|rect|circle|poly)(?:\s++locked)?+{_PARTS}\s*+"
+    rf'\(layer\s++"[^"\\]*+(?<!\.Cu)"\){_PARTS}\s*+\)'
+)
 _INNER = re.compile(r"^In(\d+)\.Cu$")
 
 
@@ -79,11 +87,11 @@ def _load(path: Path) -> Board:
         raise BoardFormatError(f"{path}: cannot read: {exc}") from exc
     if is_ipc2581(text):
         try:
-            return load_ipc2581(path)
+            return load_ipc2581(path, text)
         except Ipc2581Error as exc:
             raise BoardFormatError(str(exc)) from exc
     try:
-        root = parse(text)
+        root = parse(_OFF_COPPER.sub("", text))
     except SExprError as exc:
         raise BoardFormatError(f"{path}: not a valid s-expression file: {exc}") from exc
     if root[:1] != ["kicad_pcb"]:
@@ -160,7 +168,7 @@ def _pt(node: list[Node] | None) -> Point:
 
 def _fill(node: list[Node]) -> Fill:
     pts = child(node, "pts") or []
-    xy = tuple(float(v) for p in pts if isinstance(p, list) and p[0] == "xy" for v in p[1:3] if isinstance(v, str))
+    xy = tuple([float(v) for p in pts if isinstance(p, list) and p[0] == "xy" for v in p[1:3] if isinstance(v, str)])
     return Fill(layer=value(node, "layer") or "", xy=xy)
 
 

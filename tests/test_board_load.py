@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.delay import StackupDelays
-from skewgate.board.model import Board
+from skewgate.board.model import Board, Segment
 from skewgate.cli import app
 from tests.fixtures.builder import BoardBuilder
 
@@ -142,3 +142,30 @@ def test_dielectric_of_several_sheets(tmp_path: Path) -> None:
     # a sheet without eps_r: the height is known, the dielectric is not
     height, unknown, _ = between(" addsublayer (thickness 0.1)")
     assert height == longer and unknown is None
+
+
+def test_graphics_off_copper_are_left_out_unread(tmp_path: Path) -> None:
+    """They go before the file is parsed; what lies on copper, and every text, stays (phase-69/02)."""
+
+    def line(layer: str, more: str = "") -> str:
+        return f'(fp_line (start 0 0) (end 1 0) (stroke (width 0.1) (type solid)) (layer "{layer}"){more})'
+
+    poly = '(gr_poly (pts (xy 0 0) (xy 1 0) (xy 1 1)) (stroke (width 0) (type solid)) (fill yes) (layer "{}") {})'
+    head = """(kicad_pcb (version 20241229) (generator "x") (net 0 "") (net 1 "N")
+      (layers (0 "F.Cu" signal) (2 "B.Cu" signal) (5 "F.SilkS" user) (25 "Edge.Cuts" user))"""
+    word = r'"(fp_line (start 0 0) (end 1 0) (layer \"F.SilkS\"))"'
+    pad = '(pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu") (net 1 "N"))'
+    foot = '(footprint "L:P" (layer "F.Cu") (at 0 0) (property "Reference" "R1") (property "Value" {}) {} {})'
+
+    def board(*graphics: str, polys: str = "") -> Board:
+        path = tmp_path / "b.kicad_pcb"
+        path.write_text(head + foot.format(word, " ".join(graphics), pad) + polys + ")")
+        return load_board(path)
+
+    silk = [line("F.SilkS"), line("F.SilkS", '\n (uuid "1-2")'), line("Edge.Cuts", " (locked yes)")]
+    copper = [line("F.Cu"), line("B.Cu", " (tstamp 1)")]
+    full = board(*silk, *copper, polys=poly.format("F.SilkS", "") + poly.format("F.Cu", '(net 1 "N")'))
+    assert full == board(*copper, polys=poly.format("F.Cu", '(net 1 "N")'))
+    assert [d.copper.layer for d in full.drawings if isinstance(d.copper, Segment)] == ["F.Cu", "B.Cu"]
+    assert [z.layers for z in full.zones] == [("F.Cu",)]
+    assert full.footprints[0].value == word[1:-1].replace("\\", "") and len(full.pads) == 1

@@ -2,9 +2,12 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Tests for the s-expression parser."""
 
+import random
+import re
+
 import pytest
 
-from skewgate.board.sexpr import SExprError, atoms, child, number, parse, value
+from skewgate.board.sexpr import Node, SExprError, atoms, child, number, parse, value
 
 
 def test_parse_nested_and_strings() -> None:
@@ -37,3 +40,40 @@ def test_parse_large_input_is_iterative() -> None:
 def test_unterminated_string() -> None:
     with pytest.raises(SExprError, match="unterminated"):
         parse('(a "b)')
+
+
+def _plain(text: str) -> list[Node]:
+    """One token per bracket, atom and string."""
+    top: list[Node] = []
+    stack = [top]
+    for tok in re.findall(r'[()]|"(?:[^"\\]|\\.)*"|[^\s()"]+', text, re.DOTALL):
+        if tok == "(":
+            new: list[Node] = []
+            stack[-1].append(new)
+            stack.append(new)
+        elif tok == ")":
+            stack.pop()
+        else:
+            stack[-1].append(tok[1:-1].replace('\\"', '"').replace("\\\\", "\\") if tok[0] == '"' else tok)
+    assert len(stack) == 1 and isinstance(top[0], list)
+    return top[0]
+
+
+def test_short_lists_are_read_like_any_other() -> None:
+    """A list of atoms, with or without a string at its end, is one token (phase-69/02)."""
+    rng = random.Random(69)
+    words = ["a", "-1.5", "F.Cu", '"F.Cu"', '""', '"a (b) c"', '"say \\"hi\\""', '" x "', "\n\t", " "]
+
+    def some(depth: int) -> str:
+        inner = [some(depth + 1) if depth < 4 and rng.random() < 0.4 else rng.choice(words) for _ in range(6)]
+        return "(" + rng.choice(["", " "]).join(inner[: rng.randrange(7)]) + ")"
+
+    for _ in range(500):
+        text = some(0)
+        assert parse(text) == _plain(text), text
+
+
+@pytest.mark.parametrize("text", ['(a (b "c)', '(a (b "c" d)', "(a (b c)", "(a b))", '(a "b" "c)'])
+def test_an_open_end_is_an_error(text: str) -> None:
+    with pytest.raises(SExprError):
+        parse(text)

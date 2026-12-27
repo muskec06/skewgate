@@ -19,7 +19,8 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
-from itertools import pairwise
+from functools import lru_cache
+from itertools import chain, pairwise
 from pathlib import Path
 
 from skewgate.board.foreign import foreign_copper, items_by_layer
@@ -58,6 +59,28 @@ CURVE_MM = 0.02  # steps along the curves of a copper contour
 DRAWN_SHARE = 0.05  # share of vias and pads inside foreign contours from which these are drawn outlines, no fills
 
 
+# inside other shapes, most of a file: they bear no name, number or pin
+_NAMELESS = frozenset(
+    (
+        "PolyBegin",
+        "PolyStepSegment",
+        "PolyStepCurve",
+        "Location",
+        "Xform",
+        "LineDesc",
+        "FillDesc",
+        "LineDescRef",
+        "FillDescRef",
+        "StandardPrimitiveRef",
+        "UserPrimitiveRef",
+    )
+)
+_DRAWN = frozenset(("Hole", "Line", "Arc", "Polyline", "Contour", "Features", "Pad"))  # what a layer's set can hold
+
+
+_NAMESPACE = re.compile(r"""(<IPC-2581\b[^<>]*?)\sxmlns=(?:"[^"<]*"|'[^'<]*')""")
+
+
 class Ipc2581Error(ValueError):
     """The file is not an IPC-2581 board we can read."""
 
@@ -67,15 +90,15 @@ def _tag(el: ET.Element) -> str:
 
 
 def _kids(el: ET.Element, name: str) -> Iterator[ET.Element]:
-    return (c for c in el if _tag(c) == name)
+    return iter(el.findall(name))
 
 
 def _kid(el: ET.Element | None, name: str) -> ET.Element | None:
-    return next(_kids(el, name), None) if el is not None else None
+    return el.find(name) if el is not None else None
 
 
 def _walk(el: ET.Element, name: str) -> Iterator[ET.Element]:
-    return (c for c in el.iter() if _tag(c) == name)
+    return el.iter(name)
 
 
 def _f(el: ET.Element, attr: str, default: float = 0.0) -> float:
@@ -139,7 +162,9 @@ def _renames(root: ET.Element) -> tuple[dict[str, str], dict[str, str], set[str]
     refs: set[str] = set()
     idents: set[str] = set()
     for el in root.iter():
-        tag = _tag(el)
+        tag = el.tag
+        if tag in _NAMELESS:
+            continue
         if tag == "Set" and el.get("net") is not None:
             nets.add(el.get("net", ""))
         elif tag == "LogicalNet":
@@ -147,7 +172,10 @@ def _renames(root: ET.Element) -> tuple[dict[str, str], dict[str, str], set[str]
         elif tag == "Component":
             refs.add(el.get("refDes", ""))
         else:
-            idents.update(v for k in ("name", "number", "pin") if (v := el.get(k)) is not None)
+            get = el.get
+            for named in (get("name"), get("number"), get("pin")):
+                if named is not None:
+                    idents.add(named)
     return _undo_suffix(nets, idents - nets), _undo_suffix(refs, idents | nets), idents | nets | refs
 
 
@@ -156,14 +184,19 @@ def is_ipc2581(text: str) -> bool:
     return head.startswith("<") and "IPC-2581" in head
 
 
-def load_ipc2581(path: str | Path) -> Board:
+def load_ipc2581(path: str | Path, text: str | None = None) -> Board:
+    """`text`: what the file holds, where the caller has read it."""
     path = Path(path)
+    text = path.read_text(encoding="utf-8") if text is None else text
+    if text.count("xmlns=") == 1:  # on the root: without it no element's name has the namespace in front
+        text = _NAMESPACE.sub(r"\1", text, count=1)
     try:
-        root = ET.fromstring(path.read_text(encoding="utf-8"))
+        root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise Ipc2581Error(f"{path}: not valid XML: {exc}") from exc
     for el in root.iter():
-        el.tag = el.tag.rsplit("}", 1)[-1]
+        if el.tag[0] == "{":
+            el.tag = el.tag.rsplit("}", 1)[-1]
     if _tag(root) != "IPC-2581":
         raise Ipc2581Error(f"{path}: not an IPC-2581 file (root <{_tag(root)}>)")
     board = _Reader(root).board()
@@ -193,8 +226,10 @@ def _curve(start: XY, mid: XY, end: XY, centre: XY) -> list[XY]:
     half = (am - a0 + math.pi) % (2 * math.pi) - math.pi  # half the sweep, at most half a turn
     r = math.dist(start, centre)
     n = max(2, math.ceil(2 * abs(half) * r / CURVE_MM))
-    turns = (a0 + 2 * half * k / n for k in range(1, n))
-    return [*((cx + r * math.cos(a), cy + r * math.sin(a)) for a in turns), end]
+    cos, sin = math.cos, math.sin
+    points = [(cx + r * cos(a), cy + r * sin(a)) for a in [a0 + 2 * half * k / n for k in range(1, n)]]
+    points.append(end)
+    return points
 
 
 def _one_contour(rings: list[list[XY]]) -> tuple[float, ...]:
@@ -203,7 +238,7 @@ def _one_contour(rings: list[list[XY]]) -> tuple[float, ...]:
     points = list(outer)
     for cut in cuts:
         points += [outer[0], *cut, cut[0]]
-    return tuple(v for p in ([*points, outer[0]] if cuts else points) for v in p)
+    return tuple(chain.from_iterable([*points, outer[0]] if cuts else points))
 
 
 def _fillet(el: ET.Element) -> bool:
@@ -230,17 +265,18 @@ def _on_copper(at: Point, rings: list[list[XY]]) -> Point:
     return where
 
 
-def _rounded(w: float, h: float, r: float) -> list[tuple[float, float]]:
+@lru_cache(maxsize=4096)
+def _rounded(w: float, h: float, r: float) -> tuple[XY, ...]:
     """Corners of a w x h rectangle around 0/0 with rounded corners, eight steps each."""
     r = min(r, w / 2, h / 2)
     if r <= 0:
-        return [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+        return (-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)
     out: list[tuple[float, float]] = []
     for quarter, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
         for k in range(9):
             t = math.pi / 2 * (quarter + k / 8)
             out.append((sx * (w / 2 - r) + r * math.cos(t), sy * (h / 2 - r) + r * math.sin(t)))
-    return out
+    return tuple(out)
 
 
 def _chamfered(el: ET.Element, scale: float) -> list[tuple[float, float]]:
@@ -272,12 +308,12 @@ def _turned(w: float, h: float, rot: float) -> tuple[float, tuple[float, float]]
 
 
 def _points(ring: list[XY]) -> tuple[Point, ...]:
-    return tuple(Point(x=x, y=y) for x, y in ring)
+    return tuple([Point(x=x, y=y) for x, y in ring])
 
 
 def _area(net: str | None, layer: str, ring: list[XY], pad: bool = False, part: str | None = None) -> Zone:
     """A drawn area; the shape of a pad does not count as a plane or supply (D-256)."""
-    fill = Fill(layer=layer, xy=tuple(v for p in ring for v in p))
+    fill = Fill(layer=layer, xy=tuple(chain.from_iterable(ring)))
     return Zone(net=net, layers=(layer,), outline=_points(ring), fills=(fill,), teardrop=pad, drawn=True, part=part)
 
 
@@ -357,7 +393,10 @@ class _Reader:
         return "custom", 0.0, 0.0
 
     def xy(self, el: ET.Element, xa: str = "x", ya: str = "y") -> XY:
-        return _f(el, xa) * self.mm, -_f(el, ya) * self.mm
+        try:
+            return float(el.get(xa, 0.0)) * self.mm, -float(el.get(ya, 0.0)) * self.mm
+        except ValueError:
+            return _f(el, xa), _f(el, ya)  # names what is wrong
 
     def pt(self, el: ET.Element, xa: str = "x", ya: str = "y") -> Point:
         x, y = self.xy(el, xa, ya)
@@ -477,11 +516,11 @@ class _Reader:
         holes: list[_Hole] = []  # drill layer, pos, diameter, net, plating
         pad_feats: dict[tuple[str, str], list[_Feat]] = {}
         via_pads: dict[tuple[int, int], dict[str, float]] = {}
-        net_order: list[str] = []
+        net_order: dict[str, None] = {}  # as an ordered set
 
         def seen(net: str | None) -> None:
-            if net is not None and net not in net_order:
-                net_order.append(net)
+            if net is not None:
+                net_order[net] = None
 
         back = self._back_specs()
         cuts: dict[tuple[int, int], dict[str, float]] = {}
@@ -497,7 +536,7 @@ class _Reader:
                     contacts[layer].update({net} if net else ())
                     return
                 _, w, h = self.primitive(el)
-                corners = _rounded(max(w, h), max(w, h), max(w, h) / 2) if w > 0 else []
+                corners = _rounded(max(w, h), max(w, h), max(w, h) / 2) if w > 0 else ()
                 voids[layer].append((net, [(at.x + x, at.y + y) for x, y in corners]))
             elif _tag(el) == "Contour" and _kid(el, "Cutout") is None and (poly := _kid(el, "Polygon")) is not None:
                 voids[layer].append((None, self._ring(poly)))
@@ -541,7 +580,9 @@ class _Reader:
                 teardrop = (st.get("geometryUsage") or "").upper() == "TEARDROP" or _fillet(st)
                 is_via = (st.get("padUsage") or "").upper() == "VIA"
                 for el in st.iter():
-                    tag = _tag(el)
+                    tag = el.tag
+                    if tag not in _DRAWN:
+                        continue
                     if drill and tag == "Hole":
                         plating = (el.get("platingStatus") or "PLATED").upper()
                         holes.append((ref, self.pt(el), _f(el, "diameter") * self.mm, net, plating))
@@ -574,7 +615,7 @@ class _Reader:
                                 Zone(
                                     net=net,
                                     layers=(layer,),
-                                    outline=self._outline(poly),
+                                    outline=self._outline(poly, rings[0]),
                                     fills=(fill,),
                                     teardrop=teardrop,
                                 )
@@ -652,10 +693,13 @@ class _Reader:
         }
         return bored(board, cut_vias, cut_pads)
 
-    def _outline(self, poly: ET.Element) -> tuple[Point, ...]:
+    def _outline(self, poly: ET.Element, ring: list[XY]) -> tuple[Point, ...]:
+        """The corners alone; `ring`: those of `_ring`."""
+        if poly.find("PolyStepCurve") is None:
+            return _points(ring)
         pts: list[XY] = []
         for el in poly:
-            if _tag(el) in ("PolyBegin", "PolyStepSegment", "PolyStepCurve"):
+            if el.tag in ("PolyBegin", "PolyStepSegment", "PolyStepCurve"):
                 pts.append(self.xy(el))
         if len(pts) > 1 and pts[0] == pts[-1]:
             pts.pop()
@@ -665,7 +709,7 @@ class _Reader:
         """Corners of a closed polygon, curves in steps of CURVE_MM."""
         pts: list[XY] = []
         for el in poly:
-            tag = _tag(el)
+            tag = el.tag
             if tag == "PolyStepCurve" and pts:
                 end, centre = self.xy(el), self.xy(el, "centerX", "centerY")
                 clockwise = (el.get("clockwise") or "false").lower() == "true"
@@ -680,7 +724,7 @@ class _Reader:
         width = self.width(el)
         prev: Point | None = None
         for step in el:
-            tag = _tag(step)
+            tag = step.tag
             if tag == "PolyBegin":
                 prev = self.pt(step)
             elif tag == "PolyStepSegment" and prev is not None:

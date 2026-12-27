@@ -59,10 +59,10 @@ def _graphics(
 ) -> Iterator[Segment | Arc | Zone]:
     for kind in kinds:
         for node in children(root, kind):
-            net = net_of(node)
             on = [la for la in atoms(child(node, "layers") or child(node, "layer") or []) if la in copper]
             if not on:
                 continue
+            net = net_of(node)
             layer = on[0]
             stroke = child(node, "stroke")
             width = (number(stroke, "width") if stroke else number(node, "width")) or 0.0

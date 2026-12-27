@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 04-release-0240 — done (6b6dc39)
+- What exists: version 0.24.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.23.0.json (run with the code of b5bfe11)
+- Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md
+- Run: uv run pytest -q tests/test_findings_diff.py
+- Open/problem: reading a file takes longer than any check (214 of 463 s over 247 files): candidate for phase 69
+
 ### 03-shorter-gate-chain — done (a0270ba)
 - What exists: scripts/shared_runs.py (`sources`, `source_state`, `project_state`, `_alone`), scripts/run_gates.py `waiting`, gate_phase57.py `Loaded` (reads a board when a part first asks for it), gate_alone.py `reader_and_tier2`
 - Next step will use: phase-67/04 as the pattern; tests/data/findings-0.23.0.json by the code of 0.23.0

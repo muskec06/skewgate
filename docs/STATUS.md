@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-69/02-files-read-faster](steps/phase-69/02-files-read-faster.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-69/03-release-0250](steps/phase-69/03-release-0250.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-68-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68
 
@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
-| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | pending | |
+| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | HASH |
 | [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
 
@@ -108,6 +108,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-files-read-faster — done (HASH)
+- What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
+- Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern
+- Run: uv run pytest -q tests/test_sexpr.py tests/test_board_load.py tests/test_ipc2581.py
+- Open/problem: CPU time, one process per core: the five slowest KiCad files 15.7 -> 4.9 s, the five slowest IPC-2581 files 22.6 -> 12.6 s, all 248 files 214 -> 147 s; every board model and error message is the same. A reader of graphics off copper (a board outline, say) must first take that layer out of `_OFF_COPPER`
+
 ### 01-pads-that-meet — done (70e6c45)
 - What exists: board/graph.py `pads_meet`, `_cores`, `_core_gap`; `_pad_item` gives round pads their `corner` and turned pads a box as wide as they are; tests in tests/test_connectivity.py
 - Next step will use: board/sexpr.py, load.py, ipc2581.py; 247 public files with 5 s and more for the slowest (testcase1-revc-full.xml, data-center-rdimm-ddr4-tester)
@@ -121,9 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 68
 - Decision: D-290 (phase 69)
 - Open/problem: `touches` of two pads depends on their order and can join pads 0.46 mm apart (older than this phase); no net of the nine boards depends on it, nets of 15 public files do
-
-### 04-release-0240 — done (6b6dc39)
-- What exists: version 0.24.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.23.0.json (run with the code of b5bfe11)
-- Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md
-- Run: uv run pytest -q tests/test_findings_diff.py
-- Open/problem: reading a file takes longer than any check (214 of 463 s over 247 files): candidate for phase 69
