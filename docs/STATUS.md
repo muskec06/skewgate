@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | ef9f122 |
-| [05-release-0270](steps/phase-71/05-release-0270.md) | done | HASH |
+| [05-release-0270](steps/phase-71/05-release-0270.md) | done | 702daeb |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
 
 ## Open items
@@ -112,7 +112,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-release-0270 — done (HASH)
+### 05-release-0270 — done (702daeb)
 - What exists: version 0.27.0, CHANGELOG, tests/data/findings-0.26.0.json (written by the code of 1b1f0a5 on flyby-fixture, tier 2)
 - Next step will use: scripts/gate_phase70.py as the pattern (VERSION, old report 0.26.0); gate 71 step file
 - Run: uv run pytest -q -m package; uv run pytest -q tests/test_findings_diff.py
