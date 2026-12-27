@@ -47,14 +47,15 @@ lists all rule ids).
 
 `constraints init` knows these FPGAs by part name: AMD 7 series and Zynq-7000, UltraScale and UltraScale+ with Zynq
 UltraScale+, Lattice ECP5, and with memory limits only: Microchip PolarFire, Altera Cyclone V, Arria V, Stratix V, Arria 10 and
-Cyclone 10 GX (DDR3), Efinix Titanium and Topaz (LPDDR4), Gowin GW2A, GW3A and GW5A (DDR3). One processor
-family gets its maker's limits too, as a trial: ST STM32MP13x and STM32MP15x (DDR3), STM32MP21x, STM32MP23x and STM32MP25x
-(DDR3L, DDR4, LPDDR4). For other parts, other processors among them, AMD's memory limits are taken and a note says so;
+Cyclone 10 GX (DDR3), Efinix Titanium and Topaz (LPDDR4), Gowin GW2A, GW3A and GW5A (DDR3). Two processor
+families get their makers' limits too, as a trial: ST STM32MP13x and STM32MP15x (DDR3), STM32MP21x, STM32MP23x and STM32MP25x
+(DDR3L, DDR4, LPDDR4), and TI AM62x, AM62Lx, AM64x and AM243x (DDR4, LPDDR4), AM62Ax, AM62Px, AM62Dx and J722S, the AM67x (LPDDR4).
+For other parts, other processors among them, AMD's memory limits are taken and a note says so;
 the FPGA entry is written by hand.
 
 A DDR3 or DDR4 bus with x8 or x16 memories on the board is found from the balls of the memory, whatever its nets are called;
 one with a DIMM socket or x4 memories by its net names (docs/constraints.md). The same goes for LPDDR4 in the 200-ball
-package; its limits are AMD's for the Zynq UltraScale+ PS, or the maker's own on PolarFire, Titanium, Topaz and STM32MP2.
+package; its limits are AMD's for the Zynq UltraScale+ PS, or the maker's own on PolarFire, Titanium, Topaz, STM32MP2 and TI's parts.
 
 ## Documentation
 

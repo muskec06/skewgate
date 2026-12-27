@@ -1,0 +1,55 @@
+# LPDDR4 rule pack for TI AM64x and AM243x (SPRACU1A).
+# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300, D-301). Net names and lanes are those of rules/lpddr4.yaml.
+version: 1
+pack:
+  name: ti-am64x-lpddr4
+  title: LPDDR4 SDRAM on TI AM64x and AM243x
+  notes:
+    - "The guide says nothing about the package; the limits are taken for the board, processor pin to memory pin."
+    - "The guide has no limit between clock and DQS."
+    - "Not checked: vias per net (clock and address 3, data 2), a via more or less than the others of the group, the nets of a byte (2 ps) and the addresses (3 ps) among themselves, and the spacing between traces in trace widths."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    max_skew: 2 ps           # DQ, DM to DQS of the byte
+    max_delay: {value: 500 ps, source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-7, p. 28: LP4_DRS1 and LP4_DRS2 propagation delay 500 ps"}}
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-7, p. 28: LP4_DRS4 skew across DQSx and BYTEx 2 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    max_skew: 3 ps           # to CK
+    max_delay: {value: 500 ps, source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-6, p. 27: LP4_ACRS1 and LP4_ACRS2 propagation delay 500 ps"}}
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-6, p. 27: LP4_ACRS5 skew across ADDR_CTRL and CK 3 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 0.4 ps
+    max_delay: {value: 500 ps, source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-6, p. 27: LP4_ACRS1 and LP4_ACRS2 propagation delay 500 ps"}}
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-6, p. 27: LP4_ACRS3 skew within net class CK 0.4 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    pairs: true
+    max_pair_skew: 0.4 ps
+    max_delay: {value: 500 ps, source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-7, p. 28: LP4_DRS1 and LP4_DRS2 propagation delay 500 ps"}}
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 3-7, p. 28: LP4_DRS3 skew within net class DQSx 0.4 ps"}
+
+derive_from: lpddr4
+
+impedance:
+  - name: ti-am64x-lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 1-1, p. 3: PS9 to PS11, 40 ohm single-ended, 80 ohm differential, +/-10 %"}
+  - name: ti-am64x-lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRACU1A AM64x\\AM243x DDR Board Design and Layout Guidelines", revision: "A (June 2021)", section: "Table 1-1, p. 3: PS9 to PS11, 40 ohm single-ended, 80 ohm differential, +/-10 %"}

@@ -102,7 +102,7 @@ class _Writer:
             left = ", ".join(f"{what} {lim.given}" for what, lim in limits if lim is not None)
             if left:
                 self.unsupported.append(f"group {g.name}: {left}: {package} (skewgate T1)")
-            g = g.model_copy(update=dict.fromkeys(("max_skew", "min_delay", "max_delay", "max_pair_skew")))
+            g = g.model_copy(update=dict.fromkeys(("max_skew", "min_skew", "min_delay", "max_delay", "max_pair_skew")))
         nets = g.nets + ((g.relative_to,) if g.relative_to else ())
         if g.max_skew is not None:
             tol = self.length(g.max_skew)
@@ -116,6 +116,10 @@ class _Writer:
                     )
                 fields = [f"TOLERANCE={_mm(tol)}", "CHECKNETS=TRUE", "CHECKFROMTOS=FALSE", "CHECKDIFFPAIRS=FALSE"]
                 self.rule("MatchedLengths", f"{g.name} skew", scope(nets), fields, [g.max_skew])
+            if g.min_skew is not None:
+                self.unsupported.append(
+                    f"group {g.name}: lower side of the skew, {g.min_skew.given} (skewgate t1.skew)"
+                )
         if g.max_skew is None and not g.pairs and (g.min_clock_lag or g.max_clock_lag):
             self.unsupported.append(f"group {g.name}: window behind {g.clock} (skewgate t1.clock_lag)")
         window = [(k, lim) for k, lim in (("MINLIMIT", g.min_delay), ("MAXLIMIT", g.max_delay)) if lim is not None]

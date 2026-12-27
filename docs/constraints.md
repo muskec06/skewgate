@@ -45,6 +45,8 @@ Which packs init picks (D-121):
 | Gowin GW2A, GW3A, GW5A | DDR3 | gowin-ddr3 | Gowin's lengths at the speed it gives (D-245); no family pack |
 | ST STM32MP13x, STM32MP15x | DDR3 | stm32mp1-ddr3 | ST's lengths, judged as lengths with the package (D-293, D-294); a processor: no family pack, no `fpga:` entry |
 | ST STM32MP23x, STM32MP25x; STM32MP21x | DDR3 / DDR4 / LPDDR4 | stm32mp2-ddr3, -ddr4, -lpddr4; stm32mp21-... | the same; STM32MP21x has a wider window for DQS to CLK |
+| TI AM62x, AM62Lx; AM64x, AM243x | DDR4 / LPDDR4 | ti-am62x-ddr4 for both; ti-am62x-lpddr4; ti-am64x-lpddr4 | TI's delays (D-300, D-301); a processor: no family pack; an `fpga:` entry only for package delays |
+| TI AM62Ax, AM62Px, AM62Dx; J722S (AM67x, TDA4VEN, TDA4AEN) | LPDDR4 | ti-am62a-lpddr4; ti-j722s-lpddr4 | the same |
 | none known | DDR3 / DDR4 | ddr3 or ddr4 | note: add an fpga entry by hand |
 
 Several buses (a Zynq PS bus beside a PL bus) or fly-by trunks cut by net ties (D-139) get one
@@ -204,12 +206,16 @@ groups:
     source: {document: layout guide, revision: "1.0", section: "4.3"}
 ```
 
-`max_skew`, `min_clock_lag`, `max_clock_lag`, `min_delay` and `max_delay` take a delay (`5 ps`) or a length (`40 mil`, `1 mm`); the first
-three of a group are all delays or all lengths, and so are the last two. A length is compared with lengths: track plus via, plus the die length where the pads store
+`max_skew`, `min_skew`, `min_clock_lag`, `max_clock_lag`, `min_delay` and `max_delay` take a delay (`5 ps`) or a length (`40 mil`, `1 mm`); the first
+four of a group are all delays or all lengths, and so are the last two. A length is compared with lengths: track plus via, plus the die length where the pads store
 it (the finding says when they do not). Write the limit as the document gives it; skewgate does not turn a length
-into a delay (D-294). `with_package: true` says that the document counts the package in these lengths: where the pads
-store no die length, t1.skew and t1.clock_lag findings of the group are warnings and the report lists the group as not
+into a delay (D-294). `with_package: true` says that the document counts the package in these limits: where the pads
+store no die length (a limit given as a length) or no package delay is known (a limit in ps, D-301), t1.skew and t1.clock_lag findings of the group are warnings and the report lists the group as not
 decided (D-297). `max_pair_skew` is a delay.
+
+`min_skew` is for a document that allows more on one side than on the other: with `relative_to`, each net minus the reference must lie in
+[`min_skew`, `max_skew`]. TI's AM62x, for one, lets a DQ be 150 ps longer than its DQS and 49 ps shorter: `max_skew: 150 ps`,
+`min_skew: -49 ps`. Without it the limit is +/-`max_skew`.
 
 `clock` (with `min_clock_lag` / `max_clock_lag`) names a net or a pair (`_P`/`_N`, `_T`/`_C`, `+`/`-`, `P`/`N`; `DQS_P0`/`DQS_N0` is the pair DQS0, D-224) whose delay,
 measured between the group's endpoints, minus each member's delay must lie in the window
@@ -288,6 +294,8 @@ decoupling:
 `io_standards` usually comes from a pack (artix7, zynq7, ultrascale, ecp5). `fpga` names the FPGA, its pin file
 for t2.fpga_pins (`xdc:` for Xilinx or `lpf:` for Lattice, not both) and its package delays: a
 Vivado `write_csv` file or, when the board stores pad die lengths, `die_length_ps_per_mm`.
+Lines `pin,min_ps,max_ps` do as well, for a processor too (`family` is then a mere name): the pin is the ball, or the pin's
+function if the board's footprints name it (`DDR0_DQ0`). TI prints such a table in its guides for AM62x and AM62A/P/D.
 A footprint without an fpga entry whose pads carry a KiCad 10 `die_delay` (ps) gets that delay as
 its package delay in t1.skew, no entry needed (D-140). A `die_length` is only a length: `constraints init` says when
 the pads store one, but the package's ps/mm has to come from you, with its source (D-173).

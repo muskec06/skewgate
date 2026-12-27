@@ -181,11 +181,14 @@ TI's limits. Skew in ps; "board" is processor pin to memory pin, "die" is with t
 Impedance, point to point: 40 ohm single, 80 ohm differential, +/-10 % (SPRAD06C Table 1-1, p. 5; SPRACN9F Table 1-1, with 35/70 and 70/140 ohm for
 the branches of a T). Ground is preferred as the reference; the memory's supply is allowed.
 
-To settle in 72/02:
-- The ps of the DDR4 tables are lengths: "1ps can be equated to 5 mils", stripline equivalent, microstrip divided by 1.1 (SPRAD06C p. 20 note 12).
-- LPDDR4 limits on AM62x and AM62A/P/D hold for a simulation; a layout tool should aim at less than 20 % of them (SPRAD06C p. 28 note 5).
-- SPRAD06C and SPRAD66B print the package delay of every DDR ball, per package. TI allows use "only for development of an application that
-  uses the TI products", so the tables do not go into the repo (D-096); a user can hand them over as a file, as for FPGAs.
+Settled in 72/02 (D-301):
+- The ps of the DDR4 tables are compared with the solved delay. TI also gives them as lengths ("1ps can be equated to 5 mils", stripline
+  equivalent, microstrip divided by 1.1; SPRAD06C p. 20 note 12); on common materials that is some 15 % stricter.
+- LPDDR4 limits on AM62x and AM62A/P/D hold for a simulation; a layout tool should aim at less than 20 % of them (SPRAD06C p. 28 note 5). The
+  packs take the limits and say so.
+- A limit with two sides is `max_skew` with `min_skew`. The packs with "die" count the package; without package delays their findings are warnings.
+- SPRAD06C and SPRAD66B print the package delay of every DDR signal, per package. TI allows use "only for development of an application that
+  uses the TI products", so the tables do not go into the repo (D-096); a user can hand them over as a file, by ball or by pin function.
 
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 

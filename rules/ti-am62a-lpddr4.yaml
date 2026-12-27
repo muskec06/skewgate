@@ -1,0 +1,79 @@
+# LPDDR4 rule pack for TI AM62Ax, AM62Px and AM62Dx (SPRAD66B).
+# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300, D-301). Net names and lanes are those of rules/lpddr4.yaml.
+version: 1
+pack:
+  name: ti-am62a-lpddr4
+  title: LPDDR4 SDRAM on TI AM62Ax, AM62Px and AM62Dx
+  notes:
+    - "The limits count the package of the processor (die pad to memory pin), never the memory's. Without package delays the board part alone is judged, and its findings are warnings (D-297, D-301)."
+    - "TI wants the limits shown by a simulation and advises less than 20 % of them in the layout tool; the pack takes the limits."
+    - "The clock may be up to 3 tCK later than a DQS; nets within the length limit cannot reach that, so only the lower end (0) is checked."
+    - "A 32-bit memory has its clock and addresses on a T (feed 35 or 70 ohm, branches 70 or 140 ohm). skewgate does not tell feed from branch, so these nets get one band over both."
+    - "Not checked: vias per net (clock and address 4, data 2), a via more or less than the others of the group, via stubs (20 mil clock and address, 40 mil data), the two branches of a T against each other (0.1 ps), and the spacing between traces in trace widths."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 150 ps         # DQ, DM later than DQS
+    min_skew: -50 ps         # DQ, DM earlier than DQS
+    max_delay: {value: 250 ps, source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-7, p. 17: LP4_DRS1 and LP4_DRS2 propagation delay 250 ps"}}
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-7, p. 17: LP4_DRS5 skew across DQSx and BYTEx 150 ps; LP4_DRS6 shortest DQ or DM minus DQSx at least -50 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 75 ps          # to CK
+    max_delay: {value: 250 ps, source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-6, p. 15: LP4_ACRS1 and LP4_ACRS2 propagation delay 250 ps"}}
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-6, p. 15: LP4_ACRS6 skew across ADDR_CTRL and CK0 +/-75 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 0.75 ps
+    max_delay: {value: 250 ps, source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-6, p. 15: LP4_ACRS1 and LP4_ACRS2 propagation delay 250 ps"}}
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-6, p. 15: LP4_ACRS3 skew within net class CK0 0.75 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 1.5 ps
+    clock: "<template>"  # set by derive
+    min_clock_lag: {value: 0 ps, source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-7, p. 17: LP4_DRS3 CK0 pair minus DQS pair 0 to 3 tCK"}}
+    max_delay: {value: 250 ps, source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-7, p. 17: LP4_DRS1 and LP4_DRS2 propagation delay 250 ps"}}
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 2-7, p. 17: LP4_DRS4 skew within net class DQSx 1.5 ps"}
+
+derive_from: lpddr4
+
+impedance:
+  - name: ti-am62a-lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 1-1, p. 4: point to point 40 / 80 ohm, +/-10 %"}
+  - name: ti-am62a-lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 1-1, p. 4: point to point 40 / 80 ohm, +/-10 %"}
+  - name: ti-am62a-lpddr4-ca
+    layers: ["*.Cu"]
+    nets: ["*CA[0-9]*", "*CA_[AB][0-9]*", "*CA[AB][0-9]*", "*CKE*", "*CS*"]
+    target: 54.25 ohm  # feed 35, branches 70 ohm, 10 % each: 31.5 to 77 ohm
+    tolerance: 42 %
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 1-1, p. 4: T-branch 35/70 ohm, +/-10 % (one band over both)"}
+  - name: ti-am62a-lpddr4-clock
+    layers: ["*.Cu"]
+    nets: ["*CK_*", "*CK[0-9]*", "*CK[PN]*", "*CLK*"]
+    differential: true
+    target: 108.5 ohm  # feed 70, branches 140 ohm, 10 % each: 63 to 154 ohm
+    tolerance: 42 %
+    verified: true
+    source: {document: "TI SPRAD66B AM62Ax, AM62Px, AM62Dx LPDDR4 Board Design and Layout Guidelines", revision: "B (December 2024)", section: "Table 1-1, p. 4: T-branch 70/140 ohm, +/-10 % (one band over both)"}

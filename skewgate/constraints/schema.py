@@ -193,6 +193,7 @@ class Group(_Entry):
     reference: tuple[str, ...] = ()  # plane nets this group must run over (t2.reference_plane)
     relative_to: str | None = None
     max_skew: Match | None = None
+    min_skew: Match | None = None  # other side of max_skew, net minus relative_to; without it: -max_skew (D-301)
     min_delay: Match | None = None
     max_delay: Match | None = None
     with_package: bool = False  # the document counts the package in these lengths: undecided without it (D-297)
@@ -212,9 +213,13 @@ class Group(_Entry):
         if (self.min_clock_lag is not None or self.max_clock_lag is not None) and self.clock is None:
             raise ValueError("min_clock_lag / max_clock_lag need clock")
         if len({x.unit for x in self._matched()}) > 1:
-            raise ValueError("max_skew, min_clock_lag and max_clock_lag of a group are all delays or all lengths")
+            raise ValueError(
+                "max_skew, min_skew, min_clock_lag and max_clock_lag of a group are all delays or all lengths"
+            )
         if self.relative_to is not None and self.max_skew is None:
             raise ValueError("relative_to needs max_skew")
+        if self.min_skew is not None and (self.max_skew is None or self.min_skew.value > self.max_skew.value):
+            raise ValueError("min_skew needs a max_skew that is not smaller")
         if self.max_pair_skew is not None and not self.pairs:
             raise ValueError("max_pair_skew needs pairs: true")
         if self.min_delay and self.max_delay and self.min_delay.unit != self.max_delay.unit:
@@ -228,7 +233,8 @@ class Group(_Entry):
         return self
 
     def _matched(self) -> list[Limit]:
-        return [x for x in (self.max_skew, self.min_clock_lag, self.max_clock_lag) if x is not None]
+        every = (self.max_skew, self.min_skew, self.min_clock_lag, self.max_clock_lag)
+        return [x for x in every if x is not None]
 
     @property
     def match_unit(self) -> str | None:

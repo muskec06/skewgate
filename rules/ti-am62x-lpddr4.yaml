@@ -1,0 +1,63 @@
+# LPDDR4 rule pack for TI AM62x and AM62Lx (SPRAD06C).
+# Values read verbatim from TI's PDF (phase-72/01 and 72/02, D-300, D-301). Net names and lanes are those of rules/lpddr4.yaml.
+version: 1
+pack:
+  name: ti-am62x-lpddr4
+  title: LPDDR4 SDRAM on TI AM62x and AM62Lx
+  notes:
+    - "The limits count the package of the processor (die pad to memory pin), never the memory's. Without package delays the board part alone is judged, and its findings are warnings (D-297, D-301)."
+    - "TI wants the limits shown by a simulation and advises less than 20 % of them in the layout tool; the pack takes the limits."
+    - "The clock may be up to 3 tCK later than a DQS; nets within the length limit cannot reach that, so only the lower end (0) is checked."
+    - "Not checked: vias per net (clock and address 3, data 2), a via more or less than the others of the group, via stubs (20 mil clock and address, 40 mil data), and the spacing between traces in trace widths."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 150 ps         # DQ, DM later than DQS
+    min_skew: -49 ps         # DQ, DM earlier than DQS
+    max_delay: {value: 450 ps, source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.15, Table 3-7, p. 28: LP4_DRS1 and LP4_DRS2 propagation delay 450 ps"}}
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.15, Table 3-7, pp. 28-29: LP4_DRS5 skew across DQSx and BYTEx 150 ps; LP4_DRS6 shortest DQ or DM minus DQSx at least -49 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 312.5 ps       # to CK
+    max_delay: {value: 450 ps, source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.14, Table 3-6, p. 27: LP4_ACRS1 and LP4_ACRS2 propagation delay 450 ps"}}
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.14, Table 3-6, p. 27: LP4_ACRS6 skew across ADDR_CTRL and CK0 +/-312.5 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 0.75 ps
+    max_delay: {value: 450 ps, source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.14, Table 3-6, p. 27: LP4_ACRS1 and LP4_ACRS2 propagation delay 450 ps"}}
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.14, Table 3-6, p. 27: LP4_ACRS3 skew within net class CK0 0.75 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 1.5 ps
+    clock: "<template>"  # set by derive
+    min_clock_lag: {value: 0 ps, source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.15, Table 3-7, p. 28: LP4_DRS3 CK0 pair minus DQS pair 0 to 3 tCK"}}
+    max_delay: {value: 450 ps, source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.15, Table 3-7, p. 28: LP4_DRS1 and LP4_DRS2 propagation delay 450 ps"}}
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "3.15, Table 3-7, p. 28: LP4_DRS4 skew within net class DQSx 1.5 ps"}
+
+derive_from: lpddr4
+
+impedance:
+  - name: ti-am62x-lpddr4-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "Table 1-1, p. 5: PS9 to PS11, 40 ohm single-ended, 80 ohm differential, +/-10 %"}
+  - name: ti-am62x-lpddr4-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 80 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: "TI SPRAD06C AM62x, AM62Lx DDR Board Design and Layout Guidelines", revision: "C (March 2025)", section: "Table 1-1, p. 5: PS9 to PS11, 40 ohm single-ended, 80 ohm differential, +/-10 %"}

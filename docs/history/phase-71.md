@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 05-release-0270 — done (702daeb)
+- What exists: version 0.27.0, CHANGELOG, tests/data/findings-0.26.0.json (written by the code of 1b1f0a5 on flyby-fixture, tier 2)
+- Next step will use: scripts/gate_phase70.py as the pattern (VERSION, old report 0.26.0); gate 71 step file
+- Run: uv run pytest -q -m package; uv run pytest -q tests/test_findings_diff.py
+- Decision: none
+- Open/problem: tier 1 and 2 of 247 public files against 0.26.0: 25 differ (14 STM32MP, 11 with open memory nets); t1.skew no longer fails as a whole on one board with an open clock
+
 ### 04-stm32mp-boards — done (ef9f122)
 - What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
 - Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)

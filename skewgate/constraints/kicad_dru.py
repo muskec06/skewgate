@@ -180,6 +180,10 @@ def _group(
         )
         out += _silent(on_board, untimed) if g.max_skew.unit == "ps" else []
         nets = (*g.nets, *sets[g.name].refs)
+        if g.min_skew is not None:
+            out.append(
+                f"# the lower side of the window, {g.min_skew.given}, has no KiCad rule; checked by skewgate t1.skew"
+            )
         out += _rule(f"group {g.name} skew to {g.relative_to}", nets, [("skew", "max", g.max_skew)])
     elif g.max_skew is not None:
         out += _silent(on_board, untimed) if g.max_skew.unit == "ps" else []

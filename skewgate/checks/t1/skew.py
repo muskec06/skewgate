@@ -79,7 +79,16 @@ def package_delays(constraints: Constraints, board: Board) -> dict[str, dict[str
             table = load_package_delays(base / f.package_delays)
         except (OSError, PackageDelayError) as exc:
             raise ConstraintsError(f"fpga {f.name}: cannot read package delays {f.package_delays}: {exc}") from exc
-        out[f.refdes] = {pin: (lo + hi) / 2 for pin, (lo, hi) in table.items()}
+        delays = {pin: (lo + hi) / 2 for pin, (lo, hi) in table.items()}
+        # a maker's table may name the pins by function (TI: DDR0_DQ0); the balls of the board come first
+        named = {
+            p.pin: delays[p.pin_function]
+            for fp in board.footprints
+            if fp.refdes == f.refdes
+            for p in fp.pads
+            if p.pin_function in delays
+        }
+        out[f.refdes] = {**named, **delays}
     for fp in board.footprints:  # KiCad 10 pad die_delay: the designer's package delays (D-140)
         if fp.refdes not in out and any(p.die_delay is not None for p in fp.pads):
             out[fp.refdes] = {p.pin: p.die_delay or 0.0 for p in fp.pads}
@@ -414,7 +423,7 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
     action = "shorten" if offset > 0 else "lengthen"
     change_mm = abs(offset) if unit == "mm" else abs(offset) / m.ps_per_mm if m.ps_per_mm else None
     mm = f" ({change_mm:.2f} mm)" if change_mm is not None and unit != "mm" else ""
-    undecided = _undecided(group, m) and rule != "t1.delay_range"  # the package only adds to a length
+    undecided = _undecided(group, m, unit) and rule != "t1.delay_range"  # the package only adds to a length
     why = "; not decided: the limit counts the package" if undecided else ""
     at = m.info.at
     return Finding(
@@ -437,9 +446,20 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
     )
 
 
-def _undecided(g: Group, m: Member) -> bool:
-    """The limit counts the package (D-297), and no pad of the net stores its part of it."""
-    return g.with_package and g.match_unit == "mm" and not m.info.die_mm
+def _undecided(g: Group, m: Member, unit: str) -> bool:
+    """The limit counts the package (D-297, D-301), and its part of the net is not known: no die length on the pads
+    for a limit in mm, no package delay for one in ps."""
+    return g.with_package and (not m.info.die_mm if unit == "mm" else m.package_ps is None)
+
+
+def _bare(constraints: Constraints, members: dict[str, list[Member]], unit: str) -> list[str]:
+    """Names of the groups with a skew or lag limit in `unit` that _undecided leaves open for one of their nets."""
+    out: set[str] = set()
+    for g in constraints.spec.groups:
+        units = {g.match_unit, "ps" if g.max_pair_skew is not None else None}
+        if unit in units and any(_undecided(g, m, unit) for m in members.get(g.name, [])):
+            out.add(g.name)
+    return sorted(out)
 
 
 def _unverified(limit: Limit) -> str:
@@ -466,6 +486,10 @@ def _skew_margin(g: Group, ms: list[Member], refs: dict[str, float], limit: Limi
     unit = limit.unit
     if g.relative_to is not None:
         ref = _ref_value(g, refs)
+        if g.min_skew is not None:
+            return between(
+                "t1.skew", g.name, [(m.value(unit) - ref, m.net) for m in ms], g.min_skew.value, limit.value, unit
+            )
         return up_to("t1.skew", g.name, [(abs(m.value(unit) - ref), m.net) for m in ms], limit.value, unit)
     row = sorted(((m.value(unit), m.net) for m in ms), key=lambda r: r[0])
     lo, mid, hi = row[0], row[len(row) // 2], row[-1]
@@ -484,7 +508,7 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
             continue
         res = out.results[g.name] = _GroupResult()
         mine: list[_Judged] = []
-        lim, unit = g.max_skew, unit_of(g)
+        lim, low, unit = g.max_skew, g.min_skew, unit_of(g)
         if f"{g.name}\0{LOST}" in refs:
             lim = None
         if lim is not None and g.relative_to is not None:
@@ -493,6 +517,14 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
             for m in ms:
                 diff = m.value(unit) - ref
                 found = None
+                if low is not None:
+                    if not low.value - 1e-9 <= diff <= lim.value + 1e-9:
+                        end = lim if diff > lim.value else low
+                        window = f"limit {low.given} to {lim.given}"
+                        text = f"{places(diff, unit, '+')} {unit} against {g.relative_to}, {window}"
+                        found = _finding("t1.skew", g, m, diff, end, diff - end.value, text)
+                    mine.append(_Judged(("t1.skew", g.name, m.net), diff, found))
+                    continue
                 if abs(diff) > lim.value + 1e-9:
                     offset = diff - lim.value if diff > 0 else diff + lim.value
                     text = f"{places(diff, unit, '+')} {unit} against {g.relative_to}, limit +/-{lim} ({lim.given})"
@@ -500,7 +532,7 @@ def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dic
                 mine.append(_Judged(("t1.skew", g.name, m.net), abs(diff), found))
         elif lim is not None:
             values = [m.value(unit) for m in ms]
-            lo, hi = best_window(values, lim.value)
+            lo, hi = best_window(values, lim.value - (low.value if low is not None else 0.0))
             res.worst = max(values) - min(values)
             for m, at in zip(ms, values, strict=True):
                 spread = max(at - lo, hi - at)
@@ -616,12 +648,12 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
         note += "; " + "; ".join(branches)
     unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
     unlimited += tuple(f"{len(nets)} nets not judged, {why}: {_some(nets)}" for why, nets in sorted(left.items()))
-    bare = [g for g in constraints.spec.groups if any(_undecided(g, m) for m in members.get(g.name, []))]
-    if bare:
-        unlimited += (
-            f"{len(bare)} groups not decided: their limits count the package, for which the pads store no die length "
-            f"(findings are warnings): {_some({g.name for g in bare})}",
-        )
+    for unit, lack in (("mm", "for which the pads store no die length"), ("ps", "whose delays are not given")):
+        if bare := _bare(constraints, members, unit):
+            unlimited += (
+                f"{len(bare)} groups not decided: their limits count the package, {lack} "
+                f"(findings are warnings): {_some(set(bare))}",
+            )
     devices = device_rows(constraints, verdicts.results)
     return CheckResult(findings, note=note, not_checked=unlimited, devices=devices, margins=tuple(verdicts.margins))
 

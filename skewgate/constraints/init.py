@@ -75,7 +75,14 @@ POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polar
 STM32MP2 = {k: f"stm32mp2-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
 STM32MP21 = {k: f"stm32mp21-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
 ST_PACKS = ("stm32mp1-ddr3", *STM32MP2.values(), *STM32MP21.values())
-MAKER_PACKS = ("altera-ddr3", "altera-ddr3-balanced", "efinix-lpddr4", "gowin-ddr3", *POLARFIRE.values(), *ST_PACKS)
+TI_DDR4 = "ti-am62x-ddr4"  # AM62x and AM64x: the same numbers in both guides
+TI_PACKS = (TI_DDR4, "ti-am62x-lpddr4", "ti-am62a-lpddr4", "ti-am64x-lpddr4", "ti-j722s-lpddr4")
+MAKER_PACKS = (
+    *("altera-ddr3", "altera-ddr3-balanced", "efinix-lpddr4", "gowin-ddr3"),
+    *POLARFIRE.values(),
+    *ST_PACKS,
+    *TI_PACKS,
+)
 MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *MAKER_PACKS)
 AMD_PACKS = ("ddr3", "ddr4", LP_PACK)  # taken for a controller of any maker that has no pack of its own
 
@@ -90,7 +97,7 @@ class Family:
     memory: dict[str, str]  # generic memory pack -> this vendor's pack, where one exists
     pin_files: str = "xdc"  # what t2.fpga_pins still needs from the user (named in init's note)
     ps_pack: str | None = None  # the processor's memory controller, where its limits are not the logic's
-    processor: bool = False  # no logic: memory limits alone, given as lengths with the package
+    processor: bool = False  # no logic: memory limits alone
 
     @property
     def amd(self) -> bool:
@@ -157,6 +164,35 @@ FAMILIES = {
         "ST STM32MP23x or STM32MP25x", re.compile(r"STM32MP2[35]\d", re.IGNORECASE), None, STM32MP2, processor=True
     ),
     "stm32mp21": Family("ST STM32MP21x", re.compile(r"STM32MP21\d", re.IGNORECASE), None, STM32MP21, processor=True),
+    # TI Sitara AM6x (D-300); a leading X marks a part before release
+    "am62x": Family(
+        "TI AM62x or AM62Lx",
+        re.compile(r"(?<![A-Z0-9])X?AM62[X\dL]", re.IGNORECASE),
+        None,
+        {"ddr4": TI_DDR4, LP_PACK: "ti-am62x-lpddr4"},
+        processor=True,
+    ),
+    "am62a": Family(
+        "TI AM62Ax, AM62Px or AM62Dx",
+        re.compile(r"(?<![A-Z0-9])X?AM62[APD]", re.IGNORECASE),
+        None,
+        {LP_PACK: "ti-am62a-lpddr4"},
+        processor=True,
+    ),
+    "am64x": Family(
+        "TI AM64x or AM243x",
+        re.compile(r"(?<![A-Z0-9])X?AM(?:64|243)[X\d]", re.IGNORECASE),
+        None,
+        {"ddr4": TI_DDR4, LP_PACK: "ti-am64x-lpddr4"},
+        processor=True,
+    ),
+    "j722s": Family(
+        "TI J722S (AM67x, TDA4VEN, TDA4AEN)",
+        re.compile(r"(?<![A-Z0-9])X?(?:J722S|AM67|TDA4[VA]EN)", re.IGNORECASE),
+        None,
+        {LP_PACK: "ti-j722s-lpddr4"},
+        processor=True,
+    ),
 }
 IGNORED_NETS = {"", "NC"}
 
@@ -284,6 +320,7 @@ def _q(text: str) -> str:
 
 LIMITS = (
     "max_skew",
+    "min_skew",
     "min_delay",
     "max_delay",
     "max_pair_skew",
@@ -1018,6 +1055,12 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 f"group {name}: {supply[0]}, the memory's supply, is a reference beside {gnd}: ST's guides put its "
                 f"plane under the memory nets (power plane rules); here on {', '.join(supply[1])}"
             )
+        elif supply and any(p in TI_PACKS for p in includes):
+            over.append(supply[0])
+            notes.append(
+                f"group {name}: {supply[0]}, the memory's supply, is a reference beside {gnd}: TI's guides allow it "
+                f"under the memory nets but prefer ground (Table 1-1, PS4 and note 1); here on {', '.join(supply[1])}"
+            )
         elif supply:
             notes.append(
                 f"group {name}: reference is {gnd} alone; {supply[0]}, the memory's supply, has a plane on "
@@ -1070,6 +1113,19 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 ToFill(
                     f"{fpga[1].refdes}: its pads store no die length; ST's limits count the package (the tables in its "
                     "routing examples), so enter them as pad to die length in KiCad; until then only the board counts"
+                )
+            )
+        cpu, counted = (
+            fpga[1],
+            [p for p in includes if p in TI_PACKS and load_pack(find_pack(p)).templates[0].with_package],
+        )
+        if counted and not any(p.die_delay for p in cpu.pads if p.net in lane):
+            limits.append(
+                ToFill(
+                    f"{cpu.refdes}: no package delays; TI's limits for this memory count the package. For AM62x and "
+                    "AM62A/P/D the last section of TI's guide lists them, for J722S the IBIS model has them: write "
+                    f"`pin,min_ps,max_ps` lines to a file and add `fpga: [{{name: CPU, refdes: {cpu.refdes}, family: "
+                    f"{fpga[0]}, package_delays: <file>, source: ...}}]`; until then the findings are warnings"
                 )
             )
     elif die_lines := _die_hint(board, fpga[1].refdes if fpga else None, fpga[0] if fpga else "", lane):
