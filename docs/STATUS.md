@@ -89,7 +89,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | HASH |
+| [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | pending | |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | pending | |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
@@ -112,7 +112,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-processor-sources — done (HASH)
+### 01-processor-sources — done (1a315fe)
 - What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
 - Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
 - Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
