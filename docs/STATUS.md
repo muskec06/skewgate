@@ -87,7 +87,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | HASH |
+| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
 | [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | pending | |
 | [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-pads-that-meet — done (HASH)
+### 01-pads-that-meet — done (70e6c45)
 - What exists: board/graph.py `pads_meet`, `_cores`, `_core_gap`; `_pad_item` gives round pads their `corner` and turned pads a box as wide as they are; tests in tests/test_connectivity.py
 - Next step will use: board/sexpr.py, load.py, ipc2581.py; 247 public files with 5 s and more for the slowest (testcase1-revc-full.xml, data-center-rdimm-ddr4-tester)
 - Run: uv run pytest -q tests/test_connectivity.py
