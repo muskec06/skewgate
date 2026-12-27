@@ -48,7 +48,8 @@ from skewgate.board.rings import bored
 _UNITS = {"MILLIMETER": 1.0, "MICRON": 0.001, "INCH": 25.4, "MILS": 0.0254}
 _COPPER = {"CONDUCTOR": "signal", "SIGNAL": "signal", "PLANE": "power", "MIXED": "mixed", "CONDFILM": "signal"}
 _DIELECTRIC = {"DIELCORE": "core", "DIELPREG": "prepreg", "DIELBASE": "core", "DIELADHV": "prepreg"}
-_Feat = tuple[str, Point, tuple[str, float, float], float, str | None]  # layer, pos, shape, rot, net
+_Prim = tuple[str, float, float, float | None]  # shape, width, height, corner radius over the smaller side
+_Feat = tuple[str, Point, _Prim, float, str | None]  # layer, pos, shape, rot, net
 _Hole = tuple[str, Point, float, str | None, str]  # drill layer, pos, diameter, net, plating
 _SUFFIX = re.compile(r"(.+)_(\d+)")
 _NO_NET = {"", "no net", "no_net", "$none$"}
@@ -279,6 +280,14 @@ def _rounded(w: float, h: float, r: float) -> tuple[XY, ...]:
     return tuple(out)
 
 
+def _corner_radius(el: ET.Element) -> float | None:
+    """Of a RectRound, in its own unit; 0 where the file says of all four corners that they are not round, None where it
+    gives no radius (phase-70/01). No public file seen has some corners round and others not: all count as round."""
+    if all((el.get(k) or "").lower() == "false" for k in ("upperRight", "upperLeft", "lowerRight", "lowerLeft")):
+        return 0.0
+    return _f(el, "radius") if el.get("radius") else None
+
+
 def _chamfered(el: ET.Element, scale: float) -> list[tuple[float, float]]:
     """Corners of a RectCham around 0/0, y down."""
     x, y, cut = _f(el, "width") * scale / 2, _f(el, "height") * scale / 2, _f(el, "chamfer") * scale
@@ -335,7 +344,7 @@ class _Reader:
         self.cad = cad
         self.mm = _units(_kid(ecad, "CadHeader"), 1.0)
         content = _kid(root, "Content")
-        self.shapes: dict[str, tuple[str, float, float]] = {}
+        self.shapes: dict[str, _Prim] = {}
         self.widths: dict[str, float] = {}
         self.drawn: dict[str, tuple[ET.Element, float]] = {}  # shapes drawn by their corners, and their unit
         for dic in _kids(content, "DictionaryStandard") if content is not None else ():
@@ -382,15 +391,20 @@ class _Reader:
         self.renames, self.ref_renames, self.idents = _renames(root)
 
     # -- helpers -------------------------------------------------------------
-    def _shape(self, el: ET.Element, scale: float) -> tuple[str, float, float]:
+    def _shape(self, el: ET.Element, scale: float) -> _Prim:
         tag = _tag(el)
         if tag == "Circle":
             d = _f(el, "diameter") * scale
-            return "circle", d, d
+            return "circle", d, d, None
         if tag in ("RectCenter", "RectRound", "RectCham", "Oval"):
             shape = {"RectCenter": "rect", "RectRound": "roundrect", "RectCham": "chamfered", "Oval": "oval"}[tag]
-            return shape, _f(el, "width") * scale, _f(el, "height") * scale
-        return "custom", 0.0, 0.0
+            w, h, ratio = _f(el, "width"), _f(el, "height"), None
+            if shape == "roundrect" and (radius := _corner_radius(el)) is not None and min(w, h) > 0:
+                ratio = min(round(radius / min(w, h), 6), 0.5)
+                if ratio <= 0:  # many exporters write rectangles so
+                    shape, ratio = "rect", None
+            return shape, w * scale, h * scale, ratio
+        return "custom", 0.0, 0.0, None
 
     def xy(self, el: ET.Element, xa: str = "x", ya: str = "y") -> XY:
         try:
@@ -409,14 +423,14 @@ class _Reader:
         desc = _kid(el, "LineDesc")
         return _f(desc, "lineWidth") * self.mm if desc is not None else 0.0
 
-    def primitive(self, el: ET.Element) -> tuple[str, float, float]:
+    def primitive(self, el: ET.Element) -> _Prim:
         ref = _kid(el, "StandardPrimitiveRef")
         if ref is not None:
-            return self.shapes.get(ref.get("id", ""), ("custom", 0.0, 0.0))
+            return self.shapes.get(ref.get("id", ""), ("custom", 0.0, 0.0, None))
         for child in el:
             if _tag(child) in ("Circle", "RectCenter", "RectRound", "RectCham", "Oval"):
                 return self._shape(child, self.mm)
-        return "custom", 0.0, 0.0
+        return "custom", 0.0, 0.0, None
 
     def _shapes(self, ref: str, at: Point, xform: ET.Element | None) -> Iterator[tuple[list[XY], bool, float]]:
         """The shapes of a dictionary entry placed on the board: corners, whether filled, width of the pen (D-257).
@@ -435,8 +449,8 @@ class _Reader:
             elif tag == "RectCham":
                 ring = _chamfered(el, scale)
             elif tag in ("Circle", "RectCenter", "RectRound", "Oval"):
-                kind, w, h = self._shape(el, scale)
-                r = min(w, h) / 2 if kind in ("circle", "oval") else _f(el, "radius") * scale
+                kind, w, h, _ = self._shape(el, scale)
+                r = min(w, h) / 2 if kind in ("circle", "oval") else (_corner_radius(el) or 0.0) * scale
                 ring = _rounded(w, h, r)
             else:
                 continue
@@ -535,7 +549,7 @@ class _Reader:
                 if _kid(el, "UserPrimitiveRef") is not None:  # thermal relief or full contact
                     contacts[layer].update({net} if net else ())
                     return
-                _, w, h = self.primitive(el)
+                _, w, h, _ = self.primitive(el)
                 corners = _rounded(max(w, h), max(w, h), max(w, h) / 2) if w > 0 else ()
                 voids[layer].append((net, [(at.x + x, at.y + y) for x, y in corners]))
             elif _tag(el) == "Contour" and _kid(el, "Cutout") is None and (poly := _kid(el, "Polygon")) is not None:
@@ -750,9 +764,10 @@ class _Reader:
     ) -> None:
         layers = tuple(sorted({f[0] for f in feats}, key=order.index))
         feats = [f for f in feats if f[0] not in self.negative] or feats  # there the shape is that of the hole
-        _, pos, (shape, w, h), rot, net = feats[0]
+        _, pos, own, rot, net = feats[0]
+        shape, w, h, corner = own
         hole = holes.get(_key(pos.x, pos.y))
-        by_layer: dict[str, list[tuple[str, float, float]]] = {}
+        by_layer: dict[str, list[_Prim]] = {}
         turns: dict[str, set[float]] = {}
         for f in feats:
             by_layer.setdefault(f[0], []).append(f[2])
@@ -762,13 +777,14 @@ class _Reader:
         stack: list[tuple[str, PadShape]] = []
         for la in layers:
             prims = by_layer.get(la, [])
-            if not prims or (shape, w, h) in prims:
+            if not prims or own in prims:
                 continue
             if all(p[0] == "circle" for p in prims):  # another pad here
                 rings.append((la, max(p[1] for p in prims)))
             elif len(set(prims)) == 1 and len(turns[la]) == 1:
-                angle, size = _turned(*prims[0][1:], next(iter(turns[la])))
-                stack.append((la, PadShape(shape=prims[0][0], size=size, angle=angle)))
+                kind, x, y, ratio = prims[0]
+                angle, size = _turned(x, y, next(iter(turns[la])))
+                stack.append((la, PadShape(shape=kind, size=size, angle=angle, corner_ratio=ratio)))
             elif drill > 0:  # several shapes: taken as its hole
                 rings.append((la, drill))
         angle, size = _turned(w, h, rot)
@@ -784,6 +800,7 @@ class _Reader:
                 size=size,
                 drill=hole[2] if hole is not None else None,
                 angle=angle,
+                corner_ratio=corner,
                 rings=tuple(rings),
                 stack=tuple(stack),
             )

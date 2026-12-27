@@ -11,7 +11,7 @@ import pytest
 from skewgate.board import BoardFormatError, load_board
 from skewgate.board.foreign import foreign_copper
 from skewgate.board.length import net_lengths
-from skewgate.board.model import Board
+from skewgate.board.model import Board, Pad
 from skewgate.board.planes import Planes
 from skewgate.pipeline import run_pipeline
 
@@ -98,6 +98,46 @@ def test_errors(tmp_path: Path, text: str, message: str) -> None:
     path.write_text(text)
     with pytest.raises(BoardFormatError, match=message):
         load_board(path)
+
+
+_SHARP = 'upperRight="false" upperLeft="false" lowerRight="false" lowerLeft="false"'
+
+
+def _with_square_pads(tmp_path: Path, shape: str, more: str = "", first: str = "TH_RECT") -> list[Pad]:
+    """The pads that are 1.7 mm squares in the file, now `shape`; the first of them in the file is `first`."""
+    text = IPC.read_text()
+    square = '<RectCenter width="1.7" height="1.7"/>'
+    assert text.count(square) == 1
+    head, tail = text.replace(square, shape).split("</EntryStandard>", 1)
+    tail = more + tail.replace('<StandardPrimitiveRef id="TH_RECT"/>', f'<StandardPrimitiveRef id="{first}"/>', 1)
+    path = tmp_path / "corners.xml"
+    path.write_text(f"{head}</EntryStandard>{tail}")
+    before = {(p.refdes, p.pin) for p in load_board(IPC).pads if p.shape == "rect"}
+    return [p for p in load_board(path).pads if (p.refdes, p.pin) in before]
+
+
+@pytest.mark.parametrize(
+    ("words", "shape", "ratio"),
+    [
+        ('radius="0.17"', "roundrect", 0.1),
+        ('radius="0.85" upperRight="true" upperLeft="true" lowerRight="true" lowerLeft="true"', "roundrect", 0.5),
+        ('radius="9"', "roundrect", 0.5),  # no more than a half circle
+        ("", "roundrect", None),  # not said: graph.py takes a quarter
+        ('radius="0"', "rect", None),
+        (f'radius="0.17" {_SHARP}', "rect", None),
+    ],
+)
+def test_corner_radius_is_that_of_the_file(tmp_path: Path, words: str, shape: str, ratio: float | None) -> None:
+    pads = _with_square_pads(tmp_path, f'<RectRound width="1.7" height="1.7" {words}/>')
+    assert pads and {(p.shape, p.corner_ratio, p.size) for p in pads} == {(shape, ratio, (1.7, 1.7))}
+
+
+def test_another_corner_radius_on_one_layer(tmp_path: Path) -> None:
+    other = '<EntryStandard id="B"><RectRound width="1.7" height="1.7" radius="0.34"/></EntryStandard>'
+    pads = _with_square_pads(tmp_path, '<RectRound width="1.7" height="1.7" radius="0.17"/>', other, first="B")
+    (pad,) = [p for p in pads if p.stack]
+    corners = {la: pad.on(la).corner_ratio for la in pad.layers}
+    assert sorted(corners.values(), key=str) == [0.1] * (len(pad.layers) - 1) + [0.2]
 
 
 def test_namespace_in_any_form(tmp_path: Path) -> None:

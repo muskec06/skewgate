@@ -3,6 +3,14 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## Unreleased
+
+### Fixed
+
+- Pads of IPC-2581 files have the corner radius that the file gives. Before, every round corner was taken as a quarter of the pad's smaller
+  side, so two pads whose corners nearly meet could be judged wrongly by t1.open_net and t1.short. Of 115 public IPC-2581 files 78 have pads
+  with another radius (4,040 of 158,535 pads); no finding of tier 1 and 2 changes on any of the 115.
+
 ## 0.25.0 — 2026-12-27
 
 Phase 69 (not published to a package index, D-093). **t1.open_net can name more open places than before**: neighbouring pads of a net that

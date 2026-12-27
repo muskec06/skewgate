@@ -2,6 +2,12 @@
 
 ## Handoff notes
 
+### 02-files-read-faster — done (c4e8a48)
+- What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
+- Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern
+- Run: uv run pytest -q tests/test_sexpr.py tests/test_board_load.py tests/test_ipc2581.py
+- Open/problem: CPU time, one process per core: the five slowest KiCad files 15.7 -> 4.9 s, the five slowest IPC-2581 files 22.6 -> 12.6 s, all 248 files 214 -> 147 s; every board model and error message is the same. A reader of graphics off copper (a board outline, say) must first take that layer out of `_OFF_COPPER`
+
 ### 01-pads-that-meet — done (70e6c45)
 - What exists: board/graph.py `pads_meet`, `_cores`, `_core_gap`; `_pad_item` gives round pads their `corner` and turned pads a box as wide as they are; tests in tests/test_connectivity.py
 - Next step will use: board/sexpr.py, load.py, ipc2581.py; 247 public files with 5 s and more for the slowest (testcase1-revc-full.xml, data-center-rdimm-ddr4-tester)

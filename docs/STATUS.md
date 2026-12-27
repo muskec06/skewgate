@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-70/01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-70/02-release-0260](steps/phase-70/02-release-0260.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-69-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69
 
@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | pending | |
+| [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | HASH |
 | [02-release-0260](steps/phase-70/02-release-0260.md) | pending | |
 | [03-phase70-gate](steps/phase-70/03-phase70-gate.md) | pending | |
 
@@ -108,6 +108,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-corner-radii-of-ipc-2581 — done (HASH)
+- What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
+- Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
+- Run: uv run pytest -q tests/test_ipc2581.py
+- Open/problem: 115 public files old/new: 4,040 pads in 78 files have another corner, no finding changes, the 2,193 joints of two pads stay. (The 94 files of D-292 count shapes that no pad uses.) Gate 69 `moved`: 0 of 200 wrong on the IPC-2581 file (7 before). On three boards with a KiCad file every pad has the same corners from both files. Left as they are: `RectCham` pads (27 shapes, few files) have their cut corners in the area drawn for them, `Pad.chamfers` stays empty; a RectRound with some corners round and others not (none seen) counts as round at all four
+
 ### 04-phase69-gate — done (fde8828)
 - What exists: scripts/gate_phase69.py (`pads`, `moved`, `read_alike`, `reading`) -> evals/phase69_gate.json PASS; phase-70 step files; phase report
 - Next step will use: docs/steps/phase-70/01-corner-radii-of-ipc-2581.md; board/ipc2581.py `_shape`, model.py `Pad.corner_ratio`, `PadShape`
@@ -120,9 +126,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02
 - Run: uv run pytest -q tests/test_findings_diff.py
 - Open/problem: none; the numbers in the release note are those of 69/01 and 69/02
-
-### 02-files-read-faster — done (c4e8a48)
-- What exists: board/sexpr.py `parse` takes a list of atoms, with or without a string at its end, as one token; load.py `_OFF_COPPER` drops graphics on layers that are no copper before parsing; ipc2581.py `_NAMELESS`, `_DRAWN`, ElementTree's own `find`/`findall`/`iter`, nets in a dict
-- Next step will use: pyproject version, CHANGELOG, tests/data/findings-0.24.0.json by the code of 0.24.0 (cda3779), docs/steps/phase-68/04 as the pattern
-- Run: uv run pytest -q tests/test_sexpr.py tests/test_board_load.py tests/test_ipc2581.py
-- Open/problem: CPU time, one process per core: the five slowest KiCad files 15.7 -> 4.9 s, the five slowest IPC-2581 files 22.6 -> 12.6 s, all 248 files 214 -> 147 s; every board model and error message is the same. A reader of graphics off copper (a board outline, say) must first take that layer out of `_OFF_COPPER`
