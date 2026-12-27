@@ -3,6 +3,34 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.27.0 — 2026-12-27
+
+Phase 71 (not published to a package index, D-093). The first processor family, as a trial: ST STM32MP. **Boards that are not fully routed
+can have fewer t1.skew findings than before.** A tier 1 and 2 run over 247 board files, 21 of them not usable, with 0.26.0 and with this
+version (KiCad's own DRC left out; constraints written by each version's init where a file has none) changes in 25 files: 14 carry an
+STM32MP, the other 11 are not fully routed.
+
+### Added
+
+- Rule packs with ST's own memory limits: STM32MP13x and STM32MP15x (DDR3), STM32MP23x and STM32MP25x, STM32MP21x (DDR3L, DDR4, LPDDR4), from
+  AN5122, AN5692 and AN5724. `constraints init` picks them by part name where no FPGA has the memory; before, AMD's limits were taken. Not
+  checked, as the packs say: the second memory against the first, layers, spacing (D-293, D-295).
+- `max_skew`, `min_clock_lag`, `max_clock_lag`, `min_delay` and `max_delay` take lengths (`40 mil`, `1 mm`). They are judged on trace lengths,
+  not turned into a delay, on a board without a stackup too for nets without vias. One group holds one unit (D-294).
+- `with_package: true` on a group says that its limits count the package. Where the pads store no die length, its skew and lag findings are
+  warnings and the report lists the group as not decided (D-297).
+
+### Changed
+
+- With an ST pack, `constraints init` writes the memory's supply plane as a reference beside ground, as ST's guides ask for (D-298).
+- pydantic 2.12 or later is needed. Reports of boards whose limits are delays keep their form.
+
+### Fixed
+
+- With `endpoints`, a net that has no track path from one end to the other is not judged for skew, clock lag or delay, and nothing is
+  compared with it; the report names it as not checked. Before, the pieces it has were taken as its length, and t1.skew could fail as a
+  whole where the strobe or clock was open (D-296). t1.open_net names these nets as before.
+
 ## 0.26.0 — 2026-12-27
 
 Phase 70 (not published to a package index, D-093). Pads of IPC-2581 files have the corners that the file gives; KiCad files are read as

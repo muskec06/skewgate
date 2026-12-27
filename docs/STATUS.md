@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-71/05-release-0270](steps/phase-71/05-release-0270.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-71/06-phase71-gate](steps/phase-71/06-phase71-gate.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-71-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | ef9f122 |
-| [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
+| [05-release-0270](steps/phase-71/05-release-0270.md) | done | HASH |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
 
 ## Open items
@@ -112,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-release-0270 — done (HASH)
+- What exists: version 0.27.0, CHANGELOG, tests/data/findings-0.26.0.json (written by the code of 1b1f0a5 on flyby-fixture, tier 2)
+- Next step will use: scripts/gate_phase70.py as the pattern (VERSION, old report 0.26.0); gate 71 step file
+- Run: uv run pytest -q -m package; uv run pytest -q tests/test_findings_diff.py
+- Decision: none
+- Open/problem: tier 1 and 2 of 247 public files against 0.26.0: 25 differ (14 STM32MP, 11 with open memory nets); t1.skew no longer fails as a whole on one board with an open clock
+
 ### 04-stm32mp-boards — done (ef9f122)
 - What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
 - Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)
@@ -125,10 +132,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_stm32mp_packs.py
 - Decision: D-295 (addresses behind the clock; an FPGA that has the memory comes first)
 - Open/problem: a board without a stackup skips t1.skew though its limits are in mm (71/04); not checked, said in the packs: second memory against the first, layers, S-3S
-
-### 02-limits-in-length — done (3eb4c8b)
-- What exists: constraints/schema.py `Match` (max_skew, min/max_clock_lag in ps or mm), `Group.match_unit`; checks/t1/skew.py `Member.value(unit)`, `unit_of`; method `routed-length`; `DeviceRow.unit` (written only when mm)
-- Next step will use: `max_skew: 40 mil`, `max_clock_lag: 590 mil` in rules/stm32mp*.yaml; one group holds one unit
-- Run: uv run pytest -q tests/test_length_limits.py (45 kicad tests now: KiCad holds a rule in mm without a tuning profile and counts the die length)
-- Decision: pydantic >= 2.12 (`exclude_if`), so that reports in ps are the same byte for byte (nine boards: findings, DRU and RUL equal)
-- Open/problem: ST's "CLK at most 12 cm" and "second memory against the first" have no field: max_delay is a delay; notes in the packs, or a max_length, is for 71/03 to choose
