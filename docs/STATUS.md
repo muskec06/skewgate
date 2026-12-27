@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-69/01-pads-that-meet](steps/phase-69/01-pads-that-meet.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-69/02-files-read-faster](steps/phase-69/02-files-read-faster.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-27-phase-68-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68
 
@@ -87,7 +87,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | pending | |
+| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | HASH |
 | [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | pending | |
 | [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
 | [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
@@ -108,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-pads-that-meet — done (HASH)
+- What exists: board/graph.py `pads_meet`, `_cores`, `_core_gap`; `_pad_item` gives round pads their `corner` and turned pads a box as wide as they are; tests in tests/test_connectivity.py
+- Next step will use: board/sexpr.py, load.py, ipc2581.py; 247 public files with 5 s and more for the slowest (testcase1-revc-full.xml, data-center-rdimm-ddr4-tester)
+- Run: uv run pytest -q tests/test_connectivity.py
+- Decision: D-291 (pads by their shapes, edge on edge counts)
+- Open/problem: 55 of 247 public files name more open places in t1.open_net (419 nets, 10 of them named for the first time), no other check changes, no file without an open net gets one. On the files that KiCad lists in full 38 of 42 changed nets have KiCad's count (0 before); the other 4 are nearer: KiCad counts loose vias and tracks, and one thermal pad edge on edge with round corners. The release note (69/03) must say this. gate_phase68.py `_plain` can drop its rule for the order of two pads
+
 ### 05-phase68-gate — done (cda3779)
 - What exists: scripts/gate_phase68.py (`joins`, `pairs`, `speed`) -> evals/phase68_gate.json PASS; phase-69 step files; phase report
 - Next step will use: docs/steps/phase-69/01-pads-that-meet.md; board/graph.py `_touch`, `in_pad`, `pad_corners`, `_overlap`; gate_phase68.py `_plain` keeps the order of two pads and can lose that afterwards
@@ -120,10 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md
 - Run: uv run pytest -q tests/test_findings_diff.py
 - Open/problem: reading a file takes longer than any check (214 of 463 s over 247 files): candidate for phase 69
-
-### 03-shorter-gate-chain — done (a0270ba)
-- What exists: scripts/shared_runs.py (`sources`, `source_state`, `project_state`, `_alone`), scripts/run_gates.py `waiting`, gate_phase57.py `Loaded` (reads a board when a part first asks for it), gate_alone.py `reader_and_tier2`
-- Next step will use: phase-67/04 as the pattern; tests/data/findings-0.23.0.json by the code of 0.23.0
-- Run: python3 scripts/run_gates.py 5 $(seq 8 67)
-- Decision: D-289
-- Open/problem: wall time of gates 5 and 8-67: 27.1 min before, 24.8 with nothing stored, 21.8 when the files of the openEMS solver did not change (its 208 s are taken again only then). No part, case or limit changed; 10,548 gate values are the same. Never import numpy before skewgate in scripts/: one solve took 13 min instead of 30 s

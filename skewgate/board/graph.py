@@ -67,7 +67,7 @@ class Item:
     cut: frozenset[str] = frozenset()  # layers, not in `layers`, where a back drill leaves copper without its barrel
     half: XY = (0.0, 0.0)  # pad half size
     angle: float | None = None  # pad angle, None for a round pad or when it is not known
-    corner: float = 0.0  # radius of the pad's corners
+    corner: float = 0.0  # radius of the pad's corners; half the diameter of a round one
     outline: tuple[XY, ...] = ()  # zone
     fill: bool = False  # the outline is one filled area of a zone, on one layer
 
@@ -457,7 +457,7 @@ def _touch(a: Item, b: Item) -> bool:
         assert a.center is not None and b.center is not None
         return math.dist(a.center, b.center) <= (a.width + b.width) / 2 + EPS
     if a.kind == "pad" and b.kind == "pad":
-        return in_pad(a.middle, b, grow=max(a.half))
+        return pads_meet(a, b)
     via, pad = (a, b) if a.kind == "via" else (b, a)
     assert via.center is not None
     if in_pad(via.center, pad) or (pad.angle is not None and pad_gap(via.center, pad) <= via.width / 2 - OVERLAP_MM):
@@ -465,6 +465,41 @@ def _touch(a: Item, b: Item) -> bool:
     # via ring overlapping the pad: tested against the pad's inscribed circle so that a
     # dog-bone via next to a BGA ball does not short-cut its neck (D-058)
     return math.dist(via.center, pad.middle) <= min(pad.half) + via.width / 2 + EPS
+
+
+def _cores(pad: Item) -> list[tuple[tuple[XY, ...], float]]:
+    """A pad as closed outlines, each with the radius of copper around it: a rectangle without its
+    round corners, and the hole of a shifted pad. Where the angle is not known the pad lies either way along the board,
+    as in `in_pad`."""
+    x, y = pad.middle
+    hx, hy = (max(0.0, h - pad.corner) for h in pad.half)
+    ways = [(hx, hy, pad.angle)] if pad.angle is not None else [(u, v, 0.0) for u, v in sorted({(hx, hy), (hy, hx)})]
+    out: list[tuple[tuple[XY, ...], float]] = []
+    for u, v, angle in ways:
+        cos, sin = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        rim = [(-u, -v), (u, -v), (u, v), (-u, v), (-u, -v)] if u or v else [(0.0, 0.0), (0.0, 0.0)]
+        out.append((tuple((x + p * cos + q * sin, y - p * sin + q * cos) for p, q in rim), pad.corner))
+    if pad.shifted is not None and pad.center is not None and pad.hole:
+        out.append(((pad.center, pad.center), pad.hole))
+    return out
+
+
+def _core_gap(a: tuple[XY, ...], b: tuple[XY, ...]) -> float:
+    """Smallest distance between two closed convex outlines; 0 where they overlap."""
+    if any(len(q) > 2 and in_polygon(p[0], q) for p, q in ((a, b), (b, a))):
+        return 0.0
+    if any(_cross(p, q, r, s) for p, q in pairwise(a) for r, s in pairwise(b)):
+        return 0.0
+    return min(min(path_dist(p, b) for p in a), min(path_dist(p, a) for p in b))
+
+
+def pads_meet(a: Item, b: Item) -> bool:
+    """The copper of two pads meets, by their shapes, an edge on an edge included; the same answer in both orders
+    (D-291)."""
+    ra, rb = (max(math.hypot(*i.half), i.hole and i.hole + math.dist(i.middle, i.center or i.middle)) for i in (a, b))
+    if math.dist(a.middle, b.middle) > ra + rb + EPS:
+        return False
+    return any(_core_gap(p, q) <= rp + rq + EPS for p, rp in _cores(a) for q, rq in _cores(b))
 
 
 def _bbox(points: list[XY], grow: float) -> tuple[float, float, float, float]:
@@ -489,11 +524,17 @@ def _pad_item(i: int, pad: Pad, copper: frozenset[str]) -> Item:
     half = (pad.size[0] / 2, pad.size[1] / 2)
     corner = CORNER.get(pad.shape)
     angle = None if corner is None else pad.angle
+    if pad.shape == "circle":
+        corner = 0.5
     if pad.shape == "roundrect" and pad.corner_ratio is not None:
         corner = pad.corner_ratio
     shifted = pad.middle if any(pad.offset) else None
     hole = (pad.drill or 0.0) / 2 if shifted else 0.0
-    box = _bbox([c, shifted or c], max(*half, hole, *(d / 2 for _, d in pad.rings)) + EPS)
+    wide = max(half)
+    if angle is not None:  # a turned pad reaches beyond its half sides
+        cos, sin = abs(math.cos(math.radians(angle))), abs(math.sin(math.radians(angle)))
+        wide = max(wide, half[0] * cos + half[1] * sin, half[0] * sin + half[1] * cos)
+    box = _bbox([c, shifted or c], max(wide, hole, *(d / 2 for _, d in pad.rings)) + EPS)
     stack = tuple((la, _pad_item(i, pad.on(la), frozenset({la}))) for la, _ in pad.stack if la in copper)
     if stack:
         low, high = (np.asarray([box, *(s.bbox for _, s in stack)])[:, k : k + 2] for k in (0, 2))

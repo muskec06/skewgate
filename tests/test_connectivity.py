@@ -2,8 +2,10 @@
 # Copyright (C) 2026 Mustafa Keceli
 """Connectivity graph and the t1.open_net check."""
 
+from dataclasses import replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from skewgate.board import load_board
@@ -149,6 +151,94 @@ def test_via_beside_a_long_pad(angle: float | None, corner: float, at: tuple[flo
     assert touches(via, pad) is joined and touches(pad, via) is joined
 
 
+def _pad(
+    at: tuple[float, float],
+    half: tuple[float, float],
+    angle: float | None = 0.0,
+    corner: float = 0.0,
+    shifted: tuple[float, float] | None = None,
+    hole: float = 0.0,
+) -> Item:
+    layers, box = frozenset({"F.Cu"}), (-9.0, -9.0, 9.0, 9.0)
+    return Item("pad", 0, layers, box, center=at, shifted=shifted, hole=hole, half=half, angle=angle, corner=corner)
+
+
+LONG = _pad((0, 0), (1.0, 0.2))
+
+
+@pytest.mark.parametrize(
+    ("other", "joined"),
+    [
+        (_pad((0, 0.86), (1.0, 0.2)), False),  # 0.46 beside the long side: joined by the longer half side before
+        (_pad((0, 0.39), (1.0, 0.2)), True),
+        (_pad((0, 0.4), (1.0, 0.2)), True),  # edge on edge
+        (_pad((0, 0.41), (1.0, 0.2)), False),
+        (_pad((0, 0), (1.0, 0.2), 90.0), True),  # a cross: no corner of one lies in the other
+        (_pad((0, 0), (0.1, 0.1)), True),  # inside
+        (_pad((0, 0), (1.0, 0.2)), True),  # the same
+        (_pad((0, 1.1), (1.0, 0.2), 90.0), True),  # turned, its end comes near
+        (_pad((0, 1.3), (1.0, 0.2), 90.0), False),
+        (_pad((0, 0.55), (0.3, 0.3), None, 0.3), False),  # round
+        (_pad((0, 0.45), (0.3, 0.3), None, 0.3), True),
+        (_pad((1.25, 0.45), (0.3, 0.3), None, 0.3), False),  # its square box would reach the corner, the circle not
+        (_pad((1.25, 0.45), (0.3, 0.3)), True),
+        (_pad((1.1, 0.3), (0.6, 0.1), 45.0), False),  # turned counter-clockwise on screen, y points down
+        (_pad((1.25, 0.45), (0.6, 0.1), 45.0), False),
+        (_pad((1.25, 0.45), (0.6, 0.1), -45.0), True),
+        (_pad((0, 1.1), (1.0, 0.2), None), True),  # angle not known: either way
+        (_pad((0, 0.5), (0.1, 0.1), shifted=(0, 1.0), hole=0.31), True),  # the hole beside the copper
+        (_pad((0, 0.5), (0.1, 0.1), shifted=(0, 1.0), hole=0.29), False),
+    ],
+)
+def test_pads_meet_by_their_shapes(other: Item, joined: bool) -> None:
+    assert touches(LONG, other) is joined and touches(other, LONG) is joined
+
+
+def _copper(pad: Item, at: np.ndarray) -> np.ndarray:
+    """Which points lie on a pad: a rectangle with round corners, asked in its own frame."""
+    assert pad.angle is not None
+    turn = np.radians(pad.angle)
+    d = at - np.asarray(pad.middle)
+    u, v = d[:, 0] * np.cos(turn) - d[:, 1] * np.sin(turn), d[:, 0] * np.sin(turn) + d[:, 1] * np.cos(turn)
+    over = np.stack((np.abs(u) - pad.half[0] + pad.corner, np.abs(v) - pad.half[1] + pad.corner))
+    return np.hypot(*np.maximum(over, 0)) <= pad.corner + 1e-9
+
+
+def test_pads_meet_as_seen_on_a_grid() -> None:
+    rng = np.random.default_rng(69)
+    step = 0.01
+    axis = np.arange(-1.6, 1.6, step)
+    grid = np.stack(np.meshgrid(axis, axis), axis=-1).reshape(-1, 2)
+    met = 0
+    for _ in range(300):
+        pads: list[Item] = []
+        for reach in (0.0, 0.8):
+            half = (float(rng.uniform(0.1, 0.7)), float(rng.uniform(0.1, 0.7)))
+            x, y = rng.uniform(-reach, reach, 2).tolist()
+            corner = min(half) * float(rng.choice([0.0, 0.5, 1.0]))
+            pads.append(_pad((x, y), half, float(rng.uniform(0, 360)), corner))
+        a, b = pads
+        common = bool((_copper(a, grid) & _copper(b, grid)).any())
+        assert touches(a, b) is touches(b, a)
+        if common:
+            assert touches(a, b)
+        elif touches(a, b):  # an overlap too thin for the grid: gone when the copper shrinks by one step
+            c, d = (replace(p, half=(p.half[0] - step, p.half[1] - step), corner=max(0, p.corner - step)) for p in pads)
+            assert not touches(c, d)
+        met += common
+    assert 100 < met < 290
+
+
+def test_a_turned_pad_is_found_by_its_corner() -> None:
+    """Its box is wider than its half sides, so the pair is asked at all."""
+    b = BoardBuilder().pad("U1", "1", "N", (0, 0), size=(1, 1)).pad("U2", "1", "N", (1.15, 0), size=(1, 1))
+    board = b.build()
+    one, other = board.footprints
+    turned = one.model_copy(update={"pads": (one.pads[0].model_copy(update={"angle": 45.0}),)})
+    assert [len(n.islands) for n in connectivity(board)] == [2]
+    assert [len(n.islands) for n in connectivity(board.model_copy(update={"footprints": (turned, other)}))] == [1]
+
+
 def test_pad_angles_are_read_as_on_the_board(tmp_path: Path) -> None:
     """The file's pad angle has the footprint's in it already."""
     text = """(kicad_pcb (version 20241229) (generator "x") (net 0 "") (net 1 "N")
@@ -162,7 +252,7 @@ def test_pad_angles_are_read_as_on_the_board(tmp_path: Path) -> None:
     board = load_board(path)
     assert [p.angle for p in board.pads] == [90.0, 90.0, 0.0]
     items = net_items(board)["N"]
-    assert [(i.angle, round(i.corner, 3)) for i in items] == [(90.0, 0.07), (None, 0.0), (0.0, 0.0)]
+    assert [(i.angle, round(i.corner, 3)) for i in items] == [(90.0, 0.07), (None, 0.2), (0.0, 0.0)]
 
 
 def test_fills_of_a_zone_are_apart_unless_something_joins_them() -> None:

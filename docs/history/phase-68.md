@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 03-shorter-gate-chain — done (a0270ba)
+- What exists: scripts/shared_runs.py (`sources`, `source_state`, `project_state`, `_alone`), scripts/run_gates.py `waiting`, gate_phase57.py `Loaded` (reads a board when a part first asks for it), gate_alone.py `reader_and_tier2`
+- Next step will use: phase-67/04 as the pattern; tests/data/findings-0.23.0.json by the code of 0.23.0
+- Run: python3 scripts/run_gates.py 5 $(seq 8 67)
+- Decision: D-289
+- Open/problem: wall time of gates 5 and 8-67: 27.1 min before, 24.8 with nothing stored, 21.8 when the files of the openEMS solver did not change (its 208 s are taken again only then). No part, case or limit changed; 10,548 gate values are the same. Never import numpy before skewgate in scripts/: one solve took 13 min instead of 30 s
+
 ### 02-slowest-checks — done (6ee5ea8)
 - What exists: shorts.py `_Depths`, `_boxes`; planes.py `Planes.over` with sorted points from `MANY` areas on; graph.py `inside`, `nearest_edge` take `Floats | Edges`; tests in tests/test_joints.py
 - Next step will use: scripts/run_gates.py, scripts/gate_alone.py, scripts/shared_runs.py; evals/gate_runs.json (alone 700 s, gates 45, 46, 64-67, 19)
