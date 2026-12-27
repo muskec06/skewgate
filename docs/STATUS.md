@@ -88,7 +88,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | HASH |
+| [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | 917c751 |
 | [02-release-0260](steps/phase-70/02-release-0260.md) | pending | |
 | [03-phase70-gate](steps/phase-70/03-phase70-gate.md) | pending | |
 
@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-corner-radii-of-ipc-2581 — done (HASH)
+### 01-corner-radii-of-ipc-2581 — done (917c751)
 - What exists: board/ipc2581.py `_Prim` (shape, width, height, corner ratio), `_corner_radius`; `Pad.corner_ratio` and `PadShape.corner_ratio` from `RectRound`; radius 0 or four corners said not round make a `rect`
 - Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
 - Run: uv run pytest -q tests/test_ipc2581.py
