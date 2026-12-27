@@ -10,7 +10,7 @@ Version 0.24.0. The gate's plain comparison found an older fault: two pads that 
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 68/01 to 68/04 | 799785d, 6ee5ea8, a0270ba, 6b6dc39 | see 2026-12-26-phase-68-interim.md |
-| 68/05 phase68-gate | HASH | gate PASS; phase 69 written |
+| 68/05 phase68-gate | cda3779 | gate PASS; phase 69 written |
 
 ## Measurements
 | Metric | Value | Previous | Target |

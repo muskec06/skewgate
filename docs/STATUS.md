@@ -108,7 +108,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase68-gate — done (HASH)
+### 05-phase68-gate — done (cda3779)
 - What exists: scripts/gate_phase68.py (`joins`, `pairs`, `speed`) -> evals/phase68_gate.json PASS; phase-69 step files; phase report
 - Next step will use: docs/steps/phase-69/01-pads-that-meet.md; board/graph.py `_touch`, `in_pad`, `pad_corners`, `_overlap`; gate_phase68.py `_plain` keeps the order of two pads and can lose that afterwards
 - Run: python3 scripts/run_gates.py 68

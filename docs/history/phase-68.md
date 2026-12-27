@@ -24,4 +24,4 @@
 | [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
 | [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | a0270ba |
 | [04-release-0240](steps/phase-68/04-release-0240.md) | done | 6b6dc39 |
-| [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | done | HASH |
+| [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | done | cda3779 |
