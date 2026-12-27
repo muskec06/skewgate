@@ -95,16 +95,16 @@ def test_clock_lag_in_length() -> None:
     lag: dict[str, Any] = {"name": "DQS", "nets": ["DQS_*"], "pairs": True, "clock": "CK", "min_clock_lag": "0 mil"}
     ends = {"endpoints": {"*": ["U1", "U2"]}}
     fine = _run(_lane(LANE), _c({**lag, "max_clock_lag": "590 mil"}, **ends))
-    assert fine.findings == [] and "clock lag (clock minus group, mm): DQS +11.70 to +12.10" in (fine.note or "")
+    assert fine.findings == [] and "clock lag (clock minus group, mm): DQS +11.90" in (fine.note or "")
     (row,) = fine.devices
     assert (row.unit, row.clock_lag_window) == ("mm", "0 to 14.986 mm")
-    assert device_parts(row)[3] == "+11.70 to +12.10 mm, window 0 to 14.986 mm"
+    assert device_parts(row)[3] == "+11.90 mm, window 0 to 14.986 mm"
     late = _run(_lane({**LANE, "CK_P": 36.0, "CK_N": 36.0}), _c({**lag, "max_clock_lag": "590 mil"}, **ends))
     assert [(f.rule_id, f.subject, f.unit, f.limit) for f in late.findings] == [
         ("t1.clock_lag", "DQS_N", "mm", 14.986),
         ("t1.clock_lag", "DQS_P", "mm", 14.986),
     ]
-    assert "CK minus DQS_P +16.00 mm, limit at most 590 mil; lengthen by 1.01 mm" in late.findings[1].message
+    assert "CK minus DQS_P +15.80 mm, limit at most 590 mil; lengthen by 0.81 mm" in late.findings[1].message
     assert late.margins[0].unit == "mm"
 
 
@@ -193,3 +193,17 @@ def test_lengths_without_a_stackup() -> None:
     assert result.not_checked == ("1 nets not judged, no stackup, the length of vias is not known: DQ3",)
     with pytest.raises(SkipCheck, match="stackup lacks"):
         skew(board, _c({**DQ, "max_skew": "5 ps"}))
+
+
+def test_a_pair_counts_as_its_mean() -> None:
+    """P 0.8 mm longer and N 0.8 mm shorter are the same pair (D-299); half a pair is not judged."""
+    lag: dict[str, Any] = {"name": "DQS", "nets": ["DQS_*"], "pairs": True, "clock": "CK", "min_clock_lag": "0 mil"}
+    c = _c({**lag, "max_clock_lag": "11.95 mm"}, endpoints={"*": ["U1", "U2"]})
+    apart = {**LANE, "DQS_P": LANE["DQS_P"] + 0.8, "DQS_N": LANE["DQS_N"] - 0.8}
+    assert _run(_lane(LANE), c).findings == [] and _run(_lane(apart), c).findings == []
+    both = {**LANE, "DQS_P": LANE["DQS_P"] - 0.1, "DQS_N": LANE["DQS_N"] - 0.1}
+    assert [f.subject for f in _run(_lane(both), c).findings] == ["DQS_N", "DQS_P"]
+    half = _cut("DQS_P", {**lag, "max_clock_lag": "1 mm"})
+    assert half.findings == [] and any(
+        "the other net of the pair is not measured: DQS_N" in x for x in half.not_checked
+    )

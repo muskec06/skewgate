@@ -8,7 +8,7 @@ import fnmatch
 import math
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from skewgate.board.delay import StackupDelays
@@ -17,7 +17,7 @@ from skewgate.board.model import Board
 from skewgate.board.package_delay import PackageDelayError, load_package_delays
 from skewgate.checks.registry import CheckResult, SkipCheck, check
 from skewgate.constraints.model import Constraints, ConstraintsError
-from skewgate.constraints.pairs import complement, find_pair, pair_base
+from skewgate.constraints.pairs import complement, find_pair, pair_base, partner
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
 from skewgate.report.margins import between, up_to
@@ -38,14 +38,20 @@ class Member:
     ps_per_mm: float | None  # of the routed part
     info: NetLength
     package_ps: float | None = None
+    pair_mm: float | None = None  # mean length of P and N, where the group's limits are lengths of pairs (D-299)
 
     def value(self, unit: str) -> float:
         """Delay, or for "mm" the length: track, via and the pads' die length (D-294)."""
-        return self.info.length_mm if unit == "mm" else self.delay
+        if unit != "mm":
+            return self.delay
+        return self.info.length_mm if self.pair_mm is None else self.pair_mm
 
     def note(self, unit: str) -> str:
         if unit == "mm":
             base = DIE_LENGTH_NOTE if self.info.die_mm else LENGTH_NOTE
+            base += (
+                "" if self.pair_mm is None else f"; the mean of P and N, this net {places(self.info.length_mm, unit)}"
+            )
         else:
             base = PKG_NOTE if self.package_ps is not None else DIE_NOTE if self.info.die_mm else NOTE
         series = [t for t in self.info.ties if t.startswith("R")]
@@ -192,11 +198,34 @@ def _members(
             delay = math.nan if r.delay_ps is None else r.delay_ps + (extra or 0.0)
             per_mm = r.delay_ps / routed if routed > 0 and r.delay_ps is not None else None
             members.append(Member(net, delay, per_mm, r, extra))
+        if g.pairs and (in_mm or _range_unit(g) == "mm"):
+            whole, alone = _as_pairs(members, matched[g.name])
+            # with a limit in ps beside it, half a pair is judged by itself
+            members = whole + [m for m in members if m.net in alone] if needs_ps else whole
+            if alone and not needs_ps:
+                left.setdefault("the other net of the pair is not measured", set()).update(alone)
+                unread = True
         if g.relative_to and gone and _named_value(g, g.relative_to, refs) is None:
             refs[f"{g.name}\0{LOST}"] = math.nan  # nothing to compare with; the group's other limits stand
         if members or not unread:
             out[g.name] = members
     return out, refs
+
+
+def _as_pairs(members: list[Member], nets: list[str]) -> tuple[list[Member], set[str]]:
+    """Each member with the mean length of its pair, and the nets whose partner has none."""
+    by_net = {m.net: m for m in members}
+    out: list[Member] = []
+    alone: set[str] = set()
+    for m in members:
+        other = partner(m.net, set(nets))
+        if other is None:
+            out.append(m)
+        elif other in by_net:
+            out.append(replace(m, pair_mm=(m.info.length_mm + by_net[other].info.length_mm) / 2))
+        else:
+            alone.add(m.net)
+    return out, alone
 
 
 def unit_of(g: Group) -> str:

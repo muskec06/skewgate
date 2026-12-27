@@ -124,10 +124,15 @@ def test_the_package_counts(tmp_path: Path) -> None:
 
 
 def test_clock_length(tmp_path: Path) -> None:
-    ends = dict.fromkeys(("DQ0", "DQ1", "DQS0_P", "DQS0_N", "A0", "A1", "A2", "A3", "CK_P"), 119.5) | {"CK_N": 120.5}
+    """A pair counts as the mean of P and N (D-299): 119.4 and 120.5 mm are 119.95."""
+    ends = dict.fromkeys(("DQ0", "DQ1", "DQS0_P", "DQS0_N", "A0", "A1", "A2", "A3", "CK_P"), 119.4) | {"CK_N": 120.5}
+    fine = run_board(_routed("STM32MP135", ends), "b", 1, _yaml(tmp_path, "stm32mp1-ddr3"))
+    assert not [f for f in fine.findings if f.rule_id == "t1.delay_range"]
+    ends |= {"CK_P": 120.0, "CK_N": 121.0}
     report = run_board(_routed("STM32MP135", ends), "b", 1, _yaml(tmp_path, "stm32mp1-ddr3"))
-    (f,) = [f for f in report.findings if f.rule_id == "t1.delay_range"]
-    assert (f.subject, f.unit, f.measured, f.limit) == ("CK_N", "mm", 120.5, 120)
+    f, other = [f for f in report.findings if f.rule_id == "t1.delay_range"]
+    assert (f.subject, f.unit, f.measured, f.limit, other.subject) == ("CK_N", "mm", 120.5, 120, "CK_P")
+    assert "the mean of P and N, this net 121.00" in f.message
     assert "length 120.50 mm above max 120 mm (120 mm); shorten by 0.50 mm" in f.message
     source = {"document": "d", "revision": "1", "section": "1"}
     with pytest.raises(ConstraintsError, match="both delays or both lengths"):

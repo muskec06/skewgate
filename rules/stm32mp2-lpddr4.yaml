@@ -7,9 +7,9 @@ pack:
   notes:
     - "The limits are lengths, as ST gives them; ST states no signal speed, so they are not turned into delays (D-294)."
     - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and its findings are warnings (D-297)."
+    - "A pair counts as the mean of P and N, as ST says (D-299)."
     - "No number for the skew inside a pair; ST does not allow equalizing P to N, so the pack has no limit for it."
     - "Not checked: data on the top layer and address on the bottom layer only, S-3S spacing 'wherever possible'."
-    - "The clocks of the two channels are compared net by net (P and N of both within 570 mil); ST compares the means of the pairs."
 
 templates:
   - name: dq_lane
