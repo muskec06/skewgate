@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 04-phase69-gate — done (fde8828)
+- What exists: scripts/gate_phase69.py (`pads`, `moved`, `read_alike`, `reading`) -> evals/phase69_gate.json PASS; phase-70 step files; phase report
+- Next step will use: docs/steps/phase-70/01-corner-radii-of-ipc-2581.md; board/ipc2581.py `_shape`, model.py `Pad.corner_ratio`, `PadShape`
+- Run: python3 scripts/run_gates.py 69
+- Decision: D-292 (phase 70)
+- Open/problem: the IPC-2581 reader drops the corner radius of round-cornered pads (older than this phase); gate 69 `moved` counts pairs with such corners apart
+
 ### 03-release-0250 — done (c12a680)
 - What exists: version 0.25.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.24.0.json (run with the code of cda3779)
 - Next step will use: scripts/gate_phase68.py as the pattern (`joins`, `pairs`, `speed`; `_plain` can drop its rule for the order of two pads), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 69, drop 65); board/graph.py `pads_meet`; reading times of 69/02

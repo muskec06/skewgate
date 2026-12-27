@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 70 — Corners of IPC-2581 pads.
+None: phase 70 is finished, the owner chooses the next (docs/STATUS.md).

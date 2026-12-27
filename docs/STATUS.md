@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-70/03-phase70-gate](steps/phase-70/03-phase70-gate.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-27-phase-69-phase-end.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69
+**Next step:** none; ask the owner: a pilot or further checks (see "Next phase")
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-27-phase-70-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
 ## Phases
 
@@ -82,15 +82,12 @@ Rules: CLAUDE.md → "Session routine".
 | 67 | Nothing left unread | 5 | done (gate PASS) |
 | 68 | Faster on large boards | 5 | done (gate PASS) |
 | 69 | Pads that meet, files read faster | 4 | done (gate PASS) |
-| 70 | Corners of IPC-2581 pads | 3 | active |
+| 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
 
-## Phase 70 — Corners of IPC-2581 pads
+## Next phase — waits for the owner
 
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-corner-radii-of-ipc-2581](steps/phase-70/01-corner-radii-of-ipc-2581.md) | done | 917c751 |
-| [02-release-0260](steps/phase-70/02-release-0260.md) | done | 1b1f0a5 |
-| [03-phase70-gate](steps/phase-70/03-phase70-gate.md) | pending | |
+No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, or (b) further
+checks. The session that gets the answer writes the step files of phase 71 and its table here, and adds the decision to DECISIONS.md.
 
 ## Open items
 
@@ -108,6 +105,12 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-phase70-gate — done (HASH)
+- What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
+- Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate
+- Run: python3 scripts/run_gates.py 70
+- Open/problem: no phase 71 is written; `corners` leaves out the three boards whose export takes kicad-cli minutes, and shapes other than circle, rectangle and oval
+
 ### 02-release-0260 — done (1b1f0a5)
 - What exists: version 0.26.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.25.0.json (run with the code of c12a680)
 - Next step will use: scripts/gate_phase69.py as the pattern (`moved` counts other corners apart: nothing may be left there now), scripts/gate_alone.py PARTS, scripts/run_gates.py `EARLY` (9 entries at most: add 70, drop 66)
@@ -119,10 +122,3 @@ States: pending · partial · done · skipped · deferred
 - Next step will use: pyproject version, CHANGELOG "Unreleased", tests/data/findings-0.25.0.json by the code of 0.25.0 (c12a680), docs/steps/phase-69/03 as the pattern
 - Run: uv run pytest -q tests/test_ipc2581.py
 - Open/problem: 115 public files old/new: 4,040 pads in 78 files have another corner, no finding changes, the 2,193 joints of two pads stay. (The 94 files of D-292 count shapes that no pad uses.) Gate 69 `moved`: 0 of 200 wrong on the IPC-2581 file (7 before). On three boards with a KiCad file every pad has the same corners from both files. Left as they are: `RectCham` pads (27 shapes, few files) have their cut corners in the area drawn for them, `Pad.chamfers` stays empty; a RectRound with some corners round and others not (none seen) counts as round at all four
-
-### 04-phase69-gate — done (fde8828)
-- What exists: scripts/gate_phase69.py (`pads`, `moved`, `read_alike`, `reading`) -> evals/phase69_gate.json PASS; phase-70 step files; phase report
-- Next step will use: docs/steps/phase-70/01-corner-radii-of-ipc-2581.md; board/ipc2581.py `_shape`, model.py `Pad.corner_ratio`, `PadShape`
-- Run: python3 scripts/run_gates.py 69
-- Decision: D-292 (phase 70)
-- Open/problem: the IPC-2581 reader drops the corner radius of round-cornered pads (older than this phase); gate 69 `moved` counts pairs with such corners apart

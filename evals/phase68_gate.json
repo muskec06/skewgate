@@ -473,7 +473,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 976.6
+    "wall_s": 1201.4
   },
   "init": {
     "boards": {
@@ -617,7 +617,7 @@
     "pads_enough": true,
     "pass": true,
     "ran": true,
-    "seconds": 1.8
+    "seconds": 2.0
   },
   "layer_names": {
     "boards": {
@@ -649,7 +649,7 @@
     "pads": 1766,
     "pads_there": true,
     "pass": true,
-    "seconds": 1.1
+    "seconds": 1.6
   },
   "loose_copper": {
     "boards": {
@@ -736,7 +736,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 43.1
+    "t2_checks_s": 54.3
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -1094,7 +1094,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "86 passed in 5 files"
+    "pytest": "87 passed in 5 files"
   },
   "places": {
     "kicad_has_none": true,
@@ -1117,13 +1117,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.25.0",
+    "cli": "skewgate 0.26.0",
     "entry_0_24_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.25.0",
+    "pyproject": "0.26.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.04s"
+    "wheel": "1 passed in 4.40s"
   },
   "report_first": {
     "boards": 9,
@@ -1335,19 +1335,19 @@
       "artix-dc-scm t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          1.0
+          1.2
         ]
       },
       "data-center-dram-tester t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          1.1
+          1.2
         ]
       },
       "data-center-dram-tester t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          0.9
+          1.4
         ]
       },
       "data-center-dram-tester t2.reference_plane": {
@@ -1359,13 +1359,13 @@
       "plane t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.9
+          0.8
         ]
       },
       "zynq7035-som t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          1.0
+          1.1
         ]
       }
     },
@@ -1435,14 +1435,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.5,
-      "reference_mask_range": 4.3,
-      "zynq7035-som_mask_range": 6.1
+      "reference": 3.1,
+      "reference_mask_range": 4.0,
+      "zynq7035-som_mask_range": 5.3
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 9.9,
+    "t2_wall_s": 9.2,
     "t2_walls_s": [
-      9.9
+      9.2
     ]
   },
   "to_fill": {
