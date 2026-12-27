@@ -473,7 +473,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1169.5
+    "wall_s": 976.6
   },
   "init": {
     "boards": {
@@ -553,19 +553,19 @@
   "joins": {
     "boards": {
       "artix-dc-scm": {
-        "joints": 41729,
+        "joints": 41679,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 2035
       },
       "butterstick": {
-        "joints": 49610,
+        "joints": 49600,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 2056
       },
       "data-center-dram-tester": {
-        "joints": 44119,
+        "joints": 44013,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 12720
@@ -589,19 +589,19 @@
         "with_an_area": 0
       },
       "polarfire-som": {
-        "joints": 24352,
+        "joints": 24331,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 3981
       },
       "zynq7020-som": {
-        "joints": 12437,
+        "joints": 12392,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 1666
       },
       "zynq7035-som": {
-        "joints": 29433,
+        "joints": 29136,
         "nets_wrong": 0,
         "same": true,
         "with_an_area": 4678
@@ -617,7 +617,7 @@
     "pads_enough": true,
     "pass": true,
     "ran": true,
-    "seconds": 2.8
+    "seconds": 1.8
   },
   "layer_names": {
     "boards": {
@@ -649,7 +649,7 @@
     "pads": 1766,
     "pads_there": true,
     "pass": true,
-    "seconds": 1.9
+    "seconds": 1.1
   },
   "loose_copper": {
     "boards": {
@@ -736,7 +736,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 42.8
+    "t2_checks_s": 43.1
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -1094,7 +1094,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "85 passed in 5 files"
+    "pytest": "86 passed in 5 files"
   },
   "places": {
     "kicad_has_none": true,
@@ -1117,13 +1117,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.24.0",
+    "cli": "skewgate 0.25.0",
     "entry_0_24_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.24.0",
+    "pyproject": "0.25.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 3.36s"
+    "wheel": "1 passed in 4.04s"
   },
   "report_first": {
     "boards": 9,
@@ -1335,37 +1335,37 @@
       "artix-dc-scm t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          0.9
+          1.0
         ]
       },
       "data-center-dram-tester t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.8
+          1.1
         ]
       },
       "data-center-dram-tester t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          0.8
+          0.9
         ]
       },
       "data-center-dram-tester t2.reference_plane": {
         "limit_s": 4.0,
         "seconds": [
-          1.5
+          1.6
         ]
       },
       "plane t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.6
+          0.9
         ]
       },
       "zynq7035-som t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.8
+          1.0
         ]
       }
     },
@@ -1435,9 +1435,9 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.6,
-      "reference_mask_range": 6.1,
-      "zynq7035-som_mask_range": 5.4
+      "reference": 3.5,
+      "reference_mask_range": 4.3,
+      "zynq7035-som_mask_range": 6.1
     },
     "t2_budget_s": 300.0,
     "t2_wall_s": 9.9,

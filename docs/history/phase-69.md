@@ -1,0 +1,19 @@
+# Phase 69 — Pads that meet, files read faster
+
+## Handoff notes
+
+### 01-pads-that-meet — done (70e6c45)
+- What exists: board/graph.py `pads_meet`, `_cores`, `_core_gap`; `_pad_item` gives round pads their `corner` and turned pads a box as wide as they are; tests in tests/test_connectivity.py
+- Next step will use: board/sexpr.py, load.py, ipc2581.py; 247 public files with 5 s and more for the slowest (testcase1-revc-full.xml, data-center-rdimm-ddr4-tester)
+- Run: uv run pytest -q tests/test_connectivity.py
+- Decision: D-291 (pads by their shapes, edge on edge counts)
+- Open/problem: 55 of 247 public files name more open places in t1.open_net (419 nets, 10 of them named for the first time), no other check changes, no file without an open net gets one. On the files that KiCad lists in full 38 of 42 changed nets have KiCad's count (0 before); the other 4 are nearer: KiCad counts loose vias and tracks, and one thermal pad edge on edge with round corners. The release note (69/03) must say this. gate_phase68.py `_plain` can drop its rule for the order of two pads
+
+## Phase 69 — Pads that meet, files read faster
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | done | 70e6c45 |
+| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | done | c4e8a48 |
+| [03-release-0250](steps/phase-69/03-release-0250.md) | done | c12a680 |
+| [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | done | HASH |

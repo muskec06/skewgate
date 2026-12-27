@@ -45,7 +45,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1147.6
+    "wall_s": 952.2
   },
   "ipc2581": {
     "boards": {
@@ -112,7 +112,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "33 passed in 5 files"
+    "pytest": "34 passed in 5 files"
   },
   "refill": {
     "clearance_mm": 0.111,
@@ -140,9 +140,9 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 4.6,
-      "reference_mask_range": 6.1,
-      "zynq7035-som_mask_range": 5.4
+      "reference": 3.5,
+      "reference_mask_range": 4.3,
+      "zynq7035-som_mask_range": 6.1
     },
     "t2_budget_s": 300.0,
     "t2_wall_s": 9.9,

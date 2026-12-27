@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 69 — Pads that meet, files read faster.
+Phase 70 — Corners of IPC-2581 pads.
