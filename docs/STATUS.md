@@ -91,7 +91,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
-| [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | HASH |
+| [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
@@ -112,7 +112,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-stm32mp-packs — done (HASH)
+### 03-stm32mp-packs — done (2cb86ce)
 - What exists: rules/stm32mp1-ddr3.yaml, stm32mp2-{ddr3,ddr4,lpddr4}.yaml, stm32mp21-{ddr3,ddr4,lpddr4}.yaml; constraints/init.py families stm32mp1, stm32mp2, stm32mp21 (`Family.processor`, `_memory_owner`); `DeviceRow.addr_cmd_lag`; min/max_delay take lengths (CLK 120 mm)
 - Next step will use: `skewgate constraints init` on the ST boards; of 131 public KiCad boards only the 8 files with an STM32MP changed (9 repo boards: findings equal)
 - Run: uv run pytest -q tests/test_stm32mp_packs.py
