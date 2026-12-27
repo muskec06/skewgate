@@ -138,6 +138,7 @@ step files of the next phase from this list.
 | 66 | Copper where the file has it | shifted pads and rings for every check; drawn pads in t1.short; version 0.22.0; gate |
 | 67 | Nothing left unread | padstacks; back drills; copper without a net; version 0.23.0; gate |
 | 68 | Faster on large boards | what touches; the slowest checks; a shorter gate chain; version 0.24.0; gate |
+| 69 | Pads that meet, files read faster | joints of pads by their shapes; faster reading; version 0.25.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

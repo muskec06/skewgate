@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-68/05-phase68-gate](steps/phase-68/05-phase68-gate.md)
+**Next step:** [phase-69/01-pads-that-meet](steps/phase-69/01-pads-that-meet.md)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-26-phase-68-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67
+**Last report:** docs/reports/2026-12-27-phase-68-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68
 
 ## Phases
 
@@ -80,17 +80,17 @@ Rules: CLAUDE.md → "Session routine".
 | 65 | Files without a DRC | 4 | done (gate PASS) |
 | 66 | Copper where the file has it | 4 | done (gate PASS) |
 | 67 | Nothing left unread | 5 | done (gate PASS) |
-| 68 | Faster on large boards | 5 | active |
+| 68 | Faster on large boards | 5 | done (gate PASS) |
+| 69 | Pads that meet, files read faster | 4 | active |
 
-## Phase 68 — Faster on large boards
+## Phase 69 — Pads that meet, files read faster
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-joins-faster](steps/phase-68/01-joins-faster.md) | done | 799785d |
-| [02-slowest-checks](steps/phase-68/02-slowest-checks.md) | done | 6ee5ea8 |
-| [03-shorter-gate-chain](steps/phase-68/03-shorter-gate-chain.md) | done | a0270ba |
-| [04-release-0240](steps/phase-68/04-release-0240.md) | done | 6b6dc39 |
-| [05-phase68-gate](steps/phase-68/05-phase68-gate.md) | pending | |
+| [01-pads-that-meet](steps/phase-69/01-pads-that-meet.md) | pending | |
+| [02-files-read-faster](steps/phase-69/02-files-read-faster.md) | pending | |
+| [03-release-0250](steps/phase-69/03-release-0250.md) | pending | |
+| [04-phase69-gate](steps/phase-69/04-phase69-gate.md) | pending | |
 
 ## Open items
 
@@ -108,6 +108,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase68-gate — done (HASH)
+- What exists: scripts/gate_phase68.py (`joins`, `pairs`, `speed`) -> evals/phase68_gate.json PASS; phase-69 step files; phase report
+- Next step will use: docs/steps/phase-69/01-pads-that-meet.md; board/graph.py `_touch`, `in_pad`, `pad_corners`, `_overlap`; gate_phase68.py `_plain` keeps the order of two pads and can lose that afterwards
+- Run: python3 scripts/run_gates.py 68
+- Decision: D-290 (phase 69)
+- Open/problem: `touches` of two pads depends on their order and can join pads 0.46 mm apart (older than this phase); no net of the nine boards depends on it, nets of 15 public files do
+
 ### 04-release-0240 — done (6b6dc39)
 - What exists: version 0.24.0 in pyproject.toml, CHANGELOG, review.md, golden files; tests/data/findings-0.23.0.json (run with the code of b5bfe11)
 - Next step will use: scripts/gate_phase67.py as the pattern (`padstacks`, `back_drills`, `loose_copper`), scripts/run_gates.py `EARLY` (9 entries at most: add 68, drop the oldest of the newest gates); commits of this phase in docs/reports/2026-12-26-phase-68-interim.md
@@ -120,10 +127,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 5 $(seq 8 67)
 - Decision: D-289
 - Open/problem: wall time of gates 5 and 8-67: 27.1 min before, 24.8 with nothing stored, 21.8 when the files of the openEMS solver did not change (its 208 s are taken again only then). No part, case or limit changed; 10,548 gate values are the same. Never import numpy before skewgate in scripts/: one solve took 13 min instead of 30 s
-
-### 02-slowest-checks — done (6ee5ea8)
-- What exists: shorts.py `_Depths`, `_boxes`; planes.py `Planes.over` with sorted points from `MANY` areas on; graph.py `inside`, `nearest_edge` take `Floats | Edges`; tests in tests/test_joints.py
-- Next step will use: scripts/run_gates.py, scripts/gate_alone.py, scripts/shared_runs.py; evals/gate_runs.json (alone 700 s, gates 45, 46, 64-67, 19)
-- Run: uv run pytest -q tests/test_joints.py
-- Decision: D-288
-- Open/problem: CPU s before -> after (the machine is noisy): t1.short 4.5 -> 2.5, 3.2 -> 1.3, 2.0 -> 1.0 (testcase1, 5, 6); t1.open_net 4.1 -> 2.1, t1.stale_fill 2.4 -> 1.6 (sdrgen2). Left alone: t2.impedance 4-6 s on flyby-fixture, all in the field solver; loading a file now takes longer than any check (up to 4 s)
