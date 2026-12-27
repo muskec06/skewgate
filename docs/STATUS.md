@@ -90,7 +90,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
-| [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | HASH |
+| [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | pending | |
 | [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
@@ -112,7 +112,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-limits-in-length — done (HASH)
+### 02-limits-in-length — done (3eb4c8b)
 - What exists: constraints/schema.py `Match` (max_skew, min/max_clock_lag in ps or mm), `Group.match_unit`; checks/t1/skew.py `Member.value(unit)`, `unit_of`; method `routed-length`; `DeviceRow.unit` (written only when mm)
 - Next step will use: `max_skew: 40 mil`, `max_clock_lag: 590 mil` in rules/stm32mp*.yaml; one group holds one unit
 - Run: uv run pytest -q tests/test_length_limits.py (45 kicad tests now: KiCad holds a rule in mm without a tuning profile and counts the die length)
