@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-71/04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-27-phase-70-phase-end.md
+**Next step:** [phase-71/05-release-0270](steps/phase-71/05-release-0270.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-27-phase-71-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70
 
 ## Phases
@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-processor-sources](steps/phase-71/01-processor-sources.md) | done | 1a315fe |
 | [02-limits-in-length](steps/phase-71/02-limits-in-length.md) | done | 3eb4c8b |
 | [03-stm32mp-packs](steps/phase-71/03-stm32mp-packs.md) | done | 2cb86ce |
-| [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | pending | |
+| [04-stm32mp-boards](steps/phase-71/04-stm32mp-boards.md) | done | HASH |
 | [05-release-0270](steps/phase-71/05-release-0270.md) | pending | |
 | [06-phase71-gate](steps/phase-71/06-phase71-gate.md) | pending | |
 
@@ -112,6 +112,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-stm32mp-boards — done (HASH)
+- What exists: checks/t1/skew.py `_members(..., left)`, `NetLength.through`; `Group.with_package` (rules/stm32mp*.yaml); init writes the memory's supply as a reference with an ST pack; tests in test_length_limits.py, test_stm32mp_packs.py
+- Next step will use: the counts in docs/triage/pack-sources.md "What 71/04 found" for the changelog; reports of partly routed boards of every maker change (D-296)
+- Run: uv run pytest -q tests/test_length_limits.py tests/test_stm32mp_packs.py
+- Decision: D-296 (nets not routed through), D-297 (package missing: warnings), D-298 (supply plane)
+- Open/problem: ST's zips with the package lengths: site down, terms unread, nothing downloaded; ask the owner at the gate. 247 public files: 23 differ, all by D-296/D-297; repo boards equal
+
 ### 03-stm32mp-packs — done (2cb86ce)
 - What exists: rules/stm32mp1-ddr3.yaml, stm32mp2-{ddr3,ddr4,lpddr4}.yaml, stm32mp21-{ddr3,ddr4,lpddr4}.yaml; constraints/init.py families stm32mp1, stm32mp2, stm32mp21 (`Family.processor`, `_memory_owner`); `DeviceRow.addr_cmd_lag`; min/max_delay take lengths (CLK 120 mm)
 - Next step will use: `skewgate constraints init` on the ST boards; of 131 public KiCad boards only the 8 files with an STM32MP changed (9 repo boards: findings equal)
@@ -125,10 +132,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_length_limits.py (45 kicad tests now: KiCad holds a rule in mm without a tuning profile and counts the die length)
 - Decision: pydantic >= 2.12 (`exclude_if`), so that reports in ps are the same byte for byte (nine boards: findings, DRU and RUL equal)
 - Open/problem: ST's "CLK at most 12 cm" and "second memory against the first" have no field: max_delay is a delay; notes in the packs, or a max_length, is for 71/03 to choose
-
-### 01-processor-sources — done (1a315fe)
-- What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
-- Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
-- Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
-- Decision: D-293 (STM32MP, one family), D-294 (limits given as a length are judged as lengths)
-- Open/problem: lengths inside ST's packages are in Excel files of ST's example zips; terms of use not looked at (71/04). One of the four routed boards stores die lengths (32 pads)

@@ -10,7 +10,7 @@ import pytest
 
 from skewgate.board import load_board
 from skewgate.board.kicad_drc import run_drc
-from skewgate.checks.registry import CheckResult
+from skewgate.checks.registry import CheckResult, SkipCheck
 from skewgate.checks.t1.kicad_skew import skew_sets
 from skewgate.checks.t1.skew import skew
 from skewgate.constraints import Constraints, ConstraintsError, constraints_from_data
@@ -154,3 +154,42 @@ def test_kicad_holds_a_length_rule_without_a_tuning_profile(tmp_path: Path, die1
     assert bool(_run(_lane({"DQ0": 21.0, "DQ1": 21.5}, die), c).findings) == expected
     path.with_suffix(".kicad_dru").write_text(emit_kicad_dru(c, path.name, skew_sets(board, c), {"DQ0", "DQ1"}))
     assert any(v.type == "skew_out_of_range" for v in run_drc(path).violations) == expected
+
+
+def _cut(net: str, limits: dict[str, Any]) -> CheckResult:
+    """The lane with `net` routed for its first 5 mm only."""
+    b = _lane({n: mm for n, mm in LANE.items() if n != net})
+    b.pad("U1", net, net, (0, 30)).pad("U2", net, net, (20, 30)).track(net, [(0, 30), (5, 30)])
+    return _run(b, _c(limits, endpoints={"*": ["U1", "U2"]}))
+
+
+@pytest.mark.parametrize("limit", ["40 mil", "20 ps"])
+def test_a_net_that_is_not_routed_through_is_not_judged(limit: str) -> None:
+    group = {**DQ, "max_skew": limit}
+    whole = {f.subject for f in _run(_lane(LANE), _c(group, endpoints={"*": ["U1", "U2"]})).findings}
+    member = _cut("DQ1", group)
+    assert {f.subject for f in member.findings} == whole - {"DQ1"}
+    assert member.not_checked == ("1 nets not judged, no track path from U1 to U2 (open, or through a zone): DQ1",)
+    reference = _cut("DQS_P", group)
+    assert reference.findings == [] and "DQS_P" in reference.not_checked[0]
+
+
+def test_a_clock_that_is_not_routed_through_gives_no_lag() -> None:
+    lag: dict[str, Any] = {"name": "DQS", "nets": ["DQS_*"], "pairs": True, "clock": "CK", "min_clock_lag": "0 mil"}
+    result = _cut("CK_P", lag)
+    assert result.findings == [] and "CK_P" in result.not_checked[0]
+
+
+def test_lengths_without_a_stackup() -> None:
+    """A limit in mm needs no eps_r; the length of a via is not known, so its net is named and not judged."""
+    b = _lane(LANE)
+    b.pad("U1", "V", "DQ3", (0, 40)).pad("U2", "V", "DQ3", (30, 40))
+    b.track("DQ3", [(0, 40), (10, 40)]).via("DQ3", (10, 40)).track("DQ3", [(10, 40), (20, 40)], layer="B.Cu")
+    b.via("DQ3", (20, 40)).track("DQ3", [(20, 40), (30, 40)])
+    board = b.build().model_copy(update={"stackup": None})
+    result = skew(board, _c(DQ))
+    assert isinstance(result, CheckResult)
+    assert [f.subject for f in result.findings] == ["DQ1", "DQ2"]
+    assert result.not_checked == ("1 nets not judged, no stackup, the length of vias is not known: DQ3",)
+    with pytest.raises(SkipCheck, match="stackup lacks"):
+        skew(board, _c({**DQ, "max_skew": "5 ps"}))

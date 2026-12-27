@@ -195,6 +195,7 @@ class Group(_Entry):
     max_skew: Match | None = None
     min_delay: Match | None = None
     max_delay: Match | None = None
+    with_package: bool = False  # the document counts the package in these lengths: undecided without it (D-297)
     max_pair_skew: Delay | None = None
     max_stub: Length | None = None  # via stub length (t2.via_stub)
     max_return_via: Length | None = None  # return via distance at reference-plane changes (t2.return_via)

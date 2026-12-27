@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 import fnmatch
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from skewgate.board.delay import StackupDelays
 from skewgate.board.length import NetLength, at_speeds, net_lengths
 from skewgate.board.model import Board
 from skewgate.board.package_delay import PackageDelayError, load_package_delays
@@ -98,6 +100,8 @@ def _package_ps(info: NetLength, pkg: dict[str, dict[str, float]]) -> float | No
     return total
 
 
+LOST = "\0"  # in place of a net name: the net the group is compared with is not routed through
+type _Left = dict[str, set[str]]  # why nets are not judged -> their names
 type _Lengths = dict[tuple[str, str] | None, dict[str, NetLength]]  # endpoints -> net -> its length
 
 
@@ -128,11 +132,19 @@ def _measure(board: Board, constraints: Constraints, delays: SolvedDelays) -> _L
 
 
 def _members(
-    board: Board, constraints: Constraints, by_ends: _Lengths, skipped: list[str] | None = None
+    board: Board,
+    constraints: Constraints,
+    by_ends: _Lengths,
+    skipped: list[str] | None = None,
+    left: _Left | None = None,
 ) -> tuple[dict[str, list[Member]], dict[str, float]]:
     """Members per group name, and the relative_to and clock nets' delays or lengths, in the unit of each group.
 
-    Nets left out because they lack a pad on a group's endpoints are added to `skipped`."""
+    Nets left out because they lack a pad on a group's endpoints are added to `skipped`; those that
+    the copper does not join between the endpoints, or whose length is not known, to `left` (D-296). A group is left
+    out of the result when no net of it can be judged."""
+    left = {} if left is None else left
+    via_known = StackupDelays(board).via_length(board.copper_layers[0], board.copper_layers[-1]) is not None
     spec = constraints.spec
     names = {n.name for n in board.nets}
     matched = matched_nets(board, constraints)
@@ -142,31 +154,60 @@ def _members(
     for g in spec.groups:
         ends = spec.endpoints_for(g.name)
         lengths = by_ends[ends]
+        in_mm, needs_ps = unit_of(g) == "mm", _needs_ps(g)
+
+        def why_left(r: NetLength, ends: tuple[str, str] | None = ends, g: Group = g) -> str | None:
+            if ends is not None and not r.through:
+                return f"no track path from {ends[0]} to {ends[1]} (open, or through a zone)"
+            if r.vias and not via_known and _judges_delay(g):
+                return "no stackup, the length of vias is not known"
+            return None
+
+        gone: set[str] = set()
         for n in reference_nets([g], names):
             r = lengths.get(n)
-            if r is not None and r.delay_ps is not None:
-                in_mm = unit_of(g) == "mm"
-                refs[f"{g.name}\0{n}"] = r.length_mm if in_mm else r.delay_ps + (_package_ps(r, pkg) or 0.0)
+            if r is None or (needs_ps and r.delay_ps is None):
+                continue
+            if why := why_left(r):
+                left.setdefault(why, set()).add(n)
+                gone.add(n)
+                continue
+            refs[f"{g.name}\0{n}"] = r.length_mm if in_mm else (r.delay_ps or 0.0) + (_package_ps(r, pkg) or 0.0)
         members: list[Member] = []
+        unread = False
         for net in matched[g.name]:
             r = lengths.get(net)
             if r is None:
                 if ends is not None and skipped is not None and _judges_delay(g):
                     skipped.append(f"{net} (no pad on {' or '.join(ends)})")
                 continue  # net without copper or pads, or without both endpoints
-            if r.delay_ps is None:
+            if needs_ps and r.delay_ps is None:
                 raise SkipCheck(f"stackup lacks thickness or epsilon_r for {net}")
+            if why := why_left(r):
+                left.setdefault(why, set()).add(net)
+                unread = True
+                continue
             routed = r.length_mm - r.die_mm
             extra = _package_ps(r, pkg)
-            per_mm = r.delay_ps / routed if routed > 0 else None
-            members.append(Member(net, r.delay_ps + (extra or 0.0), per_mm, r, extra))
-        out[g.name] = members
+            delay = math.nan if r.delay_ps is None else r.delay_ps + (extra or 0.0)
+            per_mm = r.delay_ps / routed if routed > 0 and r.delay_ps is not None else None
+            members.append(Member(net, delay, per_mm, r, extra))
+        if g.relative_to and gone and _named_value(g, g.relative_to, refs) is None:
+            refs[f"{g.name}\0{LOST}"] = math.nan  # nothing to compare with; the group's other limits stand
+        if members or not unread:
+            out[g.name] = members
     return out, refs
 
 
 def unit_of(g: Group) -> str:
     """What the skew and the clock lag of a group are measured in."""
     return g.match_unit or "ps"
+
+
+def _needs_ps(g: Group) -> bool:
+    """A limit of the group is a delay, or its clock lag is listed without a limit."""
+    limits = (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay, g.min_clock_lag, g.max_clock_lag)
+    return any(x is not None and x.unit == "ps" for x in limits) or (g.clock is not None and g.match_unit is None)
 
 
 def _judges_delay(g: Group) -> bool:
@@ -344,12 +385,14 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
     action = "shorten" if offset > 0 else "lengthen"
     change_mm = abs(offset) if unit == "mm" else abs(offset) / m.ps_per_mm if m.ps_per_mm else None
     mm = f" ({change_mm:.2f} mm)" if change_mm is not None and unit != "mm" else ""
+    undecided = _undecided(group, m) and rule != "t1.delay_range"  # the package only adds to a length
+    why = "; not decided: the limit counts the package" if undecided else ""
     at = m.info.at
     return Finding(
         rule_id=rule,
         method=methods.ROUTED_LENGTH if unit == "mm" else methods.ROUTED_DELAY,
         tier=1,
-        severity=Severity.ERROR,
+        severity=Severity.WARNING if undecided else Severity.ERROR,
         subject=m.net,
         x=at[0] if at else None,
         y=at[1] if at else None,
@@ -359,10 +402,15 @@ def _finding(rule: str, group: Group, m: Member, measured: float, limit: Limit, 
         unit=unit,
         source=str(limit.source),
         message=f"group {group.name}: {text}; {action} by {places(abs(offset), unit)} {unit}{mm}; "
-        f"{m.note(unit)}{_unverified(limit)}",
+        f"{m.note(unit)}{why}{_unverified(limit)}",
         group=group.name,
         change=Change(action=action, mm=round(change_mm, 3)) if change_mm is not None else None,
     )
+
+
+def _undecided(g: Group, m: Member) -> bool:
+    """The limit counts the package (D-297), and no pad of the net stores its part of it."""
+    return g.with_package and g.match_unit == "mm" and not m.info.die_mm
 
 
 def _unverified(limit: Limit) -> str:
@@ -399,13 +447,17 @@ def _skew_margin(g: Group, ms: list[Member], refs: dict[str, float], limit: Limi
 def _judge(constraints: Constraints, members: dict[str, list[Member]], refs: dict[str, float]) -> _Verdicts:
     out = _Verdicts([], [], {}, {}, [])
     for g in constraints.spec.groups:
-        ms = members[g.name]
+        ms = members.get(g.name)
+        if ms is None:
+            continue
         if not ms:
             out.empty.append(_empty(g))
             continue
         res = out.results[g.name] = _GroupResult()
         mine: list[_Judged] = []
         lim, unit = g.max_skew, unit_of(g)
+        if f"{g.name}\0{LOST}" in refs:
+            lim = None
         if lim is not None and g.relative_to is not None:
             ref = _ref_value(g, refs)
             res.worst = max(abs(m.value(unit) - ref) for m in ms)
@@ -502,9 +554,10 @@ def _with_tolerance(
 @check("t1.skew", 1)
 def skew(board: Board, constraints: Constraints) -> CheckResult:
     skipped: list[str] = []
+    left: _Left = {}
     delays = SolvedDelays(board, constraints.spec.solder_mask)
     lengths = _measure(board, constraints, delays)
-    members, refs = _members(board, constraints, lengths, skipped)
+    members, refs = _members(board, constraints, lengths, skipped, left)
     verdicts = _judge(constraints, members, refs)
     findings, tolerance = _with_tolerance(
         verdicts.judged, lengths, delays, lambda at: _judge(constraints, *_members(board, constraints, at)).judged
@@ -533,8 +586,20 @@ def skew(board: Board, constraints: Constraints) -> CheckResult:
     if branches:
         note += "; " + "; ".join(branches)
     unlimited = tuple(f"{line.split(':')[0]}: no limit (branch delay reported, not judged)" for line in branches)
+    unlimited += tuple(f"{len(nets)} nets not judged, {why}: {_some(nets)}" for why, nets in sorted(left.items()))
+    bare = [g for g in constraints.spec.groups if any(_undecided(g, m) for m in members.get(g.name, []))]
+    if bare:
+        unlimited += (
+            f"{len(bare)} groups not decided: their limits count the package, for which the pads store no die length "
+            f"(findings are warnings): {_some({g.name for g in bare})}",
+        )
     devices = device_rows(constraints, verdicts.results)
     return CheckResult(findings, note=note, not_checked=unlimited, devices=devices, margins=tuple(verdicts.margins))
+
+
+def _some(nets: set[str]) -> str:
+    row = sorted(nets)
+    return ", ".join(row[:CORNER_SHOWN]) + (f", +{len(row) - CORNER_SHOWN} more" if len(row) > CORNER_SHOWN else "")
 
 
 RANK_SUFFIX = "_R1"  # second-rank groups as init writes them (D-130)
@@ -547,12 +612,17 @@ def rank_branches(constraints: Constraints, members: dict[str, list[Member]]) ->
     out: list[str] = []
     spec = constraints.spec
     for g in spec.groups:
-        if not g.name.endswith(RANK_SUFFIX) or g.name[: -len(RANK_SUFFIX)] not in members:
+        if not g.name.endswith(RANK_SUFFIX) or not {g.name, g.name[: -len(RANK_SUFFIX)]} <= members.keys():
             continue
         base = g.name[: -len(RANK_SUFFIX)]
         r0 = {m.net: m.delay for m in members[base]}
         diffs = sorted(
-            ((m.delay - r0[m.net], m.net) for m in members[g.name] if m.net in r0), key=lambda dn: (-abs(dn[0]), dn[1])
+            (
+                (m.delay - r0[m.net], m.net)
+                for m in members[g.name]
+                if m.net in r0 and not math.isnan(m.delay - r0[m.net])
+            ),
+            key=lambda dn: (-abs(dn[0]), dn[1]),
         )
         if not diffs:
             continue
@@ -629,7 +699,7 @@ def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> l
         hi, lo = g.max_delay, g.min_delay
         if (unit := _range_unit(g)) is None:
             continue
-        for m in members[g.name]:
+        for m in members.get(g.name, []):
             found = None
             at = m.value(unit)
             text = f"{'length' if unit == 'mm' else 'delay'} {places(at, unit)} {unit}"

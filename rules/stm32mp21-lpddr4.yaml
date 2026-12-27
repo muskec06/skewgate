@@ -6,7 +6,7 @@ pack:
   title: LPDDR4 SDRAM on ST STM32MP21x
   notes:
     - "The limits are lengths, as ST gives them; ST states no signal speed, so they are not turned into delays (D-294)."
-    - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and the findings say so."
+    - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and its findings are warnings (D-297)."
     - "No number for the skew inside a pair; ST does not allow equalizing P to N, so the pack has no limit for it."
     - "Not checked: data on the top layer and address on the bottom layer only, S-3S spacing 'wherever possible'."
     - "The clocks of the two channels are compared net by net (P and N of both within 570 mil); ST compares the means of the pairs."
@@ -14,22 +14,26 @@ pack:
 templates:
   - name: dq_lane
     nets: ["<template>"]
+    with_package: true
     max_skew: 56 mil        # DQ, DQM to DQS of the byte, +/-
     verified: true
     source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.1 and 7.2, p. 18: DQ or DQM to DQS +/-56 mils"}
   - name: addr_cmd
     nets: ["<template>"]
+    with_package: true
     max_skew: 140 mil       # address, command, control to CLK, +/-
     verified: true
     source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.3, p. 19: A/C to CLK +/-140 mils"}
   - name: diff_pair
     nets: ["<template>"]
+    with_package: true
     pairs: true
     max_skew: 570 mil       # channel A to channel B, +/-
     verified: true
     source: {document: "ST AN5724 Guidelines for DDR memory routing on STM32MP2 MPUs", revision: "Rev 4 (December 2025)", section: "7.1, p. 18: LPDDR4, channel A CLK versus channel B CLK +/-570 mils"}
   - name: dqs_pair
     nets: ["<template>"]
+    with_package: true
     pairs: true
     clock: "<template>"     # set by derive
     min_clock_lag: -872 mil

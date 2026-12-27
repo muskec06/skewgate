@@ -111,7 +111,7 @@ Looked up on 2026-12-27. ST's three PDFs were downloaded from st.com without an 
 | Maker, family | Document | Opens without an account | Numbers | Public boards (KiCad files) | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | ST STM32MP13x, 15x | AN5692 Rev 1 (January 2023), AN5122 Rev 3 (February 2019) | yes | for every group, as lengths | 3, 2 fully routed, DDR3/3L | chosen |
-| ST STM32MP2 | AN5724 Rev 4 (December 2025) | yes | for every group, as lengths | 3, 2 fully routed, LPDDR4 | chosen |
+| ST STM32MP2 | AN5724 Rev 4 (December 2025) | yes | for every group, as lengths | 4, 2 with every memory net routed, LPDDR4 | chosen |
 | TI AM62x and relatives | SPRAD06C (March 2025), SPRAD66B | yes, on ti.com | yes, in ps with the package | none (two AM335x, an older part with other rules) | next candidate; no board to try it on |
 | NXP i.MX 8M | hardware developer's guides (IMX8MMHDG and others) | not known: found as copies in NXP's forum | in ps, not read | 4 with i.MX 8 or 9, 3 older ones | open: where the guide is offered has to be looked at |
 | Rockchip RK35xx | none found on the maker's own site | - | - | at least 7 | not usable: no source to cite |
@@ -129,6 +129,22 @@ ST's numbers, verbatim. "Trace length = substrate length + via length + board tr
 | inside a pair | no number; equalizing is "not allowed" | the same |
 | impedance | 55 / 100 ohm +/-10 % (AN5122 5.3, AN5692 6.3) | 55 / 100 ohm +/-10 % (AN5724 6.3) |
 | Pages | AN5122 6.1 to 6.3, pp. 24-26; AN5692 7.1, 7.2, pp. 18-19 | AN5724 7.1 to 7.3, pp. 18-19 |
+
+Package lengths (phase-71/04). ST keeps them in Excel files inside its "DDR memory routing examples" zips. On 2026-12-27 st.com and
+wiki.st.com did not answer, so their terms could not be read and nothing was downloaded: open. A trial with one public board that stores
+them for the 436-ball package (32 pads, 2.2 to 10.3 mm; within a byte up to 3.6 mm apart, the limit is 1.42 mm), put on another board
+with the same part: the verdict changed for 8 of 18 data nets (5 findings went, 3 came). The board that stores them has no finding with
+them and 9 without. Hence D-297.
+
+What 71/04 found on the public boards (7 files, 6 with tracks to the memory; counts only):
+
+| Fault or cause | Before | After |
+| --- | --- | --- |
+| skew and lag against nets not routed yet (3 boards; other makers' boards too, 131 KiCad files looked at) | 8 lag findings on one, 2 on another | 0; nets named as not checked. All such nets of ten boards are open for t1.open_net as well |
+| memory nets over the memory's supply plane | 25 reference_plane findings on one board | 1 |
+| no stackup in the file | t1.skew skipped | 22 of 71 nets judged, the others need via lengths |
+| no die length on the pads | errors | warnings, groups listed as not decided |
+| impedance 55 / 100 ohm | up to 6 findings per board | true against ST's number: these boards were drawn for other targets |
 
 Also asked for, no number that a tier 1 check can take: data on the top layer only, address on the bottom layer, spacing S-3S "wherever possible".
 

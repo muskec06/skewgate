@@ -316,6 +316,8 @@ def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, c
         out.append("    pairs: true")
     if template.reference:
         out.append(f"    reference: [{', '.join(_q(r) for r in template.reference)}]")
+    if template.with_package:
+        out.append("    with_package: true")
     if rel:
         out.append(f"    relative_to: {_q(rel)}")
     if clock and any(getattr(template, f) is not None for f in ("min_clock_lag", "max_clock_lag")):
@@ -535,11 +537,11 @@ def _controller(board: Board, pads: Counter[str]) -> str:
 
 
 def _supply_plane(
-    board: Board, lane: set[str], roles: list[tuple[str, str, list[str]]], group: str, gnd: str
-) -> list[str]:
-    """A note when the memory's supply has a plane. AMD's guide references these nets to ground on the board (UG583
-    v1.29, Ch. 2, item 22 of the general routing list, p. 38);
-    another controller's guide may allow the supply (phase 49)."""
+    board: Board, lane: set[str], roles: list[tuple[str, str, list[str]]]
+) -> tuple[str, list[str]] | None:
+    """The memory's supply and the layers where it has a plane. AMD's guide references these nets to ground on the
+    board (UG583 v1.29, Ch. 2, item 22 of the general routing list, p. 38); another controller's guide may allow the
+    supply (phase 49), and ST's do (AN5122 6.5.1, AN5692 7.4.1, AN5724 7.5.1; D-298)."""
     on = Counter(p.refdes for p in board.pads if p.net in lane)
     supplies: Counter[str] = Counter()
     for ref in (r for r, _ in on.most_common(3)):
@@ -548,12 +550,7 @@ def _supply_plane(
             supplies.update(n for n in pads if n not in lane and "GND" not in n.upper())
     net = min(supplies, key=lambda n: (-supplies[n], n), default=None)
     layers = [layer for layer, _, plane in roles if net in plane]
-    if not layers:
-        return []
-    return [
-        f"group {group}: reference is {gnd} alone; {net}, the memory's supply, has a plane on {', '.join(layers)}: "
-        "add it to `reference` if your controller's guide lets memory nets run over it"
-    ]
+    return (net, layers) if net and layers else None
 
 
 def _has_addresses(prefix: str, nets: list[str]) -> bool:
@@ -1013,14 +1010,25 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     limits: list[ToFill] = []  # said last: the board can be checked without them
     if lane and gnd:
         name = kind
-        if not family or family.processor:
-            notes += _supply_plane(board, lane, roles, name, gnd)
+        over = [gnd]
+        supply = _supply_plane(board, lane, roles) if not family or family.processor else None
+        if supply and family and any(p in ST_PACKS for p in includes):
+            over.append(supply[0])
+            notes.append(
+                f"group {name}: {supply[0]}, the memory's supply, is a reference beside {gnd}: ST's guides put its "
+                f"plane under the memory nets (power plane rules); here on {', '.join(supply[1])}"
+            )
+        elif supply:
+            notes.append(
+                f"group {name}: reference is {gnd} alone; {supply[0]}, the memory's supply, has a plane on "
+                f"{', '.join(supply[1])}: add it to `reference` if your controller's guide lets memory nets run over it"
+            )
         lines += [
             "",
             "groups:",
             f"  - name: {name}",
             f"    nets: [{', '.join(_q(_glob(n)) for n in sorted(lane))}]",
-            f"    reference: [{_q(gnd)}]",
+            f"    reference: [{', '.join(_q(n) for n in over)}]",
             "    verified: false",
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]

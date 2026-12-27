@@ -2,6 +2,13 @@
 
 ## Handoff notes
 
+### 01-processor-sources — done (1a315fe)
+- What exists: docs/triage/pack-sources.md "Processors (phase-71/01)" with ST's numbers; step files of phase 71
+- Next step will use: constraints/schema.py `max_skew`, `min_clock_lag`, `max_clock_lag` (`Delay` only today); checks/t1/skew.py `skew`, `_skew_margin`, `Member.ps_per_mm`; `Pad.die_length`
+- Run: grep -n "Processors (phase-71" -A 30 docs/triage/pack-sources.md
+- Decision: D-293 (STM32MP, one family), D-294 (limits given as a length are judged as lengths)
+- Open/problem: lengths inside ST's packages are in Excel files of ST's example zips; terms of use not looked at (71/04). One of the four routed boards stores die lengths (32 pads)
+
 ### 03-phase70-gate — done (008a8a4)
 - What exists: scripts/gate_phase70.py (`corners`, `moved`) -> evals/phase70_gate.json PASS; phase report
 - Next step will use: the owner's choice; scripts/gate_phase70.py as the pattern of a gate

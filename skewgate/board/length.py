@@ -454,6 +454,11 @@ class NetLength:
     ties: tuple[str, ...] = ()  # net ties and series resistors crossed (chain measurement, D-139, D-172)
     runs: tuple[Run, ...] = field(default=(), compare=False, repr=False)
 
+    @property
+    def through(self) -> bool:
+        """Measured from pad to pad, not the sum of what is there."""
+        return self.path != "total"
+
 
 def at_speeds(row: NetLength, old: StackupDelays, new: StackupDelays) -> NetLength:
     """`row`, measured with `old`, at the outer-layer speeds of `new` (same board and stackup): the

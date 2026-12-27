@@ -6,18 +6,20 @@ pack:
   title: DDR3/DDR3L SDRAM on ST STM32MP13x and STM32MP15x
   notes:
     - "The limits are lengths, as ST gives them; ST states no signal speed, so they are not turned into delays (D-294)."
-    - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and the findings say so."
+    - "ST counts the package: trace length = substrate + via + board track. Without a die length on the pads the board part alone is judged, and its findings are warnings (D-297)."
     - "No number for the skew inside a pair; ST does not allow equalizing P to N, so the pack has no limit for it."
     - "Not checked: data on the top layer and address on the bottom layer only, S-3S spacing 'wherever possible', and with two memories the length to the second against the first (33.02 mm at most)."
 
 templates:
   - name: dq_lane
     nets: ["<template>"]
+    with_package: true
     max_skew: 40 mil        # DQ, DQM to DQS of the byte, +/-
     verified: true
     source: {document: "ST AN5122 STM32MP1 Series DDR memory routing guidelines", revision: "Rev 3 (February 2019)", section: "6.1 and 6.2, pp. 24-25: DQ or DQM to DQS +/-40 mils (AN5692 Rev 1, 7.1, p. 18, the same)"}
   - name: addr_cmd
     nets: ["<template>"]
+    with_package: true
     clock: "<template>"     # set by derive
     min_clock_lag: 0 mil    # address, control shorter than CLK
     max_clock_lag: 40 mil
@@ -25,12 +27,14 @@ templates:
     source: {document: "ST AN5122 STM32MP1 Series DDR memory routing guidelines", revision: "Rev 3 (February 2019)", section: "6.3, p. 25: A/C from 0 to 40 mils shorter than CLK (AN5692 Rev 1, 7.2, p. 19, the same)"}
   - name: diff_pair
     nets: ["<template>"]
+    with_package: true
     pairs: true
     max_delay: 120 mm       # a length; 4.72 inch in the guide
     verified: true
     source: {document: "ST AN5122 STM32MP1 Series DDR memory routing guidelines", revision: "Rev 3 (February 2019)", section: "6.3, p. 25: CLK_N / CLK_P maximum length 4.72 inch (12 cm) (AN5692 Rev 1, 7.2, p. 19, the same)"}
   - name: dqs_pair
     nets: ["<template>"]
+    with_package: true
     pairs: true
     clock: "<template>"     # set by derive
     min_clock_lag: 0 mil    # DQS shorter than CLK

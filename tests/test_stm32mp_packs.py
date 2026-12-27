@@ -176,3 +176,39 @@ def test_exports_name_what_they_leave_out() -> None:
     assert "# group ADDR_CMD: 0 mil to 40 mil shorter than CK: no such KiCad rule" in dru
     assert "(constraint length (max 120mm))" in dru
     assert "group ADDR_CMD: window behind CK" in emit_altium_rul(c)
+
+
+def test_without_the_package_a_finding_is_a_warning(tmp_path: Path) -> None:
+    """The verdict can turn with the package (D-297); a clock over 12 cm is over it with any package."""
+    path = _yaml(tmp_path, "stm32mp1-ddr3")
+    board = _routed("STM32MP157", {"DQ1": 32.0, "CK_P": 121.0, "CK_N": 121.0})
+    report = run_board(board, "b", 1, path)
+    level = {(f.rule_id, f.severity.value) for f in report.findings if f.unit == "mm"}
+    assert level == {("t1.skew", "warning"), ("t1.clock_lag", "warning"), ("t1.delay_range", "error")}
+    assert any("groups not decided: their limits count the package" in x for x in report.not_checked)
+    nets = ("DQ0", "DQ1", "DQS0_P", "DQS0_N", "A0", "A1", "A2", "A3", "CK_P", "CK_N")
+    whole = run_board(_routed("STM32MP157", {"DQ1": 32.0}, dict.fromkeys(nets, 4.0)), "b", 1, path)
+    assert [f.severity.value for f in whole.findings if f.rule_id == "t1.skew"] == ["error"]
+    assert not any("not decided" in x for x in whole.not_checked)
+
+
+def test_the_supply_plane_is_a_reference() -> None:
+    def text(value: str) -> tuple[str, list[str]]:
+        base = _ddr("ddr3", value)
+        b = BoardBuilder(planes=("In1.Cu", "In2.Cu"))
+        for i, net in enumerate(("GND", "VDD_DDR")):
+            for ref in ("U1", "U2"):
+                for k in range(3):
+                    b.pad(ref, f"P{i}{k}", net, (20 + k, 70 + i))
+            b.zone(net, f"In{i + 1}.Cu", [(-5, -5), (30, -5), (30, 80), (-5, 80)])
+        more = b.build()
+        pads = {fp.refdes: fp.pads for fp in more.footprints}
+        parts = tuple(fp.model_copy(update={"pads": (*fp.pads, *pads[fp.refdes])}) for fp in base.footprints)
+        update = {"footprints": parts, "nets": (*base.nets, *more.nets), "zones": more.zones}
+        result = build(base.model_copy(update=update), "b.kicad_pcb")
+        return result.text, result.notes
+
+    st, notes = text("STM32MP157CAA3")
+    assert 'reference: ["GND", "VDD_DDR"]' in st and any("ST's guides put its plane" in n for n in notes)
+    other, notes = text("RK3588")
+    assert 'reference: ["GND"]' in other and any("add it to `reference`" in n for n in notes)

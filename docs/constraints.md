@@ -207,7 +207,9 @@ groups:
 `max_skew`, `min_clock_lag`, `max_clock_lag`, `min_delay` and `max_delay` take a delay (`5 ps`) or a length (`40 mil`, `1 mm`); the first
 three of a group are all delays or all lengths, and so are the last two. A length is compared with lengths: track plus via, plus the die length where the pads store
 it (the finding says when they do not). Write the limit as the document gives it; skewgate does not turn a length
-into a delay (D-294). `max_pair_skew` is a delay.
+into a delay (D-294). `with_package: true` says that the document counts the package in these lengths: where the pads
+store no die length, t1.skew and t1.clock_lag findings of the group are warnings and the report lists the group as not
+decided (D-297). `max_pair_skew` is a delay.
 
 `clock` (with `min_clock_lag` / `max_clock_lag`) names a net or a pair (`_P`/`_N`, `_T`/`_C`, `+`/`-`, `P`/`N`; `DQS_P0`/`DQS_N0` is the pair DQS0, D-224) whose delay,
 measured between the group's endpoints, minus each member's delay must lie in the window
