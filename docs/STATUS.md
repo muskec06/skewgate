@@ -91,7 +91,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
-| [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | HASH |
+| [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
 | [03-ti-boards](steps/phase-72/03-ti-boards.md) | pending | |
 | [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
 | [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
@@ -113,8 +113,8 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-ti-packs — done (HASH)
-### 02-ti-packs — done (HASH)
+### 02-ti-packs — done (17a9de8)
+### 02-ti-packs — done (17a9de8)
 - What exists: rules/ti-{am62x-ddr4,am62x-lpddr4,am62a-lpddr4,am64x-lpddr4,j722s-lpddr4}.yaml, constraints/init.py `TI_PACKS` and 4 families, `Group.min_skew` (schema, t1.skew, exports), `_undecided` for ps, package delay file by pin function
 - Next step will use: `skewgate constraints init` on the 3 boards; `fpga:` entry with `package_delays` (pin,min_ps,max_ps)
 - Run: uv run pytest -q tests/test_ti_packs.py
