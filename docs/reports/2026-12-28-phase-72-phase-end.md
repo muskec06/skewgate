@@ -10,7 +10,7 @@ are judged as before. Version 0.28.0. The owner chooses what is next.
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 72/01 to 72/04 | dc2dcfa, 17a9de8, 04bca73, 5a200ac | sources, five packs, public boards, version 0.28.0 (interim report) |
-| 72/05 phase72-gate | HASH | gate PASS |
+| 72/05 phase72-gate | f0872db | gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |

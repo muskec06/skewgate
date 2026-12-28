@@ -6,7 +6,7 @@
 | [02-ti-packs](../steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
 | [03-ti-boards](../steps/phase-72/03-ti-boards.md) | done | 04bca73 |
 | [04-release-0280](../steps/phase-72/04-release-0280.md) | done | 5a200ac |
-| [05-phase72-gate](../steps/phase-72/05-phase72-gate.md) | done | HASH |
+| [05-phase72-gate](../steps/phase-72/05-phase72-gate.md) | done | f0872db |
 
 ## Handoff notes
 

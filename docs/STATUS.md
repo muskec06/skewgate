@@ -110,7 +110,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase72-gate — done (HASH)
+### 05-phase72-gate — done (f0872db)
 - What exists: scripts/gate_phase72.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase72_gate.json PASS; gate_phase71.py `same_as(commit, fields)`; phase report
 - Next step will use: the owner's choice; `same_as` to hold the repo's boards against an older version
 - Run: python3 scripts/run_gates.py 72
