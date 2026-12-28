@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-73/02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-73/03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-72-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 
@@ -85,15 +85,16 @@ Rules: CLAUDE.md → "Session routine".
 | 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
-| 73 | The right limits | 5 | active |
+| 73 | The right limits | 6 | active |
 
 ## Phase 73 — The right limits
 
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
-| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | pending | |
-| [03-lpddr5-pack](steps/phase-73/03-lpddr5-pack.md) | pending | |
+| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | HASH |
+| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | pending | |
+| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | pending | |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
@@ -114,6 +115,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-lpddr5-sources — done (HASH)
+- What exists: docs/triage/pack-sources.md "LPDDR5 and DDR5"; step 03 split into 03a and 03b
+- Next step will use: that table; constraints/lpballs.py `table`; the balls from the computer module and antmicro/lpddr5-testbed (74 of 74 signal balls agree)
+- Run: no code changed
+- Decision: D-305
+- Open/problem: no open board with a Versal part; the sign of UG863's skew rows is concluded, not quoted: read again in 03a. Altera's tables could be read by eye later
+
 ### 01-memory-owner — done (7a4e726)
 - What exists: constraints/init.py `_other_controller`, `_bus_maker`, `_bus_controller`; `Family.part` of PolarFire needs the T; tests/test_memory_owner.py; phase 73 opened with five step files
 - Next step will use: docs/triage/pack-sources.md, a table like "Processors, second family"
@@ -127,10 +135,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 72
 - Decision: none
 - Open/problem: no phase 73 is written. Both sides of every limit of a pack in delays are tried with track in stripline alone, where the gate can work the delay out itself
-
-### 04-release-0280 — done (5a200ac)
-- What exists: version 0.28.0, CHANGELOG, tests/data/findings-0.27.0.json (flyby-fixture, written by the code of 48550db), interim report
-- Next step will use: scripts/gate_phase71.py `limits`, `as_before` (OLD_COMMIT = 48550db), gate_phase58 `release`, `old_report`
-- Run: uv run pytest -q -m package
-- Decision: none
-- Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.27.0 (findings, margins, not_checked); of the 247 public files only tier 1 was compared

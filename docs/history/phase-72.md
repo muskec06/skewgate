@@ -10,6 +10,13 @@
 
 ## Handoff notes
 
+### 04-release-0280 — done (5a200ac)
+- What exists: version 0.28.0, CHANGELOG, tests/data/findings-0.27.0.json (flyby-fixture, written by the code of 48550db), interim report
+- Next step will use: scripts/gate_phase71.py `limits`, `as_before` (OLD_COMMIT = 48550db), gate_phase58 `release`, `old_report`
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.27.0 (findings, margins, not_checked); of the 247 public files only tier 1 was compared
+
 ### 03-ti-boards — done (04bca73)
 - What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
 - Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303

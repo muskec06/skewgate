@@ -200,6 +200,57 @@ Seen on the three boards (phase-72/03, D-302, D-303). Counts are about the files
 - Files from Allegro have no stackup, so nets with vias are not judged there; with an assumed stackup, in a copy outside the repo, all groups are.
 - Package delays: no public board with an AM62x or AM62A and LPDDR4 was found, so no verdict on them could be compared.
 
+## LPDDR5 and DDR5 (phase-73/02)
+
+Looked up on 2026-12-28. AMD Versal is chosen, for both memories (D-305).
+
+| Maker, family | Document | Opens without an account | Numbers | Verdict |
+| --- | --- | --- | --- | --- |
+| AMD Versal | UG863 v1.12 (2026-06-16) | yes, pages on docs.amd.com | LPDDR5/5X and DDR5: skew, impedance, length, vias | chosen |
+| Altera Agilex 5, Agilex 7 M | 821801, 772538 (26.1.1, 2026-08-11) | partly: the pages on intel.com and two addresses of 821801 lead nowhere; 772538 opens | the DDR5 skew table is a picture; LPDDR5 not read | later, by eye from the page |
+| TI, AM6x and Jacinto | SPRAD66B, SPRACN9F, SPRAD06C | yes | LPDDR4 and DDR4; no LPDDR5 guide found | none |
+| Rockchip RK3576, RK3588 | - | no guide of the maker found | - | none |
+| NXP i.MX 95, i.MX 943 | hardware guides | not found without an account (phase-72/01) | not read | open, as for i.MX 8M |
+| JEDEC JESD209-5, JESD79-5 | the memories' standards | not opened | - | not used |
+
+Limits of UG863, read from the text of the pages; the figures were not read. Skew in ps, "a to b" is a minus b, with the package of the
+Versal part ("Include Adaptive SoC package delays for all skew calculations").
+
+| Limit | LPDDR5/5X | DDR5 |
+| --- | --- | --- |
+| DQ, DMI of the byte to WCK | -50 to +50 | - |
+| DQ, DMI (DM) of the byte to RDQS (DQS) | 0 to +80 | -50 to +50 |
+| CA to CK | -50 to +50 | -50 to +50, with CS |
+| CS to CK | -20 to +20 | as CA |
+| CK to the strobe | WCK to CK -50 to +50 | CK to DQS -149 to +1796; DIMM -150 to +150 |
+| P to N of CK, WCK, RDQS, DQS | 2 | 2 |
+| longest net: command, CK / data | 2000 / 2000 mil | 10000 / 5000 mil; DIMM data 4000 mil |
+| vias per net: command, CK / data, strobes | - / 2 | 2 x devices + 2 / 2 |
+| impedance, single / differential | 40 / 75 ohm +/-10 % | 40 / 75 ohm +/-10 % |
+| under the parts, with tolerance, at most | 55 / 100 ohm | 60 / 120 ohm |
+
+Pages: [LPDDR5 skew](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Timing-Constraint-Rules-for-LPDDR5/5x-Signals), [LPDDR5 physical](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Physical-Design-Rules-for-LPDDR5/5x-Signals),
+[DDR5 skew](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Timing-Constraint-Rules-for-DDR5-Signals), [DDR5 physical](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Physical-Design-Rules-for-DDR5-Signals),
+[rules for all memories](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Required-Memory-Routing-Guidelines-for-All-Interfaces).
+
+- The sign is not written on the two skew pages. The page of rules for all memories speaks of the "relative delay to the target", and its DDR4
+  example (both limits negative: the clock is the longer one) fits a minus b. Read the page again before the pack is written.
+- LPDDR5 has two references per byte, WCK and RDQS: two groups with the same data nets.
+- Blind or back-drilled vias are required for LPDDR5 (rule 6). No check looks at via stubs; the pack must say so.
+
+Public boards, all outside the repo:
+
+| Board | Memory | Controller | Use |
+| --- | --- | --- | --- |
+| a computer module, 14 layers, routed | LPDDR5, 315 balls | Rockchip RK3576 | from `init` to the report; AMD's limits are not its maker's |
+| antmicro lpddr5-testbed, Apache-2.0 | LPDDR5, 315 balls | none: edge connector | the memory's balls |
+| antmicro ddr5-testbed, Apache-2.0 | DDR5, 82 balls | none: edge connector | the memory's balls |
+| antmicro sodimm-ddr5-tester, Apache-2.0 | DDR5 SO-DIMM slot | Kintex-7 | DIMM limits |
+| antmicro ddr5-tester, Apache-2.0 | DDR5 RDIMM slot | Artix UltraScale+ | DIMM limits |
+
+No open KiCad board with a Versal part and one of these memories was found. The first two boards name all 74 signal balls of the LPDDR5
+package alike, so two independent designs agree on the table of balls.
+
 ## Crosstalk screen: edge rate and noise limit (phase-31/01, D-158)
 
 Searched 2026-12-22 for values that t2.crosstalk can cite on DDR3/DDR4 lanes. Edge rate: found. Coupled-noise
