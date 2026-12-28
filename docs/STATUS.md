@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
-| [02-first-report](steps/phase-74/02-first-report.md) | done | HASH |
+| [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
 | [03-design-history](steps/phase-74/03-design-history.md) | pending | |
 | [04-pilot-fixes](steps/phase-74/04-pilot-fixes.md) | pending | |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
@@ -118,7 +118,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-first-report — done (HASH)
+### 02-first-report — done (68d3eb1)
 - What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
 - Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`
 - Run: uv run pytest -q tests/test_split_sheets.py
