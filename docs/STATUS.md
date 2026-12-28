@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
 | [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
-| [03-design-history](steps/phase-74/03-design-history.md) | done | HASH |
+| [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | pending | |
 | [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | pending | |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-design-history — done (HASH)
+### 03-design-history — done (068f481)
 - What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
 - Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)
 - Run: kicad-cli pcb upgrade <file of KiCad 5>, then init and check --tier 1
