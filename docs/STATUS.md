@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
 | [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
 | [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
-| [04-release-0290](steps/phase-73/04-release-0290.md) | done | HASH |
+| [04-release-0290](steps/phase-73/04-release-0290.md) | done | 8b184e7 |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
 ## Open items
@@ -115,7 +115,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-release-0290 — done (HASH)
+### 04-release-0290 — done (8b184e7)
 - What exists: version 0.29.0, CHANGELOG, tests/data/findings-0.28.0.json (flyby-fixture, written by the code of da06657)
 - Next step will use: scripts/gate_phase72.py as the pattern, gate_phase71 `same_as(commit, fields)` with da06657, gate_phase58 `release`, `old_report`
 - Run: uv run pytest -q -m package
