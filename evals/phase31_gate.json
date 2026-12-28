@@ -16,7 +16,7 @@
   },
   "documents": {
     "pass": true,
-    "pytest": "46 passed in 19.98s"
+    "pytest": "46 passed in 11.80s"
   },
   "gate": "phase31",
   "gates": {
@@ -52,12 +52,12 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.27.0",
+    "cli": "skewgate 0.28.0",
     "entry_0_4_0": true,
     "pass": true,
-    "pyproject": "0.27.0",
+    "pyproject": "0.28.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 5.72s"
+    "wheel": "1 passed in 6.76s"
   },
   "verdicts": {
     "boards": {
