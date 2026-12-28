@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
-| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | HASH |
+| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
 | [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | pending | |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
@@ -115,7 +115,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03a-lpddr5-pack — done (HASH)
+### 03a-lpddr5-pack — done (0f6adee)
 - What exists: rules/lpddr5.yaml; constraints/lpballs.py `Kind`, `LpDram`, `LPDDR5_BALLS`, `lpddr5s`, `lp_aliases`; init `_lp_pack`, `_lp_by_balls`, family `versal`; `Derive.only_with_reference`; tests/test_lpddr5.py
 - Next step will use: `_command_bus` (CA0 to CA12 or, on an RDIMM half, CA0 to CA6 without WCK), ddr4.yaml's `topologies`, the UG863 DDR5 table in docs/triage/pack-sources.md
 - Run: uv run pytest -q tests/test_lpddr5.py
