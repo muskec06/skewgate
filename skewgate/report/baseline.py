@@ -16,6 +16,7 @@ in the key `retired` (D-194). They are not compared; a finding that comes back i
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -69,14 +70,42 @@ def load_triage(path: Path) -> dict[tuple[str, str], str]:
     return out
 
 
+_SHEET = re.compile(r"(?<![^\s,])/(?:[^/\s]+/)+")
+
+
+def other_sheet(gone: Iterable[tuple[str, str]], added: Iterable[tuple[str, str]]) -> dict[tuple[str, str], str]:
+    """(rule, new subject) -> old subject of findings that differ in the sheet of their nets alone, as when a
+    net gets its name from another sheet of the schematic: /FPGA/DDR3_DQ0, once /SDRAM/DDR3_DQ0. One
+    candidate each way (D-311)."""
+    tables: list[dict[tuple[str, str], set[str]]] = [{}, {}]
+    for keys, table in zip((gone, added), tables, strict=True):
+        for rule, subject in keys:
+            table.setdefault((rule, _SHEET.sub("/", subject)), set()).add(subject)
+    old, new = tables
+    return {
+        (k[0], next(iter(new[k]))): next(iter(old[k]))
+        for k in sorted(old.keys() & new.keys())
+        if len(old[k]) == len(new[k]) == 1
+    }
+
+
+def follow(triage: dict[tuple[str, str], str], findings: Iterable[tuple[str, str]]) -> dict[tuple[str, str], str]:
+    """The verdicts under the names that the run gives nets whose sheet changed."""
+    rows = {*findings}
+    moved = {
+        (rule, old): (rule, new) for (rule, new), old in other_sheet(triage.keys() - rows, rows - triage.keys()).items()
+    }
+    return {moved.get(k, k): v for k, v in triage.items()}
+
+
 def compare(findings: Iterable[tuple[str, str]], triage: dict[tuple[str, str], str]) -> BaselineResult:
     """Verdict counts and problems for (rule id, subject) keys of a run, in a fixed order."""
     counts: Counter[str] = Counter()
     problems: list[str] = []
     seen: set[tuple[str, str]] = set()
-    for rule, subject in findings:
-        if rule.startswith("kicad."):
-            continue
+    rows = [k for k in findings if not k[0].startswith("kicad.")]
+    triage = follow(triage, rows)
+    for rule, subject in rows:
         seen.add((rule, subject))
         verdict = triage.get((rule, subject), "untriaged")
         counts[verdict] += 1
@@ -178,16 +207,22 @@ class TriageUpdate:
     added: list[str]
     gone: list[str]
     back: list[str]  # retired rows the run reports again
-    renamed: list[tuple[str, str, str]]
+    renamed: list[tuple[str, str, str]]  # an offer, not applied
+    moved: int = 0  # rows under the name that their net has on another sheet now (D-311)
 
 
 def update_triage(path: Path, findings: Iterable[tuple[str, str]]) -> TriageUpdate:
     """Existing rows and verdicts are kept in their order, new findings are appended as `undecided`; rows the
-    run no longer reports stay (a true row among them is a `missed` problem for --baseline). A retired row
-    that is reported again returns as `undecided` with its earlier verdict in the reason."""
+    run no longer reports stay (a true row among them is a `missed` problem for --baseline), under the new name
+    when nothing but the sheet of its net changed. A retired row that is reported again returns as `undecided`
+    with its earlier verdict in the reason."""
     file = _File.read(path)
-    have = {_key(r) for r in file.rows}
     keys = run_keys(findings)
+    had = {_key(r) for r in file.rows}
+    moved = {(rule, old): new for (rule, new), old in other_sheet(had - {*keys}, {*keys} - had).items()}
+    for r in file.rows:
+        r["subject"] = moved.get(_key(r), r["subject"])
+    have = {_key(r) for r in file.rows}
     added = [k for k in keys if k not in have]
     earlier = {_key(r): r for r in file.retired}
     back = [k for k in added if k in earlier]
@@ -199,7 +234,9 @@ def update_triage(path: Path, findings: Iterable[tuple[str, str]]) -> TriageUpda
     file.retired = [r for r in file.retired if _key(r) not in back]
     gone = sorted(k for k in have if k not in set(keys) and not k[0].startswith("kicad."))
     new = [k for k in added if k not in back]
-    return TriageUpdate(file.text(), [*map(_name, new)], [*map(_name, gone)], [*map(_name, back)], renamed(gone, new))
+    return TriageUpdate(
+        file.text(), [*map(_name, new)], [*map(_name, gone)], [*map(_name, back)], renamed(gone, new), len(moved)
+    )
 
 
 def retire_triage(

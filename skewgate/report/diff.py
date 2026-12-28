@@ -15,6 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
 
+from skewgate.report.baseline import other_sheet
 from skewgate.report.model import Finding, Margin, Report
 from skewgate.report.names import in_file_words
 from skewgate.report.write import used
@@ -39,6 +40,7 @@ class FindingsDiff:
     gone: list[Finding] = field(default_factory=lambda: list[Finding]())
     changed: list[tuple[Finding, Finding]] = field(default_factory=lambda: list[tuple[Finding, Finding]]())
     same: int = 0
+    renamed: int = 0  # findings among `changed` and `same` whose net is on another sheet now (D-311)
     closer: list[tuple[Margin, Margin]] = field(default_factory=lambda: list[tuple[Margin, Margin]]())  # still kept
 
     def counts(self) -> dict[str, int]:
@@ -64,6 +66,15 @@ def _grouped(findings: tuple[Finding, ...]) -> dict[Key, list[Finding]]:
 def diff_reports(old: Report, new: Report) -> FindingsDiff:
     result = FindingsDiff(old.board, new.board, partial(in_file_words, old), partial(in_file_words, new))
     before, after = _grouped(old.findings), _grouped(new.findings)
+    # one key text per finding: rule and layer, then the subject
+    moved = other_sheet(
+        [(f"{r}\0{la}", s) for r, s, la in before.keys() - after.keys()],
+        [(f"{r}\0{la}", s) for r, s, la in after.keys() - before.keys()],
+    )
+    for (where, now), was in moved.items():
+        rule, layer = where.split("\0")
+        before[rule, now, layer] = before.pop((rule, was, layer))
+        result.renamed += len(after[rule, now, layer])
     for k in sorted(before.keys() | after.keys()):
         olds, news = before.get(k, []), after.get(k, [])
         for o, n in zip(olds, news, strict=False):
@@ -104,6 +115,8 @@ def lines(d: FindingsDiff) -> list[str]:
     out = [
         f"{d.old_board} -> {d.new_board}: {c['new']} new, {c['gone']} gone, {c['changed']} changed, {c['same']} same"
     ]
+    if d.renamed:
+        out.append(f"  matched though their nets have the name of another sheet: {d.renamed}")
     out += [f"  new: {d.new_names(_name(f))}: {_value(f)}" for f in d.new]
     out += [f"  gone: {d.old_names(_name(f))}: {_value(f)}" for f in d.gone]
     out += [f"  changed: {d.new_names(_name(n))}: {_value(o)} -> {_value(n)}" for o, n in d.changed]
@@ -119,6 +132,8 @@ def markdown(d: FindingsDiff) -> str:
         "",
         f"{c['new']} new, {c['gone']} gone, {c['changed']} changed, {c['same']} same",
     ]
+    if d.renamed:
+        out[-1] += f"; {d.renamed} of them matched though their nets have the name of another sheet"
     if d.new or d.gone or d.changed:
         out += ["", "| Change | Rule | Subject | Layer | Before | After |", "| --- | --- | --- | --- | --- | --- |"]
         out += [

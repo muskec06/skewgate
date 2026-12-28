@@ -14,8 +14,9 @@ from skewgate.board.kicad_drc import parse_drc
 from skewgate.board.model import Board
 from skewgate.constraints.init import build
 from skewgate.pipeline import run_board
+from skewgate.report.causes import causes
 from skewgate.report.html import render_html
-from skewgate.report.model import Report, Severity
+from skewgate.report.model import Change, Finding, Report, Severity
 from skewgate.report.write import summary
 from tests.fixtures.builder import BoardBuilder
 
@@ -99,3 +100,44 @@ def test_init_asks_for_them() -> None:
     assert "KiCad fills in itself" in notes and "no zone is filled" in notes
     bare = " ".join(build(board.model_copy(update={"stackup": None}), "x.kicad_pcb", ("ddr3",)).notes)
     assert "the board has no stackup" in bare
+
+
+@pytest.mark.parametrize(("family", "said"), [("kintex7", True), ("ecp5", False)])
+@pytest.mark.parametrize("longer", [0.0, 5.0])
+def test_package_delays(family: str, said: bool, longer: float, tmp_path: Path) -> None:
+    """phase-74/04b (D-312): AMD's limits count the package; said once, with the way to get the delays."""
+    b = BoardBuilder(copper=4)
+    for i in range(3):
+        end = 20 + longer * (i == 0)
+        b.pad("U1", f"{i}", f"D{i}", (0, i)).pad("U2", f"{i}", f"D{i}", (end, i)).track(f"D{i}", [(0, i), (end, i)])
+    board = b.build()
+    path = tmp_path / "c.yaml"
+    path.write_text(YAML + f"fpga: [{{name: F, refdes: U1, family: {family}, {SRC}}}]\n")
+    said_lines = [m for m in run_board(board, "x", 1, path).missing_input if m.startswith("package delays of U1")]
+    assert len(said_lines) == (said and longer > 0)
+    assert not said_lines or "1 t1 finding(s)" in said_lines[0]
+
+
+def test_findings_that_are_not_about_copper() -> None:
+    rows = ["kicad.silk_overlap", "kicad.lib_footprint_issues", "kicad.clearance"]
+    found = [Finding(rule_id=r, tier=2, severity=Severity.WARNING, subject="a", source="s", message="m") for r in rows]
+    text = summary(Report(board="b", tool_version="0", tiers=(1, 2), findings=tuple(found)))
+    assert "KiCad's own DRC: 2 of these on libraries, silkscreen and text" in text
+
+
+def test_findings_a_hair_over_the_limit() -> None:
+    found = [
+        Finding(
+            rule_id="t1.skew",
+            tier=1,
+            severity=Severity.ERROR,
+            subject=f"D{mm}",
+            source="s",
+            message="m",
+            group="G",
+            change=Change(action="shorten", mm=mm),
+        )
+        for mm in (0.004, 0.09, 0.1, 2)
+    ]
+    (cause,) = causes(tuple(found))
+    assert cause.text() == "t1.skew G: 4 findings, to shorten by 0.01 to 2.00 mm, 2 less than 0.1 mm over"

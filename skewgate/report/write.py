@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from skewgate.report.causes import UNVERIFIED, causes, headline, worst
+from skewgate.report.causes import UNVERIFIED, causes, cosmetic, headline, worst
 from skewgate.report.model import DeviceRow, Finding, Margin, Report, places
 from skewgate.report.names import axes_line, in_file_words, place
 
@@ -132,6 +132,7 @@ def summary(report: Report) -> str:
         f"checks: {ok} run, {len(skipped)} not run",
         *(f"{who}: " + ", ".join(f"{n} {s.value}" for s, n in row.items()) for who, row in headline(report.findings)),
     ]
+    lines.extend(cosmetic(report.findings))
     lines.extend(f"MISSING: {m}" for m in report.missing_input)
     lines.extend([*report.notes, *axes_line(report)])
     lines.extend(f"{r.note}" for r in report.checks if r.note)

@@ -3,6 +3,27 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.30.0 — 2026-12-28
+
+Phase 74 (not published to a package index, D-093). What a pilot board, BerkeleyLab's Marble, showed about the report. A tier 1 run over 247
+board files, 21 of them not usable, with 0.29.0 and with this version differs in 3 files, all by the new reading of a bus on several sheets
+(D-309; KiCad's own DRC left out; constraints written by each version's init where a file has none). At tier 2 three of the nine boards of the repository differ: 22 impedance findings are info
+now, and one track on a plane layer is measured without the pieces inside vias.
+
+### Added
+
+- `MISSING:` lines under the counts, on the HTML page, and `missing_input` in findings.json: no stackup, KiCad's own made-up stackup, no filled
+  zones, and for AMD parts no package delays, each with the way to add it. `constraints init` asks for stackup and fills (D-310, D-312).
+- Causes say how many findings are less than 0.1 mm over their limit; one line counts KiCad's findings on libraries, silkscreen and text (D-312).
+
+### Changed
+
+- Impedance is listed as info, without a verdict, on a stackup nobody entered and where a net has 2 mm or less in that section (D-310).
+- A track covered by a via of its own net is no finding of t2.layer_role. DRC violations that the project excludes are counted, not reported (D-310).
+- `diff`, `--baseline` and `triage update` follow a net to another sheet of the schematic (D-311).
+- `constraints init` finds a memory bus whose nets lie on several sheets, and takes a part with 32 data nets or more for a DIMM socket when a larger
+  part has as many (D-309).
+
 ## 0.29.0 — 2026-12-28
 
 Phase 73 (not published to a package index, D-093). Limits come from the part that has the memory, and LPDDR5 and DDR5 have limits. A

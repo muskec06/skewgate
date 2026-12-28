@@ -11,6 +11,13 @@
 
 ## Handoff notes
 
+### 02-first-report — done (68d3eb1)
+- What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
+- Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`
+- Run: uv run pytest -q tests/test_split_sheets.py
+- Decision: D-309
+- Open/problem: 38 skew findings on Marble need Vivado's package file for xc7k160tffg676-2, asked from the owner; six points for step 04 in the triage page
+
 ### 01-pilot-board — done (c51bd98)
 - What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
 - Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3

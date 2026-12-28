@@ -516,6 +516,8 @@ def triage_update(
     triage.write_text(got.text, encoding="utf-8")
     count = f"{len(got.added)} new undecided row(s), {len(got.gone)} row(s) not reported by this run"
     typer.echo(f"{triage}: {count}" + (f", {len(got.back)} retired row(s) back as undecided" if got.back else ""))
+    if got.moved:
+        typer.echo(f"  under the name of another sheet now, verdict kept: {got.moved} row(s)")
     for what, names in (("new", got.added), ("back", got.back), ("not reported", got.gone)):
         for name in names:
             typer.echo(f"  {what}: {name}")

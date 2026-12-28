@@ -109,3 +109,9 @@ For step 04, the most disturbing first:
 - v1.0, no stackup: `MISSING: t1.skew ...` under the counts, and init asks for the stackup. v1.1, no fills: the same for t2.reference_plane.
 - v1.4.4: all impedance findings are info, and the two t2.layer_role findings on tracks inside a via are gone. The two edge violations that the project
   excludes are counted in the note of t2.kicad_drc.
+
+## After step 04b (74/04b, D-311, D-312)
+- `skewgate diff` from v1.3 to v1.4 at tier 2: 12 new, 3 gone, 53 same, where 0.29.0 had 60 new and 51 gone; 48 findings are matched under the new sheet's name.
+  The 12 and 3 are planes and impedance: v1.3 has no fills, so its planes are outlines.
+- The head of the report says once that 38 delay findings may change with the package delays, and how to write them with Vivado.
+- Findings within 0.1 mm of their limit are counted per cause. They stay errors: the limit is AMD's, and we have no source for a margin.

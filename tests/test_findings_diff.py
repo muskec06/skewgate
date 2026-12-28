@@ -13,6 +13,7 @@ from skewgate.board import kicad_drc
 from skewgate.cli import app
 from skewgate.pipeline import run_pipeline
 from skewgate.report import write_report
+from skewgate.report.baseline import compare, dump_triage, load_triage, update_triage
 from skewgate.report.diff import diff_reports, lines, markdown
 from skewgate.report.model import Finding, Report, Severity
 from tests.fixtures.boards import _bus  # pyright: ignore[reportPrivateUsage]
@@ -96,3 +97,38 @@ def test_reports_of_older_versions_are_read(version: str) -> None:
     old = Report.model_validate_json(path.read_text(encoding="utf-8"))
     assert old.tool_version == version and len(old.findings) > 0
     assert diff_reports(old, old).counts()["same"] == len(old.findings)
+
+
+def _renamed(*subjects: str) -> Report:
+    found = [
+        Finding(rule_id="t1.skew", tier=1, severity=Severity.ERROR, subject=s, source="d", message="m", measured=9.0)
+        for s in subjects
+    ]
+    return Report(board="b", tool_version="0", tiers=(1,), findings=tuple(found))
+
+
+def test_a_net_on_another_sheet() -> None:
+    """phase-74/04b (D-311): the same finding when nothing but the sheet of its nets changed, and only one fits."""
+    old = _renamed("/S/D0", "/S/CK_P F.Cu 0.1 mm", "/S/X, /S/Y", "/A/E", "/B/E")
+    new = _renamed("/F/D0", "/F/G/CK_P F.Cu 0.1 mm", "/F/X, /S/Y", "/F/E", "/F/D1")
+    d = diff_reports(old, new)
+    assert (d.same, d.renamed, d.counts()["changed"]) == (3, 3, 0)
+    assert [f.subject for f in d.new] == ["/F/D1", "/F/E"] and [f.subject for f in d.gone] == ["/A/E", "/B/E"]
+    assert "another sheet: 3" in "\n".join(lines(d)) and "3 of them matched" in markdown(d)
+
+
+def test_triage_update_follows_the_net(tmp_path: Path) -> None:
+    path = tmp_path / "t.yaml"
+    rows = [{"rule": "t1.skew", "subject": s, "verdict": "true", "reason": "seen"} for s in ("/S/D0", "/S/D1")]
+    path.write_text(dump_triage("b", rows))
+    got = update_triage(path, [("t1.skew", "/F/D0"), ("t1.skew", "/F/D2")])
+    assert (got.moved, got.added, got.gone) == (1, ["t1.skew /F/D2"], ["t1.skew /S/D1"])
+    path.write_text(got.text)
+    assert load_triage(path)["t1.skew", "/F/D0"] == "true"
+
+
+def test_verdicts_follow_the_net() -> None:
+    triage = {("t1.skew", "/S/D0"): "true", ("t1.skew", "/A/E"): "true", ("t1.skew", "/B/E"): "true"}
+    result = compare([("t1.skew", "/F/D0"), ("t1.skew", "/F/E")], triage)
+    assert result.counts == {"true": 1, "untriaged": 1}
+    assert result.problems == ("untriaged: t1.skew /F/E", "missed: t1.skew /A/E", "missed: t1.skew /B/E")

@@ -20,11 +20,12 @@ from skewgate.constraints.model import Constraints, ConstraintsError
 from skewgate.constraints.pairs import complement, find_pair, pair_base, partner
 from skewgate.constraints.schema import Group, Limit
 from skewgate.report import methods
+from skewgate.report.coverage import NO_PACKAGE
 from skewgate.report.margins import between, up_to
 from skewgate.report.model import Change, DeviceRow, Finding, Margin, Severity, places
 from skewgate.sim.outer_speed import SolvedDelays
 
-NOTE = "package (pad-to-die) delay not included"
+NOTE = NO_PACKAGE
 DIE_NOTE = f"{NOTE}, though the pads store die lengths (set fpga.die_length_ps_per_mm)"
 PKG_NOTE = "FPGA package delay included"
 LENGTH_NOTE = "package (pad-to-die) length not included"

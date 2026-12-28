@@ -11,6 +11,7 @@ Built from the run alone, so a clean report states its own gaps; it is screening
 from __future__ import annotations
 
 import fnmatch
+import re
 from collections.abc import Iterable
 
 from skewgate.board.model import Board
@@ -29,6 +30,7 @@ GROUP_LIMITS: dict[str, tuple[str, ...]] = {
     "t2.crosstalk": ("max_crosstalk",),
 }
 
+NO_PACKAGE = "package (pad-to-die) delay not included"  # in the note of t1.skew
 NAMED = 5  # nets of a line about unread copper
 
 
@@ -48,6 +50,7 @@ def _default_stack(board: Board) -> str | None:
 
 
 ENTER_STACKUP = "enter it (KiCad: Board Setup > Physical Stackup)"
+AMD = re.compile(r"(artix|kintex|virtex|spartan|zynq)|7series|ultrascale|versal")  # families of the packs
 FILL_ZONES = "fill the zones (KiCad: key B) and save the board"
 
 
@@ -65,6 +68,14 @@ def missing_input(board: Board, constraints: Constraints, runs: Iterable[CheckRu
             out.append(f"t2.impedance did not run: the board has no stackup; {ENTER_STACKUP}")
         elif board.stackup.made_up is not None:
             out.append(f"t2.impedance does not judge: the stackup is the one KiCad fills in itself; {ENTER_STACKUP}")
+    if skew and skew.findings and NO_PACKAGE in (skew.note or ""):
+        for f in constraints.spec.fpga:
+            if AMD.match(f.family):
+                out.append(
+                    f"package delays of {f.refdes}: AMD's skew limits count them (UG586, UG583, UG933), so "
+                    f"{skew.findings} t1 finding(s) may change; in Vivado `link_design -part <part>`, "
+                    "`write_csv <file>`, then fpga: package_delays: <file>"
+                )
     planes = by_id.get("t2.reference_plane")
     if planes and planes.status == "ok" and board.zones and all(zone.fills is None for zone in board.zones):
         out.append(f"t2.reference_plane saw outlines only: no zone is filled, so no gap can show; {FILL_ZONES}")

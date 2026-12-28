@@ -9,6 +9,7 @@ findings. Every finding is in exactly one line.
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from collections.abc import Container, Iterable
 from dataclasses import dataclass
@@ -22,6 +23,7 @@ KICAD_CAPS = {"kicad.clearance": 499, "kicad.unconnected_items": 499}
 KICAD_CAP = 199
 UNVERIFIED = "limit not verified"
 WORST = 5
+NEAR_MM = 0.1  # a finding this close to its limit; two ways to measure a route differ by up to 0.05 mm (phase-74/02)
 PER_CAUSE = 2  # findings of one cause among the worst, while others have some
 ONE_PER_RULE = ("t1.pair_skew", "t1.clock_lag")  # each group is one pair; the groups are counted instead
 ACTIONS = {"lengthen": "to lengthen by", "shorten": "to shorten by", "move away": "to move away by"}
@@ -49,6 +51,15 @@ def headline(findings: Iterable[Finding]) -> list[tuple[str, dict[Severity, str]
     if any(kicad.values()):
         out.append(("KiCad's own DRC", {s: f"{n}{' or more' if s in more else ''}" for s, n in kicad.items()}))
     return out
+
+
+COSMETIC = re.compile(r"kicad\.(lib_|silk_|text_|nonmirrored_text)")
+
+
+def cosmetic(findings: Iterable[Finding]) -> list[str]:
+    """How many of KiCad's findings are about libraries, silkscreen and text: no copper, often most of the list."""
+    n = sum(bool(COSMETIC.match(f.rule_id)) for f in findings)
+    return [f"KiCad's own DRC: {n} of these on libraries, silkscreen and text"] if n else []
 
 
 @dataclass(frozen=True)
@@ -82,6 +93,11 @@ class Cause:
         for action in sorted(counts, key=lambda a: (-counts[a], a)):
             some = f"{counts[action]} " if counts[action] < n else ""
             parts.append(f"{some}{ACTIONS[action]} {_span(self.findings, action)}")
+        near = sum(
+            f.change.mm < NEAR_MM for f in self.findings if f.change and f.change.action in ("lengthen", "shorten")
+        )
+        if 0 < near < n:  # the range says it when all are
+            parts.append(f"{near} less than {NEAR_MM} mm over")
         units = {f.unit for f in self.findings}
         values = [f.measured for f in self.findings if f.measured is not None]
         if not counts and values and len(units) == 1:

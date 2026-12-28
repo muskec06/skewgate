@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections import Counter
 from html import escape
 
-from skewgate.report.baseline import compare
+from skewgate.report.baseline import compare, follow
 from skewgate.report.board_map import board_map
 from skewgate.report.causes import UNVERIFIED, by_kicad, capped, causes, headline
 from skewgate.report.diff import diff_reports
@@ -89,6 +89,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
     keys = [(f.rule_id, f.subject) for f in report.findings]
     review: list[str] = []
     if triage is not None:
+        triage = follow(triage, [k for k in keys if not by_kicad(k[0])])
         result = compare(keys, triage)
         summary = ", ".join(f"{k} {result.counts[k]}" for k in sorted(result.counts)) or "no findings"
         state = "OK" if result.ok else f"FAIL ({len(result.problems)} problem(s))"

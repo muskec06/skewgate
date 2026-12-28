@@ -2,7 +2,7 @@
 
 skewgate is screening, not sign-off: every finding names what was measured, the limit and the
 source of the limit. This page walks the review loop on the committed HDI fixture
-(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.29.0;
+(boards/hdi-fixture, `kicad-cli` installed). Outputs are excerpts from skewgate 0.30.0;
 tests/test_review_page.py runs the commands and compares.
 
 ## 1. Run the checks
@@ -136,6 +136,9 @@ With DQ0 made 10 mm longer (phase-16 gate, evals/phase16_gate.json) the markdown
 
 A finding is "changed" when its severity changed or its measured value moved more than 1 %
 (D-098). The exit code is always 0; failing is the baseline's job.
+
+A net that is drawn on another sheet of the schematic gets another name, `/FPGA/DQ0` for `/SDRAM/DQ0`. When nothing else in the
+subject changed and only one finding fits, `diff`, `--baseline` and `triage update` take it for the same finding (D-311).
 
 While editing, `uv run skewgate watch <board> --tier 1 --constraints <c.yaml>` prints the same
 new/gone/changed lines after every save (full summary on the first run, `--full` for every run).

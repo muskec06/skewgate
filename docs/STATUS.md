@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-74/04b-readable-reports](steps/phase-74/04b-readable-reports.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-74/05-phase74-gate](steps/phase-74/05-phase74-gate.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-74-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
 
@@ -96,7 +96,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
-| [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | pending | |
+| [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | HASH |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
 ## Open items
@@ -119,6 +119,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04b-readable-reports — done (HASH)
+- What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
+  verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.
+- Next step will use: `gate_phase71.same_as("872b7b2", fields)` for the nine boards; impedance and layer_role differ on purpose (D-310).
+- Run: uv run pytest -q tests/test_findings_diff.py tests/test_missing_input.py
+- Decision: D-311, D-312.
+- Open/problem: findings a hair over the limit stay errors, as the limit is AMD's. A net renamed in any other way is still new and gone.
+
 ### 04a-honest-reports — done (92ce2b0)
 - What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
   impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.
@@ -133,10 +141,3 @@ States: pending · partial · done · skipped · deferred
 - Run: kicad-cli pcb upgrade <file of KiCad 5>, then init and check --tier 1
 - Decision: none
 - Open/problem: a file without a stackup gives "0 error" while the skew check did not run, so an old board looks clean
-
-### 02-first-report — done (68d3eb1)
-- What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
-- Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`
-- Run: uv run pytest -q tests/test_split_sheets.py
-- Decision: D-309
-- Open/problem: 38 skew findings on Marble need Vivado's package file for xc7k160tffg676-2, asked from the owner; six points for step 04 in the triage page
