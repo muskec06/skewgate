@@ -116,16 +116,6 @@ def test_one_channel_and_no_rdqs() -> None:
     assert not notes and [n for n in groups if n.startswith("DQ_")] == [f"DQ_lane{k}_{c}" for c in "AB" for k in (0, 1)]
 
 
-def test_a_ddr5_rdimm_is_no_lpddr5() -> None:
-    """One half of a DDR5 RDIMM has CA0 to CA6 as well, but DQS and no WCK."""
-    b = BoardBuilder()
-    nets = [*(f"A_DQ{i}" for i in range(32)), *(f"A_DQS{i}_{s}" for i in range(4) for s in "PN")]
-    for i, n in enumerate([*nets, *(f"A_CA{i}" for i in range(7)), "A_CK_P", "A_CK_N"]):
-        b.pad("U1", str(i), n, (0, i)).pad("J2", str(i), n, (9, i))
-    result = build(b.build(), "b.kicad_pcb")
-    assert result.packs == [] and any("A_CA0 to CA6" in n for n in result.notes)
-
-
 @pytest.mark.parametrize(
     ("value", "said"),
     [
@@ -183,6 +173,12 @@ def _run(tmp_path: Path, change: dict[str, float], fpga: bool = False) -> dict[t
     return {
         (f.rule_id, f.group or ""): (f.subject, f.severity.value) for f in report.findings if f.rule_id[:3] == "t1."
     }
+
+
+def test_the_length_limit_is_for_the_trace(tmp_path: Path) -> None:
+    """55 ps of package are 8 mm of trace: only a length over 2000 mil on the board is a finding (D-307)."""
+    assert ("t1.delay_range", "DQ_lane1_B") not in _run(tmp_path, {"DQ9_B": 29.0}, fpga=True)
+    assert ("t1.delay_range", "DQ_lane1_B") in _run(tmp_path, {"DQ9_B": 31.5}, fpga=True)
 
 
 def test_a_good_board_has_no_findings(tmp_path: Path) -> None:

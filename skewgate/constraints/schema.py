@@ -197,6 +197,7 @@ class Group(_Entry):
     min_delay: Match | None = None
     max_delay: Match | None = None
     with_package: bool = False  # the document counts the package in these lengths: undecided without it (D-297)
+    trace_only: bool = False  # min_delay and max_delay hold for the trace on the board, without the package (D-307)
     max_pair_skew: Match | None = None
     # lengths of this group count as stripline: track on an outer layer is divided by this (TI: 1.1, D-302)
     microstrip_factor: float | None = Field(default=None, ge=1)
@@ -528,6 +529,7 @@ class Derive(_Model):
     members: tuple[DeriveMember, ...] = Field(min_length=1)
     relative_to: str | None = None  # may use {lane}, {lane_name} and {prefix}; "a|b": first on the board; else dropped
     clock: str | None = None  # as relative_to; when none is on the board, clock and its lag limits are dropped
+    bits: Literal[4, 8] | None = None  # only for a bus with so many data nets per strobe (DDR5 with x4 or x8 memories)
     only_with_reference: bool = False  # no group when relative_to is not on the board (LPDDR5 without RDQS)
 
 

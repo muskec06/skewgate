@@ -33,6 +33,7 @@ class SkewSet:
     obstacle: str | None = None
     kicad_pairs: bool = True  # KiCad recognizes the pairs by name
     package: str | None = None  # why the package delay is missing from the length a layout tool measures
+    trace: str | None = None  # why KiCad would measure another length than a trace_only limit is for (D-307)
 
 
 def _q(text: str) -> str:
@@ -194,7 +195,8 @@ def _group(
             f"# group {g.name}: {given} shorter than {g.clock}: no such KiCad rule; checked by skewgate t1.clock_lag"
         )
     window = [(kind, lim) for kind, lim in (("min", g.min_delay), ("max", g.max_delay)) if lim is not None]
-    package = sets[g.name].package if sets and g.name in sets else None
+    own = sets.get(g.name) if sets else None
+    package = (own.package or own.trace) if own else None
     if window and package:
         given = ", ".join(f"{kind} {lim.given}" for kind, lim in window)
         out.append(f"# group {g.name}: delay {given}: {package}; checked by skewgate t1.delay_range")

@@ -1,0 +1,163 @@
+# DDR5 rule pack for AMD Versal: soldered memories, and with `topology: {ddr5: dimm}` DIMM sockets.
+# Values read from the text of UG863 v1.12 on docs.amd.com (phase-73/02 and 73/03b, D-305 and D-307).
+version: 1
+pack:
+  name: ddr5
+  title: DDR5 SDRAM, AMD Versal
+  notes:
+    - "Values are AMD's for Versal; for another controller they are the closest published limits, not its vendor's."
+    - "Skew is the signal's delay minus its target's, as in the lpddr5 pack (D-306)."
+    - "The skew limits count the package of the Versal part, never the memory's or the DIMM's. Without package delays the board part alone is judged, and its findings are warnings (D-297)."
+    - "The length limits are for the PCB trace: a die length stored on the pads is left out (trace_only, D-307)."
+    - "Half a DIMM (a sub-channel) is one bus: [prefix_]DQ<bit>, CB<bit>, DM<lane>, DQS<lane>_P/_N (or _T/_C), CA<n>, CS<n>_N, PAR, CK<n>_P/_N. Give both halves: `prefixes: {ddr5: [A_, B_]}`."
+    - "With two strobes per byte (x4 memories, RDIMM sockets) DQ0 to DQ3 are checked against DQS0 and DQ4 to DQ7 against DQS5, up to DQS4 and DQS9 for CB. A module with x8 memories reads the whole byte with DQS0 to DQS4; that is not checked as well."
+    - "An RDIMM has one clock for both halves: when a bus has none of its own, the one clock pair of the same sheet is taken."
+    - "PAR is checked with CA; UG863 names CA and CS alone. ALERT_N and RESET_N are not timed."
+    - "Not checked: vias per net (command and clock 2 per device and 2 more, data 2), back-drilled or blind vias, which UG863 recommends, layers per group, and the spacing between traces in heights above the reference."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 50 ps          # DQ, DM to DQS of the byte or nibble, +/-
+    trace_only: true
+    max_delay: {value: 5000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for data and data strobe, component interfaces 5,000 mils"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, Data to DQS -50 to +50 ps"}
+  - name: addr_cmd
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 50 ps          # CA, CS to CK, +/-
+    trace_only: true
+    max_delay: {value: 10000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for CAC signals 10,000 mils"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, Command/Address/Control to Clock -50 to +50 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 2 ps
+    trace_only: true
+    max_delay: {value: 10000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for CAC signals 10,000 mils (the clock with them)"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, CK_T and CK_C 0 to 2 ps"}
+  - name: dqs_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: {value: 2 ps, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, DQS_T and DQS_C 0 to 2 ps"}}
+    clock: "<template>"  # set by derive
+    min_clock_lag: -149 ps
+    max_clock_lag: 1796 ps
+    trace_only: true
+    max_delay: {value: 5000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for data and data strobe, component interfaces 5,000 mils"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, Clock to DQS (Components) -149 to +1796 ps"}
+  - name: loopback
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 50 ps          # LBDQ to LBDQS, +/-
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, LBDQ to LBDQS -50 to +50 ps"}
+
+topologies:
+  dimm:  # to a DIMM socket; replaces the same-named templates above
+    - name: dq_lane
+      nets: ["<template>"]
+      with_package: true
+      max_skew: 50 ps          # DQ, DM to DQS of the byte or nibble, +/-
+      trace_only: true
+      max_delay: {value: 4000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for data and data strobe, DIMM interfaces 4,000 mils"}}
+      verified: true
+      source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, Data to DQS -50 to +50 ps"}
+    - name: dqs_pair
+      nets: ["<template>"]
+      with_package: true
+      pairs: true
+      max_pair_skew: {value: 2 ps, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, DQS_T and DQS_C 0 to 2 ps"}}
+      clock: "<template>"  # set by derive
+      min_clock_lag: -150 ps
+      max_clock_lag: 150 ps
+      trace_only: true
+      max_delay: {value: 4000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, maximum PCB trace length for data and data strobe, DIMM interfaces 4,000 mils"}}
+      verified: true
+      source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for DDR5 Signals, Table 1, Clock to DQS (DIMM) -150 to +150 ps"}
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}"
+    bits: 8
+    relative_to: "{prefix}DQS{lane}|{prefix}{lane_name}DQS|{prefix}DQS{lane_name}|{prefix}DQS"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?(?:DM_DBI|DQM|DMI|DM|DBI)(?:_N)?(?P<lane>\d+)(?:_N|#)?\}?'}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?(?P<lane>[LU])DM(?:_N|#)?\}?', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?DM(?P<lane>[LU])(?:_N|#)?\}?', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?DM(?:_N|#)?\}?', lane_from: null}
+  - template: dq_lane
+    name: "DQ_nibble{lane}"
+    bits: 4
+    relative_to: "{prefix}DQS{x4}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)', lane_from: bit, per: 4}
+      - {regex: '(?P<prefix>(?:.*?_)?)CB(?P<bit>\d)', lane_from: bit, lane_names: {"0": 8, "1": 8, "2": 8, "3": 8, "4": 9, "5": 9, "6": 9, "7": 9}}
+  - template: dq_lane
+    name: CB_lane
+    bits: 8
+    relative_to: "{prefix}DQS8|{prefix}DQS4"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CB\d+', lane_from: null}
+  - template: addr_cmd
+    name: ADDR_CMD
+    relative_to: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0|{shared_clock}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:~\{)?(?:CA\d+|CS\d*(?:_[NnCc]|#)?|PAR(?:ITY)?)\}?', lane_from: null}
+  - template: dqs_pair
+    name: "DQS{lane}_pair"
+    clock: "{prefix}CK|{prefix}CK0|{prefix}CLK|{prefix}CLK0|{shared_clock}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>\d+)(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?:_[PNTC]|[PN])(?P<lane>\d+)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?P<lane>[LU])DQS(?:_[PNTCpntc]|[PN]|\+|-)', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?P<lane>[LU])(?:_[PNTCpntc]|[PN]|\+|-)', lane_names: {L: 0, U: 1}}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQS(?:_[PNTCpntc]|[PN]|\+|-)', lane_from: null}
+  - template: diff_pair
+    name: CK_pair
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)(?:\d*(?:_[PNTCpntc]|[PN]|\+|-)|(?:_[PNTC]|[PN])\d+)', lane_from: null}
+  - template: loopback
+    name: LBDQ
+    relative_to: "{prefix}LBDQS|{prefix}DLBDQS|{prefix}QLBDQS"
+    only_with_reference: true
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)[DQ]?LBDQ', lane_from: null}
+
+impedance:
+  - name: ddr5-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, CAC and data signals 40 ohm +/-10 %"}
+  - name: ddr5-breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm
+    target: 48 ohm
+    tolerance: 25 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, note 2: up to 60 ohm under adaptive SoC or DRAM devices, with tolerances; one band from the main line's lower end; 'under' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}
+  - name: ddr5-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 75 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, CK and DQS 75 ohm +/-10 %"}
+  - name: ddr5-differential-breakout
+    layers: ["*.Cu"]
+    differential: true
+    breakout: 1 mm
+    target: 93.75 ohm
+    tolerance: 28 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for DDR5 Signals, Table 1, note 2: up to 120 ohm under adaptive SoC or DRAM devices, with tolerances; one band from the main line's lower end; 'under' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}

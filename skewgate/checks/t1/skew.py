@@ -47,6 +47,11 @@ class Member:
             return self.delay
         return self.info.length_mm if self.pair_mm is None else self.pair_mm
 
+    def trace(self) -> Member:
+        """The part on the board alone: no die length and no package delay."""
+        info = replace(self.info, length_mm=self.info.length_mm - self.info.die_mm, die_mm=0.0)
+        return replace(self, delay=self.delay - (self.package_ps or 0.0), package_ps=None, info=info, pair_mm=None)
+
     def note(self, unit: str) -> str:
         if unit == "mm":
             base = DIE_LENGTH_NOTE if self.info.die_mm else LENGTH_NOTE
@@ -788,6 +793,7 @@ def _judge_range(board: Board, constraints: Constraints, lengths: _Lengths) -> l
             continue
         for m in members.get(g.name, []):
             found = None
+            m = m.trace() if g.trace_only else m
             at = m.value(unit)
             text = f"{'length' if unit == 'mm' else 'delay'} {places(at, unit)} {unit}"
             if hi is not None and at > hi.value + 1e-9:

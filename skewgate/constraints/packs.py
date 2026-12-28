@@ -19,7 +19,7 @@ from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
-from skewgate.constraints.pairs import find_pair, is_net_or_pair, pair_base, pair_names
+from skewgate.constraints.pairs import complement, find_pair, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
 
 # Installed wheel: skewgate/rules; source checkout: <repo>/rules (D-051).
@@ -107,6 +107,23 @@ def _unescape(glob: str) -> str:
     return re.sub(r"\[([*?\[])\]", r"\1", glob)
 
 
+def _bits(nets: Iterable[str], prefix: str) -> int:
+    """Data nets per strobe pair of the bus: 4 when it has two strobes for each byte, else 8."""
+    local = [n[len(prefix) :] for n in nets if n.startswith(prefix)]
+    data = sum(bool(re.fullmatch(r"(?:DQ|CB)\d+", n)) for n in local)
+    strobes = {m[1] for n in local if (m := re.fullmatch(r"DQS(\d+)(?:_[PNTC]|[PN]|\+|-)", n))}
+    return 4 if strobes and data <= 5 * len(strobes) else 8
+
+
+def shared_clock(prefix: str, names: Container[str], nets: Iterable[str]) -> str | None:
+    """The one clock pair CK of the sheet of `prefix`, whatever stands before CK: a DDR5 RDIMM has one for its two
+    halves (D-307). None without a sheet or with several."""
+    sheet = prefix[: prefix.rfind("/") + 1]
+    bases = {pair_base(n) for n in nets if sheet and n.startswith(sheet) and complement(n, names)}
+    fits = [b for b in bases if re.search(r"(?<![A-Za-z])(?:CK|CLK)\d?$", b) and find_pair(b, names)]
+    return fits[0] if len(fits) == 1 else None
+
+
 def derive_groups(
     pack: PackFile, derive: Derive, nets: list[str], only_prefix: str | None = None, bus: str = ""
 ) -> tuple[list[Group], list[str]]:
@@ -137,6 +154,18 @@ def derive_groups(
     groups: list[Group] = []
     notes: list[str] = []
     names = set(nets)
+    shares = "{shared_clock}" in f"{derive.relative_to}|{derive.clock}"
+
+    def clock_of(prefix: str) -> str:
+        return (shares and shared_clock(prefix, names, nets)) or "one clock pair of the sheet"
+
+    def pick(spec: str, fields: Mapping[str, object], lettered: bool) -> tuple[str | None, list[str]]:
+        """First `a|b` option that is a net or a pair (_P/_N, _T/_C, +/-) on the board, and all options."""
+        every = spec.split("|")
+        useful = [o for o in every if lettered or "{lane_name}" not in o] or every
+        options = [o.format(**fields) for o in useful]
+        return next((o for o in options if is_net_or_pair(o, names)), None), options
+
     for lane in sorted(lanes):
         name = derive.name.format(lane=lane) + bus
         pre = sorted(prefixes[lane])
@@ -147,20 +176,20 @@ def derive_groups(
         lane_name = named.get(lane, str(lane))
 
         lettered = lane in named
-        fields = {"lane": lane, "lane_name": lane_name, "prefix": pre[0]}
-
-        def pick(
-            spec: str, fields: Mapping[str, object] = fields, lettered: bool = lettered
-        ) -> tuple[str | None, list[str]]:
-            """First `a|b` option that is a net or a pair (_P/_N, _T/_C, +/-) on the board, and all options."""
-            every = spec.split("|")
-            useful = [o for o in every if lettered or "{lane_name}" not in o] or every
-            options = [o.format(**fields) for o in useful]
-            return next((o for o in options if is_net_or_pair(o, names)), None), options
+        if derive.bits and derive.bits != _bits(nets, pre[0]):
+            continue
+        # x4 memories: DQ0 to DQ3 go with DQS0, DQ4 to DQ7 with DQS5 (five bytes in half a DDR5 DIMM)
+        fields = {
+            "lane": lane,
+            "lane_name": lane_name,
+            "prefix": pre[0],
+            "x4": lane // 2 + 5 * (lane % 2),
+            "shared_clock": clock_of(pre[0]),
+        }
 
         rel = None
         if derive.relative_to:
-            rel, options = pick(derive.relative_to)
+            rel, options = pick(derive.relative_to, fields, lettered)
             if rel is None and derive.only_with_reference:
                 continue
             if rel is None and template.max_skew is not None:
@@ -172,7 +201,7 @@ def derive_groups(
         if behind:
             update["relative_to"] = None
         if clocks := derive.clock or (derive.relative_to if behind else None):
-            clock, options = pick(clocks)
+            clock, options = pick(clocks, fields, lettered)
             update["clock"] = clock
             if clock is None:
                 update.update(min_clock_lag=None, max_clock_lag=None)

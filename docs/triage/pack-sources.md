@@ -254,6 +254,18 @@ data to RDQS, where 24 of 36 nets are up to 29 ps earlier than their RDQS (limit
 findings on memory nets are gaps over ground, on layers that lie directly on other signal layers, and widths off 40 or 75 ohm.
 On the testbed one RDQS pair is 0.5 mm over 2000 mil.
 
+The DDR5 pack (73/03b): the two testers were designed before these limits were read here and for other controllers, so a finding says how
+far they are from UG863, not that they fail. No controller package is known, so all skews are warnings.
+- RDIMM slot: every nibble and command net within 50 ps. Byte 0 of one half is 110 to 114 mm long
+  (limit 4000 mil, 101.6 mm), so its two strobes come 150 to 172 ps too late after the clock. The lengths were added up again by a separate script: the same.
+- SO-DIMM slot: one strobe 9 ps outside the clock window, 6 nets of 3 groups up to 78 ps beyond +/-50 ps, 10 pairs 2.4 to 6.7 ps apart
+  (limit 2).
+- Soldered x8 memory on an edge connector: skews within the limits. LBDQ is not measured, because a 0 ohm resistor splits it at the memory
+  under another name. 28 nets have gaps over ground: the outer tracks run over a VDDQ plane. With VDD and VDDQ as references 13 warnings
+  of short gaps are left. Init's note names one supply only, here VDD.
+- Impedance: tracks of 0.1 mm come out near 49 ohm and 84 to 97 ohm, where UG863 wants 40 and 75.
+Not covered: DDR5 is not read by its balls, as only one board shows the 82-ball package.
+
 No open KiCad board with a Versal part and one of these memories was found. The first two boards name all 74 signal balls of the LPDDR5
 package alike, so two independent designs agree on the table of balls.
 

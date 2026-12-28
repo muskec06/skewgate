@@ -53,6 +53,7 @@ from skewgate.constraints.packs import (
     match_net,
     own_base,
     resolve,
+    shared_clock,
 )
 from skewgate.constraints.pairs import PAIR_SUFFIXES, complement, is_net_or_pair, pair_base, pair_names
 from skewgate.constraints.schema import Group, Source, Topology
@@ -74,6 +75,9 @@ LP_PACK = "lpddr4"
 LP_BITS = frozenset(range(6))  # CA0 to CA5
 LP5_PACK = "lpddr5"
 LP5_BITS = frozenset(range(7))  # CA0 to CA6, as on one half of a DDR5 RDIMM, which has no WCK
+DDR5_PACK = "ddr5"
+VERSAL_PACKS = (LP5_PACK, DDR5_PACK)  # limits from UG863
+CA_PACKS = (LP_PACK, *VERSAL_PACKS)  # memories with CA<n> for addresses and commands
 POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polarfire-lpddr4"}
 STM32MP2 = {k: f"stm32mp2-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
 STM32MP21 = {k: f"stm32mp21-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
@@ -86,8 +90,8 @@ MAKER_PACKS = (
     *ST_PACKS,
     *TI_PACKS,
 )
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, LP5_PACK, PS_PACK, *MAKER_PACKS)
-AMD_PACKS = ("ddr3", "ddr4", LP_PACK, LP5_PACK)  # taken for a controller of any maker that has no pack of its own
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", *CA_PACKS, PS_PACK, *MAKER_PACKS)
+AMD_PACKS = ("ddr3", "ddr4", *CA_PACKS)  # taken for a controller of any maker that has no pack of its own
 
 
 @dataclass(frozen=True)
@@ -271,7 +275,10 @@ def _dq_prefixes(pack: str, nets: list[str]) -> Counter[str]:
         elif m := re.fullmatch(r"(.*?)DQ?\d+", n):
             loose[m[1]] += 1
     for prefix, count in loose.items():
-        if count < MIN_DQ or prefix in out or not _has_addresses(prefix, nets):
+        if count < MIN_DQ or prefix in out:
+            continue
+        # LPDDR4 and LPDDR5 with such a prefix are read by their balls
+        if not _has_addresses(prefix, nets) and _ca_pack(prefix, nets) != DDR5_PACK:
             continue
         if n := sum(any(match_net(rx, x, prefix, data_is_d(nets, prefix)) for rx in rxs) for x in nets):
             out[prefix] = n
@@ -286,10 +293,10 @@ def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] |
         counts = {
             p: n for p, n in counts.items() if not _command_bus(p, nets) and (n >= 2 * MIN_DQ or _is_dram(p, nets))
         }
-        low = {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if n >= MIN_DQ and _lp_pack(p, nets)}
+        low = {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if n >= MIN_DQ and _ca_pack(p, nets)}
         if low and max(counts.values(), default=0) < MIN_DQ:
             prefix = min(low, key=lambda p: (-low[p], p))
-            return _lp_pack(prefix, nets) or LP_PACK, prefix
+            return _ca_pack(prefix, nets) or LP_PACK, prefix
     if not counts:
         return None
     enough = {p: n for p, n in counts.items() if n >= MIN_DQ} or counts
@@ -348,6 +355,12 @@ def _is_dimm(board: Board, ref: str) -> bool:
     return named and ref not in memories(board)
 
 
+def _is_module(board: Board, ref: str, pack: str) -> bool:
+    """A DIMM socket by its name; for DDR5 also a part with 32 data nets or more, as one memory has 16 at most."""
+    data = {p.net for p in board.pads if p.refdes == ref and p.net and re.search(r"DQ\d+$", p.net)}
+    return _is_dimm(board, ref) or (pack == DDR5_PACK and len(data) >= 32)
+
+
 def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, clock: str | None = None) -> list[str]:
     """A board group with the pack template's limits as written and the template's source.
 
@@ -360,6 +373,8 @@ def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, c
         out.append(f"    reference: [{', '.join(_q(r) for r in template.reference)}]")
     if template.with_package:
         out.append("    with_package: true")
+    if template.trace_only:
+        out.append("    trace_only: true")
     if template.microstrip_factor is not None:
         out.append(f"    microstrip_factor: {template.microstrip_factor}")
     if rel:
@@ -512,7 +527,7 @@ def _flyby(
 def buses(nets: list[str]) -> list[str]:
     """Net-name prefixes with at least MIN_DQ DQ nets, most first (several memory buses, D-141)."""
     counts = _dq_prefixes("ddr3", nets)
-    counts |= {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if _lp_pack(p, nets)}
+    counts |= {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if _ca_pack(p, nets)}
     return [p for p, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if n >= MIN_DQ]
 
 
@@ -633,11 +648,17 @@ def _command_bus(prefix: str, nets: list[str]) -> frozenset[int]:
     return bits if bits >= LP_BITS and not _has_addresses(prefix, nets) else frozenset()
 
 
-def _lp_pack(prefix: str, nets: list[str]) -> str | None:
-    """The pack of an LPDDR4 or LPDDR5 bus by its command nets; LPDDR5 has WCK too."""
+def _ca_pack(prefix: str, nets: list[str]) -> str | None:
+    """The pack of an LPDDR4, LPDDR5 or DDR5 bus by its command nets. LPDDR5 has WCK too; DDR5 has CA0 to CA12 or CA13,
+    half an RDIMM CA0 to CA6 with 32 data nets (LPDDR3: CA0 to CA9)."""
     bits = _command_bus(prefix, nets)
     if bits == LP5_BITS and any(n.startswith(f"{prefix}WCK") for n in nets):
         return LP5_PACK
+    local = [n[len(prefix) :] for n in nets if n.startswith(prefix)]
+    strobed = any(re.match(r"[LU]?DQS", n) for n in local)
+    wide = sum(bool(re.fullmatch(r"DQ\d+", n)) for n in local) >= 32
+    if strobed and (bits >= frozenset(range(13)) or (bits == LP5_BITS and wide)):
+        return DDR5_PACK
     return LP_PACK if bits == LP_BITS else None
 
 
@@ -693,7 +714,7 @@ def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, 
     """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the bus's DQ nets are on the FPGA's PS_DDR pins, lpddr4 or
     lpddr5 for such a memory or its command nets, else ddr4 when the bus has BG<n>/ACT nets, else `ddr3` (the vendor's
     DDR3 pack)."""
-    if low := _lp_pack(prefix, nets) or _lp_by_balls(board, prefix, nets):
+    if low := _ca_pack(prefix, nets) or _lp_by_balls(board, prefix, nets):
         return low
     rx = re.compile(re.escape(prefix) + r"DQ\d+")
     fpga = next((f for f in board.footprints if f.refdes == fpga_ref), None) if ps_pack else None
@@ -701,6 +722,19 @@ def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, 
         return ps_pack
     ddr4 = re.compile(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT(?:_N|#)?)\}?.*")
     return "ddr4" if any(ddr4.fullmatch(x) for x in nets) else ddr3
+
+
+def _clock_buses(packs: list[tuple[str, str]], nets: list[str]) -> list[tuple[str, str]]:
+    """The prefix of a clock that serves several DDR5 buses, as the two halves of an RDIMM (D-307), as a bus of its
+    own: its pair is checked too."""
+    names = set(nets)
+    out: list[tuple[str, str]] = []
+    for pack, prefix in packs:
+        own = any(is_net_or_pair(prefix + x, names) for x in ("CK", "CK0", "CLK", "CLK0"))
+        base = shared_clock(prefix, names, nets) if pack == DDR5_PACK and not own else None
+        if base and (bus := (pack, re.sub(r"(?:CK|CLK)\d?$", "", base))) not in [*packs, *out]:
+            out.append(bus)
+    return out
 
 
 def _dimm_packs(board: Board, packs: list[tuple[str, str]], first: str) -> tuple[set[str], list[str]]:
@@ -712,7 +746,7 @@ def _dimm_packs(board: Board, packs: list[tuple[str, str]], first: str) -> tuple
         own = _bus_controller(board, pack, prefix, first)
         pads = Counter(p.refdes for p in board.pads if p.net in mine and p.refdes != own)
         most = min(pads, key=lambda r: (-pads[r], r), default="")
-        sockets[pack].append(_is_dimm(board, most))
+        sockets[pack].append(_is_module(board, most, pack))
     dimms = {k for k, v in sockets.items() if all(v) and "dimm" in load_pack(find_pack(k)).topologies}
     notes = [f"topology: {k} is routed to a DIMM socket; the pack's DIMM limits are used" for k in sorted(dimms)]
     notes += [
@@ -760,6 +794,9 @@ def _tied_buses(
             g.name: max(sorted(lane_refs), key=lambda r: sum(r in refs[n] for n in raw)) for _, g, raw in lane_groups
         }
         ends = sorted(set(owner.values()), key=_natural)
+        if not lane_groups:  # a clock alone: the memory is the part with most of its nets
+            on = Counter(r for _, _, raw in shared for n in raw for r in refs[n] - {cpu})
+            ends = sorted(on, key=lambda r: (r not in known, -on[r], r))[:1]
         for _, g, _ in lane_groups:
             endpoints[g.name] = (cpu, owner[g.name])
         for template, g, raw in lane_groups:
@@ -904,13 +941,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     pads_on = Counter(p.net for p in board.pads)
     wired = [n for n in nets if pads_on[n] > 1]  # a controller's unused DQ16 is no bus
     mem = memory_pack(wired, forced)
-    sdr = (
-        mem is not None
-        and not forced
-        and mem[0] not in (LP_PACK, LP5_PACK)
-        and not _strobed(wired)
-        and not memories(board)
-    )
+    sdr = mem is not None and not forced and mem[0] not in CA_PACKS and not _strobed(wired) and not memories(board)
     if sdr:
         mem = None
     if mem and not forced and (low := _lp_by_balls(board, mem[1], wired)):
@@ -938,12 +969,12 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         makers: dict[str, tuple[str, Footprint] | None] = {}
         packs_of: list[tuple[str, str]] = []
         for x in prefixes:
-            data = _lane_nets(LP_PACK if _command_bus(x, wired) else "ddr3", x, wired)
+            data = _lane_nets(_ca_pack(x, wired) or (LP_PACK if _command_bus(x, wired) else "ddr3"), x, wired)
             own = makers[x] = _bus_maker(board, parts, data)
             f = FAMILIES[own[0]] if own else None
             ddr3, ps_pack = (f.memory.get("ddr3", "ddr3"), f.ps_pack) if f else ("ddr3", None)
             pk = _bus_pack(board, x, nets, own[1].refdes if own else None, ddr3, ps_pack)
-            if x == mem[1] or tied or pk in (PS_PACK, LP_PACK, LP5_PACK) or _has_addresses(x, nets):
+            if x == mem[1] or tied or pk in (PS_PACK, *CA_PACKS) or _has_addresses(x, nets):
                 packs_of.append((f.memory.get(pk, pk) if f else pk, x))
         for pk, x in packs_of:
             data = {n for n in nets if re.fullmatch(re.escape(x) + r"DQ\d+", n)}
@@ -957,6 +988,11 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                         "the processor's"
                     )
                 )
+        clock_buses = _clock_buses(packs_of, wired)
+        packs_of += clock_buses
+        notes += [
+            f"bus {x} ({pk}): the clock of the other buses on this sheet, taken for them all" for pk, x in clock_buses
+        ]
         if tied or len(packs_of) > 1 or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
             bus_packs = packs_of
     includes: list[str] = []
@@ -1017,9 +1053,17 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             f"memory pack {LP_PACK}: its limits are AMD's for the processor side of Zynq UltraScale+; compare them "
             f"with the guide for {fpga[1].refdes}"
         )
-    elif fpga and fpga[0] != "versal" and family and family.amd and LP5_PACK in includes and not forced:
+    elif (
+        fpga
+        and fpga[0] != "versal"
+        and family
+        and family.amd
+        and not forced
+        and (new := [p for p in includes if p in VERSAL_PACKS])
+    ):
         notes.append(
-            f"memory pack {LP5_PACK}: its limits are AMD's for Versal; compare them with the guide for {fpga[1].refdes}"
+            f"memory pack {', '.join(new)}: its limits are AMD's for Versal; compare them with the guide for "
+            f"{fpga[1].refdes}"
         )
     elif fpga and fpga[0] == "versal" and not forced and (older := [p for p in includes if p in ("ddr3", "ddr4")]):
         notes.append(
@@ -1073,7 +1117,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             r for r, _ in sorted(pads.items(), key=lambda kv: (kv[0] not in known, -kv[1], kv[0])) if r != first
         )
         topology: Topology = "component"
-        if mem and not bus_packs and _is_dimm(board, second):
+        if mem and not bus_packs and _is_module(board, second, mem[0]):
             if "dimm" in load_pack(find_pack(mem[0])).topologies:
                 topology = "dimm"
                 lines.append(f"topology: {{{mem[0]}: dimm}}")
@@ -1221,11 +1265,11 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 "die_length_ps_per_mm (the commented entry at the end); without it t1.skew judges the board part alone"
             )
         )
-    if fpga and fpga[0] == "versal" and LP5_PACK in includes:
+    if fpga and fpga[0] == "versal" and any(p in VERSAL_PACKS for p in includes):
         limits.append(
             ToFill(
-                f"{fpga[1].refdes}: no package delays; AMD's limits for LPDDR5 count the package (UG863). Export them "
-                "from Vivado (File > Export > Export I/O Ports, CSV) and add `fpga: [{name: FPGA, refdes: "
+                f"{fpga[1].refdes}: no package delays; AMD's limits for this memory count the package (UG863). Export "
+                "them from Vivado (File > Export > Export I/O Ports, CSV) and add `fpga: [{name: FPGA, refdes: "
                 f"{fpga[1].refdes}, "
                 "family: versal, package_delays: <file>, source: ...}]`; until then the findings are warnings"
             )

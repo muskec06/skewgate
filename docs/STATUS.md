@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-73/03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-28-phase-72-phase-end.md
+**Next step:** [phase-73/04-release-0290](steps/phase-73/04-release-0290.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-28-phase-73-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 
 ## Phases
@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
 | [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
-| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | pending | |
+| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | HASH |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
@@ -115,6 +115,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03b-ddr5-pack — done (HASH)
+- What exists: rules/ddr5.yaml; init `DDR5_PACK`, `_ca_pack` (was `_lp_pack`), `_is_module`, `_clock_buses`; packs.py `shared_clock`, `_bits`; `Derive.bits`, `Group.trace_only` (also in lpddr5.yaml); tests/test_ddr5.py
+- Next step will use: CHANGELOG since 0.28.0: D-304 to D-307; the interim report docs/reports/2026-12-28-phase-73-interim.md
+- Run: uv run pytest -q tests/test_ddr5.py
+- Decision: D-307
+- Open/problem: 247 public files: init changes on one DDR5 board (two formats). No Versal board to try; DDR5 is not read by its balls; init's supply note names one net where a DDR5 board has VDD and VDDQ planes
+
 ### 03a-lpddr5-pack — done (0f6adee)
 - What exists: rules/lpddr5.yaml; constraints/lpballs.py `Kind`, `LpDram`, `LPDDR5_BALLS`, `lpddr5s`, `lp_aliases`; init `_lp_pack`, `_lp_by_balls`, family `versal`; `Derive.only_with_reference`; tests/test_lpddr5.py
 - Next step will use: `_command_bus` (CA0 to CA12 or, on an RDIMM half, CA0 to CA6 without WCK), ddr4.yaml's `topologies`, the UG863 DDR5 table in docs/triage/pack-sources.md
@@ -128,10 +135,3 @@ States: pending · partial · done · skipped · deferred
 - Run: no code changed
 - Decision: D-305
 - Open/problem: no open board with a Versal part; the sign of UG863's skew rows is concluded, not quoted: read again in 03a. Altera's tables could be read by eye later
-
-### 01-memory-owner — done (7a4e726)
-- What exists: constraints/init.py `_other_controller`, `_bus_maker`, `_bus_controller`; `Family.part` of PolarFire needs the T; tests/test_memory_owner.py; phase 73 opened with five step files
-- Next step will use: docs/triage/pack-sources.md, a table like "Processors, second family"
-- Run: uv run pytest -q tests/test_memory_owner.py
-- Decision: D-304
-- Open/problem: init of 247 public files: one changes, the board with the wrong limits. A controller with 200 pads or fewer is not told from a memory that no table of balls knows; the known part is then kept. Boards outside the repo that were looked at before the phase: 14 layers with 7,900 micro and buried vias read and measured (32 nets within 0.16 mm of a walk of our own), LPDDR5 without a pack

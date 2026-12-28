@@ -39,6 +39,7 @@ Which packs init picks (D-121):
 | UltraScale, UltraScale+ (`XCKU`, `XCVU`, `XCAU`, `XCSU`, `XCZU`, `XCK24`, `XCK26`) | DDR3 / DDR4 on PL or PS | ultrascale-ddr3 or ddr4; ultrascale, `fpga:` entry | UG583 gives PL and PS the same limits (D-214); UG571 Table 1-77 for the banks (D-213) |
 | any | LPDDR4 | lpddr4 | UG583's limits for the Zynq UltraScale+ PS; a note for every other controller (D-237) |
 | any | LPDDR5, LPDDR5X | lpddr5 | UG863's limits for AMD Versal (`XCVE...`, `XCVM...`, `XCVC...`, `XCVP...`, `XCVH...`); a note for every other controller (D-306) |
+| any | DDR5 | ddr5 | as for LPDDR5; limits of their own for soldered memories and for a DIMM slot (D-307) |
 | PolarFire, PolarFire SoC (`MPF...`, `MPFS...`) | DDR3 / DDR4 / LPDDR4 | polarfire-ddr3, polarfire-ddr4, polarfire-lpddr4 | Microchip's limits (D-240); no family pack |
 | Altera Arria 10, Cyclone 10 GX, Stratix V, Arria V GZ (`10A...`, `10CX`, `5SG`, `5SE`, `5AGZ`) | DDR3 | altera-ddr3 | the maker's recommendations for write leveling (D-245); no impedance target, no family pack |
 | Altera Cyclone V, Arria V (`5CE`, `5CG`, `5CS`, `5AG`, `5AS`) | DDR3 | altera-ddr3-balanced | no write leveling: the maker's table for balanced trees (D-245) |
@@ -71,8 +72,9 @@ names:
 ```
 
 LPDDR4 memories in the 200-ball package are read in the same way, each channel with its own commands and clock (D-237). Without
-such a package a bus with `CA0` to `CA5` and no address nets gets the lpddr4 pack; one with more `CA` nets (LPDDR3, DDR5)
-gets no pack and a note. LPDDR5 is known by its 315-ball package, or by `CA0` to `CA6` with `WCK` nets (D-306).
+such a package a bus with `CA0` to `CA5` and no address nets gets the lpddr4 pack. LPDDR5 is known by its 315-ball package, or by `CA0` to `CA6` with `WCK` nets (D-306). DDR5 is known by its net
+names alone: `CA0` to `CA12` or `CA13`, or half an RDIMM with `CA0` to `CA6` and 32 data nets, each with `DQS` nets (D-307).
+Any other bus with `CA` nets (LPDDR3) gets no pack and a note.
 
 `names` can be written by hand for any pack. Findings and groups keep the board's own names. When the data nets end at series
 resistor arrays, init writes no groups for that bus and says so.
@@ -80,7 +82,7 @@ resistor arrays, init writes no groups for that bus and says so.
 When a lane's strobe has another name than the bus (`U2_LDQS+` beside `DDR_DQ0`), init takes strobe and mask from the
 memory's pins: the byte of the DRAM on which the lane's DQ nets end has its own DQS and DM pins (D-217). A note names them.
 
-`--pack ddr3` (or ddr4, lpddr4, lpddr5, ecp5-ddr3) forces the memory pack over the vendor choice.
+`--pack ddr3` (or ddr4, lpddr4, lpddr5, ddr5, ecp5-ddr3) forces the memory pack over the vendor choice.
 
 To review a hand-written file against what the board suggests (D-117):
 
@@ -239,6 +241,14 @@ An LPDDR5 byte has two references: writes follow WCK, reads follow RDQS. The lpd
 `DQ_lane0_A` (to WCK, +/-50 ps) and `DQ_lane0_A_read` (0 to 80 ps later than RDQS); without RDQS nets the second one is left out.
 CA and CS have limits of their own (`ADDR_A`, `CS_A`). All of them count the controller's package, so without package delays their
 findings are warnings. UG863 requires blind or back-drilled vias for LPDDR5; no check looks at that.
+
+Half a DDR5 DIMM (a sub-channel) is a bus of its own: `prefixes: {ddr5: ["/DDR5/A.", "/DDR5/B."]}`. The ddr5 pack holds each byte to
+its strobe, `DQ_lane0`; a bus with two strobes per byte (x4 memories, as an RDIMM slot has) gets `DQ_nibble0` (DQ0 to DQ3, to
+DQS0), `DQ_nibble1` (DQ4 to DQ7, to DQS5) and so on. A clock pair that serves both halves under a prefix of its own is taken for
+both when it is the only one on the sheet. A DDR5 slot is recognized by its 32 or more data nets, whatever it is called.
+
+`trace_only: true` says that `min_delay` and `max_delay` are for the trace on the board, as AMD's longest lengths are: a die length
+or package delay is left out of them, and stays in the skews of the group (D-307).
 
 `topology: {ddr4: dimm}` (pack name -> `component`, the default, or `dimm`) takes a pack's limits for an
 FPGA routed to a DIMM socket (D-146). ddr4: CK to DQS +/-150 ps to the socket (UG583 Table 43, p. 68).

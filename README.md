@@ -46,7 +46,7 @@ check measures, which constraint fields it reads and when it is skipped (`skewga
 lists all rule ids).
 
 `constraints init` knows these FPGAs by part name: AMD 7 series and Zynq-7000, UltraScale and UltraScale+ with Zynq
-UltraScale+, Lattice ECP5, and with memory limits only: AMD Versal (LPDDR5), Microchip PolarFire, Altera Cyclone V, Arria V, Stratix V, Arria 10 and
+UltraScale+, Lattice ECP5, and with memory limits only: AMD Versal (LPDDR5, DDR5), Microchip PolarFire, Altera Cyclone V, Arria V, Stratix V, Arria 10 and
 Cyclone 10 GX (DDR3), Efinix Titanium and Topaz (LPDDR4), Gowin GW2A, GW3A and GW5A (DDR3). Two processor
 families get their makers' limits too, as a trial: ST STM32MP13x and STM32MP15x (DDR3), STM32MP21x, STM32MP23x and STM32MP25x
 (DDR3L, DDR4, LPDDR4), and TI AM62x, AM62Lx, AM64x and AM243x (DDR4, LPDDR4), AM62Ax, AM62Px, AM62Dx and J722S, the AM67x (LPDDR4).
@@ -56,7 +56,7 @@ the FPGA entry is written by hand.
 A DDR3 or DDR4 bus with x8 or x16 memories on the board is found from the balls of the memory, whatever its nets are called;
 one with a DIMM socket or x4 memories by its net names (docs/constraints.md). The same goes for LPDDR4 in the 200-ball
 package; its limits are AMD's for the Zynq UltraScale+ PS, or the maker's own on PolarFire, Titanium, Topaz, STM32MP2 and TI's parts.
-LPDDR5 in the 315-ball package gets AMD's limits for Versal; on any other part a note says whose they are.
+LPDDR5 in the 315-ball package, and DDR5 by its net names, soldered or in a DIMM slot, get AMD's limits for Versal; on any other part a note says whose they are.
 
 ## Documentation
 

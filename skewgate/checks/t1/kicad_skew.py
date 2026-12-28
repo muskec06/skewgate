@@ -48,9 +48,12 @@ def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
         # KiCad adds the pads' die length itself when a rule is in mm; delays of the package matter in ps alone
         in_ps = any(x is not None and x.unit == "ps" for x in (g.max_skew, g.max_pair_skew, g.min_delay, g.max_delay))
         obstacle: str | None = None
+        trace: str | None = None
         off_pads: str | None = AS_STRIPLINE if g.microstrip_factor is not None else None
         for r in net_lengths(board, nets, ends):
             on = [e.partition(".")[0] for e in r.ends]
+            if g.trace_only and r.die_mm:
+                trace = "the limit is for the trace alone, and KiCad adds the die length of the pads"
             if not in_ps:
                 pass
             elif gone := next((absent[ref] for ref in on if ref in absent), None):
@@ -64,5 +67,5 @@ def skew_sets(board: Board, constraints: Constraints) -> dict[str, SkewSet]:
             elif ends is not None and pads[r.net] != 2:
                 obstacle = f"{r.net} has {pads[r.net]} pads, KiCad measures the whole net"
         ends_ok = all(n.endswith(KICAD_PAIR_ENDS) for n in nets if complement(n, nets) in nets)
-        out[g.name] = SkewSet(tuple(nets), refs, off_pads or obstacle, ends_ok, off_pads)
+        out[g.name] = SkewSet(tuple(nets), refs, off_pads or obstacle, ends_ok, off_pads, trace)
     return out

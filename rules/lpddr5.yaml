@@ -8,7 +8,7 @@ pack:
     - "Values are AMD's for Versal; for another controller they are the closest published limits, not its vendor's."
     - "Skew is the signal's delay minus its target's. UG863 does not write this down for LPDDR5; its DDR4 example (both limits negative: the clock is longer than the addresses) says so."
     - "The skew limits count the package of the Versal part, never the memory's. Without package delays the board part alone is judged, and its findings are warnings (D-297)."
-    - "The length limits are for the PCB trace; a die length stored on the pads would be added to it."
+    - "The length limits are for the PCB trace: a die length stored on the pads is left out (trace_only, D-307)."
     - "Not checked: blind or back-drilled vias, which UG863 requires for every LPDDR5 interface (Required Memory Routing Guidelines for All Interfaces, item 6), at most 2 vias per data, WCK or RDQS net, one internal layer per byte, and the spacing between traces in heights above the reference."
     - "Net names: [prefix_]DQ<bit>_A, DMI<lane>_A, WCK<lane>_A_P/_N or WCK<lane>_T_A/_C_A, RDQS<lane> as WCK, CA<n>_A, CS<n>_A, CK_A_P/_N or CK_T_A/_C_A, the same with _B for the second channel."
     - "A command net that both channels share is checked once, against the first channel's clock or the one clock there is. RESET_n and ZQ are not timed."
@@ -18,6 +18,7 @@ templates:
     nets: ["<template>"]
     with_package: true
     max_skew: 50 ps          # DQ, DMI to WCK of the byte, +/-
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Data to WCK -50 to +50 ps"}
@@ -32,6 +33,7 @@ templates:
     nets: ["<template>"]
     with_package: true
     max_skew: 50 ps          # CA to CK of the channel, +/-
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Address to Clock -50 to +50 ps"}
@@ -39,6 +41,7 @@ templates:
     nets: ["<template>"]
     with_package: true
     max_skew: 20 ps          # CS to CK of the channel, +/-
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Command to Clock -20 to +20 ps"}
@@ -47,6 +50,7 @@ templates:
     with_package: true
     pairs: true
     max_pair_skew: 2 ps
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, CK_T and CK_C 0 to 2 ps"}
@@ -58,6 +62,7 @@ templates:
     clock: "<template>"  # set by derive
     min_clock_lag: -50 ps
     max_clock_lag: 50 ps
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, WCK to Clock -50 to +50 ps"}
@@ -66,6 +71,7 @@ templates:
     with_package: true
     pairs: true
     max_pair_skew: 2 ps
+    trace_only: true
     max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
     verified: true
     source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, RDQS_T and RDQS_C 0 to 2 ps"}
