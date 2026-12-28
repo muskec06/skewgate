@@ -12,7 +12,7 @@ reading of TI's DDR4 limits on our side and three things that file converters lo
 | 72/01 processor-sources | dc2dcfa | TI chosen: open guides with numbers, three public boards; NXP asks for an account |
 | 72/02 ti-packs | 17a9de8 | five packs, a skew with two sides, package delays for limits in ps |
 | 72/03 ti-boards | 04bca73 | DDR4 limits as stripline lengths; lost nets and vias of converted files named |
-| 72/04 release-0280 | HASH | version 0.28.0 |
+| 72/04 release-0280 | 5a200ac | version 0.28.0 |
 
 ## Measurements
 | Metric | Value | Previous | Target |

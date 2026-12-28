@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
 | [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
 | [03-ti-boards](steps/phase-72/03-ti-boards.md) | done | 04bca73 |
-| [04-release-0280](steps/phase-72/04-release-0280.md) | done | HASH |
+| [04-release-0280](steps/phase-72/04-release-0280.md) | done | 5a200ac |
 | [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
 
 ## Open items
@@ -113,7 +113,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-release-0280 — done (HASH)
+### 04-release-0280 — done (5a200ac)
 - What exists: version 0.28.0, CHANGELOG, tests/data/findings-0.27.0.json (flyby-fixture, written by the code of 48550db), interim report
 - Next step will use: scripts/gate_phase71.py `limits`, `as_before` (OLD_COMMIT = 48550db), gate_phase58 `release`, `old_report`
 - Run: uv run pytest -q -m package
