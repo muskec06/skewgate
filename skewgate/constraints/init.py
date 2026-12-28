@@ -355,10 +355,23 @@ def _is_dimm(board: Board, ref: str) -> bool:
     return named and ref not in memories(board)
 
 
+def _wide_part(board: Board, ref: str) -> bool:
+    """A part with 32 data nets or more, which no DDR3, DDR4 or DDR5 memory has, and fewer pads than another such part:
+    a DIMM socket called by its maker's part number (D-309). The other one is the controller."""
+    data: dict[str, set[str]] = defaultdict(set)
+    for p in board.pads:
+        if p.net and re.search(r"DQ\d+$", p.net):
+            data[p.refdes].add(p.net)
+    sizes = {f.refdes: len(f.pads) for f in board.footprints}
+    wide = {r for r, nets in data.items() if len(nets) >= 32}
+    return ref in wide - memories(board) and any(sizes[r] > sizes[ref] for r in wide)
+
+
 def _is_module(board: Board, ref: str, pack: str) -> bool:
-    """A DIMM socket by its name; for DDR5 also a part with 32 data nets or more, as one memory has 16 at most."""
+    """A DIMM socket by its name or by its data nets; for DDR5 those of the part alone will do."""
     data = {p.net for p in board.pads if p.refdes == ref and p.net and re.search(r"DQ\d+$", p.net)}
-    return _is_dimm(board, ref) or (pack == DDR5_PACK and len(data) >= 32)
+    wide = _wide_part(board, ref) and not pack.startswith("lpddr")
+    return _is_dimm(board, ref) or wide or (pack == DDR5_PACK and len(data) >= 32)
 
 
 def _group_lines(template: Group, name: str, nets: list[str], rel: str | None, clock: str | None = None) -> list[str]:
@@ -590,8 +603,8 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
 
 
 def _controller(board: Board, pads: Counter[str]) -> str:
-    """The part with most pads on the lane nets; a memory only when no other part has half as many."""
-    known = memories(board)
+    """The part with most pads on the lane nets; a memory or a socket only when no other part has half as many."""
+    known = {*memories(board), *(r for r in pads if _is_dimm(board, r) or _wide_part(board, r))}
     most = max(pads.values())
     return max(pads, key=lambda r: (r not in known and 2 * pads[r] >= most, pads[r]))
 
@@ -864,8 +877,47 @@ def _mask_hint(board: Board) -> list[str]:
     ]
 
 
+def _other_sheets(board: Board) -> dict[str, str]:
+    """Net -> its name on the sheet of the data nets, for a memory bus whose nets lie on several sheets of the
+    schematic, as /FPGA/DDR3_DQ0 and /SDRAM/DDR3_DQS0_P do (D-309). Only nets that reach a memory of the bus, fit its
+    pack and have no namesake on the first sheet. A memory known by its balls needs no names."""
+    if memories(board):
+        return {}
+    pads_on = Counter(p.net for p in board.pads)
+    wired = [n.name for n in board.nets if pads_on[n.name] > 1]
+    sizes = {f.refdes: len(f.pads) for f in board.footprints}
+    out: dict[str, str] = {}
+    for prefix in buses(wired):
+        sheet, slash, local = prefix.rpartition("/")
+        if not slash or any(n.startswith(prefix) for n in out):
+            continue
+        data = {n for n in wired if re.fullmatch(re.escape(prefix) + r"DQ?\d+", n)}
+        parts = Counter(p.refdes for p in board.pads if p.net in data)
+        ends = [ref for ref, n in parts.items() if n >= MIN_DQ // 2]
+        chips = {*ends} - {max(ends, key=lambda ref: (sizes[ref], ref), default="")}
+        near = {p.net for p in board.pads if p.refdes in chips and p.net}
+        new = {
+            n: f"{sheet}/{n.rpartition('/')[2]}"
+            for n in wired
+            if n in near and not n.startswith(f"{sheet}/") and "/" in n and n.rpartition("/")[2].startswith(local)
+        }
+        taken = {*wired} & {*new.values()}
+        if not new or taken or len({*new.values()}) < len(new):
+            continue
+        names = [new.get(n, n) for n in wired]
+        ddr4 = any(re.match(re.escape(prefix) + r"(?:~\{)?(?:BG\d|ACT)", n) for n in names)
+        fits = _lane_nets(_ca_pack(prefix, names) or ("ddr4" if ddr4 else "ddr3"), prefix, names)
+        out |= {n: a for n, a in new.items() if a in fits}
+    return dict(sorted(out.items()))
+
+
 def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitResult:
     """The constraints that the board's net names give; where a memory's balls differ, those count (D-226)."""
+    if names := _other_sheets(board):
+        read = _build(renamed(board, names), board_name, packs)
+        sheets = ", ".join(sorted({n.rpartition("/")[0] + "/" for n in names}))
+        note = f"the memory's nets lie on several sheets: {len(names)} nets of {sheets} listed in `names`"
+        return _with_names(board, read, names, "the same bus on another sheet of the schematic", [note])
     result = _build(board, board_name, packs)
     if any(p in MEMORY_PACKS for p in packs) or not memories(board):
         return result
@@ -879,12 +931,19 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     if not names:
         return replace(result, notes=[*result.notes, *notes])
     read = _build(renamed(board, names), board_name, packs)
+    return _with_names(
+        board, read, names, "what these nets are on the memory's balls, in the words of the packs", notes
+    )
+
+
+def _with_names(board: Board, read: InitResult, names: dict[str, str], why: str, notes: Sequence[str]) -> InitResult:
+    """`read`, written for the board under other names, with these `names` listed and the board's own elsewhere."""
     own = {a: n for n, a in names.items()}
     real = {n.name for n in board.nets}
     out: list[str] = []
     for line in read.text.split("\n"):
         if line.startswith("prefixes:"):
-            out += [line, "names:  # what these nets are on the memory's balls, in the words of the packs"]
+            out += [line, f"names:  # {why}"]
             out += [f"  {_q(n)}: {_q(a)}" for n, a in names.items()]
         else:
             out.append(_QUOTED.sub(lambda m: _own_text(m[0], own, real), line))

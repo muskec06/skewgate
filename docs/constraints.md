@@ -71,6 +71,8 @@ names:
   "DDR_CASN": "DDR_CAS_N"
 ```
 
+The same list joins a bus whose nets lie on several sheets of the schematic, as `/FPGA/DDR3_DQ0` and `/SDRAM/DDR3_DQS0_P` do (D-309).
+
 LPDDR4 memories in the 200-ball package are read in the same way, each channel with its own commands and clock (D-237). Without
 such a package a bus with `CA0` to `CA5` and no address nets gets the lpddr4 pack. LPDDR5 is known by its 315-ball package, or by `CA0` to `CA6` with `WCK` nets (D-306). DDR5 is known by its net
 names alone: `CA0` to `CA12` or `CA13`, or half an RDIMM with `CA0` to `CA6` and 32 data nets, each with `DQS` nets (D-307).
@@ -251,7 +253,7 @@ both when it is the only one on the sheet. A DDR5 slot is recognized by its 32 o
 or package delay is left out of them, and stays in the skews of the group (D-307).
 
 `topology: {ddr4: dimm}` (pack name -> `component`, the default, or `dimm`) takes a pack's limits for an
-FPGA routed to a DIMM socket (D-146). ddr4: CK to DQS +/-150 ps to the socket (UG583 Table 43, p. 68).
+FPGA routed to a DIMM socket (D-146); init takes a part with 32 data nets or more for one when a larger part has them too (D-309). ddr4: CK to DQS +/-150 ps to the socket (UG583 Table 43, p. 68).
 ddr3: the lag is reported without a limit, because UG586 p. 178 bounds it at the memory components on the
 module. Impedance targets do not change. `constraints init` writes the line when the memory end is a
 footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.

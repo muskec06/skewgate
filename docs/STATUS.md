@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-74/02-first-report](steps/phase-74/02-first-report.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-74/03-design-history](steps/phase-74/03-design-history.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-73-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
 
@@ -93,13 +93,14 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
-| [02-first-report](steps/phase-74/02-first-report.md) | pending | |
+| [02-first-report](steps/phase-74/02-first-report.md) | done | HASH |
 | [03-design-history](steps/phase-74/03-design-history.md) | pending | |
 | [04-pilot-fixes](steps/phase-74/04-pilot-fixes.md) | pending | |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
 ## Open items
 
+- **From the owner, for the pilot:** Vivado's package delays for xc7k160tffg676-2 (`write_csv`, as for artix-dc-scm); 38 skew findings on Marble cannot be decided without.
 - init writes the series resistors as `endpoints` when the nets on their two sides have names with nothing in common (gate 73).
 - No check judges via stubs against UG863's demand for blind or back-drilled vias (LPDDR5); DDR5 is not read by its balls (D-307).
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
@@ -117,6 +118,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-first-report — done (HASH)
+- What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
+- Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`
+- Run: uv run pytest -q tests/test_split_sheets.py
+- Decision: D-309
+- Open/problem: 38 skew findings on Marble need Vivado's package file for xc7k160tffg676-2, asked from the owner; six points for step 04 in the triage page
+
 ### 01-pilot-board — done (c51bd98)
 - What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
 - Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
@@ -130,10 +138,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 73
 - Decision: none
 - Open/problem: the gate found that a known part beside the memory still gave its limits when series resistors stood between the memory and nets with other names; fixed in this step, inside 0.29.0. On such a board init still takes the resistors for the memory in `endpoints` and says that address nets reach no DRAM. A first chain failed because the machine stood still for minutes during a DRC; run again from an empty cache
-
-### 04-release-0290 — done (8b184e7)
-- What exists: version 0.29.0, CHANGELOG, tests/data/findings-0.28.0.json (flyby-fixture, written by the code of da06657)
-- Next step will use: scripts/gate_phase72.py as the pattern, gate_phase71 `same_as(commit, fields)` with da06657, gate_phase58 `release`, `old_report`
-- Run: uv run pytest -q -m package
-- Decision: none
-- Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.28.0; tier 1 of 247 public files differs in 4, all explained (CHANGELOG)
