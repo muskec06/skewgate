@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
-| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | HASH |
+| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
 | [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | pending | |
 | [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | pending | |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
@@ -115,7 +115,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-lpddr5-sources — done (HASH)
+### 02-lpddr5-sources — done (30244b5)
 - What exists: docs/triage/pack-sources.md "LPDDR5 and DDR5"; step 03 split into 03a and 03b
 - Next step will use: that table; constraints/lpballs.py `table`; the balls from the computer module and antmicro/lpddr5-testbed (74 of 74 signal balls agree)
 - Run: no code changed
