@@ -96,7 +96,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
-| [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | HASH |
+| [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
 ## Open items
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04b-readable-reports — done (HASH)
+### 04b-readable-reports — done (66f7bf3)
 - What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
   verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.
 - Next step will use: `gate_phase71.same_as("872b7b2", fields)` for the nine boards; impedance and layer_role differ on purpose (D-310).
