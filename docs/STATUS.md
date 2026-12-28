@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-73/04-release-0290](steps/phase-73/04-release-0290.md)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-73/05-phase73-gate](steps/phase-73/05-phase73-gate.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-73-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 
@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
 | [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
 | [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
-| [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
+| [04-release-0290](steps/phase-73/04-release-0290.md) | done | HASH |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
 ## Open items
@@ -115,6 +115,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-release-0290 — done (HASH)
+- What exists: version 0.29.0, CHANGELOG, tests/data/findings-0.28.0.json (flyby-fixture, written by the code of da06657)
+- Next step will use: scripts/gate_phase72.py as the pattern, gate_phase71 `same_as(commit, fields)` with da06657, gate_phase58 `release`, `old_report`
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.28.0; tier 1 of 247 public files differs in 4, all explained (CHANGELOG)
+
 ### 03b-ddr5-pack — done (74e72ae)
 - What exists: rules/ddr5.yaml; init `DDR5_PACK`, `_ca_pack` (was `_lp_pack`), `_is_module`, `_clock_buses`; packs.py `shared_clock`, `_bits`; `Derive.bits`, `Group.trace_only` (also in lpddr5.yaml); tests/test_ddr5.py
 - Next step will use: CHANGELOG since 0.28.0: D-304 to D-307; the interim report docs/reports/2026-12-28-phase-73-interim.md
@@ -128,10 +135,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_lpddr5.py
 - Decision: D-306
 - Open/problem: 247 public files: init changes on the one LPDDR5 board alone. A package file headed `pin,min_ps,max_ps`, as init's notes write it, was refused; fixed. No Versal board to try; via stubs are not checked though UG863 asks for blind or back-drilled vias
-
-### 02-lpddr5-sources — done (30244b5)
-- What exists: docs/triage/pack-sources.md "LPDDR5 and DDR5"; step 03 split into 03a and 03b
-- Next step will use: that table; constraints/lpballs.py `table`; the balls from the computer module and antmicro/lpddr5-testbed (74 of 74 signal balls agree)
-- Run: no code changed
-- Decision: D-305
-- Open/problem: no open board with a Versal part; the sign of UG863's skew rows is concluded, not quoted: read again in 03a. Altera's tables could be read by eye later

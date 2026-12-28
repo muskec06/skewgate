@@ -3,6 +3,29 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.29.0 — 2026-12-28
+
+Phase 73 (not published to a package index, D-093). Limits come from the part that has the memory, and LPDDR5 and DDR5 have limits. A
+tier 1 run over 247 board files, 21 of them not usable, with 0.28.0 and with this version (KiCad's own DRC left out; constraints written by
+each version's init where a file has none) differs in 4 files: one board had another maker's limits before, one has LPDDR5, and one DDR5
+board is there in two formats. The nine boards of the repository give the same tier 1 and 2 reports.
+
+### Added
+
+- Rule packs `lpddr5` and `ddr5` with AMD's limits for Versal, from UG863 v1.12. For another controller init says whose limits they are.
+  No public board with a Versal part and one of these memories was found to try them on (D-305 to D-307).
+- `constraints init` finds LPDDR5 by the balls of the 315-ball package or by net names, and DDR5 by net names, soldered or in a DIMM slot. Half
+  a DIMM is a bus of its own; two strobes per byte give groups per nibble; one clock pair can serve both halves (D-306, D-307).
+- `trace_only: true` on a group: its shortest and longest delay or length are for the trace on the board, without the package (D-307).
+- AMD Versal is known by part name (memory limits only). Vivado's package delays may be given with the header `pin,min_ps,max_ps`.
+
+### Changed
+
+- `constraints init` gives a memory the limits of the part that has its data nets, also behind series resistors, and per bus. Before, a known
+  part anywhere on the board was enough, so a board could get the limits of a part that has no memory. **Constraints files written before
+  keep their packs: run init again, or look at `includes`, when the memory is not on the part that init named** (D-304).
+- PolarFire part numbers need the T behind the digits, so a power chip named MPF5302 is no FPGA any more (D-304).
+
 ## 0.28.0 — 2026-12-28
 
 Phase 72 (not published to a package index, D-093). The second processor family, as a trial: TI Sitara AM6x. A tier 1 run over 247 board
