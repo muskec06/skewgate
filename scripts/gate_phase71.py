@@ -26,6 +26,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tarfile
@@ -248,8 +249,32 @@ def _run_of(code: Path, name: str) -> dict[str, Any]:
     return report
 
 
+NOT_JUDGED = re.compile(r"; not judged: [^;]*")
+
+
+def _without_310(report: dict[str, Any]) -> dict[str, Any]:
+    """The report as it was before D-310 (phase-74/04a): impedance without a verdict is a warning again, and a net on a
+    plane layer counts without its length, as tracks inside a via no longer add to it."""
+    found = list[dict[str, Any]]()
+    for f in report["findings"]:
+        if f["rule_id"] == "t2.impedance" and NOT_JUDGED.search(f["message"]):
+            f = f | {"severity": "warning", "message": NOT_JUDGED.sub("", f["message"])}
+        if f["rule_id"] == "t2.layer_role":
+            f = {k: f[k] for k in ("rule_id", "severity", "subject", "layer")}
+        found.append(f)
+    return report | {"findings": sorted(found, key=lambda f: json.dumps(f, sort_keys=True))}
+
+
+def _changed(old: dict[str, Any], new: dict[str, Any]) -> list[int]:
+    """How many findings D-310 changes: impedance, tracks on a plane layer."""
+    before = [json.dumps(f, sort_keys=True) for f in old["findings"]]
+    more = [f for f in new["findings"] if json.dumps(f, sort_keys=True) not in before]
+    return [sum(f["rule_id"] == rule for f in more) for rule in ("t2.impedance", "t2.layer_role")]
+
+
 def same_as(commit: str, fields: tuple[str, ...] = ("findings",)) -> dict[str, object]:
-    """The nine boards of the repo by the code of `commit` and by this one: `fields` of the reports must be equal."""
+    """The nine boards of the repo by the code of `commit` and by this one: `fields` of the reports must be equal
+    but for D-310."""
     with tempfile.TemporaryDirectory() as tmp:
         cmd = ["git", "archive", commit, "skewgate", "rules", "pyproject.toml"]
         data = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=True).stdout
@@ -261,7 +286,10 @@ def same_as(commit: str, fields: tuple[str, ...] = ("findings",)) -> dict[str, o
         rows = {
             name: {
                 "findings": len(reports[ROOT, name]["findings"]),
-                "same": all(reports[Path(tmp), name][f] == reports[ROOT, name][f] for f in fields),
+                "same": all(
+                    _without_310(reports[Path(tmp), name])[f] == _without_310(reports[ROOT, name])[f] for f in fields
+                ),
+                "changed": _changed(reports[Path(tmp), name], reports[ROOT, name]),
             }
             for name in FPGA_BOARDS
         }

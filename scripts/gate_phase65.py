@@ -90,8 +90,9 @@ def _found(path_or_board: Path | Board) -> dict[Pair, bool]:
     return {_pair(*s.nets): s.lone is None for s in shorts(board)[0] if s.through is None}
 
 
-def _drc(path: Path) -> set[Pair]:
-    """Pairs of nets that kicad-cli calls shorted or crossing; copper without a net and tracks of no length left out."""
+def _drc(path: Path, rules: tuple[str, ...] = RULES, excluded: bool = False) -> set[Pair]:
+    """Pairs of nets that kicad-cli calls shorted or crossing; copper without a net and tracks of no length left out.
+    With `excluded` those alone that the project excludes, which no report of skewgate has (D-310)."""
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "drc.json"
         cmd = [str(find_kicad_cli()), "pcb", "drc", "--severity-all", "--format", "json", "-o", str(out), str(path)]
@@ -100,7 +101,9 @@ def _drc(path: Path) -> set[Pair]:
     pairs: set[Pair] = set()
     for v in rows:
         items = [i["description"] for i in v["items"]]
-        if v["type"] not in RULES or any("<no net>" in d or "length 0.0000 mm" in d for d in items):
+        if excluded and not v.get("excluded"):
+            continue
+        if v["type"] not in rules or any("<no net>" in d or "length 0.0000 mm" in d for d in items):
             continue
         nets = [m[1] for d in items if (m := re.search(r"\[(.*?)\]", d))]
         if len(nets) == 2:
@@ -192,6 +195,8 @@ def shorts_found(boards: Loaded, runs: dict[str, dict[str, Any]]) -> dict[str, o
     ok, total = True, 0
     for name, (path, board, _) in boards.items():
         clean, named, seeds = _found(board), _named(runs[name]), _seeds(board)
+        if set(clean) - named:
+            named |= _drc(path, ("shorting_items",), excluded=True)
         extra = (*board.segments, *seeds.values())
         after = _found(board.model_copy(update={"segments": extra}))
         row: dict[str, object] = {

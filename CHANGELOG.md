@@ -7,8 +7,8 @@ Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-
 
 Phase 74 (not published to a package index, D-093). What a pilot board, BerkeleyLab's Marble, showed about the report. A tier 1 run over 247
 board files, 21 of them not usable, with 0.29.0 and with this version differs in 3 files, all by the new reading of a bus on several sheets
-(D-309; KiCad's own DRC left out; constraints written by each version's init where a file has none). At tier 2 three of the nine boards of the repository differ: 22 impedance findings are info
-now, and one track on a plane layer is measured without the pieces inside vias.
+(D-309; KiCad's own DRC left out; constraints written by each version's init where a file has none). At tier 2 three of the nine boards of the
+repository differ: 22 impedance findings are info now, and one track on a plane layer is measured without the pieces inside vias.
 
 ### Added
 

@@ -11,6 +11,13 @@
 
 ## Handoff notes
 
+### 03-design-history — done (068f481)
+- What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
+- Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)
+- Run: kicad-cli pcb upgrade <file of KiCad 5>, then init and check --tier 1
+- Decision: none
+- Open/problem: a file without a stackup gives "0 error" while the skew check did not run, so an old board looks clean
+
 ### 02-first-report — done (68d3eb1)
 - What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
 - Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`

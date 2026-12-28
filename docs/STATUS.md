@@ -97,7 +97,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
 | [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
-| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
+| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | partial | HASH |
 
 ## Open items
 
@@ -119,6 +119,15 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase74-gate — partial (HASH)
+- What exists: scripts/gate_phase74.py; its new parts pass when run by themselves (`sheets` on two boards). Never run as a whole, no evals/phase74_gate.json.
+  `gate_phase71.same_as` allows for D-310 and counts what it changes; gate 65 counts the shorts that a project excludes, as artix-dc-scm does with two.
+- Next step will use: a first run of the chain: gates 5 to 64 passed, 65 to 73 failed by those two shorts alone. Gate 65 is fixed, the chain not run again.
+- Run: python3 scripts/run_gates.py 5 $(seq 8 73), then python3 scripts/run_gates.py 74
+- Open/problem: that run took 29.6 of 30 min (24.9 in phase 73).
+- Left: (1) shorten the chain first: `same_as` of gates 71 to 74 runs the nine boards twice each; the reports of an old commit and of the present code
+  can be stored once. (2) The chain and gate 74. (3) Phase report, docs/history/phase-74.md, the page for the owner in Turkish.
+
 ### 04b-readable-reports — done (66f7bf3)
 - What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
   verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.
@@ -134,10 +143,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_missing_input.py
 - Decision: D-310.
 - Open/problem: T3's field solve still warns about impedance on a made-up stackup. The exit code stays 0 when a main check did not run.
-
-### 03-design-history — done (068f481)
-- What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
-- Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)
-- Run: kicad-cli pcb upgrade <file of KiCad 5>, then init and check --tier 1
-- Decision: none
-- Open/problem: a file without a stackup gives "0 error" while the skew check did not run, so an old board looks clean
