@@ -11,6 +11,13 @@
 
 ## Handoff notes
 
+### 05-phase73-gate — done (872b7b2)
+- What exists: scripts/gate_phase73.py (`owners`, `limits`, `package`, `as_before`) -> evals/phase73_gate.json PASS; init `_reach`; phase report
+- Next step will use: the owner's choice; add 73 to `EARLY` in scripts/run_gates.py (at most 9 entries) when a phase 74 starts
+- Run: python3 scripts/run_gates.py 73
+- Decision: none
+- Open/problem: the gate found that a known part beside the memory still gave its limits when series resistors stood between the memory and nets with other names; fixed in this step, inside 0.29.0. On such a board init still takes the resistors for the memory in `endpoints` and says that address nets reach no DRAM. A first chain failed because the machine stood still for minutes during a DRC; run again from an empty cache
+
 ### 04-release-0290 — done (8b184e7)
 - What exists: version 0.29.0, CHANGELOG, tests/data/findings-0.28.0.json (flyby-fixture, written by the code of da06657)
 - Next step will use: scripts/gate_phase72.py as the pattern, gate_phase71 `same_as(commit, fields)` with da06657, gate_phase58 `release`, `old_report`

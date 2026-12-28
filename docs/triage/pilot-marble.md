@@ -65,10 +65,42 @@ tracks against the filled ground areas):
 
 The skew findings are the same with the project's stackup as with KiCad's default one.
 
+## The history of the design (74/03)
+
+13 layouts, all with the project's own stackup and constraints from init; KiCad's DRC left out. The 8 files of KiCad 5 were converted with
+`kicad-cli pcb upgrade`, as our error message says (27 s for all).
+
+| Layout | skew + pair | Reference plane: errors / warnings | Layer role | Notes |
+| --- | --- | --- | --- | --- |
+| 2020-05-22 fan-out done | none | none | 0 | 523 open nets, as expected; no bus to measure yet |
+| 2020-06-19 routing done | 80 + 5 | 37 / 5 | 0 | largest skew 83 ps; three ground planes not poured yet |
+| 2020-06-22 lengths matched | 35 + 2 | 2 / 8 | 7 | 51 of the 85 are gone, 34 stay, 3 are new |
+| 2020-06-26 pairs matched | 35 + 2 | 2 / 8 | 7 | the same |
+| v1.0, 2020-08 | 36 + 2 | 2 / 8 | 7 | first release |
+| v1.1 to v1.3, 2021-09 to 2022-09 | 36 + 2 | 0 / 0 | 6 | the files hold no zone fills; filled by KiCad 10, the same 2 errors |
+| v1.4 to v1.4.1, 2023 | 36 + 2 | 2 / 8 | 5 | |
+| v1.4.2 to v1.4.4, 2024-04 to 2025-06 | 36 + 2 | 2 / 8 | 2 | |
+
+Tier 1 takes 5 to 10 s, tier 2 without KiCad's DRC 7 to 24 s, both with three runs at a time.
+
+Would it have helped?
+- **Yes, on the day after routing.** 51 of 85 delay findings on that layout are things the designers corrected themselves three days later. The check
+  finds the right things. (The 37 plane errors do not count: they only say that planes were still to be poured.)
+- **After that it says the same for five years.** No release touched the memory's routing, and the 38 findings are in all nine built versions. The boards
+  are in use, so 38 errors are not 38 faults: the limits leave room that this design used up, or the package accounts for it.
+- **One thing is worth a question to the designers.** After the matching most nets of a byte lie in groups that agree to 0.1 mm, on the copper alone. Six are far off:
+  DQ9, DQ14 and DQ15 are 8.5 to 9.6 mm longer than their strobe, DQ52, DQ55 and DQ63 3.0 to 3.5 mm. The matching itself added 7.8 to 12.2 mm to the first three.
+  Whether this was meant cannot be seen in the file.
+- What the later releases did correct (supplies, footprints, level translators, connectors, silkscreen) is outside of what skewgate checks.
+
 For step 04, the most disturbing first:
-1. On KiCad's default stackup t2.impedance must not judge; one line that says what to enter instead.
-2. DRC violations that the project excludes are not findings; say how many there were.
-3. t2.impedance on pieces shorter than the way out of the BGA, and t2.layer_role on tracks inside a via.
-4. Skew without the package file: 38 errors that nobody can decide. Say so once and high up, not at the end of each message.
-5. A finding 0.004 ps over the limit ("shorten by 0.00 mm").
-6. `lib_footprint_issues`, silkscreen and text among the findings of a high-speed check: count them in one line.
+1. **"0 error" where the main check did not run.** A file without a stackup, as all of KiCad 5 are, skips t1.skew, and the report's head says
+   `findings: 0 error`, exit code 0; init says nothing about it. The same for zones without a fill: said in the middle of the report, not by init.
+2. On KiCad's default stackup t2.impedance must not judge; one line that says what to enter instead.
+3. DRC violations that the project excludes are not findings; say how many there were.
+4. t2.impedance on pieces shorter than the way out of the BGA, and t2.layer_role on tracks inside a via.
+5. Skew without the package file: 38 errors that nobody can decide. Say so once and high up, not at the end of each message.
+6. A finding 0.004 ps over the limit ("shorten by 0.00 mm").
+7. `lib_footprint_issues`, silkscreen and text among the findings of a high-speed check: count them in one line.
+8. `skewgate diff` and `--baseline` know a net by its name. From v1.3 to v1.4 the memory's nets moved to another sheet: 60 new and 51 gone, though the
+   copper is the same, and every verdict of a reviewer would be lost.
