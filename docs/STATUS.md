@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-73/05-phase73-gate](steps/phase-73/05-phase73-gate.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-28-phase-73-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
+**Next step:** none; ask the owner: a pilot, another family, or stop (see "Next phase")
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-28-phase-73-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
 
 ## Phases
 
@@ -85,21 +85,19 @@ Rules: CLAUDE.md → "Session routine".
 | 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
-| 73 | The right limits | 6 | active |
+| 73 | The right limits | 6 | done (gate PASS) |
 
-## Phase 73 — The right limits
+## Next phase — waits for the owner
 
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
-| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
-| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
-| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
-| [04-release-0290](steps/phase-73/04-release-0290.md) | done | 8b184e7 |
-| [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
+No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, with someone who
+reviews the findings, (b) another processor family (NXP i.MX 8M has 4 or more public boards, but its guides need an account on nxp.com and
+a look at its terms), or (c) stop here. The session that gets the answer writes the step files of phase 74 and its table here, and adds the
+decision to DECISIONS.md.
 
 ## Open items
 
+- init writes the series resistors as `endpoints` when the nets on their two sides have names with nothing in common (gate 73).
+- No check judges via stubs against UG863's demand for blind or back-drilled vias (LPDDR5); DDR5 is not read by its balls (D-307).
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
 - Phase 4: Vivado `pkg_delays.csv` is user data outside git; a fresh container needs it again for gate 4 (D-096).
 - t2.crosstalk judges no committed board (D-158, D-161): no cited DDR noise limit; with a rise time alone it lists the largest noise (D-197). Stubs, loops and nets with over 8 pads still count all pieces as if in one place.
@@ -115,6 +113,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase73-gate — done (HASH)
+- What exists: scripts/gate_phase73.py (`owners`, `limits`, `package`, `as_before`) -> evals/phase73_gate.json PASS; init `_reach`; phase report
+- Next step will use: the owner's choice; add 73 to `EARLY` in scripts/run_gates.py (at most 9 entries) when a phase 74 starts
+- Run: python3 scripts/run_gates.py 73
+- Decision: none
+- Open/problem: the gate found that a known part beside the memory still gave its limits when series resistors stood between the memory and nets with other names; fixed in this step, inside 0.29.0. On such a board init still takes the resistors for the memory in `endpoints` and says that address nets reach no DRAM. A first chain failed because the machine stood still for minutes during a DRC; run again from an empty cache
+
 ### 04-release-0290 — done (8b184e7)
 - What exists: version 0.29.0, CHANGELOG, tests/data/findings-0.28.0.json (flyby-fixture, written by the code of da06657)
 - Next step will use: scripts/gate_phase72.py as the pattern, gate_phase71 `same_as(commit, fields)` with da06657, gate_phase58 `release`, `old_report`
@@ -128,10 +133,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ddr5.py
 - Decision: D-307
 - Open/problem: 247 public files: init changes on one DDR5 board (two formats). No Versal board to try; DDR5 is not read by its balls; init's supply note names one net where a DDR5 board has VDD and VDDQ planes
-
-### 03a-lpddr5-pack — done (0f6adee)
-- What exists: rules/lpddr5.yaml; constraints/lpballs.py `Kind`, `LpDram`, `LPDDR5_BALLS`, `lpddr5s`, `lp_aliases`; init `_lp_pack`, `_lp_by_balls`, family `versal`; `Derive.only_with_reference`; tests/test_lpddr5.py
-- Next step will use: `_command_bus` (CA0 to CA12 or, on an RDIMM half, CA0 to CA6 without WCK), ddr4.yaml's `topologies`, the UG863 DDR5 table in docs/triage/pack-sources.md
-- Run: uv run pytest -q tests/test_lpddr5.py
-- Decision: D-306
-- Open/problem: 247 public files: init changes on the one LPDDR5 board alone. A package file headed `pin,min_ps,max_ps`, as init's notes write it, was refused; fixed. No Versal board to try; via stubs are not checked though UG863 asks for blind or back-drilled vias

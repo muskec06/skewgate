@@ -39,15 +39,18 @@ def test_power_chips_are_no_fpga(value: str) -> None:
     assert not any(f.part.search(value) for f in FAMILIES.values())
 
 
+@pytest.mark.parametrize("resistors", [False, True])
 @pytest.mark.parametrize("known", ["MPF300T-FCG1152", "AM6254", "XC7A100T-2FGG484"])
-def test_a_known_part_beside_the_memory(known: str) -> None:
-    result, groups, _ = _made(_board({"D_": "U1"}, {"U1": "MIMX943", "U9": known}))
+def test_a_known_part_beside_the_memory(known: str, resistors: bool) -> None:
+    """Behind series resistors too, where the controller's nets have other names (found by gate 73)."""
+    result, groups, _ = _made(_board({"D_": "U1"}, {"U1": "MIMX943", "U9": known}, resistors=resistors))
     assert [p for p in result.packs if "ddr4" in p] == ["ddr4"]
     assert ("artix7" in result.packs) == known.startswith("XC7A")  # its I/O standards stay
     if known != "AM6254":
         (note,) = [n for n in result.notes if n.startswith("memory pack")]
         assert "the memory is on U1 (MIMX943)" in note
-    assert groups and "[U1, M0]" in result.text and "U9, M0" not in result.text
+    assert groups and "U9" not in result.text.partition("endpoints:")[2].partition("\n")[0]
+    assert resistors or "[U1, M0]" in result.text
 
 
 @pytest.mark.parametrize(("part", "pack"), [("MPF300T-FCG1152", "polarfire-ddr4"), ("AM6254", "ti-am62x-ddr4")])

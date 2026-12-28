@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 73 — The right limits.
+None active; phase 73 is done and the owner chooses the next one (docs/STATUS.md).

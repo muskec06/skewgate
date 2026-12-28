@@ -60,9 +60,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 5.8,
+        "seconds": 7.5,
         "walls_s": [
-          5.8
+          7.5
         ]
       },
       "butterstick": {
@@ -78,9 +78,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 14.5,
+        "seconds": 19.2,
         "walls_s": [
-          14.5
+          19.2
         ]
       },
       "data-center-dram-tester": {
@@ -96,9 +96,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 4.3,
+        "seconds": 6.6,
         "walls_s": [
-          4.3
+          6.6
         ]
       },
       "zynq7020-som": {
@@ -114,9 +114,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 2.7,
+        "seconds": 3.1,
         "walls_s": [
-          2.7
+          3.1
         ]
       },
       "zynq7035-som": {
@@ -132,9 +132,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 15.9,
+        "seconds": 16.4,
         "walls_s": [
-          15.9
+          16.4
         ]
       }
     },
@@ -142,26 +142,26 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.28.0",
+    "cli": "skewgate 0.29.0",
     "entry_0_5_0": true,
     "entry_0_8_0": true,
     "pass": true,
-    "pyproject": "0.28.0",
+    "pyproject": "0.29.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 6.76s"
+    "wheel": "1 passed in 4.63s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.0,
-      "reference_mask_range": 3.9,
-      "zynq7035-som_mask_range": 5.3
+      "reference": 3.6,
+      "reference_mask_range": 6.5,
+      "zynq7035-som_mask_range": 6.8
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.7,
+    "t2_wall_s": 12.1,
     "t2_walls_s": [
-      10.7
+      12.1
     ]
   },
   "tolerance": {

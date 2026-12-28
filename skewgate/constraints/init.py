@@ -900,11 +900,16 @@ def _memory_owner(parts: list[tuple[str, Footprint]], lane: set[str]) -> tuple[s
     return next((p for p in cpus if any(pad.net in lane for pad in p[1].pads)), logic or next(iter(cpus), None))
 
 
+def _reach(board: Board, lane: set[str]) -> set[str]:
+    """`lane` and the nets behind its series resistors, whatever they are called."""
+    return lane | {n for chain in set(board.tie_chains().values()) if lane & {*chain} for n in chain}
+
+
 def _other_controller(board: Board, part: Footprint, lane: set[str]) -> Footprint | None:
     """The part that has the data nets `lane` when `part`, which init knows, is not on them, not behind a series
     resistor either (D-304). A memory is no controller: by its balls, as a DIMM socket or by its size."""
-    on = Counter(p.refdes for p in board.pads if p.net in lane)
-    reach = lane | {n for c in _chain_bases(board).values() if lane & {*c} for n in c}
+    reach = _reach(board, lane)
+    on = Counter(p.refdes for p in board.pads if p.net in reach)
     if any(p.net in reach for p in part.pads):
         return None
     known = memories(board)
@@ -921,7 +926,7 @@ def _other_controller(board: Board, part: Footprint, lane: set[str]) -> Footprin
 
 def _bus_maker(board: Board, parts: list[tuple[str, Footprint]], lane: set[str]) -> tuple[str, Footprint] | None:
     """The known part whose limits the bus with the nets `lane` gets."""
-    own = _memory_owner(parts, lane)
+    own = _memory_owner(parts, _reach(board, lane))
     return None if own and _other_controller(board, own[1], lane) else own
 
 
@@ -947,7 +952,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     if mem and not forced and (low := _lp_by_balls(board, mem[1], wired)):
         mem = (low, mem[1])
     parts = [(k, fp) for fp in board.footprints for k, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)]
-    fpga = _memory_owner(parts, _lane_nets(*mem, wired) if mem else set())
+    fpga = _memory_owner(parts, _reach(board, _lane_nets(*mem, wired)) if mem else set())
     family = FAMILIES[fpga[0]] if fpga else None
     other = _other_controller(board, fpga[1], _lane_nets(*mem, wired)) if mem and fpga and not forced else None
     if other and family and family.processor:

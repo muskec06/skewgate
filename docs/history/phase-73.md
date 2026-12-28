@@ -1,6 +1,22 @@
 # Phase 73 — The right limits
 
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-memory-owner](../steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
+| [02-lpddr5-sources](../steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
+| [03a-lpddr5-pack](../steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
+| [03b-ddr5-pack](../steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
+| [04-release-0290](../steps/phase-73/04-release-0290.md) | done | 8b184e7 |
+| [05-phase73-gate](../steps/phase-73/05-phase73-gate.md) | done | HASH |
+
 ## Handoff notes
+
+### 03a-lpddr5-pack — done (0f6adee)
+- What exists: rules/lpddr5.yaml; constraints/lpballs.py `Kind`, `LpDram`, `LPDDR5_BALLS`, `lpddr5s`, `lp_aliases`; init `_lp_pack`, `_lp_by_balls`, family `versal`; `Derive.only_with_reference`; tests/test_lpddr5.py
+- Next step will use: `_command_bus` (CA0 to CA12 or, on an RDIMM half, CA0 to CA6 without WCK), ddr4.yaml's `topologies`, the UG863 DDR5 table in docs/triage/pack-sources.md
+- Run: uv run pytest -q tests/test_lpddr5.py
+- Decision: D-306
+- Open/problem: 247 public files: init changes on the one LPDDR5 board alone. A package file headed `pin,min_ps,max_ps`, as init's notes write it, was refused; fixed. No Versal board to try; via stubs are not checked though UG863 asks for blind or back-drilled vias
 
 ### 02-lpddr5-sources — done (30244b5)
 - What exists: docs/triage/pack-sources.md "LPDDR5 and DDR5"; step 03 split into 03a and 03b
