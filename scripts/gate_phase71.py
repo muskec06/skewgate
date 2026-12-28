@@ -248,10 +248,10 @@ def _run_of(code: Path, name: str) -> dict[str, Any]:
     return report
 
 
-@shared_runs.once("gate71-as-before")
-def as_before() -> dict[str, object]:
+def same_as(commit: str, fields: tuple[str, ...] = ("findings",)) -> dict[str, object]:
+    """The nine boards of the repo by the code of `commit` and by this one: `fields` of the reports must be equal."""
     with tempfile.TemporaryDirectory() as tmp:
-        cmd = ["git", "archive", OLD_COMMIT, "skewgate", "rules", "pyproject.toml"]
+        cmd = ["git", "archive", commit, "skewgate", "rules", "pyproject.toml"]
         data = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=True).stdout
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
             tar.extractall(tmp, filter="data")
@@ -261,7 +261,7 @@ def as_before() -> dict[str, object]:
         rows = {
             name: {
                 "findings": len(reports[ROOT, name]["findings"]),
-                "same": reports[Path(tmp), name]["findings"] == reports[ROOT, name]["findings"],
+                "same": all(reports[Path(tmp), name][f] == reports[ROOT, name][f] for f in fields),
             }
             for name in FPGA_BOARDS
         }
@@ -269,6 +269,11 @@ def as_before() -> dict[str, object]:
         "boards": rows,
         "pass": all(r["same"] for r in rows.values()) and sum(r["findings"] for r in rows.values()) > 100,
     }
+
+
+@shared_runs.once("gate71-as-before")
+def as_before() -> dict[str, object]:
+    return same_as(OLD_COMMIT)
 
 
 def phase_tests() -> dict[str, object]:
