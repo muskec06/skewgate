@@ -97,7 +97,7 @@ Rules: CLAUDE.md → "Session routine".
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
 | [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
-| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | partial | HASH |
+| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | partial | d6850b1 |
 
 ## Open items
 
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase74-gate — partial (HASH)
+### 05-phase74-gate — partial (d6850b1)
 - What exists: scripts/gate_phase74.py; its new parts pass when run by themselves (`sheets` on two boards). Never run as a whole, no evals/phase74_gate.json.
   `gate_phase71.same_as` allows for D-310 and counts what it changes; gate 65 counts the shorts that a project excludes, as artix-dc-scm does with two.
 - Next step will use: a first run of the chain: gates 5 to 64 passed, 65 to 73 failed by those two shorts alone. Gate 65 is fixed, the chain not run again.
