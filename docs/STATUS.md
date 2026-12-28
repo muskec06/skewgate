@@ -92,7 +92,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | HASH |
+| [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
 | [02-first-report](steps/phase-74/02-first-report.md) | pending | |
 | [03-design-history](steps/phase-74/03-design-history.md) | pending | |
 | [04-pilot-fixes](steps/phase-74/04-pilot-fixes.md) | pending | |
@@ -117,7 +117,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-pilot-board — done (HASH)
+### 01-pilot-board — done (c51bd98)
 - What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
 - Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
 - Run: git clone https://github.com/BerkeleyLab/Marble (tag v1.4.4), then `skewgate constraints init design/Marble.kicad_pcb --out <file>`
