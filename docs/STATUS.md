@@ -91,7 +91,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | HASH |
+| [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | pending | |
 | [03-lpddr5-pack](steps/phase-73/03-lpddr5-pack.md) | pending | |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
@@ -114,7 +114,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-memory-owner — done (HASH)
+### 01-memory-owner — done (7a4e726)
 - What exists: constraints/init.py `_other_controller`, `_bus_maker`, `_bus_controller`; `Family.part` of PolarFire needs the T; tests/test_memory_owner.py; phase 73 opened with five step files
 - Next step will use: docs/triage/pack-sources.md, a table like "Processors, second family"
 - Run: uv run pytest -q tests/test_memory_owner.py
