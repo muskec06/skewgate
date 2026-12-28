@@ -13,7 +13,7 @@ comparison there, and init says so.
 | 73/01 memory-owner | 7a4e726 | the limits follow the part with the memory's data nets, per bus |
 | 73/02 lpddr5-sources | 30244b5 | UG863 v1.12 chosen: the only open guide found with both tables as text |
 | 73/03a lpddr5-pack | 0f6adee | LPDDR5 by its balls or names, two groups per byte |
-| 73/03b ddr5-pack | HASH | DDR5 soldered or in a DIMM slot, halves, nibbles and a shared clock |
+| 73/03b ddr5-pack | 74e72ae | DDR5 soldered or in a DIMM slot, halves, nibbles and a shared clock |
 
 ## Measurements
 | Metric | Value | Previous | Target |

@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
 | [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
-| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | HASH |
+| [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
@@ -115,7 +115,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03b-ddr5-pack — done (HASH)
+### 03b-ddr5-pack — done (74e72ae)
 - What exists: rules/ddr5.yaml; init `DDR5_PACK`, `_ca_pack` (was `_lp_pack`), `_is_module`, `_clock_buses`; packs.py `shared_clock`, `_bits`; `Derive.bits`, `Group.trace_only` (also in lpddr5.yaml); tests/test_ddr5.py
 - Next step will use: CHANGELOG since 0.28.0: D-304 to D-307; the interim report docs/reports/2026-12-28-phase-73-interim.md
 - Run: uv run pytest -q tests/test_ddr5.py
