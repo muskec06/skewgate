@@ -3,6 +3,32 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.28.0 — 2026-12-28
+
+Phase 72 (not published to a package index, D-093). The second processor family, as a trial: TI Sitara AM6x. A tier 1 run over 247 board
+files, 21 of them not usable, with 0.27.0 and with this version (KiCad's own DRC left out; constraints written by each version's init where a
+file has none) gives the same findings in every file; none of them carries one of these processors with a routed memory.
+
+### Added
+
+- Rule packs with TI's own memory limits: AM62x and AM62Lx, AM64x and AM243x (DDR4, LPDDR4), AM62Ax, AM62Px and AM62Dx, J722S and AM67x
+  (LPDDR4), from SPRAD06C, SPRAD66B, SPRACU1A and SPRACN9F. `constraints init` picks them by part name; before, AMD's limits were taken
+  (D-300, D-301).
+- `min_skew`: the lower side of a skew against a reference, for documents that allow more on one side than on the other (D-301).
+- `microstrip_factor`: track on outer layers counts as its length divided by it, as TI asks for DDR4. `max_pair_skew` takes a length too (D-302).
+- `with_package: true` holds for limits given as delays too: without package delays the findings are warnings (D-301). A file of package
+  delays may name pins by their function, not only by ball.
+
+### Changed
+
+- Files made by converters: a fill without a net takes the net of the vias in it, if there are 3 or more and all are of one net. An inner
+  layer whose plane was poured again without its net counts as not known, so nothing that reaches it is reported open. The report names
+  both under "not checked" (D-303).
+- The report says when 10 or more vias have another net's track in their hole: the converter has probably made blind and buried vias into
+  through vias. The findings stay (D-303).
+- A clock lag that is only listed, without a limit, no longer keeps t1.skew from judging a board without a stackup when the group's limits are lengths.
+- The "not checked" line on negative planes now reads "planes whose net the file does not give".
+
 ## 0.27.0 — 2026-12-27
 
 Phase 71 (not published to a package index, D-093). The first processor family, as a trial: ST STM32MP. **Boards that are not fully routed

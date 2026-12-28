@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-72/04-release-0280](steps/phase-72/04-release-0280.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-27-phase-71-phase-end.md
+**Next step:** [phase-72/05-phase72-gate](steps/phase-72/05-phase72-gate.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-28-phase-72-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71
 
 ## Phases
@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-processor-sources](steps/phase-72/01-processor-sources.md) | done | dc2dcfa |
 | [02-ti-packs](steps/phase-72/02-ti-packs.md) | done | 17a9de8 |
 | [03-ti-boards](steps/phase-72/03-ti-boards.md) | done | 04bca73 |
-| [04-release-0280](steps/phase-72/04-release-0280.md) | pending | |
+| [04-release-0280](steps/phase-72/04-release-0280.md) | done | HASH |
 | [05-phase72-gate](steps/phase-72/05-phase72-gate.md) | pending | |
 
 ## Open items
@@ -113,6 +113,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-release-0280 — done (HASH)
+- What exists: version 0.28.0, CHANGELOG, tests/data/findings-0.27.0.json (flyby-fixture, written by the code of 48550db), interim report
+- Next step will use: scripts/gate_phase71.py `limits`, `as_before` (OLD_COMMIT = 48550db), gate_phase58 `release`, `old_report`
+- Run: uv run pytest -q -m package
+- Decision: none
+- Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.27.0 (findings, margins, not_checked); of the 247 public files only tier 1 was compared
+
 ### 03-ti-boards — done (04bca73)
 - What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
 - Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303
@@ -126,10 +133,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_ti_packs.py
 - Decision: D-301
 - Open/problem: 247 public files give the same tier-1 findings as before (21 fail to load, as before); boards from Allegro have no stackup, so t1.skew skips there until one is entered; BeaglePlay from Altium has 16 skew findings against 2 and 4 ps, not looked at yet
-
-### 01-processor-sources — done (dc2dcfa)
-- What exists: docs/triage/pack-sources.md "Processors, second family (phase-72/01)" with TI's numbers and pages; step files of phase 72
-- Next step will use: rules/stm32mp1-ddr3.yaml (`clock` and lag window), constraints/init.py `FAMILIES`, `Family.processor`, `ST_PACKS`; `Group.with_package` (lengths only today, checks/t1/skew.py `_undecided`)
-- Run: grep -n "Processors, second family" -A 45 docs/triage/pack-sources.md
-- Decision: D-300 (TI AM6x)
-- Open/problem: boards by `kicad-cli pcb import` from openbeagle.org (beagleplay, pocketbeagle-2, beagley-ai; LFS files); from Allegro no stackup and many shorts
