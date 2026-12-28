@@ -132,6 +132,7 @@ def summary(report: Report) -> str:
         f"checks: {ok} run, {len(skipped)} not run",
         *(f"{who}: " + ", ".join(f"{n} {s.value}" for s, n in row.items()) for who, row in headline(report.findings)),
     ]
+    lines.extend(f"MISSING: {m}" for m in report.missing_input)
     lines.extend([*report.notes, *axes_line(report)])
     lines.extend(f"{r.note}" for r in report.checks if r.note)
     lines.extend(margin_line(report))

@@ -53,7 +53,12 @@ def kicad_drc_check(path: Path) -> CheckResult:
     if exe is None:
         raise SkipCheck("kicad-cli not found")
     project = path.with_suffix(".kicad_pro")
-    note = None
+    notes: list[str] = []
     if not project.is_file():
-        note = f"kicad.drc: no {project.name} next to the board, so KiCad judged by its default rules, not the design's"
-    return CheckResult(to_findings(kicad_drc.run_drc(path, exe)), note)
+        notes.append(
+            f"kicad.drc: no {project.name} next to the board, so KiCad judged by its default rules, not the design's"
+        )
+    report = kicad_drc.run_drc(path, exe)
+    if report.excluded:
+        notes.append(f"kicad.drc: {report.excluded} violation(s) left out that the project excludes")
+    return CheckResult(to_findings(report), "; ".join(notes) or None)

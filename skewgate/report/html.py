@@ -127,6 +127,7 @@ def render_html(report: Report, triage: Triage | None = None, previous: Report |
             + "</li>"
             for who, row in headline(report.findings)
         ),
+        *(f"<li><strong>MISSING: {_e(m)}</strong></li>" for m in report.missing_input),
         *review,
         "</ul>",
     ]

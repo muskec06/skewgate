@@ -29,7 +29,6 @@ GROUP_LIMITS: dict[str, tuple[str, ...]] = {
     "t2.crosstalk": ("max_crosstalk",),
 }
 
-KICAD_ER = 4.5  # of KiCad's FR4 in a stackup it makes up itself
 NAMED = 5  # nets of a line about unread copper
 
 
@@ -38,16 +37,38 @@ def _missing_limits(group: Group, ran: set[str]) -> list[str]:
 
 
 def _default_stack(board: Board) -> str | None:
-    """KiCad fills in a stackup that nobody entered: every dielectric the same, er 4.5 (D-257)."""
-    if board.stackup is None:
+    """KiCad fills in a stackup that nobody entered (D-257)."""
+    if board.stackup is None or (sheet := board.stackup.made_up) is None:
         return None
-    sheets = [s for s in board.stackup.layers if s.type in ("core", "prepreg")]
-    if len(sheets) < 3 or {(s.thickness, s.epsilon_r) for s in sheets} != {(sheets[0].thickness, KICAD_ER)}:
-        return None
+    count = sum(s.type in ("core", "prepreg") for s in board.stackup.layers)
     return (
-        f"stackup: all {len(sheets)} dielectrics are {sheets[0].thickness:.3g} mm with er {KICAD_ER}, as KiCad writes "
+        f"stackup: all {count} dielectrics are {sheet.thickness:.3g} mm with er {sheet.epsilon_r}, as KiCad writes "
         "them when no stackup was entered: figures for impedance, delay and via stubs rest on it"
     )
+
+
+ENTER_STACKUP = "enter it (KiCad: Board Setup > Physical Stackup)"
+FILL_ZONES = "fill the zones (KiCad: key B) and save the board"
+
+
+def missing_input(board: Board, constraints: Constraints, runs: Iterable[CheckRun]) -> list[str]:
+    """What the file does not hold though checks with limits need it: for the head of the report, where "0 error" would
+    otherwise pass for a result (D-310)."""
+    by_id = {r.rule_id: r for r in runs}
+    groups = constraints.spec.groups
+    out: list[str] = []
+    skew = by_id.get("t1.skew")
+    if skew and skew.status == "skipped" and "stackup" in (skew.reason or "") and groups:
+        out.append(f"t1.skew did not run on {len(groups)} group(s): the board has no usable stackup; {ENTER_STACKUP}")
+    if "t2.impedance" in by_id and constraints.spec.impedance:
+        if board.stackup is None:
+            out.append(f"t2.impedance did not run: the board has no stackup; {ENTER_STACKUP}")
+        elif board.stackup.made_up is not None:
+            out.append(f"t2.impedance does not judge: the stackup is the one KiCad fills in itself; {ENTER_STACKUP}")
+    planes = by_id.get("t2.reference_plane")
+    if planes and planes.status == "ok" and board.zones and all(zone.fills is None for zone in board.zones):
+        out.append(f"t2.reference_plane saw outlines only: no zone is filled, so no gap can show; {FILL_ZONES}")
+    return out
 
 
 def not_checked(board: Board, constraints: Constraints, tiers: Iterable[int], runs: Iterable[CheckRun]) -> list[str]:

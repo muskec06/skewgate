@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 
 from skewgate.board.graph import EPS, Bools
-from skewgate.board.model import Board, Segment
+from skewgate.board.model import Board, Segment, Via
 from skewgate.board.planes import FILLED, OUTLINES, Hole, Planes, voids
 from skewgate.board.samples import STEP_MM, TrackPoints, track_points
 from skewgate.checks.registry import CheckResult, SkipCheck, check
@@ -30,16 +30,28 @@ from skewgate.report.model import Finding, Severity
 type XY = tuple[float, float]
 
 
+def _in_a_via(seg: Segment, vias: dict[str, list[Via]]) -> bool:
+    """A track that a via of its own net covers from end to end: a leftover of the router, no way on this layer."""
+    return any(
+        max(math.hypot(e.x - v.position.x, e.y - v.position.y) for e in (seg.start, seg.end)) <= v.size / 2
+        for v in vias.get(seg.net or "", ())
+    )
+
+
 @check("t2.layer_role", 2)
 def layer_role(board: Board, constraints: Constraints) -> list[Finding]:
     planes = [r for r in constraints.spec.layers if r.role == "plane"]
     if not planes:
         raise SkipCheck("no plane layers in constraints")
     findings: list[Finding] = []
+    vias: dict[str, list[Via]] = defaultdict(list)
+    for v in board.vias:
+        if v.net:
+            vias[v.net].append(v)
     for role in planes:
         per_net: dict[str, list[Segment]] = defaultdict(list)
         for seg in board.segments:
-            if seg.layer == role.name and seg.net and seg.net not in role.nets:
+            if seg.layer == role.name and seg.net and seg.net not in role.nets and not _in_a_via(seg, vias):
                 per_net[seg.net].append(seg)
         allowed = role.max_escape.value if role.max_escape else 0.0
         source = (

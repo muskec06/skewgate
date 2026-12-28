@@ -36,6 +36,7 @@ WIDTH_ACCURACY = 5e-4  # of the target: 0.025 ohm at 50 ohm
 MESH_STEP = 2e-3  # accepted when the search does not settle: a new mesh can move Z by more than WIDTH_ACCURACY
 LAST_STEP = 5e-3  # so near after a full solve on an outer layer, the last step is not solved again
 MAX_SOLVES = 12
+SHORT_MM = 2.0  # of one cross-section on a net, some 14 ps: the way out of a pin field, not a line (D-310)
 MAX_HIDDEN = 5  # sections outside only at an end of the mask's range that the note names
 
 
@@ -151,7 +152,16 @@ def _advice(section: select.Section, width: float | None) -> str:
     return f"; {value} at w {width:.3f} mm" + (" with this gap" if section.kind == "diff_impedance" else "")
 
 
-def _finding(section: select.Section, ohm: float, extra: str, width: float | None) -> Finding:
+def _not_judged(section: select.Section, made_up: bool) -> str:
+    """Why a value outside the tolerance is only listed (D-310), or nothing."""
+    if made_up:
+        return "not judged: nobody entered the stackup"
+    if section.total <= SHORT_MM:
+        return f"not judged: {section.total:.2f} mm of it on a net at most"
+    return ""
+
+
+def _finding(section: select.Section, ohm: float, extra: str, width: float | None, not_judged: str) -> Finding:
     outer, cl, target = section.outer, section.coupled, section.target
     assert target is not None
     pair = section.kind == "diff_impedance"
@@ -172,7 +182,7 @@ def _finding(section: select.Section, ohm: float, extra: str, width: float | Non
         rule_id="t2.impedance",
         method=methods.SOLVER_2D_COUPLED if pair else methods.SOLVER_2D,
         tier=2,
-        severity=Severity.WARNING,
+        severity=Severity.INFO if not_judged else Severity.WARNING,
         subject=subject(section),
         group=target.name,
         change=Change(action="width", mm=round(width, 3)) if width and not math.isnan(width) else None,
@@ -186,7 +196,8 @@ def _finding(section: select.Section, ohm: float, extra: str, width: float | Non
         message=(
             f"2D cross-section solve ({what}): {'Zdiff' if pair else 'Z0'} {ohm:.1f} ohm, "
             f"target {target.target.given} +/- {target.tolerance.given}{extra}; "
-            f"{shared(section)}; reference {source}; section solve, not sign-off"
+            f"{shared(section)}; {f'{not_judged}; ' if not_judged else ''}reference {source}; "
+            "section solve, not sign-off"
         ),
     )
 
@@ -207,7 +218,8 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
     kinds: dict[str, int] = {}
     widths: dict[tuple[object, ...], float | None] = {}  # findings of one layer and target share the search
     solved: dict[str, tuple[ImpedanceTarget, list[tuple[float, str]]]] = {}
-    ranged = parted = 0
+    ranged = parted = listed = 0
+    made_up = board.stackup is not None and board.stackup.made_up is not None
     for s in sections:
         if s in left:
             continue
@@ -237,9 +249,13 @@ def impedance(board: Board, constraints: Constraints) -> CheckResult:
                 widths[shape] = width_for(s, ohm)
             except SolveError:
                 widths[shape] = math.nan
-        findings.append(_finding(s, ohm, extra + _advice(s, widths[shape]), widths[shape]))
+        why = _not_judged(s, made_up)
+        listed += bool(why)
+        findings.append(_finding(s, ohm, extra + _advice(s, widths[shape]), widths[shape], why))
     traces, pairs = kinds.get("impedance", 0), kinds.get("diff_impedance", 0)
     note = f"impedance: {traces} trace and {pairs} pair cross-section(s) solved, {len(findings)} outside the tolerance"
+    if listed:
+        note += f", {listed} of them listed without a verdict"
     if ranged:
         note += f"; mask {delays.tolerance()} on {ranged} of them: {parted} finding(s) do not hold over all of it"
     if hidden:

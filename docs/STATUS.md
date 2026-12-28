@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-74/04a-honest-reports](steps/phase-74/04a-honest-reports.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-28-phase-73-phase-end.md
+**Next step:** [phase-74/04b-readable-reports](steps/phase-74/04b-readable-reports.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-28-phase-74-interim.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
 
 ## Phases
@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
 | [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
-| [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | pending | |
+| [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | HASH |
 | [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | pending | |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
@@ -119,6 +119,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04a-honest-reports — done (HASH)
+- What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
+  impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.
+- Next step will use: `missing_input(board, constraints, runs)` for the package delays; report/causes.py, report/diff.py, report/baseline.py.
+- Run: uv run pytest -q tests/test_missing_input.py
+- Decision: D-310.
+- Open/problem: T3's field solve still warns about impedance on a made-up stackup. The exit code stays 0 when a main check did not run.
+
 ### 03-design-history — done (068f481)
 - What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
 - Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)
@@ -132,10 +140,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_split_sheets.py
 - Decision: D-309
 - Open/problem: 38 skew findings on Marble need Vivado's package file for xc7k160tffg676-2, asked from the owner; six points for step 04 in the triage page
-
-### 01-pilot-board — done (c51bd98)
-- What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
-- Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
-- Run: git clone https://github.com/BerkeleyLab/Marble (tag v1.4.4), then `skewgate constraints init design/Marble.kicad_pcb --out <file>`
-- Decision: D-308
-- Open/problem: no byte was compared with its strobe, because the bus lies on two sheets; the findings of the first run are not judged yet

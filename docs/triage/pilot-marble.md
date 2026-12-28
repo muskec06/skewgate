@@ -104,3 +104,8 @@ For step 04, the most disturbing first:
 7. `lib_footprint_issues`, silkscreen and text among the findings of a high-speed check: count them in one line.
 8. `skewgate diff` and `--baseline` know a net by its name. From v1.3 to v1.4 the memory's nets moved to another sheet: 60 new and 51 gone, though the
    copper is the same, and every verdict of a reviewer would be lost.
+
+## After step 04a (74/04a, D-310)
+- v1.0, no stackup: `MISSING: t1.skew ...` under the counts, and init asks for the stackup. v1.1, no fills: the same for t2.reference_plane.
+- v1.4.4: all impedance findings are info, and the two t2.layer_role findings on tracks inside a via are gone. The two edge violations that the project
+  excludes are counted in the note of t2.kicad_drc.

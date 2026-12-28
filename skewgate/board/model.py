@@ -43,12 +43,24 @@ class StackupLayer(_Frozen):
     loss_tangent: float | None = None
 
 
+KICAD_ER = 4.5  # of KiCad's FR4 in a stackup it makes up itself
+
+
 class Stackup(_Frozen):
     layers: tuple[StackupLayer, ...]
 
     @property
     def thickness(self) -> float:
         return sum(layer.thickness or 0.0 for layer in self.layers)
+
+    @property
+    def made_up(self) -> StackupLayer | None:
+        """A dielectric of the stackup that KiCad fills in when nobody entered one: every sheet the same, er 4.5
+        (D-257); None for a stackup that somebody entered."""
+        sheets = [s for s in self.layers if s.type in ("core", "prepreg")]
+        if len(sheets) < 3 or {(s.thickness, s.epsilon_r) for s in sheets} != {(sheets[0].thickness, KICAD_ER)}:
+            return None
+        return sheets[0]
 
 
 class NetClass(_Frozen):

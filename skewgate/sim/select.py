@@ -17,6 +17,7 @@ from __future__ import annotations
 import fnmatch
 import math
 import re
+from collections import defaultdict
 from dataclasses import dataclass, replace
 
 from skewgate.board.delay import StackupDelays
@@ -54,6 +55,7 @@ class Section:
     group: str = ""  # crosstalk: the victim's group
     width: float = 0.0  # impedance kinds: trace width, mm
     length: float = 0.0  # impedance kinds: longest straight piece of `nets` (pair: length side by side), mm
+    total: float = math.inf  # impedance kinds: all pieces of the net with most of them, mm
     nets: tuple[str, ...] = ()  # impedance kinds: every net with this cross-section, layer and target (D-188)
     stub: float = 0.0  # via_stub: longest stub, mm
     eps_r: float = 0.0  # via_stub: dielectric the stub passes (0: unknown)
@@ -105,6 +107,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
     pads = _endpoint_pads(board, constraints) if any(t.breakout for t in constraints.spec.impedance) else []
     best: dict[tuple[str, str, float, str], tuple[float, int]] = {}
     chosen: dict[tuple[str, str, float, str], ImpedanceTarget | None] = {}
+    total: dict[tuple[str, str, float, str], float] = defaultdict(float)
     for i, s in enumerate(board.segments):
         if s.net in nets:
             ln = math.hypot(s.end.x - s.start.x, s.end.y - s.start.y)
@@ -112,6 +115,7 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
             target = target_for(constraints, s.layer, s.net, near)
             key = (s.net, s.layer, round(s.width, 4), target.name if target else "")
             chosen[key] = target
+            total[key] += ln
             if key not in best or ln > best[key][0]:
                 best[key] = (ln, i)
     out: list[Section] = []
@@ -132,7 +136,23 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
                 outer_z0[outer] = line_z0(outer, level=0)  # ranking only
             dev = abs(outer_z0[outer] - target.target.value) / target.target.value
             detail = mask_note(outer)
-            out.append(Section("impedance", net, dev, mx, my, layer, detail, ms, outer, target, width=width, length=ln))
+            out.append(
+                Section(
+                    "impedance",
+                    net,
+                    dev,
+                    mx,
+                    my,
+                    layer,
+                    detail,
+                    ms,
+                    outer,
+                    target,
+                    width=width,
+                    length=ln,
+                    total=total[key],
+                )
+            )
             continue
         cl = _stripline(board, delays, layer, width)  # inner layer: own 2D solve (phase-14/01)
         if cl is None:
@@ -145,7 +165,20 @@ def impedance_candidates(board: Board, constraints: Constraints) -> list[Section
         dev = abs(z0[cl] - target.target.value) / target.target.value
         detail = f"coarse stripline Z0 {z0[cl]:.1f} ohm vs target {target.target.given} (w {width:g} mm)"
         out.append(
-            Section("impedance", net, dev, mx, my, layer, detail, target=target, coupled=cl, width=width, length=ln)
+            Section(
+                "impedance",
+                net,
+                dev,
+                mx,
+                my,
+                layer,
+                detail,
+                target=target,
+                coupled=cl,
+                width=width,
+                length=ln,
+                total=total[key],
+            )
         )
     return out
 
@@ -243,7 +276,22 @@ def differential_candidates(board: Board, constraints: Constraints) -> list[Sect
         dev = abs(zd - target.target.value) / target.target.value
         detail = f"coarse Zdiff {zd:.1f} ohm vs target {target.target.given} (w {width:g} gap {gap:.2f} mm)"
         out.append(
-            Section("diff_impedance", p, dev, mx, my, layer, detail, None, pair, target, cl, width=width, length=total)
+            Section(
+                "diff_impedance",
+                p,
+                dev,
+                mx,
+                my,
+                layer,
+                detail,
+                None,
+                pair,
+                target,
+                cl,
+                width=width,
+                length=total,
+                total=total,
+            )
         )
     return out
 
@@ -321,7 +369,7 @@ def _merge(sections: list[Section]) -> list[Section]:
     for same in groups.values():
         same.sort(key=lambda s: (natural(s.net), -s.length))
         nets = tuple(dict.fromkeys(s.net for s in same))
-        out.append(replace(same[0], nets=nets, length=max(s.length for s in same)))
+        out.append(replace(same[0], nets=nets, length=max(s.length for s in same), total=max(s.total for s in same)))
     return out
 
 

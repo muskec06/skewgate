@@ -146,6 +146,7 @@ class Report(BaseModel):
     extent: tuple[float, float, float, float] | None = None  # x0, y0, x1, y1 of the board's pads and tracks, mm
     notes: tuple[str, ...] = ()
     not_checked: tuple[str, ...] = ()  # what the run did not look at (skewgate.report.coverage)
+    missing_input: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)  # e.g. no stackup (D-310)
     devices: tuple[DeviceRow, ...] = ()  # per-DRAM rows of t1.skew (phase-27/03)
     margins: tuple[Margin, ...] = Field(default=(), exclude_if=lambda v: not v)  # every group against its limits
     layer_names: dict[str, str] = Field(default={}, exclude_if=lambda v: not v)  # the file's own, where they differ

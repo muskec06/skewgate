@@ -60,6 +60,7 @@ class DrcReport(BaseModel):
 
     kicad_version: str | None = None
     violations: tuple[DrcViolation, ...] = ()
+    excluded: int = 0  # violations that the project excludes, not among `violations`
 
 
 def find_kicad_cli() -> str | None:
@@ -114,19 +115,24 @@ def parse_drc(text: str) -> DrcReport:
     if units != "mm":
         raise DrcError(f"DRC report uses {units}, expected mm")
     found: list[DrcViolation] = []
+    excluded = 0
     for key in ("violations", "unconnected_items"):
         for raw in cast(list[Any], doc.get(key) or []):
             if isinstance(raw, dict):
-                found.append(_violation(cast(dict[str, Any], raw)))
+                item = cast(dict[str, Any], raw)
+                if item.get("excluded") is True:
+                    excluded += 1
+                else:
+                    found.append(_violation(item))
     version = doc.get("kicad_version")
-    return DrcReport(kicad_version=str(version) if version else None, violations=tuple(found))
+    return DrcReport(kicad_version=str(version) if version else None, violations=tuple(found), excluded=excluded)
 
 
 def run_drc(board_path: str | Path, exe: str = "kicad-cli", timeout: float = DEFAULT_TIMEOUT_S) -> DrcReport:
     """Run KiCad DRC on a board file and return the parsed report."""
     with tempfile.TemporaryDirectory(prefix="skewgate-drc-") as tmp:
         out = Path(tmp) / "drc.json"
-        cmd = [exe, "pcb", "drc", "--format", "json", "--severity-all", "--units", "mm"]
+        cmd = [exe, "pcb", "drc", "--format", "json", "--severity-all", "--units", "mm"]  # all: excluded ones too
         cmd += ["--output", str(out), str(board_path)]
         try:
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)

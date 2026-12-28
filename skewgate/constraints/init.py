@@ -1338,6 +1338,16 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 "family: versal, package_delays: <file>, source: ...}]`; until then the findings are warnings"
             )
         )
+    if includes and (board.stackup is None or board.stackup.made_up is not None):
+        what = "the stackup is the one KiCad fills in itself" if board.stackup else "the board has no stackup"
+        limits.append(
+            ToFill(
+                f"{what}: enter yours (KiCad: Board Setup > Physical Stackup); delays, impedance and via stubs "
+                "rest on it"
+            )
+        )
+    if includes and board.zones and all(z.fills is None for z in board.zones):
+        limits.append(ToFill("no zone is filled: fill them (KiCad: key B) and save, or no gap in a plane is seen"))
     if mask_lines := _mask_hint(board):
         lines += ["", *mask_lines]
         limits.append(

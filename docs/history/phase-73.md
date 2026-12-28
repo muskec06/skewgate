@@ -11,6 +11,13 @@
 
 ## Handoff notes
 
+### 01-pilot-board — done (c51bd98)
+- What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
+- Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
+- Run: git clone https://github.com/BerkeleyLab/Marble (tag v1.4.4), then `skewgate constraints init design/Marble.kicad_pcb --out <file>`
+- Decision: D-308
+- Open/problem: no byte was compared with its strobe, because the bus lies on two sheets; the findings of the first run are not judged yet
+
 ### 05-phase73-gate — done (872b7b2)
 - What exists: scripts/gate_phase73.py (`owners`, `limits`, `package`, `as_before`) -> evals/phase73_gate.json PASS; init `_reach`; phase report
 - Next step will use: the owner's choice; add 73 to `EARLY` in scripts/run_gates.py (at most 9 entries) when a phase 74 starts
