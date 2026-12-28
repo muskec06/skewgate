@@ -11,7 +11,7 @@ delay findings on the day the routing was done, the designers corrected 51 thems
 | 74/01 pilot-board | c51bd98 | Marble chosen; its files stay outside the repo |
 | 74/02 first-report | 68d3eb1 | a bus on several sheets and a DIMM socket are read right by init |
 | 74/03 design-history | 068f481 | 13 layouts of the board compared with what its designers changed |
-| 74/04a honest-reports | HASH | what the file lacks stands at the head; nothing is judged on made-up numbers |
+| 74/04a honest-reports | 92ce2b0 | what the file lacks stands at the head; nothing is judged on made-up numbers |
 
 ## Measurements
 | Metric | Value | Previous | Target |

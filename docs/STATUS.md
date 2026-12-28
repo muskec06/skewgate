@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
 | [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
 | [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
-| [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | HASH |
+| [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
 | [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | pending | |
 | [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04a-honest-reports — done (HASH)
+### 04a-honest-reports — done (92ce2b0)
 - What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
   impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.
 - Next step will use: `missing_input(board, constraints, runs)` for the package delays; report/causes.py, report/diff.py, report/baseline.py.
