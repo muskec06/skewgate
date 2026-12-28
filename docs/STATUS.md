@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; ask the owner: a pilot, another family, or stop (see "Next phase")
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-74/02-first-report](steps/phase-74/02-first-report.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-73-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
 
@@ -86,13 +86,17 @@ Rules: CLAUDE.md → "Session routine".
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
 | 73 | The right limits | 6 | done (gate PASS) |
+| 74 | Pilot: Marble | 5 | active |
 
-## Next phase — waits for the owner
+## Phase 74 — Pilot: Marble
 
-No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, with someone who
-reviews the findings, (b) another processor family (NXP i.MX 8M has 4 or more public boards, but its guides need an account on nxp.com and
-a look at its terms), or (c) stop here. The session that gets the answer writes the step files of phase 74 and its table here, and adds the
-decision to DECISIONS.md.
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | HASH |
+| [02-first-report](steps/phase-74/02-first-report.md) | pending | |
+| [03-design-history](steps/phase-74/03-design-history.md) | pending | |
+| [04-pilot-fixes](steps/phase-74/04-pilot-fixes.md) | pending | |
+| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | pending | |
 
 ## Open items
 
@@ -113,6 +117,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-pilot-board — done (HASH)
+- What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
+- Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
+- Run: git clone https://github.com/BerkeleyLab/Marble (tag v1.4.4), then `skewgate constraints init design/Marble.kicad_pcb --out <file>`
+- Decision: D-308
+- Open/problem: no byte was compared with its strobe, because the bus lies on two sheets; the findings of the first run are not judged yet
+
 ### 05-phase73-gate — done (872b7b2)
 - What exists: scripts/gate_phase73.py (`owners`, `limits`, `package`, `as_before`) -> evals/phase73_gate.json PASS; init `_reach`; phase report
 - Next step will use: the owner's choice; add 73 to `EARLY` in scripts/run_gates.py (at most 9 entries) when a phase 74 starts
@@ -126,10 +137,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package
 - Decision: none
 - Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.28.0; tier 1 of 247 public files differs in 4, all explained (CHANGELOG)
-
-### 03b-ddr5-pack — done (74e72ae)
-- What exists: rules/ddr5.yaml; init `DDR5_PACK`, `_ca_pack` (was `_lp_pack`), `_is_module`, `_clock_buses`; packs.py `shared_clock`, `_bits`; `Derive.bits`, `Group.trace_only` (also in lpddr5.yaml); tests/test_ddr5.py
-- Next step will use: CHANGELOG since 0.28.0: D-304 to D-307; the interim report docs/reports/2026-12-28-phase-73-interim.md
-- Run: uv run pytest -q tests/test_ddr5.py
-- Decision: D-307
-- Open/problem: 247 public files: init changes on one DDR5 board (two formats). No Versal board to try; DDR5 is not read by its balls; init's supply note names one net where a DDR5 board has VDD and VDDQ planes
