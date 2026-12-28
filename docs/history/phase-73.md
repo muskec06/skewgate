@@ -7,7 +7,7 @@
 | [03a-lpddr5-pack](../steps/phase-73/03a-lpddr5-pack.md) | done | 0f6adee |
 | [03b-ddr5-pack](../steps/phase-73/03b-ddr5-pack.md) | done | 74e72ae |
 | [04-release-0290](../steps/phase-73/04-release-0290.md) | done | 8b184e7 |
-| [05-phase73-gate](../steps/phase-73/05-phase73-gate.md) | done | HASH |
+| [05-phase73-gate](../steps/phase-73/05-phase73-gate.md) | done | 872b7b2 |
 
 ## Handoff notes
 

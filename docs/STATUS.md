@@ -113,7 +113,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase73-gate — done (HASH)
+### 05-phase73-gate — done (872b7b2)
 - What exists: scripts/gate_phase73.py (`owners`, `limits`, `package`, `as_before`) -> evals/phase73_gate.json PASS; init `_reach`; phase report
 - Next step will use: the owner's choice; add 73 to `EARLY` in scripts/run_gates.py (at most 9 entries) when a phase 74 starts
 - Run: python3 scripts/run_gates.py 73

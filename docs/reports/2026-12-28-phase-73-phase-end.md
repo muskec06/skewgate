@@ -12,7 +12,7 @@ what is next.
 | --- | --- | --- |
 | 73/01 to 73/03b | 7a4e726, 30244b5, 0f6adee, 74e72ae | owner of the memory, sources, LPDDR5 and DDR5 packs (interim report) |
 | 73/04 release-0290 | 8b184e7 | version 0.29.0 |
-| 73/05 phase73-gate | HASH | gate PASS |
+| 73/05 phase73-gate | 872b7b2 | gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |
