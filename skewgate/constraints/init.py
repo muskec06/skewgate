@@ -67,6 +67,7 @@ MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
 PLANE_TRACKS = 0.003  # or up to this share of the board under them: 22 nets on a ground plane of one board had 0.0019,
 # the layers written as mixed have 0.0038 to 0.030 (D-216)
+DRAM_PADS = 200  # a part with more is no memory (LPDDR4: 200)
 RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq-7000 PS controller, D-141)
 LP_PACK = "lpddr4"
@@ -122,7 +123,7 @@ FAMILIES = {
     ),
     "polarfire": Family(
         "Microchip PolarFire",
-        re.compile(r"(?<![A-Z0-9])MPFS?\d{3}", re.IGNORECASE),
+        re.compile(r"(?<![A-Z0-9])MPFS?\d{3}T", re.IGNORECASE),  # not NXP's power chips MPF5302, MPF0100
         None,
         POLARFIRE,
     ),
@@ -527,7 +528,8 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
     names = set(nets)
     files = [load_pack(find_pack(pk)).for_topology("dimm" if pk in dimms else "component") for pk, _ in packs]
     labels = bus_labels([(p, x) for p, (_, x) in zip(files, packs, strict=True)], nets)
-    for (_, prefix), p, label in zip(packs, files, labels, strict=True):
+    for (pack, prefix), p, label in zip(packs, files, labels, strict=True):
+        own = _bus_controller(board, pack, prefix, first)
         templates = {t.name: t for t in p.templates}
         found: list[str] = []
         missed: list[str] = []
@@ -535,7 +537,7 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
         for d in (d for d in p.derive if d.relative_to and "{lane}" in d.name and any(m.per for m in d.members)):
             for g in derive_groups(p, d, nets, prefix, label)[0]:
                 data = {n for n in nets if any(fnmatch.fnmatchcase(n, x) for x in g.nets)}
-                strobe = strobe_of(board, data, first) if g.relative_to is None else None
+                strobe = strobe_of(board, data, own) if g.relative_to is None else None
                 if strobe is None:
                     if g.relative_to is None:
                         missed.append(g.name)
@@ -543,7 +545,7 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
                 lane = next(k for k in range(len(nets)) if d.name.format(lane=k) + label == g.name)
                 more = {*strobe.pair, *([strobe.mask] if strobe.mask else [])}
                 out.nets |= more
-                out.endpoints[g.name] = (first, strobe.device)
+                out.endpoints[g.name] = (own, strobe.device)
                 members = sorted(data | (more - set(strobe.pair)))
                 out.lines += _group_lines(templates[d.template], g.name, members, strobe.base)
                 found.append(f"{g.name} {strobe.base}")
@@ -554,7 +556,7 @@ def _pin_lanes(board: Board, packs: list[tuple[str, str]], first: str, dimms: se
                         name = q.name.format(lane=lane) + label
                         old = pairs.get(name)
                         both = {*strobe.pair, *(old[2] if old else ())}
-                        pairs[name] = (templates[q.template], clock, both, (first, strobe.device))
+                        pairs[name] = (templates[q.template], clock, both, (own, strobe.device))
         for name, (template, clock, both, ends) in pairs.items():
             out.endpoints[name] = ends
             out.lines += _group_lines(template, name, sorted(both), None, clock)
@@ -575,6 +577,14 @@ def _controller(board: Board, pads: Counter[str]) -> str:
     return max(pads, key=lambda r: (r not in known and 2 * pads[r] >= most, pads[r]))
 
 
+def _bus_controller(board: Board, pack: str, prefix: str, first: str) -> str:
+    """`first`, or the part that has this bus where `first` has only others (D-304)."""
+    part = next((f for f in board.footprints if f.refdes == first), None)
+    nets = sorted(n.name for n in board.nets)
+    other = _other_controller(board, part, _lane_nets(pack, prefix, nets)) if part else None
+    return other.refdes if other else first
+
+
 def _supply_plane(
     board: Board, lane: set[str], roles: list[tuple[str, str, list[str]]]
 ) -> tuple[str, list[str]] | None:
@@ -585,7 +595,7 @@ def _supply_plane(
     supplies: Counter[str] = Counter()
     for ref in (r for r, _ in on.most_common(3)):
         pads = [p.net for p in board.pads if p.refdes == ref and p.net]
-        if len(pads) <= 200:  # a DRAM, not the controller
+        if len(pads) <= DRAM_PADS:  # a DRAM, not the controller
             supplies.update(n for n in pads if n not in lane and "GND" not in n.upper())
     net = min(supplies, key=lambda n: (-supplies[n], n), default=None)
     layers = [layer for layer, _, plane in roles if net in plane]
@@ -682,7 +692,8 @@ def _dimm_packs(board: Board, packs: list[tuple[str, str]], first: str) -> tuple
     sockets: dict[str, list[bool]] = defaultdict(list)
     for pack, prefix in packs:
         mine = _lane_nets(pack, prefix, names)
-        pads = Counter(p.refdes for p in board.pads if p.net in mine and p.refdes != first)
+        own = _bus_controller(board, pack, prefix, first)
+        pads = Counter(p.refdes for p in board.pads if p.net in mine and p.refdes != own)
         most = min(pads, key=lambda r: (-pads[r], r), default="")
         sockets[pack].append(_is_dimm(board, most))
     dimms = {k for k, v in sockets.items() if all(v) and "dimm" in load_pack(find_pack(k)).topologies}
@@ -717,6 +728,7 @@ def _tied_buses(
     files = [load_pack(find_pack(pack)).for_topology("dimm" if pack in dimms else "component") for pack, _ in packs]
     labels = bus_labels([(p, prefix) for p, (_, prefix) in zip(files, packs, strict=True)], sorted(board_nets))
     for (pack, prefix), p, label in zip(packs, files, labels, strict=True):
+        cpu = _bus_controller(board, pack, prefix, first)
         lane_groups: list[tuple[Group, Group, list[str]]] = []  # template, derived, nets
         shared: list[tuple[Group, Group, list[str]]] = []
         for d in p.derive:
@@ -725,14 +737,14 @@ def _tied_buses(
             for g in groups:
                 raw = [n for n in names if any(fnmatch.fnmatchcase(n, x) for x in g.nets)]
                 (lane_groups if any(m.lane_from for m in d.members) else shared).append((template, g, raw))
-        lane_refs = {r for _, _, raw in lane_groups for n in raw for r in refs[n]} - {first}
+        lane_refs = {r for _, _, raw in lane_groups for n in raw for r in refs[n]} - {cpu}
         lane_refs = lane_refs & known or lane_refs
         owner = {
             g.name: max(sorted(lane_refs), key=lambda r: sum(r in refs[n] for n in raw)) for _, g, raw in lane_groups
         }
         ends = sorted(set(owner.values()), key=_natural)
         for _, g, _ in lane_groups:
-            endpoints[g.name] = (first, owner[g.name])
+            endpoints[g.name] = (cpu, owner[g.name])
         for template, g, raw in lane_groups:
             ref = owner[g.name]
             here = [_tap(n, ref, chains, own) or n for n in raw]  # a cut data net: its part at the DRAM (D-229)
@@ -749,7 +761,7 @@ def _tied_buses(
                 written |= {n for n in raw if _tap(n, ref, chains, own) in reach}
                 # the pack also derives g.name when nets on the FPGA side have pin names: one DRAM takes its place
                 name = g.name if len(ends) == 1 and g.name in at_load else f"{g.name}_{ref}"
-                endpoints[name] = (first, ref)
+                endpoints[name] = (cpu, ref)
                 rel, clock = _tap(g.relative_to, ref, chains, own), _tap(g.clock, ref, chains, own)
                 lines += _group_lines(template, name, sorted(reach), rel, clock)
             if lost := [n for n in raw if n not in written]:
@@ -834,6 +846,31 @@ def _memory_owner(parts: list[tuple[str, Footprint]], lane: set[str]) -> tuple[s
     return next((p for p in cpus if any(pad.net in lane for pad in p[1].pads)), logic or next(iter(cpus), None))
 
 
+def _other_controller(board: Board, part: Footprint, lane: set[str]) -> Footprint | None:
+    """The part that has the data nets `lane` when `part`, which init knows, is not on them, not behind a series
+    resistor either (D-304). A memory is no controller: by its balls, as a DIMM socket or by its size."""
+    on = Counter(p.refdes for p in board.pads if p.net in lane)
+    reach = lane | {n for c in _chain_bases(board).values() if lane & {*c} for n in c}
+    if any(p.net in reach for p in part.pads):
+        return None
+    known = memories(board)
+    others = [
+        fp
+        for fp in board.footprints
+        if on[fp.refdes] >= MIN_DQ
+        and len(fp.pads) > DRAM_PADS
+        and fp.refdes not in known
+        and not _is_dimm(board, fp.refdes)
+    ]
+    return max(others, key=lambda fp: (on[fp.refdes], fp.refdes), default=None)
+
+
+def _bus_maker(board: Board, parts: list[tuple[str, Footprint]], lane: set[str]) -> tuple[str, Footprint] | None:
+    """The known part whose limits the bus with the nets `lane` gets."""
+    own = _memory_owner(parts, lane)
+    return None if own and _other_controller(board, own[1], lane) else own
+
+
 def _own_text(quoted: str, own: dict[str, str], real: set[str]) -> str:
     """A quoted net, glob of one net or pair base of the read names -> the board's own."""
     text = re.sub(r"\[([*?\[])\]", r"\1", quoted[1:-1].replace('\\"', '"').replace("\\\\", "\\"))
@@ -858,34 +895,43 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     parts = [(k, fp) for fp in board.footprints for k, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)]
     fpga = _memory_owner(parts, _lane_nets(*mem, wired) if mem else set())
     family = FAMILIES[fpga[0]] if fpga else None
+    other = _other_controller(board, fpga[1], _lane_nets(*mem, wired)) if mem and fpga and not forced else None
+    if other and family and family.processor:
+        fpga = family = None
+    maker = None if other else family  # whose limits the memory gets
     kind = "T2"  # memory type for the T2 group name
     if mem:
         kind = f"{mem[0].split('-')[-1].upper()}_T2"
-        vendor = family.memory.get(mem[0]) if family and not forced else None
-        if vendor and fpga and family:
+        vendor = maker.memory.get(mem[0]) if maker and not forced else None
+        if vendor and fpga and maker:
             notes.append(
-                f"memory pack {vendor}: {family.label} {fpga[1].refdes} found ({mem[0]} holds other vendors' values)"
+                f"memory pack {vendor}: {maker.label} {fpga[1].refdes} found ({mem[0]} holds other vendors' values)"
             )
             mem = (vendor, mem[1])
     bus_packs: list[tuple[str, str]] = []  # several buses or tie-cut trunks (D-141)
     if mem and not forced:
         prefixes = buses(wired)
         tied = {n for n in board.tie_chains() if any(x and n.startswith(x) for x in prefixes)}
-        ref = fpga[1].refdes if fpga else None
-        ddr3, ps_pack = (family.memory.get("ddr3", "ddr3"), family.ps_pack) if family else ("ddr3", None)
-        packs_of = [(_bus_pack(board, x, nets, ref, ddr3, ps_pack), x) for x in prefixes]
-        packs_of = [
-            (pk, x) for pk, x in packs_of if x == mem[1] or tied or pk in (PS_PACK, LP_PACK) or _has_addresses(x, nets)
-        ]
-        if family:
-            packs_of = [(family.memory.get(pk, pk), x) for pk, x in packs_of]
+        makers: dict[str, tuple[str, Footprint] | None] = {}
+        packs_of: list[tuple[str, str]] = []
+        for x in prefixes:
+            data = _lane_nets(LP_PACK if _command_bus(x, wired) else "ddr3", x, wired)
+            own = makers[x] = _bus_maker(board, parts, data)
+            f = FAMILIES[own[0]] if own else None
+            ddr3, ps_pack = (f.memory.get("ddr3", "ddr3"), f.ps_pack) if f else ("ddr3", None)
+            pk = _bus_pack(board, x, nets, own[1].refdes if own else None, ddr3, ps_pack)
+            if x == mem[1] or tied or pk in (PS_PACK, LP_PACK) or _has_addresses(x, nets):
+                packs_of.append((f.memory.get(pk, pk) if f else pk, x))
         for pk, x in packs_of:
             data = {n for n in nets if re.fullmatch(re.escape(x) + r"DQ\d+", n)}
-            if ps_pack and pk == ddr3 and fpga and data and on_processor(fpga[1], data) is None:
+            own = makers[x]
+            ps_pack = FAMILIES[own[0]].ps_pack if own else None
+            if ps_pack and own and pk == "ddr3" and data and on_processor(own[1], data) is None:
                 notes.append(
                     ToFill(
-                        f"bus {x or 'DQ'}: {ref} has no pin functions and a package not known here: its processor and "
-                        f"logic sides look alike, {pk} is used. Give --pack {ps_pack} if the memory is the processor's"
+                        f"bus {x or 'DQ'}: {own[1].refdes} has no pin functions and a package not known here: its "
+                        f"processor and logic sides look alike, {pk} is used. Give --pack {ps_pack} if the memory is "
+                        "the processor's"
                     )
                 )
         if tied or len(packs_of) > 1 or any(pk == PS_PACK for pk, _ in packs_of):  # else one bus, as before (D-141)
@@ -933,12 +979,17 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 "t1.skew die delay and t2.fpga_pins"
             )
         )
-        if mem and not forced:
+        if mem and not forced and not other:
             notes.append(
                 f"memory pack {mem[0]}: its limits are AMD's for its own memory controllers, and no such part was "
                 "found; compare them with the guide of your controller's maker"
             )
-    if fpga and family and family.amd and fpga[0] != "ultrascale" and LP_PACK in includes and not forced:
+    if mem and other:
+        notes.append(
+            f"memory pack {mem[0]}: the memory is on {other.refdes} ({other.value}), for which no pack has limits; "
+            "these are AMD's for its own memory controllers, compare them with the guide of its maker"
+        )
+    elif fpga and family and family.amd and fpga[0] != "ultrascale" and LP_PACK in includes and not forced:
         notes.append(
             f"memory pack {LP_PACK}: its limits are AMD's for the processor side of Zynq UltraScale+; compare them "
             f"with the guide for {fpga[1].refdes}"
@@ -1050,7 +1101,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     if lane and gnd:
         name = kind
         over = [gnd]
-        supply = _supply_plane(board, lane, roles) if not family or family.processor else None
+        supply = _supply_plane(board, lane, roles) if not maker or maker.processor else None
         if supply and family and any(p in ST_PACKS for p in includes):
             over.append(supply[0])
             notes.append(

@@ -10,6 +10,13 @@
 
 ## Handoff notes
 
+### 03-ti-boards — done (04bca73)
+- What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
+- Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303
+- Run: uv run pytest -q tests/test_ti_packs.py tests/test_adopt.py
+- Decision: D-302 (replaces part of D-301), D-303
+- Open/problem: 247 public files give the same tier-1 findings as before. An Altium import leaves areas without a fill where another area lies over them: t1.open_net reports them, true for the file. No public AM62x/AM62A LPDDR4 board
+
 ### 02-ti-packs — done (17a9de8)
 - What exists: rules/ti-{am62x-ddr4,am62x-lpddr4,am62a-lpddr4,am64x-lpddr4,j722s-lpddr4}.yaml, constraints/init.py `TI_PACKS` and 4 families, `Group.min_skew` (schema, t1.skew, exports), `_undecided` for ps, package delay file by pin function
 - Next step will use: `skewgate constraints init` on the 3 boards; `fpga:` entry with `package_delays` (pin,min_ps,max_ps)

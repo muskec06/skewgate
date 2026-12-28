@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; ask the owner: a pilot, a third processor family, or stop (see "Next phase")
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-73/02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-72-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 
@@ -85,13 +85,17 @@ Rules: CLAUDE.md → "Session routine".
 | 70 | Corners of IPC-2581 pads | 3 | done (gate PASS) |
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
+| 73 | The right limits | 5 | active |
 
-## Next phase — waits for the owner
+## Phase 73 — The right limits
 
-No phase is active. The owner chooses: (a) a pilot, one real board of a customer or of the owner taken through skewgate, (b) a third
-processor family (NXP i.MX 8M has 4 or more public boards, but its guides need an account on nxp.com and a look at its terms), or (c) stop
-here. Also open: whether ST's zips with the package lengths may be used, once their terms can be read. The session that gets the answer
-writes the step files of phase 73 and its table here, and adds the decision to DECISIONS.md.
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | HASH |
+| [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | pending | |
+| [03-lpddr5-pack](steps/phase-73/03-lpddr5-pack.md) | pending | |
+| [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
+| [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
 
 ## Open items
 
@@ -110,6 +114,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-memory-owner — done (HASH)
+- What exists: constraints/init.py `_other_controller`, `_bus_maker`, `_bus_controller`; `Family.part` of PolarFire needs the T; tests/test_memory_owner.py; phase 73 opened with five step files
+- Next step will use: docs/triage/pack-sources.md, a table like "Processors, second family"
+- Run: uv run pytest -q tests/test_memory_owner.py
+- Decision: D-304
+- Open/problem: init of 247 public files: one changes, the board with the wrong limits. A controller with 200 pads or fewer is not told from a memory that no table of balls knows; the known part is then kept. Boards outside the repo that were looked at before the phase: 14 layers with 7,900 micro and buried vias read and measured (32 nets within 0.16 mm of a walk of our own), LPDDR5 without a pack
+
 ### 05-phase72-gate — done (f0872db)
 - What exists: scripts/gate_phase72.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase72_gate.json PASS; gate_phase71.py `same_as(commit, fields)`; phase report
 - Next step will use: the owner's choice; `same_as` to hold the repo's boards against an older version
@@ -123,10 +134,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q -m package
 - Decision: none
 - Open/problem: tier 1 and 2 reports of the 9 repo boards equal those of 0.27.0 (findings, margins, not_checked); of the 247 public files only tier 1 was compared
-
-### 03-ti-boards — done (04bca73)
-- What exists: `Group.microstrip_factor`, `max_pair_skew` as a length (constraints/schema.py, checks/t1/skew.py `_as_stripline`); board/adopt.py `with_nets`, `Board.adopted`; board/shorts.py `drilled`; rules/ti-am62x-ddr4.yaml in mil
-- Next step will use: the counts in docs/triage/pack-sources.md "Seen on the three boards"; changes since 0.27.0 are D-300 to D-303
-- Run: uv run pytest -q tests/test_ti_packs.py tests/test_adopt.py
-- Decision: D-302 (replaces part of D-301), D-303
-- Open/problem: 247 public files give the same tier-1 findings as before. An Altium import leaves areas without a fill where another area lies over them: t1.open_net reports them, true for the file. No public AM62x/AM62A LPDDR4 board
