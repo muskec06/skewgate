@@ -528,6 +528,7 @@ class Derive(_Model):
     members: tuple[DeriveMember, ...] = Field(min_length=1)
     relative_to: str | None = None  # may use {lane}, {lane_name} and {prefix}; "a|b": first on the board; else dropped
     clock: str | None = None  # as relative_to; when none is on the board, clock and its lag limits are dropped
+    only_with_reference: bool = False  # no group when relative_to is not on the board (LPDDR5 without RDQS)
 
 
 class PackFile(ConstraintSet):

@@ -30,12 +30,18 @@ def _board(name: str = "/w{i}", channels: str = "AB", shared: bool = False, valu
 
 
 def _add(
-    b: BoardBuilder, name: str, channels: str = "AB", shared: bool = False, ref: str = "U2", cut: str = ""
+    b: BoardBuilder,
+    name: str,
+    channels: str = "AB",
+    shared: bool = False,
+    ref: str = "U2",
+    cut: str = "",
+    balls: Named = LPDDR4_BALLS,
 ) -> Named:
     """One memory and its controller. `name` may use {f}, the function, and {i}, a number; `shared`: one set of
     commands for both channels; nets of functions that start with `cut` have a series resistor."""
     net_of = dict[str, str]()
-    for i, (ball, f) in enumerate(LPDDR4_BALLS.items()):
+    for i, (ball, f) in enumerate(balls.items()):
         rail = {"VSS": "GND", "VDD": f[:4]}.get(f[:3])
         channel = re.search(r"_([AB])(?:_[PN])?$", f)
         if rail or not channel or channel[1] not in channels or f[:3] == "CS1" or f[:4] == "CKE1":
@@ -43,7 +49,7 @@ def _add(
             continue
         same = re.sub(r"_B(?=_|$)", "_A", f) if shared and f[0] == "C" else f
         stem, side = (same[:-2], same[-1]) if same[-2:] in ("_P", "_N") else (same, "")
-        number = list(LPDDR4_BALLS.values()).index(f"{stem}_P" if side else same)
+        number = list(balls.values()).index(f"{stem}_P" if side else same)
         shown = re.sub(r"_A$", "", stem) if shared and f[0] == "C" else stem
         net = name.format(f=shown, i=number) + (f"_{side}" if side else "")
         net_of[f] = net

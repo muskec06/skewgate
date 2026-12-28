@@ -25,6 +25,7 @@ def test_vivado_style_and_plain() -> None:
     assert parse_package_delays(VIVADO_STYLE) == {"A1": (100.5, 110.5), "A2": (150.0, 160.0)}
     assert parse_package_delays("A1,10,20\nA2,30,40\n") == {"A1": (10.0, 20.0), "A2": (30.0, 40.0)}
     assert parse_package_delays("pin,min_delay_ps,max_delay_ps\nB3,1,3\n") == {"B3": (1.0, 3.0)}
+    assert parse_package_delays("pin,min_ps,max_ps\nB3,1,3\n") == {"B3": (1.0, 3.0)}  # as init's notes write it
     with pytest.raises(PackageDelayError):
         parse_package_delays("Pin,Name\nA1,IO\n")
 

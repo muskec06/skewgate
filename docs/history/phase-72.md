@@ -10,6 +10,13 @@
 
 ## Handoff notes
 
+### 05-phase72-gate — done (f0872db)
+- What exists: scripts/gate_phase72.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase72_gate.json PASS; gate_phase71.py `same_as(commit, fields)`; phase report
+- Next step will use: the owner's choice; `same_as` to hold the repo's boards against an older version
+- Run: python3 scripts/run_gates.py 72
+- Decision: none
+- Open/problem: no phase 73 is written. Both sides of every limit of a pack in delays are tried with track in stripline alone, where the gate can work the delay out itself
+
 ### 04-release-0280 — done (5a200ac)
 - What exists: version 0.28.0, CHANGELOG, tests/data/findings-0.27.0.json (flyby-fixture, written by the code of 48550db), interim report
 - Next step will use: scripts/gate_phase71.py `limits`, `as_before` (OLD_COMMIT = 48550db), gate_phase58 `release`, `old_report`

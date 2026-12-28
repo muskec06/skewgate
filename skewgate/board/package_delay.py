@@ -33,7 +33,9 @@ def _columns(header: list[str]) -> tuple[int, int, int] | None:
     pin = next((i for i, n in enumerate(names) if n in _PIN), None)
 
     def find(word: str) -> int | None:
-        return next((i for i, n in enumerate(names) if word in n and ("delay" in n or "dly" in n)), None)
+        return next(
+            (i for i, n in enumerate(names) if n == f"{word}ps" or (word in n and ("delay" in n or "dly" in n))), None
+        )
 
     lo, hi = find("min"), find("max")
     if pin is None or lo is None or hi is None:

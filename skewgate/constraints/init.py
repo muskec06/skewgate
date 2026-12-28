@@ -42,7 +42,7 @@ from skewgate.board.delay import StackupDelays
 from skewgate.board.model import Board, Footprint
 from skewgate.constraints.balls import aliases, renamed
 from skewgate.constraints.lanes import strobe_of
-from skewgate.constraints.lpballs import lpddr4_aliases, lpddr4s, memories
+from skewgate.constraints.lpballs import lp_aliases, lpddr4s, lpddr5s, memories
 from skewgate.constraints.model import constraints_from_data
 from skewgate.constraints.packs import (
     bus_labels,
@@ -67,11 +67,13 @@ MAX_FOREIGN = 20
 PLANE_FOREIGN = 3  # up to this many other nets' tracks: still a plane (t2.layer_role reports them)
 PLANE_TRACKS = 0.003  # or up to this share of the board under them: 22 nets on a ground plane of one board had 0.0019,
 # the layers written as mixed have 0.0038 to 0.030 (D-216)
-DRAM_PADS = 200  # a part with more is no memory (LPDDR4: 200)
+DRAM_PADS = 200  # a part with more is no memory (LPDDR4: 200; the 315 balls of LPDDR5 are known)
 RANK_SHARE = 0.9  # a second rank holds at least this share of the first DRAM's lane pads
 PS_PACK = "zynq-ps-ddr3"  # a bus whose FPGA pads have PS_DDR pin functions (Zynq-7000 PS controller, D-141)
 LP_PACK = "lpddr4"
 LP_BITS = frozenset(range(6))  # CA0 to CA5
+LP5_PACK = "lpddr5"
+LP5_BITS = frozenset(range(7))  # CA0 to CA6, as on one half of a DDR5 RDIMM, which has no WCK
 POLARFIRE = {"ddr3": "polarfire-ddr3", "ddr4": "polarfire-ddr4", LP_PACK: "polarfire-lpddr4"}
 STM32MP2 = {k: f"stm32mp2-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
 STM32MP21 = {k: f"stm32mp21-{k}" for k in ("ddr3", "ddr4", LP_PACK)}
@@ -84,8 +86,8 @@ MAKER_PACKS = (
     *ST_PACKS,
     *TI_PACKS,
 )
-MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, PS_PACK, *MAKER_PACKS)
-AMD_PACKS = ("ddr3", "ddr4", LP_PACK)  # taken for a controller of any maker that has no pack of its own
+MEMORY_PACKS = ("ddr3", "ddr4", "ecp5-ddr3", "ultrascale-ddr3", LP_PACK, LP5_PACK, PS_PACK, *MAKER_PACKS)
+AMD_PACKS = ("ddr3", "ddr4", LP_PACK, LP5_PACK)  # taken for a controller of any maker that has no pack of its own
 
 
 @dataclass(frozen=True)
@@ -121,6 +123,7 @@ FAMILIES = {
         "ultrascale",
         {"ddr3": "ultrascale-ddr3"},
     ),
+    "versal": Family("AMD Versal", re.compile(r"X[ACQ]V[CEHMNPR]\d{4}", re.IGNORECASE), None, {}),
     "polarfire": Family(
         "Microchip PolarFire",
         re.compile(r"(?<![A-Z0-9])MPFS?\d{3}T", re.IGNORECASE),  # not NXP's power chips MPF5302, MPF0100
@@ -283,9 +286,10 @@ def memory_pack(nets: list[str], forced: str | None = None) -> tuple[str, str] |
         counts = {
             p: n for p, n in counts.items() if not _command_bus(p, nets) and (n >= 2 * MIN_DQ or _is_dram(p, nets))
         }
-        low = {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if n >= MIN_DQ and _command_bus(p, nets) == LP_BITS}
+        low = {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if n >= MIN_DQ and _lp_pack(p, nets)}
         if low and max(counts.values(), default=0) < MIN_DQ:
-            return LP_PACK, min(low, key=lambda p: (-low[p], p))
+            prefix = min(low, key=lambda p: (-low[p], p))
+            return _lp_pack(prefix, nets) or LP_PACK, prefix
     if not counts:
         return None
     enough = {p: n for p, n in counts.items() if n >= MIN_DQ} or counts
@@ -508,7 +512,7 @@ def _flyby(
 def buses(nets: list[str]) -> list[str]:
     """Net-name prefixes with at least MIN_DQ DQ nets, most first (several memory buses, D-141)."""
     counts = _dq_prefixes("ddr3", nets)
-    counts |= {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if _command_bus(p, nets) == LP_BITS}
+    counts |= {p: n for p, n in _dq_prefixes(LP_PACK, nets).items() if _lp_pack(p, nets)}
     return [p for p, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])) if n >= MIN_DQ]
 
 
@@ -593,9 +597,10 @@ def _supply_plane(
     supply (phase 49), and ST's do (AN5122 6.5.1, AN5692 7.4.1, AN5724 7.5.1; D-298)."""
     on = Counter(p.refdes for p in board.pads if p.net in lane)
     supplies: Counter[str] = Counter()
+    known = memories(board)
     for ref in (r for r, _ in on.most_common(3)):
         pads = [p.net for p in board.pads if p.refdes == ref and p.net]
-        if len(pads) <= DRAM_PADS:  # a DRAM, not the controller
+        if len(pads) <= DRAM_PADS or ref in known:  # a DRAM, not the controller
             supplies.update(n for n in pads if n not in lane and "GND" not in n.upper())
     net = min(supplies, key=lambda n: (-supplies[n], n), default=None)
     layers = [layer for layer, _, plane in roles if net in plane]
@@ -628,10 +633,22 @@ def _command_bus(prefix: str, nets: list[str]) -> frozenset[int]:
     return bits if bits >= LP_BITS and not _has_addresses(prefix, nets) else frozenset()
 
 
-def _on_lpddr4(board: Board, prefix: str, nets: list[str]) -> bool:
-    """Data nets of the prefix are those of an LPDDR4 memory, by its balls (they may have A0 to A15, as at AMD's PS)."""
-    data = {n for c in lpddr4s(board) for b in c.bytes for n in c.data(b)}
-    return sum(n in data and n.startswith(prefix) for n in nets) >= MIN_DQ
+def _lp_pack(prefix: str, nets: list[str]) -> str | None:
+    """The pack of an LPDDR4 or LPDDR5 bus by its command nets; LPDDR5 has WCK too."""
+    bits = _command_bus(prefix, nets)
+    if bits == LP5_BITS and any(n.startswith(f"{prefix}WCK") for n in nets):
+        return LP5_PACK
+    return LP_PACK if bits == LP_BITS else None
+
+
+def _lp_by_balls(board: Board, prefix: str, nets: list[str]) -> str | None:
+    """The pack of the LPDDR memory that has the data nets of the prefix, by its balls (they may have A0 to A15, as at
+    AMD's PS)."""
+    for pack, chips in ((LP_PACK, lpddr4s(board)), (LP5_PACK, lpddr5s(board))):
+        data = {n for c in chips for b in c.bytes for n in c.data(b)}
+        if sum(n in data and n.startswith(prefix) for n in nets) >= MIN_DQ:
+            return pack
+    return None
 
 
 def _common(names: list[str]) -> str:
@@ -673,11 +690,11 @@ def _tap(base: str | None, ref: str, chains: dict[str, tuple[str, ...]], refs: d
 
 
 def _bus_pack(board: Board, prefix: str, nets: list[str], fpga_ref: str | None, ddr3: str, ps_pack: str | None) -> str:
-    """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the bus's DQ nets are on the FPGA's PS_DDR pins, lpddr4 for
-    an LPDDR4 memory or its command nets, else ddr4 when the bus has BG<n>/ACT nets, else `ddr3` (the vendor's
+    """`ps_pack` (Zynq-7000: zynq-ps-ddr3) when the bus's DQ nets are on the FPGA's PS_DDR pins, lpddr4 or
+    lpddr5 for such a memory or its command nets, else ddr4 when the bus has BG<n>/ACT nets, else `ddr3` (the vendor's
     DDR3 pack)."""
-    if _command_bus(prefix, nets) == LP_BITS or _on_lpddr4(board, prefix, nets):
-        return LP_PACK
+    if low := _lp_pack(prefix, nets) or _lp_by_balls(board, prefix, nets):
+        return low
     rx = re.compile(re.escape(prefix) + r"DQ\d+")
     fpga = next((f for f in board.footprints if f.refdes == fpga_ref), None) if ps_pack else None
     if ps_pack and fpga and on_processor(fpga, {n for n in nets if rx.fullmatch(n)}):
@@ -818,7 +835,7 @@ def build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRes
     spec = resolve(constraints_from_data(yaml.safe_load(result.text)), board)[0].spec
     given = tuple(p for v in spec.prefixes.values() for p in ((v,) if isinstance(v, str) else v))
     names, notes = aliases(board, spec.groups, given)
-    more, low_notes = lpddr4_aliases(board, spec.groups, given)
+    more, low_notes = lp_aliases(board, spec.groups, given)
     if {*names.values()} & {*more.values()}:  # DDR_ for both: a DDR3 or DDR4 bus beside an LPDDR4 one
         more = {n: re.sub(r"([^/]*)$", r"LP\1", a, count=1) for n, a in more.items()}
     names, notes = names | more, [*notes, *low_notes]
@@ -887,11 +904,17 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
     pads_on = Counter(p.net for p in board.pads)
     wired = [n for n in nets if pads_on[n] > 1]  # a controller's unused DQ16 is no bus
     mem = memory_pack(wired, forced)
-    sdr = mem is not None and not forced and mem[0] != LP_PACK and not _strobed(wired) and not memories(board)
+    sdr = (
+        mem is not None
+        and not forced
+        and mem[0] not in (LP_PACK, LP5_PACK)
+        and not _strobed(wired)
+        and not memories(board)
+    )
     if sdr:
         mem = None
-    if mem and not forced and _on_lpddr4(board, mem[1], wired):
-        mem = (LP_PACK, mem[1])
+    if mem and not forced and (low := _lp_by_balls(board, mem[1], wired)):
+        mem = (low, mem[1])
     parts = [(k, fp) for fp in board.footprints for k, f in FAMILIES.items() if f.part.search(fp.value + fp.lib_id)]
     fpga = _memory_owner(parts, _lane_nets(*mem, wired) if mem else set())
     family = FAMILIES[fpga[0]] if fpga else None
@@ -920,7 +943,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             f = FAMILIES[own[0]] if own else None
             ddr3, ps_pack = (f.memory.get("ddr3", "ddr3"), f.ps_pack) if f else ("ddr3", None)
             pk = _bus_pack(board, x, nets, own[1].refdes if own else None, ddr3, ps_pack)
-            if x == mem[1] or tied or pk in (PS_PACK, LP_PACK) or _has_addresses(x, nets):
+            if x == mem[1] or tied or pk in (PS_PACK, LP_PACK, LP5_PACK) or _has_addresses(x, nets):
                 packs_of.append((f.memory.get(pk, pk) if f else pk, x))
         for pk, x in packs_of:
             data = {n for n in nets if re.fullmatch(re.escape(x) + r"DQ\d+", n)}
@@ -943,8 +966,8 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         includes.append(mem[0])
     else:
         starts = sorted({m[1] for n in wired if (m := re.fullmatch(r"(.*?)CA(?:_?[A-D])?0(?:_[A-D])?", n))})
-        if low := [p for p in starts if _command_bus(p, wired)]:
-            shown = ", ".join(f"{p}CA0 to CA{max(_command_bus(p, wired))}" for p in low)
+        if buses_of := [p for p in starts if _command_bus(p, wired)]:
+            shown = ", ".join(f"{p}CA0 to CA{max(_command_bus(p, wired))}" for p in buses_of)
             notes.append(
                 ToFill(
                     f"no memory pack: {shown} are the command nets of an LPDDR or DDR5 memory for which no pack has "
@@ -993,6 +1016,15 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         notes.append(
             f"memory pack {LP_PACK}: its limits are AMD's for the processor side of Zynq UltraScale+; compare them "
             f"with the guide for {fpga[1].refdes}"
+        )
+    elif fpga and fpga[0] != "versal" and family and family.amd and LP5_PACK in includes and not forced:
+        notes.append(
+            f"memory pack {LP5_PACK}: its limits are AMD's for Versal; compare them with the guide for {fpga[1].refdes}"
+        )
+    elif fpga and fpga[0] == "versal" and not forced and (older := [p for p in includes if p in ("ddr3", "ddr4")]):
+        notes.append(
+            f"memory pack {', '.join(older)}: its limits are those of UG583 for older parts; UG863, the guide for "
+            f"{fpga[1].refdes}, has its own for this memory"
         )
     elif fpga and family and not family.amd and not forced and (ours := [p for p in includes if p in AMD_PACKS]):
         notes.append(
@@ -1187,6 +1219,15 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             ToFill(
                 f"fpga {fpga[1].refdes if fpga else ''}: its pads store die lengths, which count in ps only with "
                 "die_length_ps_per_mm (the commented entry at the end); without it t1.skew judges the board part alone"
+            )
+        )
+    if fpga and fpga[0] == "versal" and LP5_PACK in includes:
+        limits.append(
+            ToFill(
+                f"{fpga[1].refdes}: no package delays; AMD's limits for LPDDR5 count the package (UG863). Export them "
+                "from Vivado (File > Export > Export I/O Ports, CSV) and add `fpga: [{name: FPGA, refdes: "
+                f"{fpga[1].refdes}, "
+                "family: versal, package_delays: <file>, source: ...}]`; until then the findings are warnings"
             )
         )
     if mask_lines := _mask_hint(board):

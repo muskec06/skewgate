@@ -1,0 +1,200 @@
+# LPDDR5 and LPDDR5X rule pack for AMD Versal (point to point, two channels per device).
+# Values read from the text of UG863 v1.12 on docs.amd.com (phase-73/02 and 73/03a, D-305 and D-306).
+version: 1
+pack:
+  name: lpddr5
+  title: LPDDR5/5X SDRAM (point to point), AMD Versal
+  notes:
+    - "Values are AMD's for Versal; for another controller they are the closest published limits, not its vendor's."
+    - "Skew is the signal's delay minus its target's. UG863 does not write this down for LPDDR5; its DDR4 example (both limits negative: the clock is longer than the addresses) says so."
+    - "The skew limits count the package of the Versal part, never the memory's. Without package delays the board part alone is judged, and its findings are warnings (D-297)."
+    - "The length limits are for the PCB trace; a die length stored on the pads would be added to it."
+    - "Not checked: blind or back-drilled vias, which UG863 requires for every LPDDR5 interface (Required Memory Routing Guidelines for All Interfaces, item 6), at most 2 vias per data, WCK or RDQS net, one internal layer per byte, and the spacing between traces in heights above the reference."
+    - "Net names: [prefix_]DQ<bit>_A, DMI<lane>_A, WCK<lane>_A_P/_N or WCK<lane>_T_A/_C_A, RDQS<lane> as WCK, CA<n>_A, CS<n>_A, CK_A_P/_N or CK_T_A/_C_A, the same with _B for the second channel."
+    - "A command net that both channels share is checked once, against the first channel's clock or the one clock there is. RESET_n and ZQ are not timed."
+
+templates:
+  - name: dq_lane
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 50 ps          # DQ, DMI to WCK of the byte, +/-
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Data to WCK -50 to +50 ps"}
+  - name: dq_read
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 80 ps          # DQ, DMI later than RDQS of the byte
+    min_skew: 0 ps           # and never earlier
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Data to RDQS 0 to +80 ps"}
+  - name: addr
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 50 ps          # CA to CK of the channel, +/-
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Address to Clock -50 to +50 ps"}
+  - name: cs
+    nets: ["<template>"]
+    with_package: true
+    max_skew: 20 ps          # CS to CK of the channel, +/-
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, Command to Clock -20 to +20 ps"}
+  - name: diff_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 2 ps
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for CAC and CK signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, CK_T and CK_C 0 to 2 ps"}
+  - name: wck_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: {value: 2 ps, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, WCK_T and WCK_C 0 to 2 ps"}}
+    clock: "<template>"  # set by derive
+    min_clock_lag: -50 ps
+    max_clock_lag: 50 ps
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, WCK to Clock -50 to +50 ps"}
+  - name: rdqs_pair
+    nets: ["<template>"]
+    with_package: true
+    pairs: true
+    max_pair_skew: 2 ps
+    max_delay: {value: 2000 mil, source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, maximum PCB trace length for data signals"}}
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Timing Constraint Rules for LPDDR5/5x Signals, Table 1, RDQS_T and RDQS_C 0 to 2 ps"}
+
+derive:
+  - template: dq_lane
+    name: "DQ_lane{lane}_A"
+    relative_to: "{prefix}WCK{lane}_A|{prefix}WCK_A{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_A', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_A(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_A(?P<lane>\d)'}
+  - template: dq_lane
+    name: "DQ_lane{lane}_B"
+    relative_to: "{prefix}WCK{lane}_B|{prefix}WCK_B{lane}"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_B', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_B(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_B(?P<lane>\d)'}
+  - template: dq_read
+    name: "DQ_lane{lane}_A_read"
+    relative_to: "{prefix}RDQS{lane}_A|{prefix}RDQS_A{lane}"
+    only_with_reference: true
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_A', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_A(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_A(?P<lane>\d)'}
+  - template: dq_read
+    name: "DQ_lane{lane}_B_read"
+    relative_to: "{prefix}RDQS{lane}_B|{prefix}RDQS_B{lane}"
+    only_with_reference: true
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ(?P<bit>\d+)_B', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DQ_B(?P<bit>\d+)', lane_from: bit, per: 8}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?(?P<lane>\d)_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)DMI?_B(?P<lane>\d)'}
+  - template: addr
+    name: "ADDR_A"
+    relative_to: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CA\d_A', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)CA_A\d', lane_from: null}
+  - template: addr
+    name: "ADDR_B"
+    relative_to: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CA\d_B', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)CA_B\d', lane_from: null}
+  - template: addr
+    name: "ADDR"
+    relative_to: "{prefix}CK|{prefix}CK0|{prefix}CK_A|{prefix}CK0_A|{prefix}CLK|{prefix}CLK0|{prefix}CLK_A"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CA\d', lane_from: null}
+  - template: cs
+    name: "CS_A"
+    relative_to: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CS\d?(?:_N)?_A', lane_from: null}
+  - template: cs
+    name: "CS_B"
+    relative_to: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CS\d?(?:_N)?_B', lane_from: null}
+  - template: cs
+    name: "CS"
+    relative_to: "{prefix}CK|{prefix}CK0|{prefix}CK_A|{prefix}CK0_A|{prefix}CLK|{prefix}CLK0|{prefix}CLK_A"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)CS\d?(?:_N)?', lane_from: null}
+  - template: wck_pair
+    name: "WCK{lane}_A_pair"
+    clock: "{prefix}CK_A|{prefix}CK0_A|{prefix}CK0|{prefix}CK|{prefix}CLK_A|{prefix}CLK0|{prefix}CLK"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK(?P<lane>\d)_A(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK(?P<lane>\d)_?[PNTCpntc]_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK_A(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: wck_pair
+    name: "WCK{lane}_B_pair"
+    clock: "{prefix}CK_B|{prefix}CK0_B|{prefix}CK1|{prefix}CK|{prefix}CK0|{prefix}CLK_B|{prefix}CLK1|{prefix}CLK|{prefix}CLK0"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK(?P<lane>\d)_B(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK(?P<lane>\d)_?[PNTCpntc]_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)WCK_B(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: rdqs_pair
+    name: "RDQS{lane}_A_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS(?P<lane>\d)_A(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS(?P<lane>\d)_?[PNTCpntc]_A'}
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS_A(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: rdqs_pair
+    name: "RDQS{lane}_B_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS(?P<lane>\d)_B(?:_[PNTCpntc]|[PN]|\+|-)'}
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS(?P<lane>\d)_?[PNTCpntc]_B'}
+      - {regex: '(?P<prefix>(?:.*?_)?)RDQS_B(?P<lane>\d)(?:_[PNTCpntc]|[PN]|\+|-)'}
+  - template: diff_pair
+    name: "CK_pair"
+    members:
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?(?:_[AB])?(?:_[PNTCpntc]|[PN]|\+|-)', lane_from: null}
+      - {regex: '(?P<prefix>(?:.*?_)?)(?:CK|CLK)\d?_?[PNTCpntc]_[AB]', lane_from: null}
+
+impedance:
+  - name: lpddr5-single-ended
+    layers: ["*.Cu"]
+    target: 40 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, CAC and data signals 40 ohm +/-10 %"}
+  - name: lpddr5-breakout
+    layers: ["*.Cu"]
+    breakout: 1 mm
+    target: 45.5 ohm
+    tolerance: 20.9 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, note 2: up to 55 ohm under adaptive SoC or DRAM devices, with tolerances; one band from the main line's lower end; 'under' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}
+  - name: lpddr5-differential
+    layers: ["*.Cu"]
+    differential: true
+    target: 75 ohm
+    tolerance: 10 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, CK, WCK and RDQS 75 ohm +/-10 %"}
+  - name: lpddr5-differential-breakout
+    layers: ["*.Cu"]
+    differential: true
+    breakout: 1 mm
+    target: 83.75 ohm
+    tolerance: 19.4 %
+    verified: true
+    source: {document: AMD UG863 Versal Adaptive SoC PCB Design User Guide, revision: "v1.12 (2026-06-16)", section: "Physical Design Rules for LPDDR5/5x Signals, Table 1, note 2: up to 100 ohm under adaptive SoC or DRAM devices, with tolerances; one band from the main line's lower end; 'under' = within 1 mm of an endpoint pad (skewgate screening, D-065)"}

@@ -234,7 +234,8 @@ Pages: [LPDDR5 skew](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Timing
 [rules for all memories](https://docs.amd.com/r/en-US/ug863-versal-pcb-design/Required-Memory-Routing-Guidelines-for-All-Interfaces).
 
 - The sign is not written on the two skew pages. The page of rules for all memories speaks of the "relative delay to the target", and its DDR4
-  example (both limits negative: the clock is the longer one) fits a minus b. Read the page again before the pack is written.
+  example (both limits negative: the clock is the longer one) fits a minus b. Read again in 73/03a: no sentence gives a
+  formula; that example and "CK having a skew of -149 ps to the DQS" are what a minus b rests on.
 - LPDDR5 has two references per byte, WCK and RDQS: two groups with the same data nets.
 - Blind or back-drilled vias are required for LPDDR5 (rule 6). No check looks at via stubs; the pack must say so.
 
@@ -247,6 +248,11 @@ Public boards, all outside the repo:
 | antmicro ddr5-testbed, Apache-2.0 | DDR5, 82 balls | none: edge connector | the memory's balls |
 | antmicro sodimm-ddr5-tester, Apache-2.0 | DDR5 SO-DIMM slot | Kintex-7 | DIMM limits |
 | antmicro ddr5-tester, Apache-2.0 | DDR5 RDIMM slot | Artix UltraScale+ | DIMM limits |
+
+The pack on these boards (73/03a), on the RK3576 module: found by its balls; every byte, CA, CS and pair is within UG863's limits except
+data to RDQS, where 24 of 36 nets are up to 29 ps earlier than their RDQS (limit 0; the package is not known, so warnings). The other
+findings on memory nets are gaps over ground, on layers that lie directly on other signal layers, and widths off 40 or 75 ohm.
+On the testbed one RDQS pair is 0.5 mm over 2000 mil.
 
 No open KiCad board with a Versal part and one of these memories was found. The first two boards name all 74 signal balls of the LPDDR5
 package alike, so two independent designs agree on the table of balls.

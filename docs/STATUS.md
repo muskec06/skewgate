@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-73/03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-73/03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-28-phase-72-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 
@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-memory-owner](steps/phase-73/01-memory-owner.md) | done | 7a4e726 |
 | [02-lpddr5-sources](steps/phase-73/02-lpddr5-sources.md) | done | 30244b5 |
-| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | pending | |
+| [03a-lpddr5-pack](steps/phase-73/03a-lpddr5-pack.md) | done | HASH |
 | [03b-ddr5-pack](steps/phase-73/03b-ddr5-pack.md) | pending | |
 | [04-release-0290](steps/phase-73/04-release-0290.md) | pending | |
 | [05-phase73-gate](steps/phase-73/05-phase73-gate.md) | pending | |
@@ -115,6 +115,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03a-lpddr5-pack — done (HASH)
+- What exists: rules/lpddr5.yaml; constraints/lpballs.py `Kind`, `LpDram`, `LPDDR5_BALLS`, `lpddr5s`, `lp_aliases`; init `_lp_pack`, `_lp_by_balls`, family `versal`; `Derive.only_with_reference`; tests/test_lpddr5.py
+- Next step will use: `_command_bus` (CA0 to CA12 or, on an RDIMM half, CA0 to CA6 without WCK), ddr4.yaml's `topologies`, the UG863 DDR5 table in docs/triage/pack-sources.md
+- Run: uv run pytest -q tests/test_lpddr5.py
+- Decision: D-306
+- Open/problem: 247 public files: init changes on the one LPDDR5 board alone. A package file headed `pin,min_ps,max_ps`, as init's notes write it, was refused; fixed. No Versal board to try; via stubs are not checked though UG863 asks for blind or back-drilled vias
+
 ### 02-lpddr5-sources — done (30244b5)
 - What exists: docs/triage/pack-sources.md "LPDDR5 and DDR5"; step 03 split into 03a and 03b
 - Next step will use: that table; constraints/lpballs.py `table`; the balls from the computer module and antmicro/lpddr5-testbed (74 of 74 signal balls agree)
@@ -128,10 +135,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_memory_owner.py
 - Decision: D-304
 - Open/problem: init of 247 public files: one changes, the board with the wrong limits. A controller with 200 pads or fewer is not told from a memory that no table of balls knows; the known part is then kept. Boards outside the repo that were looked at before the phase: 14 layers with 7,900 micro and buried vias read and measured (32 nets within 0.16 mm of a walk of our own), LPDDR5 without a pack
-
-### 05-phase72-gate — done (f0872db)
-- What exists: scripts/gate_phase72.py (`limits`, `package`, `parts`, `as_before`) -> evals/phase72_gate.json PASS; gate_phase71.py `same_as(commit, fields)`; phase report
-- Next step will use: the owner's choice; `same_as` to hold the repo's boards against an older version
-- Run: python3 scripts/run_gates.py 72
-- Decision: none
-- Open/problem: no phase 73 is written. Both sides of every limit of a pack in delays are tried with track in stripline alone, where the gate can work the delay out itself

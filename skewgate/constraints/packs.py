@@ -161,6 +161,8 @@ def derive_groups(
         rel = None
         if derive.relative_to:
             rel, options = pick(derive.relative_to)
+            if rel is None and derive.only_with_reference:
+                continue
             if rel is None and template.max_skew is not None:
                 notes.append(f"{pack.pack.name}: {name} has no {' or '.join(options)} on the board; window skew used")
         update: dict[str, object] = {"name": name, "nets": tuple(_escape(n) for n in sorted(lanes[lane]))}
