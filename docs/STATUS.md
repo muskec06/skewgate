@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-75/04-release-0310](steps/phase-75/04-release-0310.md)
-**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-75/05-phase75-gate](steps/phase-75/05-phase75-gate.md)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-29-phase-74-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
@@ -96,7 +96,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
 | [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
 | [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | 7fdf120 |
-| [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
+| [04-release-0310](steps/phase-75/04-release-0310.md) | done | HASH |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
 
 ## Open items
@@ -119,6 +119,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 04-release-0310 — done (HASH)
+- What exists: version 0.31.0 (not published), CHANGELOG, tests/data/findings-0.30.0.json written by the code of 0.30.0.
+- Next step will use: scripts/gate_phase74.py as the pattern; OLD_COMMIT 258ded1 (0.30.0); `gate_phase71.same_as`; the rates' numbers written again from UG586, UG583 and UG933; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries).
+- Run: uv run skewgate --version
+- Result: 247 public files (tier 1, 21 not usable) and nine boards (tier 2): no finding, margin or "not checked" line differs from 0.30.0.
+- Open/problem: gates 5 and 8 to 74 have to run again, the code changed.
+
 ### 03-ask-for-the-rate — done (7fdf120)
 - What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
 - Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
@@ -133,10 +140,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_data_rate.py
 - Decision: D-314 (Zynq-7000 PS: the DDR3L tables).
 - Open/problem: UG583 Appendix B does not name Spartan UltraScale+ or plain UltraScale; the ddr4 pack says so. No table for LPDDR4.
-
-### 01-ddr3-rate — done (4efac47)
-- What exists: `DataRate`, `Derating`, `PackFile.for_rate` (constraints/schema.py), used in packs.py `resolve`; `derating` with Tables 68 and 69 in rules/ddr3.yaml.
-- Next step will use: `derating:` in a pack (templates, memory columns, FPGA rating -> actual rate -> row); UG583 v1.29 Appendix B, Tables 157 to 160.
-- Run: uv run pytest -q tests/test_data_rate.py
-- Decision: D-313.
-- Open/problem: UG583 also has the 2133 rating for DDR3; its 1600/1600 value is 10 ps, UG586's 5 ps. The 30 rows of UG586 were compared by a program.

@@ -3,6 +3,23 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.31.0 — 2026-12-29
+
+Phase 75 (not published to a package index, D-093). AMD's skew limits follow the rate the memory runs at. Nothing changes for constraints that do
+not give it: a tier 1 run over 247 board files, 21 of them not usable, and a tier 2 run over the nine boards of the repository give the same
+findings with 0.30.0 and with this version (KiCad's own DRC left out; constraints written by each version's init where a file has none).
+
+### Added
+
+- `data_rate: {<pack>: {fpga, memory, actual}}` in constraints.yaml: skew limits from the maker's table for that rate, for ddr3 (UG586), ddr4 and
+  ultrascale-ddr3 (UG583) and zynq-ps-ddr3 (UG933, its DDR3L tables) (D-313, D-314).
+- Without it a `MISSING:` line says how many t1.skew findings are within what the table allows at some lower rate; `constraints init` writes the
+  entry as a comment to fill in for AMD parts (D-315).
+
+### Changed
+
+- Groups of a board that carry a pack's own limit and source, as init writes them per fly-by device, follow `data_rate` (D-315).
+
 ## 0.30.0 — 2026-12-28
 
 Phase 74 (not published to a package index, D-093). What a pilot board, BerkeleyLab's Marble, showed about the report. A tier 1 run over 247
