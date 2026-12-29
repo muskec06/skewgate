@@ -11,7 +11,7 @@ change. On the pilot board that is every skew finding: 76 delay findings at 1600
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 75/01 to 75/04 | 4efac47, d28937b, 7fdf120, e4fa59e | the tables, init and the head of the report, version 0.31.0 (interim report) |
-| 75/05 phase75-gate | HASH | gate PASS |
+| 75/05 phase75-gate | 59ee432 | gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |

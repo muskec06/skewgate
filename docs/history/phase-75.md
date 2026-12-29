@@ -6,7 +6,7 @@
 | [02-ultrascale-rate](../steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
 | [03-ask-for-the-rate](../steps/phase-75/03-ask-for-the-rate.md) | done | 7fdf120 |
 | [04-release-0310](../steps/phase-75/04-release-0310.md) | done | e4fa59e |
-| [05-phase75-gate](../steps/phase-75/05-phase75-gate.md) | done | HASH |
+| [05-phase75-gate](../steps/phase-75/05-phase75-gate.md) | done | 59ee432 |
 
 ## Handoff notes
 

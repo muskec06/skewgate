@@ -117,7 +117,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase75-gate — done (HASH)
+### 05-phase75-gate — done (59ee432)
 - What exists: scripts/gate_phase75.py (`tables`, `both_sides`, `asked`, `init_asks`, `as_before`) -> evals/phase75_gate.json PASS; phase report; a
   draft letter to the pilot board's designers, outside the repo, not sent (D-308).
 - Next step will use: the owner's choice; add 75 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 71 to 74).
