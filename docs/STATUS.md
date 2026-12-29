@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
-| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | HASH |
+| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
 | [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | pending | |
 | [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-ultrascale-rate — done (HASH)
+### 02-ultrascale-rate — done (d28937b)
 - What exists: `derating` in rules/ddr4.yaml, ultrascale-ddr3.yaml (UG583 Appendix B) and zynq-ps-ddr3.yaml (UG933 Appendix A); docs/triage/pack-sources.md "Limits per data rate".
 - Next step will use: `PackFile.derating` (non-empty: the pack can take `data_rate`); the note "skew limits for the highest rate" in packs.py `resolve`.
 - Run: uv run pytest -q tests/test_data_rate.py
