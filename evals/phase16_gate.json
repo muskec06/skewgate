@@ -1,6 +1,6 @@
 {
   "concurrent_drc": {
-    "findings": 293,
+    "findings": 281,
     "kicad_drc": "ok",
     "pass": true,
     "same_checks": true,
@@ -40,7 +40,7 @@
     "kicad_cli": true,
     "kicad_drc_in_t1_report": false,
     "pass": true,
-    "process_wall_s": 3.2,
+    "process_wall_s": 2.8,
     "runtimes_t1_wall_s": 6.0
   }
 }

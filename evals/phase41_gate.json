@@ -60,9 +60,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 7.5,
+        "seconds": 5.2,
         "walls_s": [
-          7.5
+          5.2
         ]
       },
       "butterstick": {
@@ -78,9 +78,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 19.2,
+        "seconds": 12.7,
         "walls_s": [
-          19.2
+          12.7
         ]
       },
       "data-center-dram-tester": {
@@ -96,9 +96,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 6.6,
+        "seconds": 4.0,
         "walls_s": [
-          6.6
+          4.0
         ]
       },
       "zynq7020-som": {
@@ -114,9 +114,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 3.1,
+        "seconds": 2.7,
         "walls_s": [
-          3.1
+          2.7
         ]
       },
       "zynq7035-som": {
@@ -132,9 +132,9 @@
           ]
         ],
         "pass": true,
-        "seconds": 16.4,
+        "seconds": 11.8,
         "walls_s": [
-          16.4
+          11.8
         ]
       }
     },
@@ -142,30 +142,30 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.29.0",
+    "cli": "skewgate 0.30.0",
     "entry_0_5_0": true,
     "entry_0_8_0": true,
     "pass": true,
-    "pyproject": "0.29.0",
+    "pyproject": "0.30.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.63s"
+    "wheel": "1 passed in 13.27s"
   },
   "times": {
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.6,
-      "reference_mask_range": 6.5,
-      "zynq7035-som_mask_range": 6.8
+      "reference": 2.9,
+      "reference_mask_range": 3.8,
+      "zynq7035-som_mask_range": 5.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.1,
+    "t2_wall_s": 8.3,
     "t2_walls_s": [
-      12.1
+      8.3
     ]
   },
   "tolerance": {
-    "note": "impedance: 7 trace and 3 pair cross-section(s) solved, 3 outside the tolerance; mask thickness 0.0127 to 0.0254 mm on 6 of them: 0 finding(s) do not hold over all of it",
+    "note": "impedance: 7 trace and 3 pair cross-section(s) solved, 3 outside the tolerance, 2 of them listed without a verdict; mask thickness 0.0127 to 0.0254 mm on 6 of them: 0 finding(s) do not hold over all of it",
     "pass": true,
     "same_findings": true,
     "spans_ohm": {

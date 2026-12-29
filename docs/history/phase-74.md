@@ -1,0 +1,33 @@
+# Phase 74 — Pilot: Marble
+
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-pilot-board](../steps/phase-74/01-pilot-board.md) | done | c51bd98 |
+| [02-first-report](../steps/phase-74/02-first-report.md) | done | 68d3eb1 |
+| [03-design-history](../steps/phase-74/03-design-history.md) | done | 068f481 |
+| [04a-honest-reports](../steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
+| [04b-readable-reports](../steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
+| [05-phase74-gate](../steps/phase-74/05-phase74-gate.md) | done | HASH |
+
+## Handoff notes
+
+### 03-design-history — done (068f481)
+- What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
+- Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)
+- Run: kicad-cli pcb upgrade <file of KiCad 5>, then init and check --tier 1
+- Decision: none
+- Open/problem: a file without a stackup gives "0 error" while the skew check did not run, so an old board looks clean
+
+### 02-first-report — done (68d3eb1)
+- What exists: constraints/init.py `_other_sheets` (one bus over several sheets, through `names`), `_wide_part` (DIMM socket by its data nets); verdicts in docs/triage/pilot-marble.md
+- Next step will use: the layouts of 2020-05-22 to 2020-06-26 and the tags v1.0 to v1.4.4 of the Marble repository; `--baseline`
+- Run: uv run pytest -q tests/test_split_sheets.py
+- Decision: D-309
+- Open/problem: 38 skew findings on Marble need Vivado's package file for xc7k160tffg676-2, asked from the owner; six points for step 04 in the triage page
+
+### 01-pilot-board — done (c51bd98)
+- What exists: docs/triage/pilot-marble.md with the choice and the first run of 0.29.0; the steps of phase 74
+- Next step will use: init on a bus over two sheets (constraints/init.py `buses`, `_dq_prefixes`; packs.py `derive_groups`), `_is_module` for DDR3
+- Run: git clone https://github.com/BerkeleyLab/Marble (tag v1.4.4), then `skewgate constraints init design/Marble.kicad_pcb --out <file>`
+- Decision: D-308
+- Open/problem: no byte was compared with its strobe, because the bus lies on two sheets; the findings of the first run are not judged yet

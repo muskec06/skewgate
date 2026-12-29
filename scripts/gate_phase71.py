@@ -23,6 +23,7 @@ Writes evals/phase71_gate.json; exit 0 on pass. Needs bash scripts/fetch_boards.
 # pyright: reportPrivateUsage=false
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import os
@@ -33,7 +34,7 @@ import tarfile
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import gate_phase46
 import gate_phase47
@@ -272,27 +273,50 @@ def _changed(old: dict[str, Any], new: dict[str, Any]) -> list[int]:
     return [sum(f["rule_id"] == rule for f in more) for rule in ("t2.impedance", "t2.layer_role")]
 
 
+def _reports(code: Path) -> dict[str, object]:
+    with ThreadPoolExecutor(3) as pool:
+        runs = dict(zip(FPGA_BOARDS, pool.map(lambda name: _run_of(code, name), FPGA_BOARDS), strict=True))
+    return {"reports": runs, "pass": True}
+
+
+def _needs(**more: object) -> dict[str, Any]:
+    """What the reports of a fixed commit depend on besides it: the boards, the tools and how the gate runs them."""
+    lock = hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest()
+    return {**shared_runs.state(), "lock": lock, "run": FINDINGS, **more}
+
+
+def _of_commit(commit: str) -> dict[str, Any]:
+    """The reports by the code of `commit`: made once, as that code never changes."""
+
+    @shared_runs.once(f"reports-{commit}", key=lambda: _needs(code=commit))
+    def made() -> dict[str, object]:
+        with tempfile.TemporaryDirectory() as tmp:
+            cmd = ["git", "archive", commit, "skewgate", "rules", "pyproject.toml"]
+            data = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=True).stdout
+            with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+                tar.extractall(tmp, filter="data")
+            return _reports(Path(tmp))
+
+    return cast(dict[str, Any], made()["reports"])
+
+
+@shared_runs.once("reports-now", key=_needs)
+def _now() -> dict[str, object]:
+    return _reports(ROOT)
+
+
 def same_as(commit: str, fields: tuple[str, ...] = ("findings",)) -> dict[str, object]:
     """The nine boards of the repo by the code of `commit` and by this one: `fields` of the reports must be equal
     but for D-310."""
-    with tempfile.TemporaryDirectory() as tmp:
-        cmd = ["git", "archive", commit, "skewgate", "rules", "pyproject.toml"]
-        data = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=True).stdout
-        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-            tar.extractall(tmp, filter="data")
-        jobs = [(code, name) for name in FPGA_BOARDS for code in (Path(tmp), ROOT)]
-        with ThreadPoolExecutor(3) as pool:
-            reports = dict(zip(jobs, pool.map(_run_of, *zip(*jobs, strict=True)), strict=True))
-        rows = {
-            name: {
-                "findings": len(reports[ROOT, name]["findings"]),
-                "same": all(
-                    _without_310(reports[Path(tmp), name])[f] == _without_310(reports[ROOT, name])[f] for f in fields
-                ),
-                "changed": _changed(reports[Path(tmp), name], reports[ROOT, name]),
-            }
-            for name in FPGA_BOARDS
+    old, new = _of_commit(commit), cast(dict[str, Any], _now()["reports"])
+    rows = {
+        name: {
+            "findings": len(new[name]["findings"]),
+            "same": all(_without_310(old[name])[f] == _without_310(new[name])[f] for f in fields),
+            "changed": _changed(old[name], new[name]),
         }
+        for name in FPGA_BOARDS
+    }
     return {
         "boards": rows,
         "pass": all(r["same"] for r in rows.values()) and sum(r["findings"] for r in rows.values()) > 100,

@@ -130,4 +130,4 @@ Before stopping because context is nearly full or a problem cannot be solved:
 - Reply to the user in Turkish.
 
 ## Current phase
-Phase 74 — Pilot: Marble.
+None active; phase 74 is done and the owner chooses the next one (docs/STATUS.md).

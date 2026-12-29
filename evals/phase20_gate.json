@@ -23,7 +23,7 @@
     "boards": {
       "artix-dc-scm": {
         "exit": 1,
-        "findings": 293,
+        "findings": 281,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",
@@ -47,7 +47,7 @@
       },
       "data-center-dram-tester": {
         "exit": 1,
-        "findings": 296,
+        "findings": 288,
         "methods": [
           "2d-solver",
           "2d-solver-coupled",

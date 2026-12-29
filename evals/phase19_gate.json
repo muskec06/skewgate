@@ -1,7 +1,7 @@
 {
   "cache_in_watch": {
     "pass": true,
-    "pytest": "7 passed in 3.67s"
+    "pytest": "7 passed in 7.08s"
   },
   "gate": "phase19",
   "gates": {
@@ -25,11 +25,11 @@
   "pass": true,
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.29.0",
+    "cli": "skewgate 0.30.0",
     "pass": true,
-    "pyproject": "0.29.0",
+    "pyproject": "0.30.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.63s"
+    "wheel": "1 passed in 13.27s"
   },
   "repeatability": {
     "identical": true,
@@ -79,7 +79,7 @@
             112.48
           ]
         ],
-        "seconds": 67.7
+        "seconds": 68.6
       },
       {
         "exit": 1,
@@ -117,7 +117,7 @@
             112.48
           ]
         ],
-        "seconds": 42.6
+        "seconds": 47.8
       }
     ]
   }

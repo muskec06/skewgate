@@ -135,7 +135,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1473.3
+    "wall_s": 866.9
   },
   "init": {
     "boards": {
@@ -225,7 +225,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 49.8
+    "t2_checks_s": 48.3
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -339,17 +339,17 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "86 passed in 7 files"
+    "pytest": "90 passed in 7 files"
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.29.0",
+    "cli": "skewgate 0.30.0",
     "entry_0_16_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.29.0",
+    "pyproject": "0.30.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.63s"
+    "wheel": "1 passed in 13.27s"
   },
   "report_first": {
     "boards": 9,
@@ -538,21 +538,21 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.6,
-      "reference_mask_range": 6.5,
-      "zynq7035-som_mask_range": 6.8
+      "reference": 2.9,
+      "reference_mask_range": 3.8,
+      "zynq7035-som_mask_range": 5.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.1,
+    "t2_wall_s": 8.3,
     "t2_walls_s": [
-      12.1
+      8.3
     ]
   },
   "to_fill": {
     "boards": {
       "artix-dc-scm": {
         "check": 1,
-        "fill": 4
+        "fill": 5
       },
       "butterstick": {
         "check": 4,
@@ -564,15 +564,15 @@
       },
       "flyby-fixture": {
         "check": 2,
-        "fill": 4
+        "fill": 5
       },
       "hdi-fixture": {
         "check": 1,
-        "fill": 4
+        "fill": 5
       },
       "mpsoc-fixture": {
         "check": 3,
-        "fill": 4
+        "fill": 5
       },
       "polarfire-som": {
         "check": 4,

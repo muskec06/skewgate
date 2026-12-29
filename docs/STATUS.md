@@ -3,10 +3,10 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-74/05-phase74-gate](steps/phase-74/05-phase74-gate.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-28-phase-74-interim.md
-**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73
+**Next step:** none; ask the owner: show the pilot's findings to its designers, another pilot, another family, or stop (see "Next phase")
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-29-phase-74-phase-end.md
+**Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
 ## Phases
 
@@ -86,18 +86,13 @@ Rules: CLAUDE.md → "Session routine".
 | 71 | First processor family: STM32MP | 6 | done (gate PASS) |
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
 | 73 | The right limits | 6 | done (gate PASS) |
-| 74 | Pilot: Marble | 6 | active |
+| 74 | Pilot: Marble | 6 | done (gate PASS) |
 
-## Phase 74 — Pilot: Marble
+## Next phase — waits for the owner
 
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-pilot-board](steps/phase-74/01-pilot-board.md) | done | c51bd98 |
-| [02-first-report](steps/phase-74/02-first-report.md) | done | 68d3eb1 |
-| [03-design-history](steps/phase-74/03-design-history.md) | done | 068f481 |
-| [04a-honest-reports](steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
-| [04b-readable-reports](steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
-| [05-phase74-gate](steps/phase-74/05-phase74-gate.md) | partial | d6850b1 |
+No phase is active. The owner chooses: (a) show the findings on the pilot board to its designers at BerkeleyLab, which nobody does without the owner
+(D-308), (b) a pilot with a board of a customer or of the owner, (c) another processor family (NXP i.MX 8M; its guides need an account and a look at
+its terms), or (d) stop here. The session that gets the answer writes the step files of phase 75 and its table here.
 
 ## Open items
 
@@ -119,14 +114,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase74-gate — partial (d6850b1)
-- What exists: scripts/gate_phase74.py; its new parts pass when run by themselves (`sheets` on two boards). Never run as a whole, no evals/phase74_gate.json.
-  `gate_phase71.same_as` allows for D-310 and counts what it changes; gate 65 counts the shorts that a project excludes, as artix-dc-scm does with two.
-- Next step will use: a first run of the chain: gates 5 to 64 passed, 65 to 73 failed by those two shorts alone. Gate 65 is fixed, the chain not run again.
-- Run: python3 scripts/run_gates.py 5 $(seq 8 73), then python3 scripts/run_gates.py 74
-- Open/problem: that run took 29.6 of 30 min (24.9 in phase 73).
-- Left: (1) shorten the chain first: `same_as` of gates 71 to 74 runs the nine boards twice each; the reports of an old commit and of the present code
-  can be stored once. (2) The chain and gate 74. (3) Phase report, docs/history/phase-74.md, the page for the owner in Turkish.
+### 05-phase74-gate — done (HASH)
+- What exists: scripts/gate_phase74.py (`missing_input`, `short_ways`, `sheets`, `as_before`) -> evals/phase74_gate.json PASS; `gate_phase71.same_as` allows
+  for D-310; phase report; a page in Turkish for the owner, outside the repo.
+- Next step will use: the owner's choice; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 70 to 73).
+  gate 71's `same_as` stores the reports of an old commit, so a later chain does not make them again.
+- Run: python3 scripts/run_gates.py 74
+- Decision: none
+- Open/problem: the chain took 29.6 min the evening before and 14.7 min in this run; most of that is the speed of the machine.
 
 ### 04b-readable-reports — done (66f7bf3)
 - What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and

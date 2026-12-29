@@ -39,38 +39,74 @@
   "as_before": {
     "boards": {
       "artix-dc-scm": {
+        "changed": [
+          8,
+          0
+        ],
         "findings": 82,
         "same": true
       },
       "butterstick": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 64,
         "same": true
       },
       "data-center-dram-tester": {
+        "changed": [
+          12,
+          1
+        ],
         "findings": 73,
         "same": true
       },
       "flyby-fixture": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 8,
         "same": true
       },
       "hdi-fixture": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 6,
         "same": true
       },
       "mpsoc-fixture": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 4,
         "same": true
       },
       "polarfire-som": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 0,
         "same": true
       },
       "zynq7020-som": {
+        "changed": [
+          0,
+          0
+        ],
         "findings": 25,
         "same": true
       },
       "zynq7035-som": {
+        "changed": [
+          2,
+          0
+        ],
         "findings": 236,
         "same": true
       }
@@ -580,7 +616,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1496.5
+    "wall_s": 881.9
   },
   "init": {
     "boards": {
@@ -724,7 +760,7 @@
     "pads_enough": true,
     "pass": true,
     "ran": true,
-    "seconds": 2.7
+    "seconds": 2.4
   },
   "layer_names": {
     "boards": {
@@ -763,7 +799,7 @@
     "pads": 1766,
     "pads_there": true,
     "pass": true,
-    "seconds": 1.0
+    "seconds": 1.4
   },
   "loose_copper": {
     "boards": {
@@ -850,7 +886,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 49.8
+    "t2_checks_s": 48.3
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -1399,7 +1435,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "126 passed in 5 files"
+    "pytest": "130 passed in 5 files"
   },
   "places": {
     "kicad_has_none": true,
@@ -1467,7 +1503,7 @@
         "MB": 67,
         "limit_s": 3.0,
         "seconds": [
-          1.6
+          1.8
         ]
       },
       "xml": {
@@ -1482,13 +1518,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.29.0",
+    "cli": "skewgate 0.30.0",
     "entry_0_29_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.29.0",
+    "pyproject": "0.30.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 4.63s"
+    "wheel": "1 passed in 13.27s"
   },
   "report_first": {
     "boards": 9,
@@ -1700,7 +1736,7 @@
       "artix-dc-scm t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          1.1
+          1.3
         ]
       },
       "data-center-dram-tester t1.open_net": {
@@ -1712,25 +1748,25 @@
       "data-center-dram-tester t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          1.0
+          0.9
         ]
       },
       "data-center-dram-tester t2.reference_plane": {
         "limit_s": 4.0,
         "seconds": [
-          1.7
+          1.6
         ]
       },
       "plane t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.9
+          1.3
         ]
       },
       "zynq7035-som t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          1.5
+          1.6
         ]
       }
     },
@@ -1935,21 +1971,21 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.6,
-      "reference_mask_range": 6.5,
-      "zynq7035-som_mask_range": 6.8
+      "reference": 2.9,
+      "reference_mask_range": 3.8,
+      "zynq7035-som_mask_range": 5.0
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 12.1,
+    "t2_wall_s": 8.3,
     "t2_walls_s": [
-      12.1
+      8.3
     ]
   },
   "to_fill": {
     "boards": {
       "artix-dc-scm": {
         "check": 1,
-        "fill": 4
+        "fill": 5
       },
       "butterstick": {
         "check": 4,
@@ -1961,15 +1997,15 @@
       },
       "flyby-fixture": {
         "check": 2,
-        "fill": 4
+        "fill": 5
       },
       "hdi-fixture": {
         "check": 1,
-        "fill": 4
+        "fill": 5
       },
       "mpsoc-fixture": {
         "check": 3,
-        "fill": 4
+        "fill": 5
       },
       "polarfire-som": {
         "check": 4,
