@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 02-release-and-gate — done (HASH)
+### 02-release-and-gate — done (7aa5cdc)
 - What exists: version 0.32.0 (not published); scripts/gate_phase76.py (`exit_codes`, `without_options`, `as_before`) -> evals/phase76_gate.json PASS;
   phase report; the letter to the pilot board's designers is with the owner, who sends it (D-308).
 - Next step will use: the owner's choice; add 76 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 72 to 75).

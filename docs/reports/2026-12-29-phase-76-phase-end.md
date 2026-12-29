@@ -10,7 +10,7 @@ because nets were renamed. Two options now end such a run with exit code 3. With
 | Step | Commit | One sentence |
 | --- | --- | --- |
 | 76/01 exit-code | e01daf9 | `--fail-on-missing` and `--require`, also in the GitHub Action |
-| 76/02 release-and-gate | HASH | version 0.32.0, gate PASS |
+| 76/02 release-and-gate | 7aa5cdc | version 0.32.0, gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |
