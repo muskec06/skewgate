@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-76/02-release-and-gate](steps/phase-76/02-release-and-gate.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-29-phase-75-phase-end.md
+**Next step:** none; the owner chooses the next phase (below)
+**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Last report:** docs/reports/2026-12-29-phase-76-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
 ## Phases
@@ -88,16 +88,16 @@ Rules: CLAUDE.md → "Session routine".
 | 73 | The right limits | 6 | done (gate PASS) |
 | 74 | Pilot: Marble | 6 | done (gate PASS) |
 | 75 | The memory's data rate | 5 | done |
-| 76 | A pass that means something | 2 | active |
+| 76 | A pass that means something | 2 | done (gate PASS) |
 
-## Phase 76 — A pass that means something
+## Next phase
 
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-exit-code](steps/phase-76/01-exit-code.md) | done | e01daf9 |
-| [02-release-and-gate](steps/phase-76/02-release-and-gate.md) | pending | |
+None chosen (phase 76 closed on 2026-12-29). We propose to wait for an answer from outside before any new feature:
+- from the pilot board's designers (the owner writes to them); its first question, the data rate, decides nearly all findings
+  (docs/triage/pilot-marble.md);
+- or a second pilot: a board of a customer or of the owner, with its data rate and package delays known.
 
-Afterwards, for the owner: an answer from the pilot board's designers, or a second pilot with a known data rate and package delays.
+Open but not needed now: blind or back-drilled vias for LPDDR5 (UG863) and DDR5 read by its balls (D-307).
 
 ## Open items
 
@@ -119,6 +119,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-release-and-gate — done (HASH)
+- What exists: version 0.32.0 (not published); scripts/gate_phase76.py (`exit_codes`, `without_options`, `as_before`) -> evals/phase76_gate.json PASS;
+  phase report; the letter to the pilot board's designers is with the owner, who sends it (D-308).
+- Next step will use: the owner's choice; add 76 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 72 to 75).
+- Run: python3 scripts/run_gates.py 76
+- Decision: none
+- Open/problem: `--require` sees a group without nets for t1.skew alone.
+
 ### 01-exit-code — done (e01daf9)
 - What exists: skewgate/report/complete.py (`gaps`, `verdict`, `unknown_checks`, exit code 3), used by cli.py `check` and ci.py; action.yml inputs `fail-on-missing`, `require`.
 - Next step will use: `verdict(report, code, fail_on_missing, required)`; scripts/gate_phase75.py as the pattern.
@@ -133,10 +141,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 75
 - Decision: none
 - Open/problem: the chain took 24.6 min in a fresh container (limit 30, D-243).
-
-### 04-release-0310 — done (e4fa59e)
-- What exists: version 0.31.0 (not published), CHANGELOG, tests/data/findings-0.30.0.json written by the code of 0.30.0.
-- Next step will use: scripts/gate_phase74.py as the pattern; OLD_COMMIT 258ded1 (0.30.0); `gate_phase71.same_as`; the rates' numbers written again from UG586, UG583 and UG933; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries).
-- Run: uv run skewgate --version
-- Result: 247 public files (tier 1, 21 not usable) and nine boards (tier 2): no finding, margin or "not checked" line differs from 0.30.0.
-- Open/problem: gates 5 and 8 to 74 have to run again, the code changed.

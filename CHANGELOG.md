@@ -3,6 +3,18 @@
 Decision numbers (D-NNN) point to docs/DECISIONS.md (replaced ones: docs/history/decisions-archive.md).
 Step detail per phase: docs/history/phase-N.md. skewgate is screening, not sign-off.
 
+## 0.32.0 — 2026-12-29
+
+Phase 76 (not published to a package index, D-093). On request a run that found no error because it could not look does not pass. Without the new
+options findings, reports and exit codes are those of 0.31.0; no check, limit or reader changed.
+
+### Added
+
+- `skewgate check --fail-on-missing`: exit code 3 in place of 0 when the report has a `MISSING:` line (D-316).
+- `skewgate check --require <check>`, repeatable: exit code 3 in place of 0 when that check did not run or, for t1.skew, when a group of the
+  constraints meets no net of the board. `INCOMPLETE:` lines say why (D-316).
+- The GitHub Action has both as `fail-on-missing` and `require`.
+
 ## 0.31.0 — 2026-12-29
 
 Phase 75 (not published to a package index, D-093). AMD's skew limits follow the rate the memory runs at. Nothing changes for constraints that do

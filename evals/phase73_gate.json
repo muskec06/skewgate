@@ -616,7 +616,7 @@
     "limit_s": 1800.0,
     "pass": true,
     "stale": [],
-    "wall_s": 1472.8
+    "wall_s": 1277.5
   },
   "init": {
     "boards": {
@@ -760,7 +760,7 @@
     "pads_enough": true,
     "pass": true,
     "ran": true,
-    "seconds": 7.0
+    "seconds": 2.2
   },
   "layer_names": {
     "boards": {
@@ -799,7 +799,7 @@
     "pads": 1766,
     "pads_there": true,
     "pass": true,
-    "seconds": 3.6
+    "seconds": 1.4
   },
   "loose_copper": {
     "boards": {
@@ -886,7 +886,7 @@
     "named_by_init": 54,
     "open_net_found": true,
     "pass": true,
-    "t2_checks_s": 55.2
+    "t2_checks_s": 47.0
   },
   "lpddr4_pack": {
     "compared": 7,
@@ -1435,7 +1435,7 @@
   "pass": true,
   "phase_tests": {
     "pass": true,
-    "pytest": "131 passed in 5 files"
+    "pytest": "132 passed in 5 files"
   },
   "places": {
     "kicad_has_none": true,
@@ -1503,14 +1503,14 @@
         "MB": 67,
         "limit_s": 3.0,
         "seconds": [
-          2.1
+          1.6
         ]
       },
       "xml": {
         "MB": 42,
         "limit_s": 4.0,
         "seconds": [
-          2.3
+          2.1
         ]
       }
     },
@@ -1518,13 +1518,13 @@
   },
   "release": {
     "changelog": true,
-    "cli": "skewgate 0.31.0",
+    "cli": "skewgate 0.32.0",
     "entry_0_29_0": true,
     "entry_0_5_0": true,
     "pass": true,
-    "pyproject": "0.31.0",
+    "pyproject": "0.32.0",
     "stale_goldens": [],
-    "wheel": "1 passed in 7.05s"
+    "wheel": "1 passed in 4.86s"
   },
   "report_first": {
     "boards": 9,
@@ -1736,13 +1736,13 @@
       "artix-dc-scm t1.short": {
         "limit_s": 3.0,
         "seconds": [
-          1.1
+          0.9
         ]
       },
       "data-center-dram-tester t1.open_net": {
         "limit_s": 3.0,
         "seconds": [
-          0.9
+          0.8
         ]
       },
       "data-center-dram-tester t1.short": {
@@ -1754,7 +1754,7 @@
       "data-center-dram-tester t2.reference_plane": {
         "limit_s": 4.0,
         "seconds": [
-          2.0
+          1.6
         ]
       },
       "plane t1.open_net": {
@@ -1971,14 +1971,14 @@
     "pass": true,
     "t1_budget_s": 10.0,
     "t1_wall_s": {
-      "reference": 3.2,
-      "reference_mask_range": 4.0,
-      "zynq7035-som_mask_range": 5.4
+      "reference": 3.3,
+      "reference_mask_range": 4.4,
+      "zynq7035-som_mask_range": 5.5
     },
     "t2_budget_s": 300.0,
-    "t2_wall_s": 10.9,
+    "t2_wall_s": 10.0,
     "t2_walls_s": [
-      10.9
+      10.0
     ]
   },
   "to_fill": {

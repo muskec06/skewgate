@@ -10,6 +10,13 @@
 
 ## Handoff notes
 
+### 04-release-0310 — done (e4fa59e)
+- What exists: version 0.31.0 (not published), CHANGELOG, tests/data/findings-0.30.0.json written by the code of 0.30.0.
+- Next step will use: scripts/gate_phase74.py as the pattern; OLD_COMMIT 258ded1 (0.30.0); `gate_phase71.same_as`; the rates' numbers written again from UG586, UG583 and UG933; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries).
+- Run: uv run skewgate --version
+- Result: 247 public files (tier 1, 21 not usable) and nine boards (tier 2): no finding, margin or "not checked" line differs from 0.30.0.
+- Open/problem: gates 5 and 8 to 74 have to run again, the code changed.
+
 ### 03-ask-for-the-rate — done (7fdf120)
 - What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
 - Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
