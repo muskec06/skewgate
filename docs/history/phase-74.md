@@ -7,7 +7,7 @@
 | [03-design-history](../steps/phase-74/03-design-history.md) | done | 068f481 |
 | [04a-honest-reports](../steps/phase-74/04a-honest-reports.md) | done | 92ce2b0 |
 | [04b-readable-reports](../steps/phase-74/04b-readable-reports.md) | done | 66f7bf3 |
-| [05-phase74-gate](../steps/phase-74/05-phase74-gate.md) | done | HASH |
+| [05-phase74-gate](../steps/phase-74/05-phase74-gate.md) | done | daef6eb |
 
 ## Handoff notes
 

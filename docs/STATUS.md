@@ -114,7 +114,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 05-phase74-gate — done (HASH)
+### 05-phase74-gate — done (daef6eb)
 - What exists: scripts/gate_phase74.py (`missing_input`, `short_ways`, `sheets`, `as_before`) -> evals/phase74_gate.json PASS; `gate_phase71.same_as` allows
   for D-310; phase report; a page in Turkish for the owner, outside the repo.
 - Next step will use: the owner's choice; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 70 to 73).

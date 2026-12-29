@@ -12,7 +12,7 @@ package delays. The report now says so at its head. Version 0.30.0. The verdict 
 | --- | --- | --- |
 | 74/01 to 74/04a | c51bd98, 68d3eb1, 068f481, 92ce2b0 | the board, its first report, its history, honest reports (interim report) |
 | 74/04b readable-reports | 66f7bf3 | package delays, near misses, renamed sheets, version 0.30.0 |
-| 74/05 phase74-gate | HASH | gate PASS |
+| 74/05 phase74-gate | daef6eb | gate PASS |
 
 ## Measurements
 | Metric | Value | Previous | Target |
