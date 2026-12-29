@@ -30,6 +30,14 @@ inputs:
     description: '"errors" fails the job on error findings; "never" fails only when skewgate cannot run.'
     required: false
     default: errors
+  fail-on-missing:
+    description: '"true" also fails the job when the report has a MISSING line, e.g. no stackup or no data rate of the memory.'
+    required: false
+    default: "false"
+  require:
+    description: Checks that must have run, separated by spaces, e.g. "t1.skew t2.impedance"; the job fails when one did not.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -44,9 +52,12 @@ runs:
         BASELINE: ${{ inputs.baseline }}
         PREVIOUS: ${{ inputs.previous }}
         COMPARE_BASE: ${{ inputs.compare-base }}
+        FAIL_ON_MISSING: ${{ inputs.fail-on-missing }}
+        REQUIRE: ${{ inputs.require }}
         BASE_SHA: ${{ github.event.pull_request.base.sha }}
       run: |
-        args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON")
+        args=(--board "$BOARD" --tier "$TIER" --out skewgate-out --fail-on "$FAIL_ON"
+              --fail-on-missing "$FAIL_ON_MISSING" --require "$REQUIRE")
         if [ -n "$CONSTRAINTS" ]; then args+=(--constraints "$CONSTRAINTS"); fi
         if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
         if [ -n "$PREVIOUS" ]; then args+=(--previous "$PREVIOUS"); fi

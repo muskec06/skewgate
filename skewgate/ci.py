@@ -3,7 +3,8 @@
 """Entry point of the GitHub Action (action.yml): run the checks, write the job summary.
 
 `python -m skewgate.ci --board B [--constraints C] [--tier N] [--out DIR] [--fail-on errors|never]
-[--baseline triage.yaml] [--previous old/findings.json | --base-ref REF]`
+[--baseline triage.yaml] [--previous old/findings.json | --base-ref REF] [--fail-on-missing true|false]
+[--require "t1.skew t2.impedance"]`
 Writes out/findings.json, out/summary.txt, out/report.html and, when GITHUB_STEP_SUMMARY is
 set, appends the text summary to it. Exit code: the report's (0/1/2) with fail-on "errors";
 with "never" only 2 (could not run) fails the job. With a baseline the job fails (1) on a
@@ -12,6 +13,8 @@ report.html shows the verdicts and, with --previous, which findings are new or c
 --base-ref runs the same board and tier on another commit (a pull request's base) in a temporary
 git worktree and uses that run as --previous; the summary then ends with `skewgate diff` lines
 (D-102). A base run that cannot be made is a note in the summary, never a failure.
+--fail-on-missing and --require fail the job with 3 where it would pass though the run has a gap: a MISSING line, or a
+required check that did not run (D-316); fail-on "never" does not hide that.
 """
 
 from __future__ import annotations
@@ -21,6 +24,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 
 from skewgate.board import BoardFormatError
@@ -28,6 +32,7 @@ from skewgate.constraints import ConstraintsError
 from skewgate.pipeline import run_pipeline
 from skewgate.report import summary, write_report
 from skewgate.report.baseline import BaselineError, compare, load_triage
+from skewgate.report.complete import unknown_checks, verdict
 from skewgate.report.diff import diff_reports, lines
 from skewgate.report.html import render_html
 from skewgate.report.model import Report
@@ -43,8 +48,12 @@ def run_ci(
     baseline: Path | None = None,
     previous: Path | None = None,
     note: str | None = None,
+    fail_on_missing: bool = False,
+    required: Sequence[str] = (),
 ) -> int:
     try:
+        if wrong := unknown_checks(required):
+            raise ValueError(wrong)
         triage = load_triage(baseline) if baseline is not None else None
         earlier = Report.model_validate_json(previous.read_text(encoding="utf-8")) if previous is not None else None
         report = run_pipeline(board, tier, constraints)
@@ -64,6 +73,8 @@ def run_ci(
             code = 0 if result.ok else 1
         elif fail_on == "never" and code == 1:
             code = 0
+        code, why = verdict(report, code, fail_on_missing, required)
+        text = "\n".join([text, *why])
     if note is not None:
         text += "\n" + note
     return _finish(text, board, step_summary, code)
@@ -127,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--baseline", default="")
     ap.add_argument("--previous", default="")  # findings.json of an earlier run, for report.html
     ap.add_argument("--base-ref", default="")  # commit to run first and compare with (D-102)
+    ap.add_argument("--fail-on-missing", choices=("true", "false"), default="false")
+    ap.add_argument("--require", default="")  # check ids, separated by spaces or commas
     a = ap.parse_args(argv)
     env = os.environ.get("GITHUB_STEP_SUMMARY")
     constraints = Path(a.constraints) if a.constraints else None
@@ -137,7 +150,8 @@ def main(argv: list[str] | None = None) -> int:
         previous, note = base_run(a.board, constraints, a.tier, a.base_ref, a.out / "base")
         print(note)
     step_summary = Path(env) if env else None
-    return run_ci(a.board, constraints, a.tier, a.out, a.fail_on, step_summary, baseline, previous, note)
+    asked = (a.fail_on_missing == "true", a.require.replace(",", " ").split())
+    return run_ci(a.board, constraints, a.tier, a.out, a.fail_on, step_summary, baseline, previous, note, *asked)
 
 
 if __name__ == "__main__":

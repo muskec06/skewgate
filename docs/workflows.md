@@ -123,7 +123,7 @@ Run tier 1 (and tier 2 when the time allows) on every commit that touches the bo
 uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --out out
 ```
 
-Fail the job on exit code 1 or 2 and keep `out/` as a build artifact. Tests that need
+Fail the job on any exit code but 0 and keep `out/` as a build artifact. Tests that need
 `kicad-cli` or openEMS skip when those are missing, so CI runners without them still work.
 
 Once the findings of a board are reviewed, keep the review in a triage file (a `findings` list
@@ -137,6 +137,22 @@ no longer reports, 0 otherwise, 2 when the board, constraints or triage file can
 KiCad DRC findings (kicad.*) are skipped (D-086). skewgate's own CI runs tiers 1-3 on the
 committed HDI fixture this way (.github/workflows/ci.yml); for a saved findings.json,
 `python3 scripts/compare_triage.py out/findings.json triage.yaml` does the same comparison.
+
+### A pass that means something
+
+Exit code 0 says that no error was found, also when the main check had nothing to work with. Two options turn such a pass into exit code 3
+(D-316); errors stay 1 and a run that fails stays 2:
+
+```bash
+uv run skewgate check board.kicad_pcb --tier 2 --constraints constraints.yaml --fail-on-missing --require t1.skew
+```
+
+- `--fail-on-missing`: the report has a `MISSING:` line (no stackup, no filled zones, no package delays or data rate where findings rest on them).
+- `--require <check>`, repeatable: the check was skipped, its tier was not run or, for t1.skew, a group of the constraints meets no net, as after
+  nets were renamed. `kicad.drc` makes a runner without `kicad-cli` fail.
+
+Lines that start with `INCOMPLETE:` at the end say why. The Action has the inputs `fail-on-missing: "true"` and `require: "t1.skew t2.impedance"`;
+`fail-on: never` does not turn them off.
 
 ### Review a board change
 
@@ -175,6 +191,8 @@ jobs:
           baseline: hw/triage.yaml   # optional: fail on false, untriaged or missed findings
           previous: old/findings.json   # optional: report.html marks new and changed findings
           compare-base: "true"   # optional: on a pull request, diff against the base commit
+          fail-on-missing: "true"   # optional: fail when the report has a MISSING line
+          require: "t1.skew"   # optional: fail when one of these checks did not run
 ```
 
 With `compare-base: "true"` on a pull_request event the Action first runs the same board, constraints

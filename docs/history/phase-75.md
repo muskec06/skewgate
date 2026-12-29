@@ -10,6 +10,14 @@
 
 ## Handoff notes
 
+### 03-ask-for-the-rate — done (7fdf120)
+- What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
+- Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
+- Run: uv run pytest -q tests/test_data_rate.py
+- Decision: D-315. Found on the way: init's groups per fly-by device kept the pack's old limit under `data_rate`; fixed.
+- 247 public files and nine boards: no finding differs from 0.30.0. 64 files get the line, 28 the comment from init. The pilot board: 70 of 70.
+- Open/problem: init gives no comment where it knows no AMD part, though it may take AMD's ddr3 pack; the report still asks.
+
 ### 02-ultrascale-rate — done (d28937b)
 - What exists: `derating` in rules/ddr4.yaml, ultrascale-ddr3.yaml (UG583 Appendix B) and zynq-ps-ddr3.yaml (UG933 Appendix A); docs/triage/pack-sources.md "Limits per data rate".
 - Next step will use: `PackFile.derating` (non-empty: the pack can take `data_rate`); the note "skew limits for the highest rate" in packs.py `resolve`.

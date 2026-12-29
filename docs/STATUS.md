@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; the owner chooses the next phase (below)
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-76/02-release-and-gate](steps/phase-76/02-release-and-gate.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-29-phase-75-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
@@ -88,14 +88,16 @@ Rules: CLAUDE.md → "Session routine".
 | 73 | The right limits | 6 | done (gate PASS) |
 | 74 | Pilot: Marble | 6 | done (gate PASS) |
 | 75 | The memory's data rate | 5 | done |
+| 76 | A pass that means something | 2 | active |
 
-## Next phase
+## Phase 76 — A pass that means something
 
-None chosen (phase 75 closed on 2026-12-29). For the owner, in the order we would take them:
-- May the letter to the pilot board's designers go out? Its first question, the data rate, decides nearly all findings (docs/triage/pilot-marble.md).
-- A second pilot: a board of a customer or of the owner, with its data rate and package delays known. No one outside has judged a finding yet.
-- A CI job that fails, on request, when a main check did not run or an input is missing (exit code unchanged since D-310).
-- Blind or back-drilled vias for LPDDR5 (UG863) and DDR5 read by its balls (D-307).
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-exit-code](steps/phase-76/01-exit-code.md) | done | HASH |
+| [02-release-and-gate](steps/phase-76/02-release-and-gate.md) | pending | |
+
+Afterwards, for the owner: an answer from the pilot board's designers, or a second pilot with a known data rate and package delays.
 
 ## Open items
 
@@ -117,6 +119,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-exit-code — done (HASH)
+- What exists: skewgate/report/complete.py (`gaps`, `verdict`, `unknown_checks`, exit code 3), used by cli.py `check` and ci.py; action.yml inputs `fail-on-missing`, `require`.
+- Next step will use: `verdict(report, code, fail_on_missing, required)`; scripts/gate_phase75.py as the pattern.
+- Run: uv run pytest -q tests/test_complete.py
+- Decision: D-316.
+- Open/problem: `--require` sees an empty group for t1.skew alone; other checks have no such sign in the report.
+
 ### 05-phase75-gate — done (59ee432)
 - What exists: scripts/gate_phase75.py (`tables`, `both_sides`, `asked`, `init_asks`, `as_before`) -> evals/phase75_gate.json PASS; phase report; a
   draft letter to the pilot board's designers, outside the repo, not sent (D-308).
@@ -131,11 +140,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run skewgate --version
 - Result: 247 public files (tier 1, 21 not usable) and nine boards (tier 2): no finding, margin or "not checked" line differs from 0.30.0.
 - Open/problem: gates 5 and 8 to 74 have to run again, the code changed.
-
-### 03-ask-for-the-rate — done (7fdf120)
-- What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
-- Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
-- Run: uv run pytest -q tests/test_data_rate.py
-- Decision: D-315. Found on the way: init's groups per fly-by device kept the pack's old limit under `data_rate`; fixed.
-- 247 public files and nine boards: no finding differs from 0.30.0. 64 files get the line, 28 the comment from init. The pilot board: 70 of 70.
-- Open/problem: init gives no comment where it knows no AMD part, though it may take AMD's ddr3 pack; the report still asks.

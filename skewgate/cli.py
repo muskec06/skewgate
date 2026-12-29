@@ -65,14 +65,27 @@ def check(
     no_cache: Annotated[
         bool, typer.Option("--no-cache", help="Solve every T3 section again (default: reuse <out>/cache/t3).")
     ] = False,
+    fail_on_missing: Annotated[
+        bool, typer.Option("--fail-on-missing", help="Exit 3 instead of 0 when the report has a MISSING line.")
+    ] = False,
+    require: Annotated[
+        list[str] | None,
+        typer.Option("--require", help="Exit 3 instead of 0 when this check did not run, e.g. t1.skew (repeatable)."),
+    ] = None,
 ) -> None:
     """Run the checks of tiers 1..N; write findings.json and summary.txt.
 
     Exit code: 0 no errors, 1 errors found, 2 could not run. With --baseline: 0 when every
     finding is triaged true or undecided and no true row is missed, 1 otherwise (D-086).
+    With --fail-on-missing or --require: 3 in place of 0 when the run has a gap (D-316).
     """
     from skewgate.report.baseline import BaselineError, compare, load_triage
+    from skewgate.report.complete import unknown_checks, verdict
 
+    required = require or []
+    if wrong := unknown_checks(required):
+        typer.echo(f"error: {wrong}", err=True)
+        raise typer.Exit(2)
     try:
         triage = load_triage(baseline) if baseline is not None else None
         earlier = _load_report(previous) if previous is not None else None
@@ -91,11 +104,15 @@ def check(
         html.parent.mkdir(parents=True, exist_ok=True)
         html.write_text(render_html(report, triage, earlier), encoding="utf-8")
     typer.echo(summary(report))
-    if triage is None:
-        raise typer.Exit(report.exit_code())
-    result = compare(((f.rule_id, f.subject) for f in report.findings), triage)
-    typer.echo(result.text())
-    raise typer.Exit(0 if result.ok else 1)
+    code = report.exit_code()
+    if triage is not None:
+        result = compare(((f.rule_id, f.subject) for f in report.findings), triage)
+        typer.echo(result.text())
+        code = 0 if result.ok else 1
+    code, why = verdict(report, code, fail_on_missing, required)
+    for line in why:
+        typer.echo(line)
+    raise typer.Exit(code)
 
 
 @app.command("watch")
