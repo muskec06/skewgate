@@ -115,3 +115,11 @@ For step 04, the most disturbing first:
   The 12 and 3 are planes and impedance: v1.3 has no fills, so its planes are outlines.
 - The head of the report says once that 38 delay findings may change with the package delays, and how to write them with Vivado.
 - Findings within 0.1 mm of their limit are counted per cause. They stay errors: the limit is AMD's, and we have no source for a margin.
+
+## With the package delays (2026-12-29)
+The owner's Vivado file for xc7k160tffg676-2 stays outside the repo (D-096).
+- 76 delay findings instead of 38: 4 are gone, 42 are new. A calculation of our own from track lengths and the file agrees (59 data nets over 5 ps, skewgate 60).
+  The copper alone is matched; the package differs by 28 to 47 ps within a byte. The package does not explain the small findings, as we had expected.
+- UG586 allows more below the highest rate (Tables 68 and 69, pp. 178-180). For a 1600 FPGA with 1600 memory: 5 ps at 1600 Mb/s, 67.6 at 1333 (one net
+  over), 150 at 1066 (none). init and the ddr3 pack know the first alone and do not ask for the rate. The rate of this board is not in its files.
+- So the question to the designers comes first: which rate, which module, and was the package counted?

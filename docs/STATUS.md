@@ -96,7 +96,8 @@ its terms), or (d) stop here. The session that gets the answer writes the step f
 
 ## Open items
 
-- **From the owner, for the pilot:** Vivado's package delays for xc7k160tffg676-2 (`write_csv`, as for artix-dc-scm); 38 skew findings on Marble cannot be decided without.
+- The ddr3 pack has AMD's skew limits for the highest rate alone. UG586 Tables 68 and 69 allow far more at lower rates; on Marble that decides between 60 data nets and none
+  (docs/triage/pilot-marble.md). A data rate in constraints.yaml, asked for by init, is a candidate for the next phase.
 - init writes the series resistors as `endpoints` when the nets on their two sides have names with nothing in common (gate 73).
 - No check judges via stubs against UG863's demand for blind or back-drilled vias (LPDDR5); DDR5 is not read by its balls (D-307).
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
