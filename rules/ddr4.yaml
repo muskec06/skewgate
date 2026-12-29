@@ -14,6 +14,7 @@ pack:
     - "One set of limits for the PL and the DDR controller of the Zynq UltraScale+ PS (UG583 Ch. 2, PCB Guidelines for DDR4 SDRAM (PL and PS)); Spartan UltraScale+ has a chapter of its own with the same skew limits (Ch. 3, Tables 114 and 115, p. 154-155)."
     - "ALERT_N (open drain, memory to FPGA) and RESET_N are not timed and stay out of ADDR_CMD."
     - "Skew checks exclude package delay unless fpga.package_delays is given (D-039)."
+    - "The limits for lower rates (`data_rate`) are from UG583 Appendix B, which speaks of UltraScale+ Kintex, Virtex and Zynq; for another FPGA leave `data_rate` out."
 
 templates:
   - name: dq_lane
@@ -42,6 +43,60 @@ templates:
     max_clock_lag: 1796 ps
     verified: true
     source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Ch. 2, Table 26 DDR4 SDRAM Data Group Skew Constraints, CK to DQS -149 to 1,796 ps, p. 54 (component interfaces; General Memory Routing Guidelines item 5, Table 12, p. 28)"}
+
+# Below the highest rate (D-313), read from the text of the PDF (phase-75/02). Columns: rated Mb/s of the memory; rows: rated
+# Mb/s of the FPGA, then the actual rate. `null` is N/A in the table: faster than one of the two may run.
+derating:
+  - templates: [dq_lane]
+    memory: [3200, 2933, 2666, 2400, 2133, 1866, 1600]
+    fpga:
+      2666:
+        2666: [18, 16, 10, null, null, null, null]
+        2400: [38, 37, 31, 24, null, null, null]
+        2133: [64, 63, 57, 50, 46, null, null]
+        1866: [98, 96, 90, 83, 79, 66, null]
+        1600: [142, 141, 135, 128, 124, 110, 92]
+      2400:
+        2400: [25, 23, 17, 10, null, null, null]
+        2133: [51, 49, 43, 36, 32, null, null]
+        1866: [84, 82, 77, 70, 65, 52, null]
+        1600: [129, 127, 121, 114, 110, 97, 79]
+      2133:
+        2133: [29, 27, 21, 14, 10, null, null]
+        1866: [62, 61, 55, 48, 44, 30, null]
+        1600: [107, 105, 99, 92, 88, 75, 57]
+      1866:
+        1866: [42, 40, 35, 28, 23, 10, null]
+        1600: [87, 85, 79, 72, 68, 55, 37]
+      1600:
+        1600: [60, 58, 52, 45, 41, 28, 10]
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Appendix B, Table 159 DDR4 Data to DQS Skew Limit, p. 355"}
+  - templates: [addr_cmd]
+    memory: [3200, 2933, 2666, 2400, 2133, 1866, 1600]
+    fpga:
+      2666:
+        2666: [23, 15, 8, null, null, null, null]
+        2400: [65, 57, 50, 43, null, null, null]
+        2133: [117, 109, 102, 95, 77, null, null]
+        1866: [150, 150, 150, 150, 144, 124, null]
+        1600: [150, 150, 150, 150, 150, 150, 150]
+      2400:
+        2400: [30, 22, 15, 8, null, null, null]
+        2133: [82, 74, 67, 60, 42, null, null]
+        1866: [149, 141, 134, 127, 109, 89, null]
+        1600: [150, 150, 150, 150, 150, 150, 150]
+      2133:
+        2133: [48, 40, 33, 26, 8, null, null]
+        1866: [115, 107, 100, 93, 75, 55, null]
+        1600: [150, 150, 150, 150, 150, 144, 129]
+      1866:
+        1866: [68, 60, 53, 46, 28, 8, null]
+        1600: [150, 149, 142, 135, 117, 97, 82]
+      1600:
+        1600: [83, 75, 68, 61, 43, 23, 8]
+    verified: true
+    source: {document: AMD UG583 UltraScale Architecture PCB Design User Guide, revision: "v1.29 (2025-12-23)", section: "Appendix B, Table 160 DDR4 Address/Command/Control to CK Skew Limit, pp. 355-356"}
 
 topologies:
   dimm:  # FPGA to DIMM socket (phase-28/02, D-146); replaces the same-named templates above

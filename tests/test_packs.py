@@ -152,7 +152,7 @@ def test_ddr4_derivation() -> None:
         "DDR4_CKE",
         "DDR4_ODT",
     }
-    assert groups["CK_pair"].pairs and notes == []
+    assert groups["CK_pair"].pairs and len(notes) == 1 and "for the highest rate" in notes[0]  # no data_rate (D-313)
 
 
 def _dimm_board(library: str, footprint: str) -> Board:

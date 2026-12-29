@@ -11,6 +11,14 @@
 
 ## Handoff notes
 
+### 04b-readable-reports — done (66f7bf3)
+- What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
+  verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.
+- Next step will use: `gate_phase71.same_as("872b7b2", fields)` for the nine boards; impedance and layer_role differ on purpose (D-310).
+- Run: uv run pytest -q tests/test_findings_diff.py tests/test_missing_input.py
+- Decision: D-311, D-312.
+- Open/problem: findings a hair over the limit stay errors, as the limit is AMD's. A net renamed in any other way is still new and gone.
+
 ### 04a-honest-reports — done (92ce2b0)
 - What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
   impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.

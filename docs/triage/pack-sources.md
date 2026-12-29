@@ -58,8 +58,8 @@ Notes:
   DDR4 limit is Table 26.
 - UG586 Trace Lengths, p. 178: CK to DQS window 0 to 1,600 ps is checked since phase-26/03
   (`t1.clock_lag`, ddr3 pack `dqs_pair`, D-135); the recommended 150-1,600 ps (components/UDIMMs)
-  and 450-750 ps (RDIMMs) are not used. Not checked: relaxed DQ-DQS limits at lower rates
-  (Table 68); package delay via Vivado `write_csv`.
+  and 450-750 ps (RDIMMs) are not used. Limits at lower rates: Tables 68 and 69 since
+  phase-75/01 (`data_rate`, D-313).
 - UG583 CK to DQS (phase-27/02, D-142): the ddr4 pack `dqs_pair` carries the component window
   -149 to +1,796 ps (Table 26, p. 54: no less than -149 ps to the first DRAM, no more than 1,796 ps to
   the last). DIMM interfaces have +/-150 ps, device to DIMM (Table 43, p. 68).
@@ -78,6 +78,22 @@ zynq-ps-ddr3 (phase-27/01d, D-141): UG933 v1.13.1 (2019-03-14) read in the scrat
 (p. 65) DDR3/3L DQ/DM to DQS +/-10 ps and address/control to CK +/-10 ps, both including package
 delay; p. 65 "Route the CK traces to be equal to or longer than the DQS traces per byte lane" is
 used as CK minus DQS delay >= 0 (a length rule read as delay). No P-N pair value in UG933.
+
+## Limits per data rate (phase-75/02)
+
+Each guide searched for a table of skew limits below the highest rate. Every number in a pack was read from the text of the PDF by a program and
+looked over on the page.
+
+| Guide | Limits per rate | In |
+| --- | --- | --- |
+| UG586 v4.2 (7 series, DDR3) | Tables 68 and 69 | ddr3 |
+| UG583 v1.29 (UltraScale) | Appendix B: DDR3 Tables 157 and 158, DDR4 Tables 159 and 160 | ultrascale-ddr3, ddr4 |
+| UG583, LPDDR4 | none: Appendix B has DDR3, DDR4, RLDRAM 3 and QDR | lpddr4 keeps one set |
+| UG933 v1.13.1 (Zynq-7000 PS) | Appendix A: DDR3 A-1 and A-2, DDR3L A-3 and A-4 (used, D-314), LPDDR2 A-5 and A-6 (no pack) | zynq-ps-ddr3 |
+| Altera, Efinix, Gowin, Microchip PolarFire (documents listed on this page) | none found | one set each |
+| ST AN5122, AN5692, AN5724; TI's guides for AM62x, AM62A, AM64x, J722S | none found | one set each |
+
+UG583 Table 158 gives 150 ps for the address where FPGA, memory and rate are all 800 Mb/s, while Table 34 gives 8 ps; the pack keeps what is printed.
 
 ## Other FPGA makers (phase-55/01)
 

@@ -20,13 +20,14 @@ def _rate(fpga: int, memory: int, actual: int) -> dict[str, int]:
     return {"fpga": fpga, "memory": memory, "actual": actual}
 
 
-def _limits(**more: object) -> tuple[dict[str, float], list[str]]:
+def _limits(pack: str = "ddr3", **more: object) -> tuple[dict[str, float], list[str]]:
     b = BoardBuilder()
     for net in ("DQ0", "DQS0_P", "DQS0_N", "A0", "CK_P", "CK_N"):
         b.pad("U1", net, net, (0, 0))
-    got, notes = resolve(constraints_from_data({"includes": ["ddr3"], **more}), b.build())
+    got, notes = resolve(constraints_from_data({"includes": [pack], **more}), b.build())
     skews = {g.name: g.max_skew for g in got.spec.groups}
-    assert all(s is None or s.source.document.startswith("Xilinx UG586") for s in skews.values())
+    documents = {s.source.document.split()[1] for s in skews.values() if s is not None}
+    assert documents == {{"ddr3": "UG586", "zynq-ps-ddr3": "UG933"}.get(pack, "UG583")}
     return {k: s.value for k, s in skews.items() if s is not None}, notes
 
 
@@ -43,7 +44,7 @@ def _limits(**more: object) -> tuple[dict[str, float], list[str]]:
 )
 @pytest.mark.parametrize("dimm", [False, True])
 def test_limits_of_a_rate(rate: dict[str, int], data: float, address: float, dimm: bool) -> None:
-    got, notes = _limits(data_rate={"ddr3": rate}, **({"topology": {"ddr3": "dimm"}} if dimm else {}))
+    got, notes = _limits(data_rate={"ddr3": rate}, topology={"ddr3": "dimm"} if dimm else {})
     assert got == {"DQ_lane0": data, "ADDR_CMD": address}
     assert any(f"skew limits for {rate['actual']} Mb/s" in n and f"dq_lane +/-{data:g} ps" in n for n in notes)
 
@@ -54,19 +55,46 @@ def test_without_a_rate_the_highest_counts() -> None:
     assert any("for the highest rate" in n and "Table 68" in n and "Table 69" in n for n in notes)
 
 
-def test_the_highest_rate_is_the_pack_s_own_limit() -> None:
-    """UG586 gives 5 and 25 ps in its rules, and in both tables where all three rates are the same."""
-    pack = load_pack(find_pack("ddr3"))
+@pytest.mark.parametrize(
+    ("pack", "rate", "data", "address"),
+    [
+        ("ultrascale-ddr3", _rate(2133, 1333, 1333), 87, 77),  # the example of UG583 p. 353
+        ("ultrascale-ddr3", _rate(1866, 1866, 1866), 10, 8),
+        ("ddr4", _rate(2666, 2666, 2666), 10, 8),
+        ("ddr4", _rate(2400, 3200, 1866), 84, 149),
+        ("ddr4", _rate(2667, 2400, 2400), 24, 43),
+        ("zynq-ps-ddr3", _rate(1066, 1600, 1066), 50, 103),
+        ("zynq-ps-ddr3", _rate(1333, 1600, 1333), 15, 30),  # DDR3L; UG933 gives 38 for DDR3 (D-314)
+    ],
+)
+def test_limits_of_other_guides(pack: str, rate: dict[str, int], data: float, address: float) -> None:
+    got, notes = _limits(pack, data_rate={pack: rate})
+    assert list(got.values()) == [data, address]
+    assert any(f"skew limits for {rate['actual']} Mb/s" in n for n in notes)
+    assert list(_limits(pack)[0].values()) != [data, address] or rate["actual"] == rate["fpga"]
+
+
+PACKS = ("ddr3", "ddr4", "ultrascale-ddr3", "zynq-ps-ddr3")
+
+
+@pytest.mark.parametrize("name", PACKS)
+def test_the_highest_rate_is_the_pack_s_own_limit(name: str) -> None:
+    """The guides give the same limit in their rules and in both tables where all three rates are the same."""
+    pack = load_pack(find_pack(name))
     own = {t.name: t.max_skew for t in pack.templates}
     for d in pack.derating:
         for name in d.templates:
             limit = own[name]
             assert limit is not None
-            assert {rows[r][d.memory.index(r)] for r, rows in d.fpga.items()} == {limit.value}
+            same = {r: rows[r][d.memory.index(r)] for r, rows in d.fpga.items()}
+            if (pack.pack.name, limit.value) == ("ultrascale-ddr3", 8):
+                assert same.pop(800) == 150  # as UG583 Table 158 prints it
+            assert set(same.values()) == {limit.value}
 
 
-def test_a_lower_rate_is_never_tighter() -> None:
-    for d in load_pack(find_pack("ddr3")).derating:
+@pytest.mark.parametrize("name", PACKS)
+def test_a_lower_rate_is_never_tighter(name: str) -> None:
+    for d in load_pack(find_pack(name)).derating:
         for rows in d.fpga.values():
             for column in range(len(d.memory)):
                 values = [v for r in sorted(rows, reverse=True) if (v := rows[r][column]) is not None]

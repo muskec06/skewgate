@@ -259,7 +259,7 @@ module. Impedance targets do not change. `constraints init` writes the line when
 footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.
 
 `data_rate` chooses a pack's skew limits for the rate the memory runs at (D-313). AMD's tight limits, 5 ps for DDR3 data, are for the highest
-rate; UG586 Tables 68 and 69 allow more below it. Without the entry the highest rate counts, and the report says so.
+rate; its tables (for DDR3 on 7 series UG586 Tables 68 and 69) allow more below it. Without the entry the highest rate counts, and the report says so.
 
 ```yaml
 version: 1
@@ -270,7 +270,7 @@ data_rate:
 
 `fpga` is the highest rate of the FPGA's speed grade in its package (data sheet), `memory` the speed bin of the memory or module, `actual` the rate
 of the design. Between two rates of a table the tighter side counts. A rate that the table does not give is an error, as is a pack without
-a table (today only ddr3 has one). P to N skews, the clock lag and impedance do not change.
+a table: ddr3 (UG586), ddr4 and ultrascale-ddr3 (UG583 Appendix B) and zynq-ps-ddr3 (UG933 Appendix A, its DDR3L tables, D-314) have one. P to N skews, the clock lag and impedance do not change.
 
 ### Values for the crosstalk check
 

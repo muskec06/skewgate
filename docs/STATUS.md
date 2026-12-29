@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-75/02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md)
-**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-75/03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md)
+**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-29-phase-74-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 | Step | State | Commit |
 | --- | --- | --- |
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
-| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | pending | |
+| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | HASH |
 | [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | pending | |
 | [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
@@ -119,6 +119,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 02-ultrascale-rate — done (HASH)
+- What exists: `derating` in rules/ddr4.yaml, ultrascale-ddr3.yaml (UG583 Appendix B) and zynq-ps-ddr3.yaml (UG933 Appendix A); docs/triage/pack-sources.md "Limits per data rate".
+- Next step will use: `PackFile.derating` (non-empty: the pack can take `data_rate`); the note "skew limits for the highest rate" in packs.py `resolve`.
+- Run: uv run pytest -q tests/test_data_rate.py
+- Decision: D-314 (Zynq-7000 PS: the DDR3L tables).
+- Open/problem: UG583 Appendix B does not name Spartan UltraScale+ or plain UltraScale; the ddr4 pack says so. No table for LPDDR4.
+
 ### 01-ddr3-rate — done (4efac47)
 - What exists: `DataRate`, `Derating`, `PackFile.for_rate` (constraints/schema.py), used in packs.py `resolve`; `derating` with Tables 68 and 69 in rules/ddr3.yaml.
 - Next step will use: `derating:` in a pack (templates, memory columns, FPGA rating -> actual rate -> row); UG583 v1.29 Appendix B, Tables 157 to 160.
@@ -134,11 +141,3 @@ States: pending · partial · done · skipped · deferred
 - Run: python3 scripts/run_gates.py 74
 - Decision: none
 - Open/problem: the chain took 29.6 min the evening before and 14.7 min in this run; most of that is the speed of the machine.
-
-### 04b-readable-reports — done (66f7bf3)
-- What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
-  verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.
-- Next step will use: `gate_phase71.same_as("872b7b2", fields)` for the nine boards; impedance and layer_role differ on purpose (D-310).
-- Run: uv run pytest -q tests/test_findings_diff.py tests/test_missing_input.py
-- Decision: D-311, D-312.
-- Open/problem: findings a hair over the limit stay errors, as the limit is AMD's. A net renamed in any other way is still new and gone.

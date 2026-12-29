@@ -9,6 +9,7 @@ pack:
   notes:
     - "Lane groups are derived from net names: [prefix_]DQ<bit>, DM<lane>, DQS<lane>_P/_N, CK|CLK_P/_N; set `prefixes: {zynq-ps-ddr3: <prefix>}`."
     - "UG933 gives no P-N pair skew value; pairs are not judged by this pack."
+    - "With `data_rate` the limits are those for DDR3L (UG933 Tables A-3 and A-4); for DDR3 at 1.5 V with a DDR3-1600 device Table A-1 allows more for data."
 
 templates:
   - name: dq_lane
@@ -28,6 +29,40 @@ templates:
     min_clock_lag: 0 ps     # "Route the CK traces to be equal to or longer than the DQS traces per byte lane"
     verified: true
     source: {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Ch. 5, DDR Trace Length, p. 65 (route CK equal to or longer than DQS per byte lane; read as CK delay minus DQS delay >= 0)"}
+
+# Below the highest rate (D-313), read from the text of the PDF (phase-75/02). Columns: rated Mb/s of the memory; rows: rated
+# Mb/s of the SoC, then the actual rate. `null` is N/A in the table: faster than one of the two may run.
+# The DDR3L tables: nets do not tell DDR3 from DDR3L. Table A-1 (DDR3) is never tighter; it allows more mainly with
+# a 1600 memory (38 ps, not 15, at 1333). Table A-2 is the same as A-4 (D-314).
+derating:
+  - templates: [dq_lane]
+    memory: [2133, 1866, 1600, 1333, 1066, 800]
+    fpga:
+      1333:
+        1333: [69, 56, 15, 10, null, null]
+        1066: [150, 150, 109, 104, 69, null]
+        800: [150, 150, 150, 150, 150, 150]
+      1066:
+        1066: [104, 91, 50, 45, 10, null]
+        800: [150, 150, 150, 150, 150, 150]
+      800:
+        800: [150, 150, 113, 107, 72, 10]
+    verified: true
+    source: {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Appendix A, Table A-3 DDR3L DQ/DM to DQS Skew Limit, p. 76"}
+  - templates: [addr_cmd]
+    memory: [2133, 1866, 1600, 1333, 1066, 800]
+    fpga:
+      1333:
+        1333: [60, 50, 30, 10, null, null]
+        1066: [150, 150, 150, 150, 125, null]
+        800: [150, 150, 150, 150, 150, 150]
+      1066:
+        1066: [133, 123, 103, 83, 10, null]
+        800: [150, 150, 150, 150, 150, 150]
+      800:
+        800: [150, 150, 150, 150, 85, 10]
+    verified: true
+    source: {document: "Xilinx UG933 Zynq-7000 SoC PCB Design Guide", revision: "v1.13.1 (2019-03-14)", section: "Appendix A, Table A-4 DDR3L Address to Clock Skew Limit, p. 76"}
 
 derive:
   - template: dq_lane
