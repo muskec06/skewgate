@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
 | [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
-| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | HASH |
+| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | 7fdf120 |
 | [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
 
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 03-ask-for-the-rate — done (HASH)
+### 03-ask-for-the-rate — done (7fdf120)
 - What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
 - Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
 - Run: uv run pytest -q tests/test_data_rate.py
