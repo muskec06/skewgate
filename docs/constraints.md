@@ -272,6 +272,10 @@ data_rate:
 of the design. Between two rates of a table the tighter side counts. A rate that the table does not give is an error, as is a pack without
 a table: ddr3 (UG586), ddr4 and ultrascale-ddr3 (UG583 Appendix B) and zynq-ps-ddr3 (UG933 Appendix A, its DDR3L tables, D-314) have one. P to N skews, the clock lag and impedance do not change.
 
+`constraints init` writes the entry as a comment to fill in for boards with an AMD part. Groups of the board that carry a pack's own limit with
+its source, as init writes them for each device of a fly-by bus, follow the rate; a limit from another source stays. While the rate is not given,
+the head of the report says how many findings are within what the table allows at some lower rate (`MISSING: data rate of the memory`).
+
 ### Values for the crosstalk check
 
 `t2.crosstalk` judges a group that sets `rise_time` and `max_crosstalk`. With `rise_time` alone it reports no

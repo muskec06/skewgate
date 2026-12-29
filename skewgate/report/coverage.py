@@ -17,8 +17,9 @@ from collections.abc import Iterable
 from skewgate.board.model import Board
 from skewgate.board.net_names import shown as as_shown
 from skewgate.constraints.model import Constraints
+from skewgate.constraints.packs import rates_open
 from skewgate.constraints.schema import Group
-from skewgate.report.model import CheckRun
+from skewgate.report.model import CheckRun, Finding
 
 # check -> the group fields of which at least one must be set for the check to judge the group
 GROUP_LIMITS: dict[str, tuple[str, ...]] = {
@@ -54,7 +55,9 @@ AMD = re.compile(r"(artix|kintex|virtex|spartan|zynq)|7series|ultrascale|versal"
 FILL_ZONES = "fill the zones (KiCad: key B) and save the board"
 
 
-def missing_input(board: Board, constraints: Constraints, runs: Iterable[CheckRun]) -> list[str]:
+def missing_input(
+    board: Board, constraints: Constraints, runs: Iterable[CheckRun], findings: Iterable[Finding] = ()
+) -> list[str]:
     """What the file does not hold though checks with limits need it: for the head of the report, where "0 error" would
     otherwise pass for a result (D-310)."""
     by_id = {r.rule_id: r for r in runs}
@@ -76,6 +79,15 @@ def missing_input(board: Board, constraints: Constraints, runs: Iterable[CheckRu
                     f"{skew.findings} t1 finding(s) may change; in Vivado `link_design -part <part>`, "
                     "`write_csv <file>`, then fpga: package_delays: <file>"
                 )
+    skews = [f for f in findings if f.rule_id == "t1.skew"]
+    for rate in rates_open(constraints) if skews else ():
+        if could := sum(map(rate.could_pass, skews)):
+            out.append(
+                f"data rate of the memory: the {rate.pack} limits are those for the highest rate, and {could} of "
+                f"{len(skews)} t1.skew finding(s) are within what {rate.document.split(' ')[1]} allows at some lower "
+                f"rate; give the rates in Mb/s, data_rate: {{{rate.pack}: {{fpga: <rated>, memory: <rated>, "
+                "actual: <used>}}"
+            )
     planes = by_id.get("t2.reference_plane")
     if planes and planes.status == "ok" and board.zones and all(zone.fills is None for zone in board.zones):
         out.append(f"t2.reference_plane saw outlines only: no zone is filled, so no gap can show; {FILL_ZONES}")

@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from skewgate.board.model import Board
+from skewgate.constraints.init import build
 from skewgate.constraints.model import ConstraintsError, constraints_from_data
 from skewgate.constraints.packs import find_pack, load_pack, resolve
 from skewgate.constraints.schema import Derating
@@ -141,3 +143,70 @@ def test_findings_follow_the_rate(actual: int, found: list[str], tmp_path: Path)
     )
     report: Report = run_board(b.build(), "b", 1, path)
     assert [f.subject for f in report.findings if f.rule_id == "t1.skew"] == found
+
+
+def _bus(value: str, memories: int) -> Board:
+    """From U1 to `memories` devices in a row: a byte with its strobe each, twelve addresses and the clock to all. DQ0
+    is 5 mm and A0 7 mm longer than its reference."""
+    b = BoardBuilder(copper=4)
+    at = {n: k for k in range(memories) for n in (f"DM{k}", f"DQS{k}_P", f"DQS{k}_N")}
+    at |= {f"DQ{i}": i // 8 for i in range(8 * memories)}  # the device of a net that goes to one alone
+    addr = [*(f"A{i}" for i in range(12)), "BA0", "RAS_N", "CAS_N", "WE_N", "CK_P", "CK_N"]
+    for i, net in enumerate([*at, *addr]):
+        start = -{"DQ0": 5, "A0": 7}.get(net, 0)
+        devices = [at[net]] if net in at else list(range(memories))
+        b.pad("U1", f"{i}", net, (start, i)).track(net, [(start, i), *((20 + 20 * k, i) for k in devices)])
+        for k in devices:
+            b.pad(f"U{k + 2}", f"{i}", net, (20 + 20 * k, i))
+    for k in range(memories):
+        b.value(f"U{k + 2}", "MT41K256M8")
+    return b.value("U1", value).build()
+
+
+HINT = "# data_rate: {ddr3: {fpga: , memory: , actual: }}"
+
+
+@pytest.mark.parametrize("memories", [1, 2])
+def test_init_asks_for_the_rate(memories: int, tmp_path: Path) -> None:
+    """phase-75/03: a line to fill in, and what the board says; the groups init writes per device follow the rate."""
+    board = _bus("XC7K160T-2FFG676", memories)
+    made = build(board, "x.kicad_pcb")
+    (note,) = [n for n in made.notes if n.startswith("data_rate: ")]
+    assert "U1 XC7K160T-2FFG676; U2" in note and note.endswith("MT41K256M8")
+    assert sum(line.startswith(HINT) for line in made.text.splitlines()) == 1
+
+    path = tmp_path / "c.yaml"
+    path.write_text(made.text)
+    first = run_board(board, "x", 1, path)
+    skews = [f for f in first.findings if f.rule_id == "t1.skew"]
+    assert sorted(f.subject for f in skews) == ["A0"] * memories + ["DQ0"]
+    (asked,) = [m for m in first.missing_input if m.startswith("data rate of the memory")]
+    assert f"{len(skews)} of {len(skews)} t1.skew finding(s)" in asked and "UG586" in asked
+
+    path.write_text(made.text.replace(HINT, "data_rate: {ddr3: {fpga: 1600, memory: 1600, actual: 1333}}"))
+    second = run_board(board, "x", 1, path)
+    assert not [f for f in second.findings if f.rule_id == "t1.skew"]
+    assert not [m for m in second.missing_input if m.startswith("data rate")]
+    assert any("also in" in n for n in second.notes) == (memories > 1)
+
+
+@pytest.mark.parametrize("value", ["LFE5U-85F", "STM32MP157", "FPGA"])
+def test_init_asks_only_for_amd_parts(value: str) -> None:
+    made = build(_bus(value, 1), "x.kicad_pcb")
+    assert "# data_rate" not in made.text and not [n for n in made.notes if n.startswith("data_rate")]
+
+
+def test_what_a_lower_rate_cannot_change(tmp_path: Path) -> None:
+    """Past the widest limit of the table, or on a limit of the board's own: not counted."""
+    b = BoardBuilder()
+    for i, (net, x) in enumerate({"DQ0": 25, "DQ1": 60, "DQS0_P": 20, "DQS0_N": 20, "X": 30, "Y": 20}.items()):
+        b.pad("U1", f"{i}", net, (0, i)).pad("U2", f"{i}", net, (x, i)).track(net, [(0, i), (x, i)])
+    path = tmp_path / "c.yaml"
+    path.write_text(
+        "version: 1\nincludes: [ddr3]\nendpoints: {'*': [U1, U2]}\ngroups:\n"
+        "  - {name: own, nets: [X, Y], relative_to: DQS0, max_skew: 5 ps, verified: true, "
+        "source: {document: ours, revision: '1', section: s}}\n"
+    )
+    report = run_board(b.build(), "b", 1, path)
+    assert [f.subject for f in report.findings if f.rule_id == "t1.skew"] == ["DQ0", "DQ1", "X"]
+    assert "1 of 3 t1.skew finding(s)" in " ".join(report.missing_input)

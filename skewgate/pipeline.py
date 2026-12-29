@@ -69,7 +69,7 @@ def run_board(
         extent=board.extent(),
         notes=tuple(notes),
         not_checked=tuple(not_checked(board, constraints, tiers, runs)),
-        missing_input=tuple(missing_input(board, constraints, runs)),
+        missing_input=tuple(missing_input(board, constraints, runs, findings)),
         devices=tuple(d for run in runs for d in run.devices),
         margins=tuple(m for run in runs for m in run.margins),
         layer_names=other,

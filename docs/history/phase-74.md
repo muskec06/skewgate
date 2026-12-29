@@ -11,6 +11,15 @@
 
 ## Handoff notes
 
+### 05-phase74-gate — done (daef6eb)
+- What exists: scripts/gate_phase74.py (`missing_input`, `short_ways`, `sheets`, `as_before`) -> evals/phase74_gate.json PASS; `gate_phase71.same_as` allows
+  for D-310; phase report; a page in Turkish for the owner, outside the repo.
+- Next step will use: the owner's choice; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 70 to 73).
+  gate 71's `same_as` stores the reports of an old commit, so a later chain does not make them again.
+- Run: python3 scripts/run_gates.py 74
+- Decision: none
+- Open/problem: the chain took 29.6 min the evening before and 14.7 min in this run; most of that is the speed of the machine.
+
 ### 04b-readable-reports — done (66f7bf3)
 - What exists: version 0.30.0 (not published). A line on AMD's package delays at the head; `other_sheet` and `follow` (report/baseline.py) keep findings and
   verdicts when a net's sheet changes, also in `diff` and the HTML page; causes count findings less than 0.1 mm over; `cosmetic` for KiCad's own.

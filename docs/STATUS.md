@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-75/03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md)
-**Report counter:** 2/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-75/04-release-0310](steps/phase-75/04-release-0310.md)
+**Report counter:** 3/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-29-phase-74-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
@@ -95,7 +95,7 @@ Rules: CLAUDE.md → "Session routine".
 | --- | --- | --- |
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
 | [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
-| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | pending | |
+| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | HASH |
 | [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
 
@@ -119,6 +119,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 03-ask-for-the-rate — done (HASH)
+- What exists: `rates_open`, `RateOpen.could_pass` (constraints/packs.py), used by `missing_input` (report/coverage.py, now takes the findings); init's commented `data_rate` line and its "fill:" note.
+- Next step will use: version 0.31.0; the comparison of files against 0.30.0 is done for tier 1 (below).
+- Run: uv run pytest -q tests/test_data_rate.py
+- Decision: D-315. Found on the way: init's groups per fly-by device kept the pack's old limit under `data_rate`; fixed.
+- 247 public files and nine boards: no finding differs from 0.30.0. 64 files get the line, 28 the comment from init. The pilot board: 70 of 70.
+- Open/problem: init gives no comment where it knows no AMD part, though it may take AMD's ddr3 pack; the report still asks.
+
 ### 02-ultrascale-rate — done (d28937b)
 - What exists: `derating` in rules/ddr4.yaml, ultrascale-ddr3.yaml (UG583 Appendix B) and zynq-ps-ddr3.yaml (UG933 Appendix A); docs/triage/pack-sources.md "Limits per data rate".
 - Next step will use: `PackFile.derating` (non-empty: the pack can take `data_rate`); the note "skew limits for the highest rate" in packs.py `resolve`.
@@ -132,12 +140,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_data_rate.py
 - Decision: D-313.
 - Open/problem: UG583 also has the 2133 rating for DDR3; its 1600/1600 value is 10 ps, UG586's 5 ps. The 30 rows of UG586 were compared by a program.
-
-### 05-phase74-gate — done (daef6eb)
-- What exists: scripts/gate_phase74.py (`missing_input`, `short_ways`, `sheets`, `as_before`) -> evals/phase74_gate.json PASS; `gate_phase71.same_as` allows
-  for D-310; phase report; a page in Turkish for the owner, outside the repo.
-- Next step will use: the owner's choice; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 70 to 73).
-  gate 71's `same_as` stores the reports of an old commit, so a later chain does not make them again.
-- Run: python3 scripts/run_gates.py 74
-- Decision: none
-- Open/problem: the chain took 29.6 min the evening before and 14.7 min in this run; most of that is the speed of the machine.

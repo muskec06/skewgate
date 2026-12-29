@@ -843,6 +843,16 @@ def _tied_buses(
     return endpoints, lines, notes
 
 
+def _valued(board: Board, refs: Sequence[str]) -> str:
+    """The parts of `refs` in that order with their Value, those of one value together."""
+    values = {fp.refdes: fp.value for fp in board.footprints}
+    alike: dict[str, list[str]] = defaultdict(list)
+    for r in dict.fromkeys(refs):
+        if r in values:
+            alike[values[r] or "(no value)"].append(r)
+    return "; ".join(f"{', '.join(rs)} {v}" for v, rs in alike.items())
+
+
 def _die_hint(board: Board, ref: str | None, family: str, lane: set[str]) -> list[str]:
     """A commented fpga value when the FPGA's pads on lane nets store die lengths (D-173) and no delays, which count
     as they are (D-140)."""
@@ -1174,6 +1184,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
                 )
                 notes.append(f"{len(left)} nets under prefix {x} fit no {pk} pattern ({shown}); group them by hand")
     pads = Counter(p.refdes for p in board.pads if p.net in lane)
+    second = ""  # the memory at the other end
     if len(pads) >= 2:
         first = fpga[1].refdes if fpga and fpga[1].refdes in pads else _controller(board, pads)
         known = memories(board)  # before a second controller on the same nets
@@ -1220,6 +1231,19 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
         rank_lines += pins.lines
     elif mem:
         notes.append(ToFill("endpoints: lane nets reach fewer than two footprints; set endpoints by hand"))
+    limits: list[ToFill] = []  # said last: the board can be checked without them
+    rated = [p for p in includes if load_pack(find_pack(p)).derating] if fpga and family and family.amd else []
+    if rated and fpga:
+        blank = ", ".join(f"{p}: {{fpga: , memory: , actual: }}" for p in rated)
+        lines.append(f"# data_rate: {{{blank}}}  # Mb/s; without it the limits of the highest rate count")
+        parts_seen = _valued(board, (fpga[1].refdes, *sorted(memories(board), key=_natural), second))
+        limits.append(
+            ToFill(
+                f"data_rate: the {' and '.join(rated)} limits are those for the highest rate; more is allowed below "
+                "it. Fill the commented line with the highest rate of the FPGA's speed grade (data sheet), the rating "
+                f"of the memory (1600 for DDR3-1600) and the rate used; on the board: {parts_seen}"
+            )
+        )
     roles = layer_roles(board)
     if roles:
         lines += ["", "layers:"]
@@ -1237,7 +1261,6 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             ToFill("no plane layer found from zones; t2.layer_role and t2.reference_plane will skip without `layers`")
         )
     gnd = next((p for _, role, plane in roles if role == "plane" for p in plane if "GND" in p.upper()), None)
-    limits: list[ToFill] = []  # said last: the board can be checked without them
     if lane and gnd:
         name = kind
         over = [gnd]
@@ -1268,7 +1291,7 @@ def _build(board: Board, board_name: str, packs: tuple[str, ...] = ()) -> InitRe
             "    verified: false",
             f"    source: {src}{_q('lane nets over the largest ground plane (guess: check)')}}}",
         ]
-        limits = [
+        limits += [
             ToFill(
                 f"group {name}: no max_stub and max_return_via (limits from your guideline); without them t2.via_stub "
                 "and t2.return_via only list the longest stubs and the farthest return vias"

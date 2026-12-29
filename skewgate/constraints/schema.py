@@ -457,6 +457,9 @@ class Derating(_Model):
             raise ValueError("every row needs one value per memory rating")
         return self
 
+    def widest(self) -> float:
+        return max(v for rows in self.fpga.values() for row in rows.values() for v in row if v is not None)
+
     def limit(self, rate: DataRate) -> Limit:
         """Between two rates of the table the tighter side counts: a lower rating, a higher actual rate."""
         fpga = max((r for r in self.fpga if r <= rate.fpga + SAME_RATE), default=None)

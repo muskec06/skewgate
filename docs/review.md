@@ -165,6 +165,6 @@ The "Not checked" section (and the last block of summary.txt, at most 8 lines th
 the run did not look at: skipped or failed checks with their reason, tiers not run, T3 sections
 left out by the budget, groups without a limit for a check that ran, and group net patterns that
 match no net. A short findings list next to a long "not checked" list is not a clean board (D-110).
-What the file lacks for a main check stands right under the counts as `MISSING:` with the way to add it: a stackup, filled zones (D-310).
+What the file lacks for a main check stands right under the counts as `MISSING:` with the way to add it: a stackup, filled zones (D-310), package delays (D-312), the data rate of the memory (D-315).
 
 In CI the Action takes the same files as `baseline:` and `previous:` (docs/workflows.md).

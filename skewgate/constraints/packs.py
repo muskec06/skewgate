@@ -15,12 +15,14 @@ import functools
 import re
 from collections import Counter, defaultdict
 from collections.abc import Container, Iterable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 
 from skewgate.board.model import Board
 from skewgate.constraints.model import Constraints, ConstraintsError, validate_file
 from skewgate.constraints.pairs import complement, find_pair, is_net_or_pair, pair_base, pair_names
-from skewgate.constraints.schema import ConstraintSet, Derive, Group, PackFile
+from skewgate.constraints.schema import ConstraintSet, Derive, Group, Limit, PackFile
+from skewgate.report.model import Finding
 
 # Installed wheel: skewgate/rules; source checkout: <repo>/rules (D-051).
 _PACKAGED = Path(__file__).resolve().parents[1] / "rules"
@@ -278,6 +280,46 @@ def _known_layers(spec: ConstraintSet, board: Board) -> ConstraintSet:
     return spec.model_copy(update={"layers": layers, "impedance": targets}) if ours else spec
 
 
+def _same(a: Limit | None, b: Limit | None) -> bool:
+    return a is not None and b is not None and (a.value, a.unit, a.source) == (b.value, b.unit, b.source)
+
+
+def _derated(pack: PackFile) -> list[tuple[str, Limit]]:
+    """Templates of the pack whose skew limit follows the data rate, with the limit they have now."""
+    skews = {t.name: t.max_skew for t in pack.templates}
+    return [(t, lim) for d in pack.derating for t in d.templates if (lim := skews[t]) is not None]
+
+
+@dataclass(frozen=True)
+class RateOpen:
+    """A pack that has limits for lower rates, and constraints that do not say the rate."""
+
+    pack: str
+    limits: tuple[tuple[Limit, float], ...]  # the limit in force, the widest one of its table
+    document: str
+
+    def could_pass(self, f: Finding) -> bool:
+        """The finding is on a limit of the pack and within the widest one."""
+        return f.rule_id == "t1.skew" and any(
+            f.source == str(lim.source) and f.limit == round(lim.value, 3) and (f.measured or 0) <= widest
+            for lim, widest in self.limits
+        )
+
+
+def rates_open(constraints: Constraints) -> list[RateOpen]:
+    spec = constraints.spec
+    base = Path(constraints.source).parent if constraints.source else None
+    out: list[RateOpen] = []
+    for name in spec.includes:
+        pack = load_pack(find_pack(name, base))
+        if name in spec.data_rate or not pack.derating:
+            continue
+        now = dict(_derated(pack.for_topology(spec.topology.get(name, "component"))))
+        limits = tuple((now[t], d.widest()) for d in pack.derating for t in d.templates if t in now)
+        out.append(RateOpen(name, limits, pack.derating[0].source.document))
+    return out
+
+
 def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[str]]:
     """Merge included packs (and their derived lane groups) under the board's constraints."""
     spec = _known_layers(constraints.spec, board)
@@ -298,13 +340,19 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
         if topology != "component":
             notes.append(f"{name}: topology {topology}, the pack's limits for an FPGA routed to a DIMM socket")
         if rate := spec.data_rate.get(name):
+            before = _derated(pack)
             try:
                 pack = pack.for_rate(rate)
             except ValueError as exc:
                 raise ConstraintsError(f"data_rate: {exc}") from exc
-            skews = {t.name: t.max_skew for t in pack.templates}
-            limits = ", ".join(f"{t} +/-{skews[t]}" for d in pack.derating for t in d.templates)
-            notes.append(f"{name}: skew limits for {rate}: {limits}")
+            now = dict(_derated(pack))
+            # init writes the pack's limit into the groups of each fly-by device or rank: they follow the rate too
+            taken = {g.name: now[t] for g in spec.groups for t, lim in before if _same(g.max_skew, lim)}
+            groups = (g.model_copy(update={"max_skew": taken.get(g.name, g.max_skew)}) for g in spec.groups)
+            spec = spec.model_copy(update={"groups": tuple(groups)})
+            too = f"; also in {len(taken)} group(s) of the board that have the pack's limit" if taken else ""
+            limits = ", ".join(f"{t} +/-{lim}" for t, lim in now.items())
+            notes.append(f"{name}: skew limits for {rate}: {limits}{too}")
         elif pack.derating:
             tables = "; ".join(d.source.section for d in pack.derating)
             notes.append(
