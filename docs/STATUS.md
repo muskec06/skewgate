@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | HASH |
+| [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
 | [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | pending | |
 | [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | pending | |
 | [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-ddr3-rate — done (HASH)
+### 01-ddr3-rate — done (4efac47)
 - What exists: `DataRate`, `Derating`, `PackFile.for_rate` (constraints/schema.py), used in packs.py `resolve`; `derating` with Tables 68 and 69 in rules/ddr3.yaml.
 - Next step will use: `derating:` in a pack (templates, memory columns, FPGA rating -> actual rate -> row); UG583 v1.29 Appendix B, Tables 157 to 160.
 - Run: uv run pytest -q tests/test_data_rate.py
