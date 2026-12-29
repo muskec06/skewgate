@@ -3,9 +3,9 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** [phase-75/05-phase75-gate](steps/phase-75/05-phase75-gate.md)
+**Next step:** none; the owner chooses the next phase (below)
 **Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
-**Last report:** docs/reports/2026-12-29-phase-75-interim.md
+**Last report:** docs/reports/2026-12-29-phase-75-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
 ## Phases
@@ -87,17 +87,15 @@ Rules: CLAUDE.md → "Session routine".
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
 | 73 | The right limits | 6 | done (gate PASS) |
 | 74 | Pilot: Marble | 6 | done (gate PASS) |
-| 75 | The memory's data rate | 5 | active |
+| 75 | The memory's data rate | 5 | done |
 
-## Phase 75 — The memory's data rate
+## Next phase
 
-| Step | State | Commit |
-| --- | --- | --- |
-| [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
-| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
-| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | 7fdf120 |
-| [04-release-0310](steps/phase-75/04-release-0310.md) | done | e4fa59e |
-| [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
+None chosen (phase 75 closed on 2026-12-29). For the owner, in the order we would take them:
+- May the letter to the pilot board's designers go out? Its first question, the data rate, decides nearly all findings (docs/triage/pilot-marble.md).
+- A second pilot: a board of a customer or of the owner, with its data rate and package delays known. No one outside has judged a finding yet.
+- A CI job that fails, on request, when a main check did not run or an input is missing (exit code unchanged since D-310).
+- Blind or back-drilled vias for LPDDR5 (UG863) and DDR5 read by its balls (D-307).
 
 ## Open items
 
@@ -119,6 +117,14 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 05-phase75-gate — done (HASH)
+- What exists: scripts/gate_phase75.py (`tables`, `both_sides`, `asked`, `init_asks`, `as_before`) -> evals/phase75_gate.json PASS; phase report; a
+  draft letter to the pilot board's designers, outside the repo, not sent (D-308).
+- Next step will use: the owner's choice; add 75 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 71 to 74).
+- Run: python3 scripts/run_gates.py 75
+- Decision: none
+- Open/problem: the chain took 24.6 min in a fresh container (limit 30, D-243).
+
 ### 04-release-0310 — done (e4fa59e)
 - What exists: version 0.31.0 (not published), CHANGELOG, tests/data/findings-0.30.0.json written by the code of 0.30.0.
 - Next step will use: scripts/gate_phase74.py as the pattern; OLD_COMMIT 258ded1 (0.30.0); `gate_phase71.same_as`; the rates' numbers written again from UG586, UG583 and UG933; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries).
@@ -133,10 +139,3 @@ States: pending · partial · done · skipped · deferred
 - Decision: D-315. Found on the way: init's groups per fly-by device kept the pack's old limit under `data_rate`; fixed.
 - 247 public files and nine boards: no finding differs from 0.30.0. 64 files get the line, 28 the comment from init. The pilot board: 70 of 70.
 - Open/problem: init gives no comment where it knows no AMD part, though it may take AMD's ddr3 pack; the report still asks.
-
-### 02-ultrascale-rate — done (d28937b)
-- What exists: `derating` in rules/ddr4.yaml, ultrascale-ddr3.yaml (UG583 Appendix B) and zynq-ps-ddr3.yaml (UG933 Appendix A); docs/triage/pack-sources.md "Limits per data rate".
-- Next step will use: `PackFile.derating` (non-empty: the pack can take `data_rate`); the note "skew limits for the highest rate" in packs.py `resolve`.
-- Run: uv run pytest -q tests/test_data_rate.py
-- Decision: D-314 (Zynq-7000 PS: the DDR3L tables).
-- Open/problem: UG583 Appendix B does not name Spartan UltraScale+ or plain UltraScale; the ddr4 pack says so. No table for LPDDR4.
