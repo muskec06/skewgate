@@ -10,7 +10,7 @@ AMD's own tables give for it. Who does not give the rate gets the same findings 
 | 75/01 ddr3-rate | 4efac47 | `data_rate` and the tables of UG586 for DDR3 on 7 series |
 | 75/02 ultrascale-rate | d28937b | the tables of UG583 (DDR3, DDR4) and UG933 (Zynq-7000 PS) |
 | 75/03 ask-for-the-rate | 7fdf120 | init and the head of the report ask for the rate; groups per fly-by device follow it |
-| 75/04 release-0310 | HASH | version 0.31.0, compared with 0.30.0 |
+| 75/04 release-0310 | e4fa59e | version 0.31.0, compared with 0.30.0 |
 
 ## Measurements
 | Metric | Value | Previous | Target |

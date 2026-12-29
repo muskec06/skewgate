@@ -96,7 +96,7 @@ Rules: CLAUDE.md → "Session routine".
 | [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | 4efac47 |
 | [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | done | d28937b |
 | [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | done | 7fdf120 |
-| [04-release-0310](steps/phase-75/04-release-0310.md) | done | HASH |
+| [04-release-0310](steps/phase-75/04-release-0310.md) | done | e4fa59e |
 | [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
 
 ## Open items
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 04-release-0310 — done (HASH)
+### 04-release-0310 — done (e4fa59e)
 - What exists: version 0.31.0 (not published), CHANGELOG, tests/data/findings-0.30.0.json written by the code of 0.30.0.
 - Next step will use: scripts/gate_phase74.py as the pattern; OLD_COMMIT 258ded1 (0.30.0); `gate_phase71.same_as`; the rates' numbers written again from UG586, UG583 and UG933; add 74 to `EARLY` in scripts/run_gates.py (at most 9 entries).
 - Run: uv run skewgate --version
