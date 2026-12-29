@@ -94,7 +94,7 @@ Rules: CLAUDE.md → "Session routine".
 
 | Step | State | Commit |
 | --- | --- | --- |
-| [01-exit-code](steps/phase-76/01-exit-code.md) | done | HASH |
+| [01-exit-code](steps/phase-76/01-exit-code.md) | done | e01daf9 |
 | [02-release-and-gate](steps/phase-76/02-release-and-gate.md) | pending | |
 
 Afterwards, for the owner: an answer from the pilot board's designers, or a second pilot with a known data rate and package delays.
@@ -119,7 +119,7 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
-### 01-exit-code — done (HASH)
+### 01-exit-code — done (e01daf9)
 - What exists: skewgate/report/complete.py (`gaps`, `verdict`, `unknown_checks`, exit code 3), used by cli.py `check` and ci.py; action.yml inputs `fail-on-missing`, `require`.
 - Next step will use: `verdict(report, code, fail_on_missing, required)`; scripts/gate_phase75.py as the pattern.
 - Run: uv run pytest -q tests/test_complete.py
