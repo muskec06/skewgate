@@ -297,6 +297,19 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
             raise ConstraintsError(f"topology: {exc}") from exc
         if topology != "component":
             notes.append(f"{name}: topology {topology}, the pack's limits for an FPGA routed to a DIMM socket")
+        if rate := spec.data_rate.get(name):
+            try:
+                pack = pack.for_rate(rate)
+            except ValueError as exc:
+                raise ConstraintsError(f"data_rate: {exc}") from exc
+            skews = {t.name: t.max_skew for t in pack.templates}
+            limits = ", ".join(f"{t} +/-{skews[t]}" for d in pack.derating for t in d.templates)
+            notes.append(f"{name}: skew limits for {rate}: {limits}")
+        elif pack.derating:
+            tables = "; ".join(d.source.section for d in pack.derating)
+            notes.append(
+                f"{name}: skew limits for the highest rate; more is allowed below it: set data_rate ({tables})"
+            )
         packs.append(pack)
         for section in _SECTIONS:
             for entry in getattr(pack, section):
@@ -336,6 +349,7 @@ def resolve(constraints: Constraints, board: Board) -> tuple[Constraints, list[s
                 "prefixes": spec.prefixes,
                 "names": spec.names,
                 "topology": spec.topology,
+                "data_rate": spec.data_rate,
                 "endpoints": spec.endpoints,
                 "solder_mask": spec.solder_mask,
                 "t3": spec.t3,

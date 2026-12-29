@@ -11,6 +11,14 @@
 
 ## Handoff notes
 
+### 04a-honest-reports — done (92ce2b0)
+- What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
+  impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.
+- Next step will use: `missing_input(board, constraints, runs)` for the package delays; report/causes.py, report/diff.py, report/baseline.py.
+- Run: uv run pytest -q tests/test_missing_input.py
+- Decision: D-310.
+- Open/problem: T3's field solve still warns about impedance on a made-up stackup. The exit code stays 0 when a main check did not run.
+
 ### 03-design-history — done (068f481)
 - What exists: the table of 13 layouts and the list of 8 points for step 04 in docs/triage/pilot-marble.md; no code changed
 - Next step will use: points 1 to 8 there; report/summary head and exit code, init notes, checks/t2/impedance.py, board/kicad_drc.py (`--severity-all` brings exclusions), report/baseline.py. Split into 04a (1 to 4) and 04b (5 to 8, release 0.30.0)

@@ -37,6 +37,60 @@ templates:
     verified: true
     source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Trace Lengths, p. 178 (CK/CK# must arrive at each memory device after DQS/DQS#, skew bounded between 0 and 1,600 ps)"}
 
+# Read from the text of the PDF (phase-75/01). Columns: rated Mb/s of the memory; rows: rated Mb/s of the FPGA, then the
+# actual rate. `null` is a dash in the table: faster than one of the two may run.
+derating:
+  - templates: [dq_lane]
+    memory: [2133, 1866, 1600, 1333, 1066, 800]
+    fpga:
+      1866:
+        1866: [18.0, 5.0, null, null, null, null]
+        1600: [62.6, 49.5, 31.3, null, null, null]
+        1333: [125.2, 112.1, 93.9, 66.4, null, null]
+        1066: [150.0, 150.0, 150.0, 150.0, 125.4, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1600:
+        1600: [36.2, 23.2, 5.0, null, null, null]
+        1333: [98.8, 85.8, 67.6, 40.1, null, null]
+        1066: [150.0, 150.0, 150.0, 134.0, 99.0, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1333:
+        1333: [63.7, 50.7, 32.5, 5.0, null, null]
+        1066: [150.0, 144.7, 126.4, 98.9, 63.9, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1066:
+        1066: [98.7, 85.7, 67.5, 40.0, 5.0, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 98.5]
+      800:
+        800: [150.0, 148.2, 130.0, 102.5, 67.0, 5.0]
+    verified: true
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Table 68, pp. 178-179"}
+  - templates: [addr_cmd]
+    memory: [2133, 1866, 1600, 1333, 1066, 800]
+    fpga:
+      1866:
+        1866: [35.0, 25.0, null, null, null, null]
+        1600: [124.1, 114.1, 94.1, null, null, null]
+        1333: [150.0, 150.0, 150.0, 150.0, null, null]
+        1066: [150.0, 150.0, 150.0, 150.0, 150.0, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1600:
+        1600: [55.0, 45.0, 25.0, null, null, null]
+        1333: [150.0, 150.0, 150.0, 130.2, null, null]
+        1066: [150.0, 150.0, 150.0, 150.0, 150.0, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1333:
+        1333: [75.0, 65.0, 45.0, 25.0, null, null]
+        1066: [150.0, 150.0, 150.0, 150.0, 140.4, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      1066:
+        1066: [147.5, 137.5, 117.5, 97.5, 25.0, null]
+        800: [150.0, 150.0, 150.0, 150.0, 150.0, 150.0]
+      800:
+        800: [150.0, 150.0, 150.0, 150.0, 100.0, 25.0]
+    verified: true
+    source: {document: "Xilinx UG586 Zynq 7000 SoC and 7 Series Devices Memory Interface Solutions", revision: "v4.2 (2024-11-13)", section: "Ch. 1, DDR3 SDRAM, Table 69, pp. 179-180"}
+
 topologies:
   dimm:  # FPGA to DIMM socket (phase-28/02, D-146); replaces the same-named template above
     # UG586 p. 178: "For DIMM modules, the total CK/CK# and DQS/DQS# propagation delays from the FPGA to the

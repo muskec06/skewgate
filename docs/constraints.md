@@ -258,6 +258,20 @@ ddr3: the lag is reported without a limit, because UG586 p. 178 bounds it at the
 module. Impedance targets do not change. `constraints init` writes the line when the memory end is a
 footprint whose own name or value holds DIMM (single-bus boards); a pack without DIMM limits is refused.
 
+`data_rate` chooses a pack's skew limits for the rate the memory runs at (D-313). AMD's tight limits, 5 ps for DDR3 data, are for the highest
+rate; UG586 Tables 68 and 69 allow more below it. Without the entry the highest rate counts, and the report says so.
+
+```yaml
+version: 1
+includes: [ddr3]
+data_rate:
+  ddr3: {fpga: 1600, memory: 1600, actual: 1066}   # Mb/s per data line, which is twice the clock in MHz
+```
+
+`fpga` is the highest rate of the FPGA's speed grade in its package (data sheet), `memory` the speed bin of the memory or module, `actual` the rate
+of the design. Between two rates of a table the tighter side counts. A rate that the table does not give is an error, as is a pack without
+a table (today only ddr3 has one). P to N skews, the clock lag and impedance do not change.
+
 ### Values for the crosstalk check
 
 `t2.crosstalk` judges a group that sets `rise_time` and `max_crosstalk`. With `rise_time` alone it reports no

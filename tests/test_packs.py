@@ -40,7 +40,8 @@ def test_pack_lanes_match_hand_written_group() -> None:
         packed, notes = resolve(constraints_from_data({"includes": ["ddr3"]}), board)
         (lane,) = [g for g in packed.spec.groups if g.name.startswith("DQ_lane")]
         assert lane.name == "DQ_lane0" and len(lane.nets) == 8 and lane.relative_to is None
-        assert notes == ["ddr3: DQ_lane0 has no DQS0 or LDQS or DQSL on the board; window skew used"]
+        assert "for the highest rate" in notes[0]  # no data_rate (D-313)
+        assert notes[1:] == ["ddr3: DQ_lane0 has no DQS0 or LDQS or DQSL on the board; window skew used"]
         hand = constraints_from_data({"groups": [{"name": "DQ", "nets": ["DQ*"], "max_skew": "5 ps", "source": SRC}]})
         assert _skew(board, packed) == _skew(board, hand)
     assert [s for _, s, _, _ in _skew(FIXTURES["bus_skewed"]().build(), packed)] == ["DQ7"]
@@ -56,7 +57,7 @@ def test_derivation_with_prefix_and_pairs() -> None:
     assert sorted(groups) == ["ADDR_CMD", "CK_pair", "DQS0_pair", "DQS1_pair", "DQ_lane0", "DQ_lane1"]
     assert groups["DQ_lane1"].relative_to == "DDR3_DQS1" and "DDR3_DM1" in groups["DQ_lane1"].nets
     assert groups["ADDR_CMD"].nets == ("DDR3_A0", "DDR3_BA0") and groups["ADDR_CMD"].relative_to == "DDR3_CK"
-    assert groups["CK_pair"].pairs and notes == []
+    assert groups["CK_pair"].pairs and len(notes) == 1 and "for the highest rate" in notes[0]  # no data_rate (D-313)
     assert unverified(packed) == []  # every pack limit verified or accepted (D-061, D-062)
 
 

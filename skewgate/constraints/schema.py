@@ -428,6 +428,47 @@ def _unique[T: _Entry](entries: tuple[T, ...], what: str) -> tuple[T, ...]:
 
 
 Topology = Literal["component", "dimm"]
+SAME_RATE = 1  # Mb/s: 1067 is written for 1066, 1867 for 1866
+
+
+class DataRate(_Model):
+    """How fast a memory runs, and how fast it and its controller may (D-313); all in Mb/s per data line."""
+
+    fpga: int = Field(gt=0)  # the highest rate of the FPGA's speed grade in its package
+    memory: int = Field(gt=0)  # the speed bin of the memory, 1600 for DDR3-1600
+    actual: int = Field(gt=0)
+
+    def __str__(self) -> str:
+        return f"{self.actual} Mb/s (FPGA rated {self.fpga}, memory rated {self.memory})"
+
+
+class Derating(_Model):
+    """A maker's table of the skew allowed below the highest rate, for some templates of a pack."""
+
+    templates: tuple[str, ...] = Field(min_length=1)
+    memory: tuple[int, ...] = Field(min_length=1)  # rated Mb/s of each column
+    fpga: dict[int, dict[int, tuple[float | None, ...]]]  # rated Mb/s -> actual Mb/s -> ps per column; None: not given
+    source: Source
+    verified: bool = False
+
+    @model_validator(mode="after")
+    def _rows(self) -> Derating:
+        if any(len(row) != len(self.memory) for rows in self.fpga.values() for row in rows.values()):
+            raise ValueError("every row needs one value per memory rating")
+        return self
+
+    def limit(self, rate: DataRate) -> Limit:
+        """Between two rates of the table the tighter side counts: a lower rating, a higher actual rate."""
+        fpga = max((r for r in self.fpga if r <= rate.fpga + SAME_RATE), default=None)
+        memory = max((r for r in self.memory if r <= rate.memory + SAME_RATE), default=None)
+        value = None
+        if fpga is not None and memory is not None:
+            actual = min((r for r in self.fpga[fpga] if r >= rate.actual - SAME_RATE), default=None)
+            value = None if actual is None else self.fpga[fpga][actual][self.memory.index(memory)]
+        if value is None:
+            raise ValueError(f"no limit for {rate} in {self.source.document}, {self.source.section}")
+        source = self.source.model_dump()
+        return Limit.model_validate({"value": f"{value:g} ps", "source": source, "verified": self.verified})
 
 
 class ConstraintSet(_Model):
@@ -440,6 +481,7 @@ class ConstraintSet(_Model):
     names: dict[str, str] = {}
     # pack name -> what the FPGA is routed to: memory devices on the board (default) or a DIMM socket (D-146)
     topology: dict[str, Topology] = {}
+    data_rate: dict[str, DataRate] = {}  # pack name -> the rates that choose its skew limits; default: the highest
     # group-name glob -> (driver, receiver) refdes globs: delay-group nets are measured pad to pad
     # between them (other pads, e.g. terminations, are stubs); nets without both are not checked
     endpoints: dict[str, tuple[str, str]] = {}
@@ -479,6 +521,8 @@ class ConstraintSet(_Model):
         stray = sorted(set(self.topology) - set(self.includes))
         if stray:
             raise ValueError(f"topology names pack(s) not in includes: {', '.join(stray)}")
+        if stray := sorted(set(self.data_rate) - set(self.includes)):
+            raise ValueError(f"data_rate names pack(s) not in includes: {', '.join(stray)}")
         return self
 
     def entries(self) -> Iterator[tuple[str, _Entry]]:
@@ -542,6 +586,7 @@ class PackFile(ConstraintSet):
     derive_from: str | None = None  # a pack whose derive rules this one uses with its own templates (D-240)
     within: tuple[str, ...] = ()  # templates whose max_skew is between the nets of the group, whatever derive refers to
     topologies: dict[Topology, tuple[Group, ...]] = {}  # templates that replace the same-named ones (D-146)
+    derating: tuple[Derating, ...] = ()  # max_skew of templates below the highest rate (D-313)
 
     @model_validator(mode="after")
     def _templates(self) -> PackFile:
@@ -556,6 +601,8 @@ class PackFile(ConstraintSet):
             unknown = sorted({t.name for t in templates} - names)
             if unknown:
                 raise ValueError(f"topology {topology} replaces unknown template(s): {', '.join(unknown)}")
+        if unknown := sorted({t for d in self.derating for t in d.templates} - names):
+            raise ValueError(f"derating of unknown template(s): {', '.join(unknown)}")
         return self
 
     def check_derive(self, derive: tuple[Derive, ...]) -> None:
@@ -573,3 +620,11 @@ class PackFile(ConstraintSet):
             raise ValueError(f"pack {self.pack.name} has no limits for topology {topology}")
         new = {t.name: t for t in self.topologies[topology]}
         return self.model_copy(update={"templates": tuple(new.get(t.name, t) for t in self.templates)})
+
+    def for_rate(self, rate: DataRate) -> PackFile:
+        """The pack with the skew limits of `rate`; ValueError when its document gives none."""
+        if not self.derating:
+            raise ValueError(f"pack {self.pack.name} has no limits for lower rates")
+        new = {name: d.limit(rate) for d in self.derating for name in d.templates}
+        templates = (t.model_copy(update={"max_skew": new[t.name]}) if t.name in new else t for t in self.templates)
+        return self.model_copy(update={"templates": tuple(templates)})

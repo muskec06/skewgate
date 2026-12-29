@@ -143,6 +143,8 @@ step files of the next phase from this list.
 | 71 | First processor family: STM32MP | sources; limits in length; packs; public boards; version 0.27.0; gate |
 | 72 | Second processor family: TI AM6x | sources; packs; public boards; version 0.28.0; gate |
 | 73 | The right limits | the memory's own controller; LPDDR5 and DDR5 sources; a pack; version 0.29.0; gate |
+| 74 | Pilot: Marble | a real board; its history; reports that say what the file lacks; version 0.30.0; gate |
+| 75 | The memory's data rate | limits of the rate in use for DDR3 and DDR4; init asks; version 0.31.0; gate |
 
 Board ladder: 6–8 layer Artix-7 + DDR3 first, then 10–12 layer with DDR4,
 HDI last. Layer count is not the hard part; the constraints are.

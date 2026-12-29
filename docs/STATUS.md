@@ -3,8 +3,8 @@
 Each session does the first "pending" or "partial" step in the table below.
 Rules: CLAUDE.md → "Session routine".
 
-**Next step:** none; ask the owner: show the pilot's findings to its designers, another pilot, another family, or stop (see "Next phase")
-**Report counter:** 0/4 finished steps (interim report at 4; phase report at phase end)
+**Next step:** [phase-75/02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md)
+**Report counter:** 1/4 finished steps (interim report at 4; phase report at phase end)
 **Last report:** docs/reports/2026-12-29-phase-74-phase-end.md
 **Finished phases:** 0, 1, 2, 3, 4 (gate PASS with pkg_delays.csv, D-096), 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74
 
@@ -87,17 +87,21 @@ Rules: CLAUDE.md → "Session routine".
 | 72 | Second processor family: TI AM6x | 5 | done (gate PASS) |
 | 73 | The right limits | 6 | done (gate PASS) |
 | 74 | Pilot: Marble | 6 | done (gate PASS) |
+| 75 | The memory's data rate | 5 | active |
 
-## Next phase — waits for the owner
+## Phase 75 — The memory's data rate
 
-No phase is active. The owner chooses: (a) show the findings on the pilot board to its designers at BerkeleyLab, which nobody does without the owner
-(D-308), (b) a pilot with a board of a customer or of the owner, (c) another processor family (NXP i.MX 8M; its guides need an account and a look at
-its terms), or (d) stop here. The session that gets the answer writes the step files of phase 75 and its table here.
+| Step | State | Commit |
+| --- | --- | --- |
+| [01-ddr3-rate](steps/phase-75/01-ddr3-rate.md) | done | HASH |
+| [02-ultrascale-rate](steps/phase-75/02-ultrascale-rate.md) | pending | |
+| [03-ask-for-the-rate](steps/phase-75/03-ask-for-the-rate.md) | pending | |
+| [04-release-0310](steps/phase-75/04-release-0310.md) | pending | |
+| [05-phase75-gate](steps/phase-75/05-phase75-gate.md) | pending | |
 
 ## Open items
 
-- The ddr3 pack has AMD's skew limits for the highest rate alone. UG586 Tables 68 and 69 allow far more at lower rates; on Marble that decides between 60 data nets and none
-  (docs/triage/pilot-marble.md). A data rate in constraints.yaml, asked for by init, is a candidate for the next phase.
+- The rate of the pilot board (Marble) is not in its files: with a 1600 FPGA and module 76 delay findings at 1600 Mb/s, 7 at 1333, 6 at 1066.
 - init writes the series resistors as `endpoints` when the nets on their two sides have names with nothing in common (gate 73).
 - No check judges via stubs against UG863's demand for blind or back-drilled vias (LPDDR5); DDR5 is not read by its balls (D-307).
 - T1 budget: met; reference board 7.4 s, 6.9 s with a mask range in both values (gate 30 rerun in 35/03).
@@ -115,6 +119,13 @@ States: pending · partial · done · skipped · deferred
 
 ## Handoff notes (last 3)
 
+### 01-ddr3-rate — done (HASH)
+- What exists: `DataRate`, `Derating`, `PackFile.for_rate` (constraints/schema.py), used in packs.py `resolve`; `derating` with Tables 68 and 69 in rules/ddr3.yaml.
+- Next step will use: `derating:` in a pack (templates, memory columns, FPGA rating -> actual rate -> row); UG583 v1.29 Appendix B, Tables 157 to 160.
+- Run: uv run pytest -q tests/test_data_rate.py
+- Decision: D-313.
+- Open/problem: UG583 also has the 2133 rating for DDR3; its 1600/1600 value is 10 ps, UG586's 5 ps. The 30 rows of UG586 were compared by a program.
+
 ### 05-phase74-gate — done (daef6eb)
 - What exists: scripts/gate_phase74.py (`missing_input`, `short_ways`, `sheets`, `as_before`) -> evals/phase74_gate.json PASS; `gate_phase71.same_as` allows
   for D-310; phase report; a page in Turkish for the owner, outside the repo.
@@ -131,11 +142,3 @@ States: pending · partial · done · skipped · deferred
 - Run: uv run pytest -q tests/test_findings_diff.py tests/test_missing_input.py
 - Decision: D-311, D-312.
 - Open/problem: findings a hair over the limit stay errors, as the limit is AMD's. A net renamed in any other way is still new and gone.
-
-### 04a-honest-reports — done (92ce2b0)
-- What exists: skewgate/report/coverage.py (`missing_input`), Report.missing_input, `MISSING:` lines at the head of the summary and the HTML page; Stackup.made_up;
-  impedance on a made-up stackup or on 2 mm in all is listed as info; no layer_role finding for a track inside a via; excluded DRC violations counted.
-- Next step will use: `missing_input(board, constraints, runs)` for the package delays; report/causes.py, report/diff.py, report/baseline.py.
-- Run: uv run pytest -q tests/test_missing_input.py
-- Decision: D-310.
-- Open/problem: T3's field solve still warns about impedance on a made-up stackup. The exit code stays 0 when a main check did not run.
