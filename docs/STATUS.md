@@ -93,7 +93,7 @@ Rules: CLAUDE.md → "Session routine".
 ## Next phase
 
 None chosen (phase 76 closed on 2026-12-29). We propose to wait for an answer from outside before any new feature:
-- from the pilot board's designers (the owner writes to them); its first question, the data rate, decides nearly all findings
+- from the pilot board's designers (the owner wrote to them, noted on 2026-12-29; no answer yet); its first question, the data rate, decides nearly all findings
   (docs/triage/pilot-marble.md);
 - or a second pilot: a board of a customer or of the owner, with its data rate and package delays known.
 
@@ -121,7 +121,7 @@ States: pending · partial · done · skipped · deferred
 
 ### 02-release-and-gate — done (7aa5cdc)
 - What exists: version 0.32.0 (not published); scripts/gate_phase76.py (`exit_codes`, `without_options`, `as_before`) -> evals/phase76_gate.json PASS;
-  phase report; the letter to the pilot board's designers is with the owner, who sends it (D-308).
+  phase report; the owner has sent the letter to the pilot board's designers (D-308).
 - Next step will use: the owner's choice; add 76 to `EARLY` in scripts/run_gates.py (at most 9 entries, now 19, 5, 12, 46, 45, 72 to 75).
 - Run: python3 scripts/run_gates.py 76
 - Decision: none
